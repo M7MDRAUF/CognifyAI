@@ -1,0 +1,80 @@
+import { z } from "zod";
+
+export const retrievalModeSchema = z.enum(["hybrid", "semantic", "lexical"]);
+export type RetrievalMode = z.infer<typeof retrievalModeSchema>;
+
+export const responseStyleSchema = z.enum(["concise", "detailed"]);
+export type ResponseStyle = z.infer<typeof responseStyleSchema>;
+
+export const queryRunStatusSchema = z.enum(["running", "completed", "failed"]);
+export type QueryRunStatus = z.infer<typeof queryRunStatusSchema>;
+
+export const agentNameSchema = z.enum([
+  "planner",
+  "retriever",
+  "researcher",
+  "critic",
+  "risk",
+  "evaluator",
+  "final_decision",
+]);
+export type AgentName = z.infer<typeof agentNameSchema>;
+
+export const queryRunSchema = z.object({
+  id: z.uuid(),
+  project_id: z.uuid(),
+  question: z.string(),
+  normalized_question: z.string(),
+  retrieval_mode: retrievalModeSchema,
+  response_style: responseStyleSchema,
+  status: queryRunStatusSchema,
+  answer_markdown: z.string().nullable(),
+  error_message: z.string().nullable(),
+  latency_ms: z.number(),
+  created_at: z.string(),
+});
+export type QueryRun = z.infer<typeof queryRunSchema>;
+
+export const queryRunListSchema = z.array(queryRunSchema);
+
+export const citationSchema = z.object({
+  citation_key: z.string(),
+  chunk_id: z.uuid(),
+  document_id: z.uuid(),
+  source_filename: z.string(),
+  snippet: z.string(),
+  page_number: z.number().nullable(),
+  relevance_score: z.number(),
+});
+export type Citation = z.infer<typeof citationSchema>;
+
+export const agentRunSchema = z.object({
+  agent_name: agentNameSchema,
+  status: z.enum(["pending", "running", "completed", "failed"]),
+  latency_ms: z.number().nullable(),
+  error_message: z.string().nullable(),
+});
+export type AgentRun = z.infer<typeof agentRunSchema>;
+
+export const evaluationSchema = z.object({
+  answer_relevance: z.number(),
+  faithfulness: z.number(),
+  citation_accuracy: z.number(),
+  context_sufficiency: z.number(),
+  hallucination_risk: z.number(),
+  explanation: z.string(),
+});
+export type Evaluation = z.infer<typeof evaluationSchema>;
+
+export const queryRunDetailSchema = queryRunSchema.extend({
+  citations: z.array(citationSchema),
+  agent_runs: z.array(agentRunSchema),
+  evaluation: evaluationSchema.nullable(),
+});
+export type QueryRunDetail = z.infer<typeof queryRunDetailSchema>;
+
+export interface QueryCreateInput {
+  question: string;
+  retrieval_mode: RetrievalMode;
+  response_style: ResponseStyle;
+}

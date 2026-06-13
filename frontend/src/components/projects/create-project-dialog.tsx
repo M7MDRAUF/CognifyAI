@@ -1,0 +1,119 @@
+"use client";
+
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { createProject } from "@/lib/api/projects";
+import { ApiError } from "@/lib/api/client";
+
+const EMPTY_FORM = { name: "", description: "", domain: "", objective: "" };
+
+export function CreateProjectDialog() {
+  const queryClient = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [error, setError] = useState<string | null>(null);
+
+  const mutation = useMutation({
+    mutationFn: createProject,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["projects"] });
+      setForm(EMPTY_FORM);
+      setError(null);
+      setOpen(false);
+    },
+    onError: (cause: unknown) => {
+      setError(cause instanceof ApiError ? cause.message : "Could not create the project.");
+    },
+  });
+
+  const handleSubmit = (event: React.SyntheticEvent) => {
+    event.preventDefault();
+    if (form.name.trim() === "") {
+      setError("Project name is required.");
+      return;
+    }
+    mutation.mutate(form);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button>New project</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <form onSubmit={handleSubmit} className="grid gap-4">
+          <DialogHeader>
+            <DialogTitle>Create project</DialogTitle>
+            <DialogDescription>
+              Group documents and decision questions under a single project.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-2">
+            <Label htmlFor="project-name">Name</Label>
+            <Input
+              id="project-name"
+              value={form.name}
+              onChange={(event) => {
+                setForm((current) => ({ ...current, name: event.target.value }));
+              }}
+            />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="project-domain">Domain</Label>
+            <Input
+              id="project-domain"
+              value={form.domain}
+              onChange={(event) => {
+                setForm((current) => ({ ...current, domain: event.target.value }));
+              }}
+            />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="project-objective">Analysis objective</Label>
+            <Input
+              id="project-objective"
+              value={form.objective}
+              onChange={(event) => {
+                setForm((current) => ({ ...current, objective: event.target.value }));
+              }}
+            />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="project-description">Description</Label>
+            <Textarea
+              id="project-description"
+              value={form.description}
+              onChange={(event) => {
+                setForm((current) => ({ ...current, description: event.target.value }));
+              }}
+            />
+          </div>
+          {error !== null && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
+          <DialogFooter>
+            <Button type="submit" disabled={mutation.isPending}>
+              {mutation.isPending ? "Creating…" : "Create project"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
