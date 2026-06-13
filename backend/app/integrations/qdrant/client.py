@@ -1,0 +1,193 @@
+"""Typed wrapper around the Qdrant client.
+
+Application code never touches the raw client: every operation goes
+through ``QdrantService`` so failures surface as ``QdrantOperationError``
+and every search is forced to carry a project filter.
+"""
+
+import uuid
+from collections.abc import Sequence
+from typing import Protocol, cast
+
+from qdrant_client import AsyncQdrantClient
+from qdrant_client.http.models import QueryResponse, ScoredPoint
+from qdrant_client.models import (
+    CollectionInfo,
+    Distance,
+    FieldCondition,
+    Filter,
+    MatchValue,
+    PayloadSchemaType,
+    PointStruct,
+    UpdateResult,
+    VectorParams,
+)
+
+from app.core.errors import QdrantOperationError
+from app.integrations.qdrant.collections import (
+    PAYLOAD_INDEXES,
+    VECTOR_NAME,
+    ChunkPoint,
+    SemanticHit,
+)
+
+
+class QdrantClientLike(Protocol):
+    """Subset of the async Qdrant client used by the application."""
+
+    async def get_collections(self) -> object: ...
+
+    async def collection_exists(self, collection_name: str) -> bool: ...
+
+    async def get_collection(self, collection_name: str) -> CollectionInfo: ...
+
+    async def create_collection(
+        self, collection_name: str, vectors_config: dict[str, VectorParams]
+    ) -> bool: ...
+
+    async def create_payload_index(
+        self, collection_name: str, field_name: str, field_schema: PayloadSchemaType
+    ) -> object: ...
+
+    async def upsert(self, collection_name: str, points: Sequence[PointStruct]) -> UpdateResult: ...
+
+    async def query_points(
+        self,
+        collection_name: str,
+        query: list[float],
+        using: str,
+        query_filter: Filter,
+        limit: int,
+        with_payload: bool,
+    ) -> QueryResponse: ...
+
+    async def delete(self, collection_name: str, points_selector: Filter) -> UpdateResult: ...
+
+    async def close(self) -> None: ...
+
+
+def build_qdrant_client(url: str) -> QdrantClientLike:
+    # The real client's signatures are broader than (but compatible with) the
+    # narrow surface we use; cast at this single boundary keeps the rest typed.
+    return cast(QdrantClientLike, AsyncQdrantClient(url=url))
+
+
+def _project_filter(project_id: uuid.UUID, document_id: uuid.UUID | None = None) -> Filter:
+    conditions = [
+        FieldCondition(key="project_id", match=MatchValue(value=str(project_id))),
+    ]
+    if document_id is not None:
+        conditions.append(
+            FieldCondition(key="document_id", match=MatchValue(value=str(document_id)))
+        )
+    return Filter(must=list(conditions))
+
+
+class QdrantService:
+    def __init__(self, client: QdrantClientLike, collection_name: str) -> None:
+        self._client = client
+        self.collection_name = collection_name
+
+    async def check_ready(self) -> bool:
+        try:
+            await self._client.get_collections()
+        except Exception:
+            return False
+        return True
+
+    async def ensure_collection(self, dimension: int) -> None:
+        """Create the collection if missing; fail fast on dimension mismatch."""
+        try:
+            exists = await self._client.collection_exists(self.collection_name)
+            if not exists:
+                await self._client.create_collection(
+                    self.collection_name,
+                    vectors_config={
+                        VECTOR_NAME: VectorParams(size=dimension, distance=Distance.COSINE)
+                    },
+                )
+                for field_name, field_schema in PAYLOAD_INDEXES:
+                    await self._client.create_payload_index(
+                        self.collection_name, field_name, field_schema
+                    )
+                return
+            existing = await self._existing_dimension()
+        except QdrantOperationError:
+            raise
+        except Exception as exc:
+            raise QdrantOperationError(f"Qdrant collection setup failed: {exc}") from exc
+        if existing != dimension:
+            raise QdrantOperationError(
+                f"Qdrant collection '{self.collection_name}' has vector dimension "
+                f"{existing}, but LLM_EMBEDDING_DIMENSIONS is {dimension}. Refusing to "
+                "start; reindex into a fresh collection or fix the configuration."
+            )
+
+    async def upsert_points(self, points: Sequence[ChunkPoint]) -> None:
+        if not points:
+            return
+        structs = [
+            PointStruct(
+                id=str(point.point_id),
+                vector={VECTOR_NAME: point.vector},
+                payload=point.payload(),
+            )
+            for point in points
+        ]
+        try:
+            await self._client.upsert(self.collection_name, structs)
+        except Exception as exc:
+            raise QdrantOperationError(f"Qdrant upsert failed: {exc}") from exc
+
+    async def search(
+        self,
+        project_id: uuid.UUID,
+        query_vector: list[float],
+        limit: int,
+        document_id: uuid.UUID | None = None,
+    ) -> list[SemanticHit]:
+        try:
+            response = await self._client.query_points(
+                collection_name=self.collection_name,
+                query=query_vector,
+                using=VECTOR_NAME,
+                query_filter=_project_filter(project_id, document_id),
+                limit=limit,
+                with_payload=True,
+            )
+        except Exception as exc:
+            raise QdrantOperationError(f"Qdrant search failed: {exc}") from exc
+        return [_to_hit(point) for point in response.points]
+
+    async def delete_by_project(self, project_id: uuid.UUID) -> None:
+        await self._delete(_project_filter(project_id))
+
+    async def delete_by_document(self, project_id: uuid.UUID, document_id: uuid.UUID) -> None:
+        await self._delete(_project_filter(project_id, document_id))
+
+    async def _delete(self, points_selector: Filter) -> None:
+        try:
+            await self._client.delete(self.collection_name, points_selector)
+        except Exception as exc:
+            raise QdrantOperationError(f"Qdrant delete failed: {exc}") from exc
+
+    async def _existing_dimension(self) -> int:
+        info = await self._client.get_collection(self.collection_name)
+        vectors = info.config.params.vectors
+        if not isinstance(vectors, dict) or VECTOR_NAME not in vectors:
+            raise QdrantOperationError(
+                f"Qdrant collection '{self.collection_name}' is missing the named vector "
+                f"'{VECTOR_NAME}'."
+            )
+        return vectors[VECTOR_NAME].size
+
+    async def close(self) -> None:
+        await self._client.close()
+
+
+def _to_hit(point: ScoredPoint) -> SemanticHit:
+    payload = point.payload or {}
+    chunk_id_raw = payload.get("chunk_id")
+    if not isinstance(chunk_id_raw, str):
+        raise QdrantOperationError("Qdrant search result is missing a chunk_id payload field.")
+    return SemanticHit(chunk_id=uuid.UUID(chunk_id_raw), score=point.score)

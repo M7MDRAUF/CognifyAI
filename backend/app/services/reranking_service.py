@@ -1,0 +1,111 @@
+"""LLM relevance reranking (SDD section 9.4).
+
+Scores each candidate chunk 0..1 for relevance to the question and keeps
+the top N. Safety rules: the reranker can only score the chunks it is
+given (output indices outside the input are ignored), it never invents
+evidence, and any provider/parse failure falls back to hybrid-score order.
+"""
+
+import logging
+from collections.abc import Sequence
+from dataclasses import replace
+
+from app.core.errors import LLMProviderError
+from app.integrations.llm.base import ChatMessage, LLMProvider, ModelRole, TextRequest
+from app.integrations.llm.json_parsing import extract_json_object
+from app.services.retrieval_types import RetrievedChunk
+
+logger = logging.getLogger(__name__)
+
+DEFAULT_FINAL_CONTEXT_SIZE = 8
+
+_SYSTEM_PROMPT = (
+    "You are a retrieval reranker. Score how relevant each numbered passage is to the "
+    "question on a scale from 0.0 (irrelevant) to 1.0 (directly answers it). You may only "
+    "score the passages provided. Do not invent passages or content. Respond with strict "
+    'JSON of the form {"scores": {"0": 0.9, "1": 0.2}} using the passage numbers as keys.'
+)
+
+
+class RerankingService:
+    def __init__(
+        self, provider: LLMProvider, final_context_size: int = DEFAULT_FINAL_CONTEXT_SIZE
+    ) -> None:
+        self._provider = provider
+        self._final_context_size = final_context_size
+
+    async def rerank(
+        self, question: str, candidates: Sequence[RetrievedChunk]
+    ) -> list[RetrievedChunk]:
+        if not candidates:
+            return []
+        try:
+            scores = await self._score(question, candidates)
+        except (LLMProviderError, ValueError):
+            logger.warning("Reranker failed; falling back to hybrid-score order")
+            return self._fallback(candidates)
+        scored = [
+            replace(candidate, rerank_score=scores.get(index))
+            for index, candidate in enumerate(candidates)
+        ]
+        scored.sort(key=self._sort_key, reverse=True)
+        return [replace(chunk, rank=rank) for rank, chunk in enumerate(scored)][
+            : self._final_context_size
+        ]
+
+    async def _score(self, question: str, candidates: Sequence[RetrievedChunk]) -> dict[int, float]:
+        request = TextRequest(
+            messages=[
+                ChatMessage(role="system", content=_SYSTEM_PROMPT),
+                ChatMessage(role="user", content=self._build_prompt(question, candidates)),
+            ],
+            role=ModelRole.SMALL,
+            temperature=0.0,
+        )
+        result = await self._provider.generate_json(request)
+        data = result.data or extract_json_object(result.raw_text) or {}
+        raw_scores = data.get("scores")
+        if not isinstance(raw_scores, dict):
+            raise ValueError("Reranker response did not contain a 'scores' object.")
+        scores: dict[int, float] = {}
+        for key, value in raw_scores.items():
+            index = _safe_int(key)
+            score = _safe_float(value)
+            # Only accept scores for passages we actually provided.
+            if index is not None and score is not None and 0 <= index < len(candidates):
+                scores[index] = max(0.0, min(1.0, score))
+        return scores
+
+    @staticmethod
+    def _build_prompt(question: str, candidates: Sequence[RetrievedChunk]) -> str:
+        lines = [f"Question: {question}", "", "Passages:"]
+        for index, candidate in enumerate(candidates):
+            snippet = candidate.text[:600].replace("\n", " ")
+            lines.append(f"[{index}] {snippet}")
+        return "\n".join(lines)
+
+    @staticmethod
+    def _sort_key(chunk: RetrievedChunk) -> tuple[float, float]:
+        # Unscored candidates fall back to hybrid order behind scored ones.
+        return (chunk.rerank_score if chunk.rerank_score is not None else -1.0, chunk.hybrid_score)
+
+    def _fallback(self, candidates: Sequence[RetrievedChunk]) -> list[RetrievedChunk]:
+        ordered = sorted(candidates, key=lambda chunk: chunk.hybrid_score, reverse=True)
+        return [replace(chunk, rank=rank) for rank, chunk in enumerate(ordered)][
+            : self._final_context_size
+        ]
+
+
+def _safe_int(value: object) -> int | None:
+    try:
+        return int(str(value))
+    except (ValueError, TypeError):
+        return None
+
+
+def _safe_float(value: object) -> float | None:
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        return float(value)
+    return None

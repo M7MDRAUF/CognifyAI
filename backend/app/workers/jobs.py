@@ -1,0 +1,105 @@
+"""Background jobs. Each job owns a fresh session so request lifecycles
+and job lifecycles never share transactional state. The Qdrant service and
+LLM provider are shared/stateless and passed in from application resources."""
+
+import logging
+import uuid
+
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from app.agents.orchestrator import Orchestrator
+from app.core.config import Settings
+from app.integrations.llm.base import LLMProvider
+from app.integrations.qdrant.client import QdrantService
+from app.repositories.chunk_repository import ChunkRepository
+from app.repositories.document_repository import DocumentRepository
+from app.repositories.event_repository import EventRepository
+from app.repositories.project_repository import ProjectRepository
+from app.repositories.query_repository import QueryRepository
+from app.services.chunking_service import ChunkingService
+from app.services.embedding_service import EmbeddingService
+from app.services.event_bus import EventBus
+from app.services.event_emitter import EventEmitter
+from app.services.ingestion_service import IngestionService
+from app.services.lexical_search_service import LexicalSearchService
+from app.services.reranking_service import RerankingService
+from app.services.retrieval_service import RetrievalService
+from app.utils.files import FileStorage
+
+logger = logging.getLogger(__name__)
+
+
+def build_ingestion_service(
+    session: AsyncSession,
+    settings: Settings,
+    qdrant: QdrantService,
+    provider: LLMProvider,
+) -> IngestionService:
+    return IngestionService(
+        session=session,
+        documents=DocumentRepository(session),
+        chunks=ChunkRepository(session),
+        storage=FileStorage(settings.upload_dir),
+        chunking=ChunkingService(),
+        embeddings=EmbeddingService(provider, settings.llm_embedding_dimensions),
+        qdrant=qdrant,
+    )
+
+
+async def run_ingestion_job(
+    session_factory: async_sessionmaker[AsyncSession],
+    settings: Settings,
+    qdrant: QdrantService,
+    provider: LLMProvider,
+    document_id: uuid.UUID,
+) -> None:
+    async with session_factory() as session:
+        service = build_ingestion_service(session, settings, qdrant, provider)
+        await service.ingest(document_id)
+
+
+def build_orchestrator(
+    session: AsyncSession,
+    settings: Settings,
+    qdrant: QdrantService,
+    provider: LLMProvider,
+    bus: EventBus,
+    query_run_id: uuid.UUID,
+) -> Orchestrator:
+    chunks = ChunkRepository(session)
+    retrieval = RetrievalService(
+        qdrant=qdrant,
+        embeddings=EmbeddingService(provider, settings.llm_embedding_dimensions),
+        lexical=LexicalSearchService(chunks),
+        chunks=chunks,
+    )
+    emitter = EventEmitter(session, EventRepository(session), bus, query_run_id)
+    return Orchestrator(
+        session=session,
+        queries=QueryRepository(session),
+        emitter=emitter,
+        provider=provider,
+        retrieval=retrieval,
+        reranking=RerankingService(provider),
+    )
+
+
+async def run_query_job(
+    session_factory: async_sessionmaker[AsyncSession],
+    settings: Settings,
+    qdrant: QdrantService,
+    provider: LLMProvider,
+    bus: EventBus,
+    query_run_id: uuid.UUID,
+) -> None:
+    async with session_factory() as session:
+        queries = QueryRepository(session)
+        query_run = await queries.get(query_run_id)
+        if query_run is None:  # pragma: no cover - created just before scheduling
+            logger.error("Query run %s vanished before the workflow started", query_run_id)
+            return
+        project = await ProjectRepository(session).get(query_run.project_id)
+        domain = project.domain if project is not None else ""
+        objective = project.objective if project is not None else ""
+        orchestrator = build_orchestrator(session, settings, qdrant, provider, bus, query_run_id)
+        await orchestrator.run(query_run, domain, objective)

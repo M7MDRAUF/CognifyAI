@@ -1,0 +1,114 @@
+"""Application settings loaded from environment variables.
+
+Startup must fail fast when a required variable is missing or invalid,
+so every field without a default below is mandatory (SDD section 12.2).
+Values come from the process environment, with an optional ``.env`` file
+as fallback; the environment always wins.
+"""
+
+import os
+from enum import StrEnum
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
+
+VALID_LOG_LEVELS = frozenset({"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"})
+
+DEFAULT_ENV_FILE = Path(".env")
+
+
+class AppEnv(StrEnum):
+    DEVELOPMENT = "development"
+    TEST = "test"
+    PRODUCTION = "production"
+
+
+class LLMProviderName(StrEnum):
+    OPENAI = "openai"
+    FAKE = "fake"
+
+
+class Settings(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    app_env: AppEnv
+    app_log_level: str
+    database_url: str
+    qdrant_url: str
+    qdrant_collection_name: str
+    llm_provider: LLMProviderName
+    llm_api_key: SecretStr
+    llm_text_model_small: str
+    llm_text_model_strong: str
+    llm_embedding_model: str
+    llm_embedding_dimensions: int = Field(gt=0)
+    max_upload_size_mb: int = Field(gt=0)
+    max_project_size_mb: int = Field(default=250, gt=0)
+    upload_dir: str = "./data/uploads"
+    cors_allowed_origin: str = "http://localhost:3000"
+    llm_base_url: str | None = None
+
+    @field_validator("app_log_level")
+    @classmethod
+    def validate_log_level(cls, value: str) -> str:
+        upper = value.upper()
+        if upper not in VALID_LOG_LEVELS:
+            msg = f"APP_LOG_LEVEL must be one of {sorted(VALID_LOG_LEVELS)}, got {value!r}"
+            raise ValueError(msg)
+        return upper
+
+    @property
+    def max_upload_size_bytes(self) -> int:
+        return self.max_upload_size_mb * 1024 * 1024
+
+    @property
+    def max_project_size_bytes(self) -> int:
+        return self.max_project_size_mb * 1024 * 1024
+
+
+def parse_env_file(path: Path) -> dict[str, str]:
+    """Parse a minimal KEY=VALUE dotenv file. Comments and blanks are skipped."""
+    values: dict[str, str] = {}
+    if not path.is_file():
+        return values
+    for raw_line in path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        values[key.strip()] = value.strip().strip("'\"")
+    return values
+
+
+def _collect_raw_settings(env_file: Path | None) -> dict[str, str]:
+    file_values = parse_env_file(env_file) if env_file is not None else {}
+    collected: dict[str, str] = {}
+    for field_name in Settings.model_fields:
+        env_name = field_name.upper()
+        if env_name in file_values:
+            collected[field_name] = file_values[env_name]
+        if env_name in os.environ:
+            collected[field_name] = os.environ[env_name]
+    return collected
+
+
+def load_settings(env_file: Path | None = DEFAULT_ENV_FILE) -> Settings:
+    """Build Settings from the environment; raises ValidationError when incomplete."""
+    return Settings.model_validate(_collect_raw_settings(env_file))
+
+
+def read_database_url(env_file: Path | None = DEFAULT_ENV_FILE) -> str:
+    """Resolve DATABASE_URL only (used by Alembic without full settings)."""
+    url = os.environ.get("DATABASE_URL")
+    if url is None and env_file is not None:
+        url = parse_env_file(env_file).get("DATABASE_URL")
+    if url is None:
+        msg = "DATABASE_URL must be set in the environment or .env file."
+        raise RuntimeError(msg)
+    return url
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    return load_settings()

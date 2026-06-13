@@ -1,0 +1,44 @@
+"""Final decision agent (FR-AGENT-007)."""
+
+from collections.abc import Sequence
+
+from app.agents.base import AgentResult, JsonAgentRunner
+from app.agents.prompts import SAFETY_RULES, compact_json, format_evidence
+from app.domain.enums import ResponseStyle
+from app.integrations.llm.base import ModelRole
+from app.schemas.agents import CriticOutput, FinalDecisionOutput, Finding, RiskOutput
+from app.services.retrieval_types import RetrievedChunk
+
+_SYSTEM = (
+    "You are the final decision agent. Using only the evidence, write a clear recommendation in "
+    "Markdown, cite supporting chunk ids, surface contradictory evidence, state uncertainty, and "
+    "list next steps. Do not present unsupported claims as facts.\n" + SAFETY_RULES
+)
+
+
+class FinalDecisionAgent:
+    def __init__(self, runner: JsonAgentRunner) -> None:
+        self._runner = runner
+
+    async def run(
+        self,
+        normalized_question: str,
+        response_style: ResponseStyle,
+        findings: Sequence[Finding],
+        critic: CriticOutput,
+        risk: RiskOutput,
+        evidence: Sequence[RetrievedChunk],
+    ) -> AgentResult[FinalDecisionOutput]:
+        findings_json = compact_json([finding.model_dump(mode="json") for finding in findings])
+        user = (
+            f"Question: {normalized_question}\n"
+            f"Response style: {response_style.value}\n\n"
+            f"Findings:\n{findings_json}\n\n"
+            f"Critic notes: {compact_json(critic.model_dump(mode='json'))}\n\n"
+            f"Risks: {compact_json(risk.model_dump(mode='json'))}\n\n"
+            f"Evidence:\n{format_evidence(evidence)}\n\n"
+            'Return JSON: {"recommendation": str, "answer_markdown": str, '
+            '"citations": [{"citation_key": str, "chunk_id": uuid, "snippet": str}], '
+            '"contradictory_evidence": [str], "uncertainty": str, "next_steps": [str]}'
+        )
+        return await self._runner.run(_SYSTEM, user, FinalDecisionOutput, role=ModelRole.STRONG)

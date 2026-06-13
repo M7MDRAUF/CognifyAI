@@ -1,0 +1,126 @@
+"""Domain error hierarchy and HTTP translation (SDD section 13).
+
+Route handlers never catch domain errors themselves; the handlers
+registered here translate them centrally so the error envelope
+``{code, message, correlation_id}`` is identical everywhere.
+"""
+
+import logging
+from collections.abc import Callable, Coroutine
+from typing import ClassVar
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+
+from app.core.config import AppEnv
+from app.core.logging import correlation_id_var
+
+logger = logging.getLogger(__name__)
+
+
+class CognifyError(Exception):
+    """Base class for all domain errors. Message must be safe to show users."""
+
+    code: ClassVar[str] = "internal_error"
+    status_code: ClassVar[int] = 500
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message)
+        self.message = message
+
+
+class ProjectNotFoundError(CognifyError):
+    code = "project_not_found"
+    status_code = 404
+
+
+class DocumentNotFoundError(CognifyError):
+    code = "document_not_found"
+    status_code = 404
+
+
+class QueryRunNotFoundError(CognifyError):
+    code = "query_run_not_found"
+    status_code = 404
+
+
+class ReportNotFoundError(CognifyError):
+    code = "report_not_found"
+    status_code = 404
+
+
+class InvalidFileTypeError(CognifyError):
+    code = "invalid_file_type"
+    status_code = 400
+
+
+class FileTooLargeError(CognifyError):
+    code = "file_too_large"
+    status_code = 413
+
+
+class ConflictError(CognifyError):
+    code = "conflicting_state"
+    status_code = 409
+
+
+class ExtractionFailedError(CognifyError):
+    code = "extraction_failed"
+    status_code = 422
+
+
+class EmbeddingFailedError(CognifyError):
+    code = "embedding_failed"
+    status_code = 503
+
+
+class RetrievalFailedError(CognifyError):
+    code = "retrieval_failed"
+    status_code = 503
+
+
+class AgentOutputValidationError(CognifyError):
+    code = "agent_output_invalid"
+    status_code = 500
+
+
+class LLMProviderError(CognifyError):
+    code = "llm_provider_error"
+    status_code = 503
+
+    def __init__(self, message: str, *, retryable: bool = False) -> None:
+        super().__init__(message)
+        self.retryable = retryable
+
+
+class QdrantOperationError(CognifyError):
+    code = "qdrant_operation_failed"
+    status_code = 503
+
+
+def _error_body(code: str, message: str) -> dict[str, str | None]:
+    return {"code": code, "message": message, "correlation_id": correlation_id_var.get()}
+
+
+async def handle_domain_error(_request: Request, exc: Exception) -> JSONResponse:
+    if not isinstance(exc, CognifyError):  # pragma: no cover - registration guarantees type
+        raise exc
+    return JSONResponse(status_code=exc.status_code, content=_error_body(exc.code, exc.message))
+
+
+def build_unexpected_error_handler(
+    app_env: AppEnv,
+) -> Callable[[Request, Exception], Coroutine[None, None, JSONResponse]]:
+    async def handle_unexpected_error(_request: Request, exc: Exception) -> JSONResponse:
+        logger.exception("Unhandled exception")
+        message = "An unexpected internal error occurred."
+        if app_env is AppEnv.DEVELOPMENT:
+            message = f"{message} Detail: {exc}"
+        return JSONResponse(status_code=500, content=_error_body("internal_error", message))
+
+    return handle_unexpected_error
+
+
+def register_exception_handlers(app: FastAPI, *, app_env: AppEnv) -> None:
+    app.add_exception_handler(CognifyError, handle_domain_error)
+    app.add_exception_handler(Exception, build_unexpected_error_handler(app_env))

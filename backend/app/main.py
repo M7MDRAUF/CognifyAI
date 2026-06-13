@@ -1,0 +1,88 @@
+"""Application factory and lifespan startup validation."""
+
+import logging
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
+
+from app.api.deps import AppResources
+from app.api.routes import api_router
+from app.core.config import Settings, get_settings
+from app.core.errors import register_exception_handlers
+from app.core.logging import configure_logging, correlation_id_var
+from app.integrations.llm.provider import build_llm_provider
+from app.integrations.postgres.database import build_engine, build_session_factory, check_postgres
+from app.integrations.qdrant.client import QdrantService, build_qdrant_client
+from app.services.event_bus import EventBus
+from app.utils.ids import new_uuid
+
+logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
+    """Validate every dependency at startup and fail fast on misconfiguration."""
+    settings = get_settings()
+    engine = build_engine(settings.database_url)
+    if not await check_postgres(engine):
+        await engine.dispose()
+        msg = f"PostgreSQL is not reachable at startup (DATABASE_URL={settings.database_url!r})."
+        raise RuntimeError(msg)
+    qdrant = QdrantService(
+        build_qdrant_client(settings.qdrant_url), settings.qdrant_collection_name
+    )
+    try:
+        if not await qdrant.check_ready():
+            msg = f"Qdrant is not reachable at startup (QDRANT_URL={settings.qdrant_url!r})."
+            raise RuntimeError(msg)
+        await qdrant.ensure_collection(settings.llm_embedding_dimensions)
+    except BaseException:
+        await qdrant.close()
+        await engine.dispose()
+        raise
+    app.state.resources = AppResources(
+        engine=engine,
+        session_factory=build_session_factory(engine),
+        qdrant=qdrant,
+        llm_provider=build_llm_provider(settings),
+        event_bus=EventBus(),
+    )
+    logger.info("CognifyAI backend ready", extra={"event_type": "startup_completed"})
+    try:
+        yield
+    finally:
+        await qdrant.close()
+        await engine.dispose()
+
+
+async def add_correlation_id(request: Request, call_next: RequestResponseEndpoint) -> Response:
+    incoming = request.headers.get("X-Correlation-ID")
+    correlation_id = incoming if incoming else str(new_uuid())
+    token = correlation_id_var.set(correlation_id)
+    try:
+        response = await call_next(request)
+    finally:
+        correlation_id_var.reset(token)
+    response.headers["X-Correlation-ID"] = correlation_id
+    return response
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    resolved = settings if settings is not None else get_settings()
+    configure_logging(resolved.app_log_level)
+    app = FastAPI(title="CognifyAI", version="0.1.0", lifespan=lifespan)
+    app.state.settings = resolved
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[resolved.cors_allowed_origin],
+        allow_methods=["GET", "POST", "DELETE"],
+        allow_headers=["*"],
+        allow_credentials=False,
+    )
+    app.add_middleware(BaseHTTPMiddleware, dispatch=add_correlation_id)
+    register_exception_handlers(app, app_env=resolved.app_env)
+    app.include_router(api_router, prefix="/api/v1")
+    return app
