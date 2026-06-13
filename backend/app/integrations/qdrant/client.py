@@ -67,9 +67,20 @@ class QdrantClientLike(Protocol):
 
 
 def build_qdrant_client(url: str) -> QdrantClientLike:
-    # The real client's signatures are broader than (but compatible with) the
-    # narrow surface we use; cast at this single boundary keeps the rest typed.
-    return cast(QdrantClientLike, AsyncQdrantClient(url=url))
+    """Build the Qdrant client from ``QDRANT_URL``.
+
+    Supports an embedded in-process store for local development without a Qdrant
+    server (no Docker required): ``:memory:`` for an ephemeral store, or
+    ``local:<path>`` for a persistent on-disk store. Any other value is treated
+    as an HTTP URL. The cast is the single typed boundary around the SDK, whose
+    signatures are broader than the narrow surface the app uses.
+    """
+    stripped = url.strip()
+    if stripped in {":memory:", "memory", "embedded"}:
+        return cast(QdrantClientLike, AsyncQdrantClient(location=":memory:"))
+    if stripped.startswith("local:"):
+        return cast(QdrantClientLike, AsyncQdrantClient(path=stripped.removeprefix("local:")))
+    return cast(QdrantClientLike, AsyncQdrantClient(url=stripped))
 
 
 def _project_filter(project_id: uuid.UUID, document_id: uuid.UUID | None = None) -> Filter:
