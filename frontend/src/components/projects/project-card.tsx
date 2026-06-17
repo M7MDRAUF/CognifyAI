@@ -8,16 +8,24 @@ import { DeleteProjectDialog } from "./delete-project-dialog";
 
 export function ProjectCard({ project }: { project: Project }) {
   return (
-    <Card className="flex flex-col">
+    <Card className="relative flex flex-col transition-shadow hover:shadow-sm">
+      {/*
+       * Stretched link: the absolute overlay makes the entire card clickable
+       * while keeping the delete button interactive above it via z-10.
+       */}
+      <Link
+        href={`/projects/${project.id}`}
+        aria-label={project.name}
+        className="absolute inset-0 rounded-[inherit] focus-visible:outline-2 focus-visible:outline-offset-2"
+      />
       <CardHeader>
-        <CardTitle>
-          <Link href={`/projects/${project.id}`} className="hover:underline">
-            {project.name}
-          </Link>
-        </CardTitle>
+        <CardTitle aria-hidden>{project.name}</CardTitle>
         <CardDescription>
           {project.domain === "" ? "No domain set" : project.domain}
         </CardDescription>
+        {project.objective !== "" && (
+          <p className="text-xs text-muted-foreground line-clamp-1">{project.objective}</p>
+        )}
       </CardHeader>
       <CardContent className="flex flex-1 flex-col justify-between gap-4">
         <p className="text-sm text-muted-foreground line-clamp-3">
@@ -27,7 +35,9 @@ export function ProjectCard({ project }: { project: Project }) {
           <span className="text-xs text-muted-foreground">
             Created {formatDateTime(project.created_at)}
           </span>
-          <DeleteProjectDialog projectId={project.id} projectName={project.name} />
+          <span className="relative z-10">
+            <DeleteProjectDialog projectId={project.id} projectName={project.name} />
+          </span>
         </div>
       </CardContent>
     </Card>

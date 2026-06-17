@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
+import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import { useState } from "react";
 
@@ -36,7 +37,14 @@ export function ReportsView({ projectId }: { projectId: string }) {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-semibold tracking-tight">Reports</h2>
+      <div>
+        <h2 className="text-2xl font-semibold tracking-tight">Reports</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Generate a Markdown decision report for any completed query. Reports include an executive
+          summary, recommendation, evidence table, risk matrix, evaluation scores, and a citation
+          appendix.
+        </p>
+      </div>
       {error !== null && (
         <p role="alert" className="text-sm text-destructive">
           {error}
@@ -49,7 +57,14 @@ export function ReportsView({ projectId }: { projectId: string }) {
         <CardContent>
           {completed.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              Run a query to completion to generate a report.
+              No completed queries yet. Go to the{" "}
+              <Link
+                href={`/projects/${projectId}/chat`}
+                className="font-semibold underline hover:no-underline"
+              >
+                Chat tab
+              </Link>{" "}
+              to run your first analysis, then return here to generate a downloadable report.
             </p>
           ) : (
             <ul className="space-y-2">
@@ -84,7 +99,7 @@ export function ReportsView({ projectId }: { projectId: string }) {
           </CardHeader>
           <CardContent className="space-y-4">
             <a
-              className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+              className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2"
               href={reportDownloadUrl(report.id)}
               download
             >

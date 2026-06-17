@@ -21,7 +21,13 @@ export function ProjectsView() {
         </div>
         <CreateProjectDialog />
       </div>
-      {isLoading && <p className="text-muted-foreground">Loading projects…</p>}
+      {isLoading && (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="animate-pulse rounded-lg border bg-muted h-40" />
+          ))}
+        </div>
+      )}
       {isError && (
         <p role="alert" className="text-destructive">
           {error instanceof Error ? error.message : "Failed to load projects."}

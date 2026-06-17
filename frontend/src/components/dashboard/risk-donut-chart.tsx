@@ -31,7 +31,10 @@ export function RiskDonutChart({ categories }: { categories: RiskCategoryCount[]
             "No risks identified."}
         </p>
         {data.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No risks identified yet.</p>
+          <p className="text-sm text-muted-foreground">
+            No risk data yet. Risk categories (ethical, privacy, operational, and others) appear
+            here after queries complete.
+          </p>
         ) : (
           <ResponsiveContainer width="100%" height={220}>
             <PieChart>

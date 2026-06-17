@@ -35,6 +35,7 @@ class RecentQuery(BaseModel):
     created_at: datetime
     answer_relevance: float | None
     faithfulness: float | None
+    error_message: str | None
 
 
 class EvaluationSummary(BaseModel):

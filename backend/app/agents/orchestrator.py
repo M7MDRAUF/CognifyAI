@@ -70,14 +70,13 @@ class Orchestrator:
         self._session = session
         self._queries = queries
         self._emitter = emitter
-        runner = JsonAgentRunner(provider, "agent")
-        self._planner = PlannerAgent(runner)
+        self._planner = PlannerAgent(JsonAgentRunner(provider, "planner"))
         self._retriever = RetrieverAgent(retrieval, reranking)
-        self._researcher = ResearchAgent(runner)
-        self._critic = CriticAgent(runner)
-        self._risk = RiskAgent(runner)
-        self._final = FinalDecisionAgent(runner)
-        self._evaluator = EvaluatorAgent(runner)
+        self._researcher = ResearchAgent(JsonAgentRunner(provider, "researcher"))
+        self._critic = CriticAgent(JsonAgentRunner(provider, "critic"))
+        self._risk = RiskAgent(JsonAgentRunner(provider, "risk"))
+        self._final = FinalDecisionAgent(JsonAgentRunner(provider, "final_decision"))
+        self._evaluator = EvaluatorAgent(JsonAgentRunner(provider, "evaluator"))
         self._usage = TokenUsage()
         self._query_run_id = uuid.UUID(int=0)
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
 
 import { MetricCards } from "@/components/dashboard/metric-cards";
 import { QualityLineChart } from "@/components/dashboard/quality-line-chart";
@@ -29,6 +30,20 @@ export function DashboardView({ projectId }: { projectId: string }) {
   return (
     <div className="space-y-6">
       <h2 className="text-2xl font-semibold tracking-tight">Evaluation dashboard</h2>
+      {data.completed_count === 0 && (
+        <div className="rounded-md border border-dashed p-6 text-center">
+          <p className="text-sm text-muted-foreground">
+            No completed queries yet. Go to the{" "}
+            <Link
+              href={`/projects/${projectId}/chat`}
+              className="font-semibold underline hover:no-underline"
+            >
+              Chat tab
+            </Link>{" "}
+            to run your first analysis.
+          </p>
+        </div>
+      )}
       <MetricCards summary={data} />
       <div className="grid gap-4 lg:grid-cols-2">
         <QualityLineChart points={data.quality_over_time} />

@@ -18,7 +18,7 @@ export function ProjectNav({ projectId }: { projectId: string }) {
   const base = `/projects/${projectId}`;
 
   return (
-    <nav className="flex gap-1 border-b" aria-label="Project sections">
+    <nav className="flex gap-1 border-b overflow-x-auto" aria-label="Project sections">
       {TABS.map((tab) => {
         const href = tab.segment === "" ? base : `${base}/${tab.segment}`;
         const active = pathname === href;
@@ -30,7 +30,7 @@ export function ProjectNav({ projectId }: { projectId: string }) {
             className={cn(
               "border-b-2 px-4 py-2 text-sm font-medium transition-colors",
               active
-                ? "border-primary text-foreground"
+                ? "border-primary text-foreground font-semibold"
                 : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >

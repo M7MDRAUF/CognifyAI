@@ -29,6 +29,7 @@ export const recentQuerySchema = z.object({
   created_at: z.string(),
   answer_relevance: z.number().nullable(),
   faithfulness: z.number().nullable(),
+  error_message: z.string().nullish(),
 });
 
 export const evaluationSummarySchema = z.object({

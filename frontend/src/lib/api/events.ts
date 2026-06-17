@@ -1,4 +1,4 @@
-import { type AgentEvent, agentEventSchema } from "@/lib/types/events";
+import { type AgentEvent, agentEventSchema, eventTypeSchema } from "@/lib/types/events";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/api/v1";
 
@@ -34,6 +34,13 @@ export function subscribeToQueryEvents(
     }
   };
 
+  // The backend emits *named* SSE events (e.g. `event: planning_started`), so a
+  // generic `onmessage` handler never fires for them — `onmessage` only receives
+  // unnamed `message` events. Register the handler for every known event type, and
+  // keep `onmessage` as a fallback in case an unnamed event is ever sent.
+  for (const eventType of eventTypeSchema.options) {
+    source.addEventListener(eventType, handleMessage);
+  }
   source.onmessage = handleMessage;
   source.onerror = () => {
     handlers.onError?.();

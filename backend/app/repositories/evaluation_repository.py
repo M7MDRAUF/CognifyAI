@@ -43,7 +43,7 @@ class SummaryAggregates:
     risk_categories: list[tuple[str, int]]
     hallucination_buckets: list[tuple[str, int]]
     recent_queries: list[
-        tuple[uuid.UUID, str, QueryRunStatus, datetime, float | None, float | None]
+        tuple[uuid.UUID, str, QueryRunStatus, datetime, float | None, float | None, str | None]
     ]
 
 
@@ -190,7 +190,9 @@ class EvaluationRepository:
 
     async def _recent_queries(
         self, project_id: uuid.UUID
-    ) -> list[tuple[uuid.UUID, str, QueryRunStatus, datetime, float | None, float | None]]:
+    ) -> list[
+        tuple[uuid.UUID, str, QueryRunStatus, datetime, float | None, float | None, str | None]
+    ]:
         rows = await self._session.execute(
             select(
                 QueryRun.id,
@@ -199,6 +201,7 @@ class EvaluationRepository:
                 QueryRun.created_at,
                 EvaluationResult.answer_relevance,
                 EvaluationResult.faithfulness,
+                QueryRun.error_message,
             )
             .select_from(QueryRun)
             .join(EvaluationResult, EvaluationResult.query_run_id == QueryRun.id, isouter=True)
@@ -207,8 +210,8 @@ class EvaluationRepository:
             .limit(10)
         )
         return [
-            (qid, question, status, created_at, _f(relevance), _f(faithfulness))
-            for qid, question, status, created_at, relevance, faithfulness in rows
+            (qid, question, status, created_at, _f(relevance), _f(faithfulness), error_message)
+            for qid, question, status, created_at, relevance, faithfulness, error_message in rows
         ]
 
 

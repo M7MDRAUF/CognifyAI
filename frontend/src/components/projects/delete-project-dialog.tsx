@@ -40,7 +40,12 @@ export function DeleteProjectDialog({ projectId, projectName }: DeleteProjectDia
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="sm" aria-label={`Delete ${projectName}`}>
+        <Button
+          variant="outline"
+          size="sm"
+          aria-label={`Delete ${projectName}`}
+          className="text-destructive hover:text-destructive hover:bg-destructive/10"
+        >
           Delete
         </Button>
       </DialogTrigger>

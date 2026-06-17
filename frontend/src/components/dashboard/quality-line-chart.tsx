@@ -33,7 +33,10 @@ export function QualityLineChart({ points }: { points: QualityPoint[] }) {
           Answer relevance across {data.length} queries, averaging {average}%.
         </p>
         {data.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No completed queries yet.</p>
+          <p className="text-sm text-muted-foreground">
+            No quality data yet. Run a query from the Chat tab to see answer quality trend over
+            time.
+          </p>
         ) : (
           <ResponsiveContainer width="100%" height={220}>
             <LineChart data={data}>

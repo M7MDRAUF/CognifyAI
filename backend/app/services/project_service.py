@@ -46,7 +46,7 @@ class ProjectService:
     async def get_project(self, project_id: uuid.UUID) -> Project:
         project = await self._projects.get(project_id)
         if project is None:
-            raise ProjectNotFoundError(f"Project {project_id} does not exist.")
+            raise ProjectNotFoundError("Project not found.")
         return project
 
     async def get_detail(self, project_id: uuid.UUID) -> tuple[Project, ProjectStats]:

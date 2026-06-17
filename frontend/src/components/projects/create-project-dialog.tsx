@@ -30,10 +30,10 @@ export function CreateProjectDialog() {
   const mutation = useMutation({
     mutationFn: createProject,
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["projects"] });
+      setOpen(false);
       setForm(EMPTY_FORM);
       setError(null);
-      setOpen(false);
+      await queryClient.invalidateQueries({ queryKey: ["projects"] });
     },
     onError: (cause: unknown) => {
       setError(cause instanceof ApiError ? cause.message : "Could not create the project.");
@@ -69,6 +69,7 @@ export function CreateProjectDialog() {
               value={form.name}
               onChange={(event) => {
                 setForm((current) => ({ ...current, name: event.target.value }));
+                if (error !== null) setError(null);
               }}
             />
           </div>

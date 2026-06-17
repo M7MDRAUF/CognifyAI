@@ -1,8 +1,10 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { notFound } from "next/navigation";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ApiError } from "@/lib/api/client";
 import { getProject } from "@/lib/api/projects";
 import { formatDateTime } from "@/lib/utils/dates";
 
@@ -10,12 +12,28 @@ export function ProjectOverview({ projectId }: { projectId: string }) {
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ["project", projectId],
     queryFn: () => getProject(projectId),
+    retry: (_, err) => !(err instanceof ApiError && err.status >= 400 && err.status < 500),
   });
 
   if (isLoading) {
-    return <p className="text-muted-foreground">Loading project…</p>;
+    return (
+      <div className="space-y-6">
+        <div className="animate-pulse space-y-2">
+          <div className="h-8 w-48 rounded bg-muted" />
+          <div className="h-4 w-64 rounded bg-muted" />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="animate-pulse rounded-lg border bg-muted h-24" />
+          ))}
+        </div>
+      </div>
+    );
   }
   if (isError || data === undefined) {
+    if (error instanceof ApiError && (error.status === 404 || error.status === 422)) {
+      notFound();
+    }
     return (
       <p role="alert" className="text-destructive">
         {error instanceof Error ? error.message : "Failed to load project."}

@@ -60,6 +60,7 @@ class EvaluationService:
                     created_at=row[3],
                     answer_relevance=row[4],
                     faithfulness=row[5],
+                    error_message=row[6],
                 )
                 for row in data.recent_queries
             ],

@@ -206,9 +206,7 @@ def upgrade() -> None:
         sa.Column("payload", postgresql.JSONB(), nullable=False),
         sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
     )
-    op.create_index(
-        "ix_agent_events_query_run_id_seq", "agent_events", ["query_run_id", "seq"]
-    )
+    op.create_index("ix_agent_events_query_run_id_seq", "agent_events", ["query_run_id", "seq"])
 
 
 def downgrade() -> None:

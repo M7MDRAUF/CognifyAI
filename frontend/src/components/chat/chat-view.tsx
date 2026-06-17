@@ -7,8 +7,9 @@ import { AgentTimeline } from "@/components/agents/agent-timeline";
 import { WorkflowGraph } from "@/components/agents/workflow-graph";
 import { AnswerView } from "@/components/chat/answer-view";
 import { CitationsPanel } from "@/components/chat/citations-panel";
+import { DismissiblePrivacyNotice } from "@/components/chat/dismissible-privacy-notice";
 import { EvaluationPanel } from "@/components/chat/evaluation-panel";
-import { ExternalLlmIndicator } from "@/components/chat/external-llm-indicator";
+import { QueryHistoryPanel } from "@/components/chat/query-history-panel";
 import { QuestionForm } from "@/components/chat/question-form";
 import { ApiError } from "@/lib/api/client";
 import { getQueryDetail, submitQuery } from "@/lib/api/queries";
@@ -37,6 +38,7 @@ export function ChatView({ projectId }: { projectId: string }) {
     onSuccess: (run) => {
       setError(null);
       setQueryRunId(run.id);
+      void queryClient.invalidateQueries({ queryKey: ["queries", projectId] });
     },
     onError: (cause: unknown) => {
       setError(cause instanceof ApiError ? cause.message : "Could not start the analysis.");
@@ -49,7 +51,7 @@ export function ChatView({ projectId }: { projectId: string }) {
   return (
     <div className="space-y-6">
       <h2 className="text-2xl font-semibold tracking-tight">Ask a question</h2>
-      <ExternalLlmIndicator />
+      <DismissiblePrivacyNotice />
       <QuestionForm
         disabled={mutation.isPending || running}
         onSubmit={(input) => {
@@ -61,6 +63,15 @@ export function ChatView({ projectId }: { projectId: string }) {
           {error}
         </p>
       )}
+
+      <QueryHistoryPanel
+        projectId={projectId}
+        currentQueryRunId={queryRunId}
+        onSelectQuery={(id) => {
+          setQueryRunId(id);
+          setError(null);
+        }}
+      />
 
       {queryRunId !== null && (
         <section className="space-y-4">

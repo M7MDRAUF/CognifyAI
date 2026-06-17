@@ -1,12 +1,11 @@
 import { Badge } from "@/components/ui/badge";
 import type { DocumentStatus } from "@/lib/types/document";
 
-const VARIANT: Record<
-  DocumentStatus,
-  { variant: "secondary" | "default" | "success" | "destructive"; label: string }
-> = {
+type BadgeVariant = "secondary" | "default" | "success" | "destructive" | "warning";
+
+const VARIANT: Record<DocumentStatus, { variant: BadgeVariant; label: string }> = {
   uploaded: { variant: "secondary", label: "Uploaded" },
-  processing: { variant: "default", label: "Processing" },
+  processing: { variant: "warning", label: "Processing" },
   indexed: { variant: "success", label: "Indexed" },
   failed: { variant: "destructive", label: "Failed" },
 };
