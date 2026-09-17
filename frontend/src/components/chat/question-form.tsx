@@ -5,7 +5,13 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import type { LlmConfig } from "@/lib/types/llm";
+import { usePersistedModelOption } from "@/lib/hooks/use-persisted-model-option";
+import {
+  type LlmConfig,
+  type LlmModelOptionEntry,
+  type UnavailableReason,
+  providerLabel,
+} from "@/lib/types/llm";
 import type {
   AnswerModel,
   QueryCreateInput,
@@ -19,7 +25,7 @@ const ANSWER_MODELS: AnswerModel[] = ["powerful", "fast"];
 
 const UNCONFIGURED_WARNING =
   "No external LLM API is configured, so every answer uses the built-in offline provider. " +
-  "Set LLM_PROVIDER=openai and LLM_API_KEY to choose a model.";
+  "Configure a provider API key to choose a model.";
 
 const RETRIEVAL_DESCRIPTIONS: Record<RetrievalMode, string> = {
   hybrid: "Combines vector similarity and keyword search (recommended)",
@@ -32,6 +38,63 @@ const STYLE_DESCRIPTIONS: Record<ResponseStyle, string> = {
   concise: "Brief recommendation with key points only",
 };
 
+/** The API sends machine-readable codes; this component owns the human wording. */
+function unavailableReasonLabel(reason: UnavailableReason | null | undefined): string {
+  switch (reason) {
+    case "missing_api_key":
+      return "needs an API key";
+    case "provider_disabled":
+      return "disabled";
+    default:
+      return "unavailable";
+  }
+}
+
+/**
+ * Picks the entry to preselect, in order: the persisted choice (if still available), the
+ * backend's `default_model_option_id` (if it names an available entry), the entry matching
+ * `default_tier`, then simply the first available entry.
+ */
+function resolveDefaultOptionId(
+  availableEntries: readonly LlmModelOptionEntry[],
+  persistedOptionId: string | null,
+  defaultModelOptionId: string | null,
+  defaultTier: AnswerModel,
+): string | null {
+  if (
+    persistedOptionId !== null &&
+    availableEntries.some((entry) => entry.id === persistedOptionId)
+  ) {
+    return persistedOptionId;
+  }
+  if (
+    defaultModelOptionId !== null &&
+    availableEntries.some((entry) => entry.id === defaultModelOptionId)
+  ) {
+    return defaultModelOptionId;
+  }
+  const tierMatch = availableEntries.find((entry) => entry.tier === defaultTier);
+  if (tierMatch !== undefined) {
+    return tierMatch.id;
+  }
+  return availableEntries[0]?.id ?? null;
+}
+
+function groupByProvider(
+  entries: readonly LlmModelOptionEntry[],
+): Map<string, LlmModelOptionEntry[]> {
+  const groups = new Map<string, LlmModelOptionEntry[]>();
+  for (const entry of entries) {
+    const group = groups.get(entry.provider);
+    if (group === undefined) {
+      groups.set(entry.provider, [entry]);
+    } else {
+      group.push(entry);
+    }
+  }
+  return groups;
+}
+
 interface QuestionFormProps {
   disabled: boolean;
   onSubmit: (input: QueryCreateInput) => void;
@@ -43,19 +106,58 @@ export function QuestionForm({ disabled, onSubmit, llmConfig }: QuestionFormProp
   const [question, setQuestion] = useState("");
   const [retrievalMode, setRetrievalMode] = useState<RetrievalMode>("hybrid");
   const [responseStyle, setResponseStyle] = useState<ResponseStyle>("detailed");
-  const [answerModel, setAnswerModel] = useState<AnswerModel>("powerful");
+  // Mode B only (no model_options): the user's explicit tier choice, if any.
+  const [selectedTier, setSelectedTier] = useState<AnswerModel | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // Fail closed: if we cannot confirm a live LLM API, the control is shown but
-  // locked to the default rather than offering a choice that has no effect.
-  const modelSelectable = llmConfig?.configured === true;
-  const effectiveAnswerModel: AnswerModel = modelSelectable ? answerModel : "powerful";
+  // Mode A when the backend sends concrete provider+model entries; Mode B (the v1 shape) when
+  // it doesn't — both must keep working, see task-6-lane-b.md "Two rendering modes".
+  const modelOptions = llmConfig?.model_options ?? [];
+  const hasModelOptions = modelOptions.length > 0;
+  const availableEntries = modelOptions.filter((entry) => entry.available);
+  const availableOptionIds = availableEntries.map((entry) => entry.id);
+
+  // Called unconditionally regardless of mode (rules of hooks); Mode B passes an empty id
+  // list, so the persisted value it returns is always null there and never written to.
+  const [persistedOptionId, setPersistedOptionId] = usePersistedModelOption(availableOptionIds);
+
+  // Fail closed: if we cannot confirm a live LLM API, the control is shown but locked to the
+  // backend's default rather than offering a choice that has no effect.
+  const fallbackTier = llmConfig?.default_tier ?? "powerful";
+  const configuredOk = llmConfig?.configured === true;
+  const modelSelectable = hasModelOptions
+    ? configuredOk && availableEntries.length > 0
+    : configuredOk;
+
+  const selectedOptionId = modelSelectable
+    ? resolveDefaultOptionId(
+        availableEntries,
+        persistedOptionId,
+        llmConfig?.default_model_option_id ?? null,
+        fallbackTier,
+      )
+    : null;
+  const selectedEntry = availableEntries.find((entry) => entry.id === selectedOptionId);
+
+  const effectiveAnswerModel: AnswerModel = hasModelOptions
+    ? (selectedEntry?.tier ?? fallbackTier)
+    : modelSelectable
+      ? (selectedTier ?? fallbackTier)
+      : fallbackTier;
+
   const modelDescriptions = new Map(
     (llmConfig?.models ?? []).map((option) => [
       option.tier,
       `${option.model_name} — ${option.description}`,
     ]),
   );
+  const selectedDescription = hasModelOptions
+    ? selectedEntry === undefined
+      ? undefined
+      : `${selectedEntry.model_name} — ${selectedEntry.description}`
+    : modelDescriptions.get(effectiveAnswerModel);
+
+  const providerGroups = groupByProvider(modelOptions);
 
   const handleSubmit = (event: React.SyntheticEvent) => {
     event.preventDefault();
@@ -64,12 +166,19 @@ export function QuestionForm({ disabled, onSubmit, llmConfig }: QuestionFormProp
       return;
     }
     setError(null);
-    onSubmit({
+    const payload: QueryCreateInput = {
       question: question.trim(),
       retrieval_mode: retrievalMode,
       response_style: responseStyle,
       answer_model: effectiveAnswerModel,
-    });
+    };
+    // Mode A sends the concrete choice alongside its tier; Mode B omits the key entirely
+    // rather than setting it to undefined, so callers that assert the object exactly see it
+    // absent, not present-with-no-value.
+    if (hasModelOptions && selectedEntry !== undefined) {
+      payload.model_option_id = selectedEntry.id;
+    }
+    onSubmit(payload);
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -134,22 +243,47 @@ export function QuestionForm({ disabled, onSubmit, llmConfig }: QuestionFormProp
         <div className="flex flex-col gap-1">
           <label className="flex items-center gap-2 text-sm">
             Model
-            <select
-              aria-label="Model"
-              aria-describedby="answer-model-description"
-              className="rounded-md border bg-transparent px-2 py-1 disabled:cursor-not-allowed disabled:opacity-50"
-              value={effectiveAnswerModel}
-              disabled={!modelSelectable}
-              onChange={(event) => {
-                setAnswerModel(event.target.value as AnswerModel);
-              }}
-            >
-              {ANSWER_MODELS.map((model) => (
-                <option key={model} value={model}>
-                  {model}
-                </option>
-              ))}
-            </select>
+            {hasModelOptions ? (
+              <select
+                aria-label="Model"
+                aria-describedby="answer-model-description"
+                className="rounded-md border bg-transparent px-2 py-1 disabled:cursor-not-allowed disabled:opacity-50"
+                value={selectedOptionId ?? ""}
+                disabled={!modelSelectable}
+                onChange={(event) => {
+                  setPersistedOptionId(event.target.value);
+                }}
+              >
+                {[...providerGroups.entries()].map(([provider, entries]) => (
+                  <optgroup key={provider} label={providerLabel(provider)}>
+                    {entries.map((entry) => (
+                      <option key={entry.id} value={entry.id} disabled={!entry.available}>
+                        {entry.available
+                          ? entry.label
+                          : `${entry.label} (${unavailableReasonLabel(entry.unavailable_reason)})`}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            ) : (
+              <select
+                aria-label="Model"
+                aria-describedby="answer-model-description"
+                className="rounded-md border bg-transparent px-2 py-1 disabled:cursor-not-allowed disabled:opacity-50"
+                value={effectiveAnswerModel}
+                disabled={!modelSelectable}
+                onChange={(event) => {
+                  setSelectedTier(event.target.value as AnswerModel);
+                }}
+              >
+                {ANSWER_MODELS.map((model) => (
+                  <option key={model} value={model}>
+                    {model}
+                  </option>
+                ))}
+              </select>
+            )}
             {!modelSelectable && (
               <Badge variant="warning" aria-hidden>
                 unavailable
@@ -167,8 +301,7 @@ export function QuestionForm({ disabled, onSubmit, llmConfig }: QuestionFormProp
             }
           >
             {modelSelectable
-              ? (modelDescriptions.get(effectiveAnswerModel) ??
-                "Chooses which configured model writes the answer")
+              ? (selectedDescription ?? "Chooses which configured model writes the answer")
               : UNCONFIGURED_WARNING}
           </p>
         </div>
