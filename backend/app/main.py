@@ -17,6 +17,7 @@ from app.integrations.llm.router import LLMRouter
 from app.integrations.postgres.database import build_engine, build_session_factory, check_postgres
 from app.integrations.qdrant.client import QdrantService, build_qdrant_client
 from app.services.event_bus import EventBus
+from app.services.run_registry import RunRegistry
 from app.utils.ids import new_uuid
 
 logger = logging.getLogger(__name__)
@@ -54,6 +55,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         qdrant=qdrant,
         llm=router,
         event_bus=EventBus(),
+        run_registry=RunRegistry(),
     )
     logger.info("CognifyAI backend ready", extra={"event_type": "startup_completed"})
     try:

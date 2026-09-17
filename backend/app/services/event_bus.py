@@ -12,7 +12,9 @@ from collections import defaultdict
 from app.domain.enums import EventType
 from app.schemas.events import AgentEventRead
 
-TERMINAL_EVENTS = frozenset({EventType.ANSWER_COMPLETED, EventType.WORKFLOW_FAILED})
+TERMINAL_EVENTS = frozenset(
+    {EventType.ANSWER_COMPLETED, EventType.WORKFLOW_FAILED, EventType.WORKFLOW_CANCELLED}
+)
 
 
 class EventBus:

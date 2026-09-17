@@ -37,6 +37,7 @@ class QueryRunStatus(StrEnum):
     RUNNING = "running"
     COMPLETED = "completed"
     FAILED = "failed"
+    CANCELLED = "cancelled"
 
 
 class AgentName(StrEnum):
@@ -68,6 +69,7 @@ class EventType(StrEnum):
     EVALUATION_STARTED = "evaluation_started"
     ANSWER_COMPLETED = "answer_completed"
     WORKFLOW_FAILED = "workflow_failed"
+    WORKFLOW_CANCELLED = "workflow_cancelled"
 
 
 class RiskCategory(StrEnum):

@@ -8,7 +8,7 @@ checks below are the typed boundary around Starlette's untyped state.
 
 import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable, Coroutine
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import partial
 from typing import Annotated
 
@@ -32,6 +32,7 @@ from app.services.event_bus import EventBus
 from app.services.project_service import ProjectService
 from app.services.query_service import QueryService
 from app.services.report_service import ReportService
+from app.services.run_registry import RunRegistry
 from app.utils.files import FileStorage
 from app.workers.jobs import run_ingestion_job, run_query_job
 
@@ -47,6 +48,11 @@ class AppResources:
     qdrant: QdrantService
     llm: LLMRouter
     event_bus: EventBus
+    # Defaulted (rather than required, like every field above) purely so callers that predate
+    # this field -- namely `tests/integration/conftest.py`, which builds `AppResources` directly
+    # and is out of this task's edit scope -- keep working unchanged, each getting its own fresh
+    # registry. `main.py`'s lifespan still passes one explicitly (see that module).
+    run_registry: RunRegistry = field(default_factory=RunRegistry)
 
 
 def get_app_settings(request: Request) -> Settings:
@@ -133,6 +139,7 @@ def get_query_service(session: SessionDep, resources: ResourcesDep) -> QueryServ
         projects=ProjectRepository(session),
         queries=QueryRepository(session),
         llm=resources.llm,
+        registry=resources.run_registry,
     )
 
 
@@ -144,6 +151,7 @@ def get_query_runner(resources: ResourcesDep, settings: SettingsDep) -> QueryRun
         resources.qdrant,
         resources.llm,
         resources.event_bus,
+        resources.run_registry,
     )
 
 

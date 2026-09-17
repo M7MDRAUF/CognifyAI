@@ -1,8 +1,18 @@
 """Background jobs. Each job owns a fresh session so request lifecycles
 and job lifecycles never share transactional state. The Qdrant service and
-LLM provider are shared/stateless and passed in from application resources."""
+LLM provider are shared/stateless and passed in from application resources.
 
+``run_query_job`` (Phase 5) runs the actual workflow as an *inner* ``asyncio.Task`` registered
+with a ``RunRegistry``, rather than running it inline. That inner task is what a
+``POST /queries/{id}/cancel`` request cancels; ``run_query_job`` itself keeps being scheduled the
+same way it always was (as a Starlette ``BackgroundTasks`` entry -- see ``routes/queries.py``), so
+callers and the integration-test scheduling semantics they depend on see no difference. See
+``_execute_workflow`` and ``_mark_cancelled`` below for the split.
+"""
+
+import asyncio
 import logging
+import time
 import uuid
 from typing import cast
 
@@ -10,6 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.agents.orchestrator import Orchestrator
 from app.core.config import Settings
+from app.domain.enums import EventType, QueryRunStatus
 from app.integrations.llm.base import ChatProvider, EmbeddingProvider
 from app.integrations.llm.router import LLMRouter
 from app.integrations.qdrant.client import QdrantService
@@ -26,6 +37,7 @@ from app.services.ingestion_service import IngestionService
 from app.services.lexical_search_service import LexicalSearchService
 from app.services.reranking_service import RerankingService
 from app.services.retrieval_service import RetrievalService
+from app.services.run_registry import RunRegistry
 from app.utils.files import FileStorage
 
 logger = logging.getLogger(__name__)
@@ -107,8 +119,56 @@ async def run_query_job(
     qdrant: QdrantService,
     router: LLMRouter,
     bus: EventBus,
+    registry: RunRegistry,
     query_run_id: uuid.UUID,
 ) -> None:
+    """Scheduled exactly as before (see the module docstring); the only change is that the
+    workflow itself now runs as an inner, independently-cancellable task.
+
+    ``asyncio.wait([task])`` -- not a bare ``await task`` -- is deliberate: a bare await raises
+    ``CancelledError`` identically whether *this* coroutine was cancelled (e.g. application
+    shutdown, while Starlette is tearing down background tasks) or the *inner* task was
+    cancelled by a ``/cancel`` request, so wrapping it in ``try/except CancelledError`` could not
+    tell those apart -- and would risk swallowing a genuine shutdown cancellation. ``asyncio.wait``
+    never raises or re-propagates the inner task's outcome, so that outcome is interrogated
+    explicitly below via ``task.cancelled()``/``task.exception()`` once it is known to be this
+    task's own outcome, and a cancellation of *this* coroutine (which does not resolve
+    ``asyncio.wait``'s awaited task) instead propagates straight out of the ``try`` block, past
+    the code below, exactly like any other cancellation would.
+    """
+    started = time.monotonic()
+    task: asyncio.Task[None] = asyncio.create_task(
+        _execute_workflow(session_factory, settings, qdrant, router, bus, query_run_id)
+    )
+    registry.register(query_run_id, task)
+    try:
+        await asyncio.wait([task])
+    finally:
+        registry.discard(query_run_id)
+
+    if task.cancelled():
+        await _mark_cancelled(session_factory, bus, query_run_id, started)
+    elif (exc := task.exception()) is not None:  # pragma: no cover - see note below
+        # `Orchestrator.run` catches `CognifyError` and `Exception` internally and never
+        # re-raises (it always resolves via `_fail`), so the only way `task` lands here, not
+        # cancelled yet still holding an exception, is a failure outside that try -- e.g. the
+        # session/repository calls at the top of `_execute_workflow`, or a provider client that
+        # fails to resolve credentials. Not reachable through this suite's fake-provider setup,
+        # but a real one nonetheless: re-raising (rather than swallowing) keeps it visible the
+        # same way an uncaught background-task exception always was before this refactor.
+        raise exc
+
+
+async def _execute_workflow(
+    session_factory: async_sessionmaker[AsyncSession],
+    settings: Settings,
+    qdrant: QdrantService,
+    router: LLMRouter,
+    bus: EventBus,
+    query_run_id: uuid.UUID,
+) -> None:
+    """The workflow body that used to be ``run_query_job`` itself. Unchanged in substance --
+    only pulled out so ``run_query_job`` can run it as a task it can cancel independently."""
     async with session_factory() as session:
         queries = QueryRepository(session)
         query_run = await queries.get(query_run_id)
@@ -128,3 +188,28 @@ async def run_query_job(
             session, settings, qdrant, embeddings, bus, query_run_id, chat=chat
         )
         await orchestrator.run(query_run, domain, objective)
+
+
+async def _mark_cancelled(
+    session_factory: async_sessionmaker[AsyncSession],
+    bus: EventBus,
+    query_run_id: uuid.UUID,
+    started: float,
+) -> None:
+    """Writes the cancelled outcome from a fresh session.
+
+    The inner task's own session was interrupted by ``CancelledError`` at whatever ``await`` was
+    in flight -- possibly mid-transaction -- so it may be left unusable; reusing it here would
+    risk operating on a broken connection. A new session from the factory has none of that
+    history.
+    """
+    async with session_factory() as session:
+        queries = QueryRepository(session)
+        query_run = await queries.get(query_run_id)
+        if query_run is None:  # pragma: no cover - vanished mid-flight
+            return
+        query_run.status = QueryRunStatus.CANCELLED
+        query_run.latency_ms = int((time.monotonic() - started) * 1000)
+        await session.commit()
+        emitter = EventEmitter(session, EventRepository(session), bus, query_run_id)
+        await emitter.emit(EventType.WORKFLOW_CANCELLED, "The run was cancelled.")

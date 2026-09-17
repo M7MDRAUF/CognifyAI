@@ -8,6 +8,7 @@ has no indexed content to retrieve from.
 import uuid
 
 from app.core.errors import (
+    CognifyError,
     ConflictError,
     InvalidModelOptionError,
     ModelOptionUnavailableError,
@@ -28,8 +29,29 @@ from app.schemas.queries import (
     QueryRunRead,
 )
 from app.services.interfaces import SupportsCommit
+from app.services.run_registry import RunRegistry
 from app.utils.ids import new_uuid
 from app.utils.time import utc_now
+
+
+# Every existing `CognifyError` subclass lives in `app.core.errors` (see that module's
+# docstring: the handler registered there translates them centrally). That file is outside
+# this task's edit scope, so this one lives here instead -- it is still translated by the same
+# central handler, since `register_exception_handlers` dispatches on the `CognifyError` base
+# class regardless of which module defines the subclass.
+class QueryRunNotCancellableError(CognifyError):
+    """Raised when a cancel request targets a query run that cannot be cancelled: it is
+    already in a terminal state, or it is not registered as running in this process (never
+    started here, already finished, or running on a different worker process -- see
+    ``RunRegistry``'s docstring)."""
+
+    code = "query_run_not_cancellable"
+    status_code = 409
+
+
+_TERMINAL_QUERY_RUN_STATUSES = frozenset(
+    {QueryRunStatus.COMPLETED, QueryRunStatus.FAILED, QueryRunStatus.CANCELLED}
+)
 
 
 class QueryService:
@@ -39,11 +61,13 @@ class QueryService:
         projects: ProjectRepository,
         queries: QueryRepository,
         llm: LLMRouter,
+        registry: RunRegistry,
     ) -> None:
         self._session = session
         self._projects = projects
         self._queries = queries
         self._llm = llm
+        self._registry = registry
 
     async def create(self, project_id: uuid.UUID, data: QueryCreate) -> QueryRun:
         project = await self._projects.get(project_id)
@@ -116,6 +140,28 @@ class QueryService:
         query_run = await self._queries.get(query_run_id)
         if query_run is None:
             raise QueryRunNotFoundError(f"Query run {query_run_id} does not exist.")
+        return query_run
+
+    async def cancel(self, query_run_id: uuid.UUID) -> QueryRun:
+        """Requests cancellation of a running query.
+
+        404s via ``get_query_run`` when the id is unknown. 409s (``QueryRunNotCancellableError``)
+        when the run is already in a terminal state, or when it exists and is ``RUNNING`` but this
+        process has no matching task in its ``RunRegistry`` -- either it finished between the
+        status check and the registry check, or it is running on a different worker process (see
+        ``RunRegistry``'s docstring). The actual status transition to ``CANCELLED`` happens later,
+        asynchronously, once the cancelled task unwinds -- see ``app.workers.jobs``.
+        """
+        query_run = await self.get_query_run(query_run_id)
+        if query_run.status in _TERMINAL_QUERY_RUN_STATUSES:
+            raise QueryRunNotCancellableError(
+                f"Query run {query_run_id} is already {query_run.status.value} "
+                "and cannot be cancelled."
+            )
+        if not self._registry.cancel(query_run_id):
+            raise QueryRunNotCancellableError(
+                f"Query run {query_run_id} is not currently running in this process."
+            )
         return query_run
 
     async def get_detail(self, query_run_id: uuid.UUID) -> QueryRunDetail:

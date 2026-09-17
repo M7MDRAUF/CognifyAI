@@ -32,3 +32,9 @@ async def list_queries(project_id: uuid.UUID, service: QueryServiceDep) -> list[
 @router.get("/queries/{query_run_id}", response_model=QueryRunDetail)
 async def get_query(query_run_id: uuid.UUID, service: QueryServiceDep) -> QueryRunDetail:
     return await service.get_detail(query_run_id)
+
+
+@router.post("/queries/{query_run_id}/cancel", response_model=QueryRunRead, status_code=202)
+async def cancel_query(query_run_id: uuid.UUID, service: QueryServiceDep) -> QueryRunRead:
+    query_run = await service.cancel(query_run_id)
+    return QueryRunRead.model_validate(query_run)
