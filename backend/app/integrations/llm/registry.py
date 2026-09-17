@@ -54,7 +54,6 @@ class ModelEntry:
 class UnavailableReason(StrEnum):
     MISSING_API_KEY = "missing_api_key"
     PROVIDER_DISABLED = "provider_disabled"
-    NO_MODELS_CONFIGURED = "no_models_configured"
 
 
 @dataclass(frozen=True)
@@ -89,7 +88,9 @@ def resolve_credentials(
 
     base_url = settings.provider_setting(provider, "base_url")
     if base_url is None and is_legacy_provider:
-        base_url = settings.llm_base_url
+        # Blank (e.g. an uncommented `LLM_BASE_URL=` in .env.example) means unset, matching
+        # `provider_setting`'s own blank handling — not "use an empty base URL".
+        base_url = (settings.llm_base_url or "").strip() or None
     if base_url is None:
         base_url = dialect.default_base_url
 
@@ -115,12 +116,17 @@ def resolve_credentials(
 
 
 def _enabled_provider_names(settings: Settings) -> frozenset[str] | None:
-    """None means "no allow-list configured"; otherwise the lower-cased names it permits."""
-    if settings.llm_enabled_providers is None:
+    """None means "no allow-list configured"; otherwise the lower-cased names it permits.
+
+    Blank or whitespace-only (``LLM_ENABLED_PROVIDERS=``) is treated the same as unset, consistent
+    with ``Settings.provider_setting``'s own blank handling — otherwise an operator clearing that
+    line (``.env.example`` ships it commented out) gets an allow-list that permits nothing, and
+    every provider becomes unavailable.
+    """
+    raw = settings.llm_enabled_providers
+    if raw is None or not raw.strip():
         return None
-    return frozenset(
-        name.strip().lower() for name in settings.llm_enabled_providers.split(",") if name.strip()
-    )
+    return frozenset(name.strip().lower() for name in raw.split(",") if name.strip())
 
 
 def provider_availability(settings: Settings) -> tuple[ProviderAvailability, ...]:
@@ -211,6 +217,22 @@ def available_models(settings: Settings) -> tuple[ModelEntry, ...]:
         if credentials is None:
             continue
         dialect = DIALECTS[availability.provider]
+        if credentials.model_fast == credentials.model_powerful:
+            # Fast and powerful resolve to the same model id (a self-hosted NIM or a locked-down
+            # Azure deployment, say) — there is genuinely only one model here. Emitting two
+            # entries would give them identical `option_id`s ("<provider>:<model>" carries no
+            # tier), and `find_model`/`default_option_id` would then silently resolve to the FAST
+            # one even when a later phase's routing meant to select POWERFUL. One entry, tagged
+            # with the default tier, avoids the collision entirely.
+            entries.append(
+                _model_entry(
+                    provider=availability.provider,
+                    model=credentials.model_powerful,
+                    tier=AnswerModel.POWERFUL,
+                    dialect=dialect,
+                )
+            )
+            continue
         entries.append(
             _model_entry(
                 provider=availability.provider,

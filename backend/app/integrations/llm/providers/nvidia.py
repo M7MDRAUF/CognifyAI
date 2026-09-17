@@ -16,6 +16,9 @@ Two traps specific to this provider:
 2. Self-hosted NIM containers do not validate the API key header at all, so a self-hosted
    deployment pointed at by ``LLM_NVIDIA_BASE_URL`` will accept any non-empty key. Do not treat
    a successful call against a self-hosted endpoint as evidence that a key is valid.
+
+``default_model_fast`` below is unverified — confirm it against ``GET /v1/models`` for the
+account before relying on it. ``default_model_powerful`` is verified from NVIDIA's own sample.
 """
 
 from app.core.config import LLMProviderName
@@ -38,7 +41,6 @@ NVIDIA_DIALECT = ProviderDialect(
         max_tokens_param=MaxTokensParam.MAX_TOKENS,
         max_output_tokens=4_096,  # UNVERIFIED — per-model on NIM; deliberately conservative
     ),
-    # UNVERIFIED — confirm against GET /v1/models for the account
-    default_model_fast="meta/llama-3.1-8b-instruct",
+    default_model_fast="meta/llama-3.1-8b-instruct",  # UNVERIFIED — confirm against GET /v1/models
     default_model_powerful="meta/llama-3.3-70b-instruct",
 )
