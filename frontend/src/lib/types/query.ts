@@ -10,7 +10,7 @@ export type ResponseStyle = z.infer<typeof responseStyleSchema>;
 export const answerModelSchema = z.enum(["fast", "powerful"]);
 export type AnswerModel = z.infer<typeof answerModelSchema>;
 
-export const queryRunStatusSchema = z.enum(["running", "completed", "failed"]);
+export const queryRunStatusSchema = z.enum(["running", "completed", "failed", "cancelled"]);
 export type QueryRunStatus = z.infer<typeof queryRunStatusSchema>;
 
 export const agentNameSchema = z.enum([

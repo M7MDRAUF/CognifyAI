@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { listQueries } from "@/lib/api/queries";
+import { providerLabel } from "@/lib/types/llm";
 import { formatDateTime } from "@/lib/utils/dates";
 
 interface QueryHistoryPanelProps {
@@ -48,6 +49,14 @@ export function QueryHistoryPanel({
                 <span className="block truncate">{query.question}</span>
                 <span className="text-xs text-muted-foreground">
                   {query.status} · {formatDateTime(query.created_at)}
+                </span>
+                <span className="block text-xs text-muted-foreground">
+                  {query.resolved_provider !== null &&
+                  query.resolved_provider !== undefined &&
+                  query.resolved_model_name !== null &&
+                  query.resolved_model_name !== undefined
+                    ? `${providerLabel(query.resolved_provider)} · ${query.resolved_model_name}`
+                    : query.answer_model}
                 </span>
                 {query.status === "failed" && query.error_message !== null && (
                   <span className="block text-xs text-destructive truncate">

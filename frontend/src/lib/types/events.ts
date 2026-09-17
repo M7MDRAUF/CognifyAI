@@ -14,12 +14,14 @@ export const eventTypeSchema = z.enum([
   "evaluation_started",
   "answer_completed",
   "workflow_failed",
+  "workflow_cancelled",
 ]);
 export type EventType = z.infer<typeof eventTypeSchema>;
 
 export const TERMINAL_EVENT_TYPES: ReadonlySet<EventType> = new Set<EventType>([
   "answer_completed",
   "workflow_failed",
+  "workflow_cancelled",
 ]);
 
 export const agentEventSchema = z.object({

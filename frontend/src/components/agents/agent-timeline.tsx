@@ -12,6 +12,7 @@ const LABELS: Record<EventType, string> = {
   evaluation_started: "Scoring the answer",
   answer_completed: "Analysis complete",
   workflow_failed: "Workflow failed",
+  workflow_cancelled: "Analysis cancelled",
 };
 
 export function AgentTimeline({ events }: { events: AgentEvent[] }) {

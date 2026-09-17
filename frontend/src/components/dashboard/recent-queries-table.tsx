@@ -7,6 +7,7 @@ const STATUS_LABEL: Record<RecentQuery["status"], string> = {
   running: "Running",
   completed: "Completed",
   failed: "Failed",
+  cancelled: "Cancelled",
 };
 
 export function RecentQueriesTable({ queries }: { queries: RecentQuery[] }) {

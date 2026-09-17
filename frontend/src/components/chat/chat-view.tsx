@@ -11,9 +11,10 @@ import { DismissiblePrivacyNotice } from "@/components/chat/dismissible-privacy-
 import { EvaluationPanel } from "@/components/chat/evaluation-panel";
 import { QueryHistoryPanel } from "@/components/chat/query-history-panel";
 import { QuestionForm } from "@/components/chat/question-form";
+import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/client";
 import { getLlmConfig } from "@/lib/api/llm";
-import { getQueryDetail, submitQuery } from "@/lib/api/queries";
+import { cancelQuery, getQueryDetail, submitQuery } from "@/lib/api/queries";
 import { useQueryRunEvents } from "@/lib/hooks/use-query-run-events";
 import type { QueryCreateInput } from "@/lib/types/query";
 
@@ -55,6 +56,19 @@ export function ChatView({ projectId }: { projectId: string }) {
     },
   });
 
+  const cancelMutation = useMutation({
+    mutationFn: (id: string) => cancelQuery(id),
+    onError: (cause: unknown) => {
+      // A 409 query_run_not_cancellable means the run finished a moment before the click
+      // landed — a normal race, not a failure. The stream's terminal event (already in
+      // flight) drives the UI from here, so there is nothing to surface.
+      if (cause instanceof ApiError && cause.code === "query_run_not_cancellable") {
+        return;
+      }
+      setError(cause instanceof ApiError ? cause.message : "Could not stop the analysis.");
+    },
+  });
+
   const running = queryRunId !== null && !isComplete;
   const result = detail.data;
 
@@ -88,6 +102,19 @@ export function ChatView({ projectId }: { projectId: string }) {
         <section className="space-y-4">
           <WorkflowGraph events={events} />
           <AgentTimeline events={events} />
+          {running && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={cancelMutation.isPending}
+              onClick={() => {
+                cancelMutation.mutate(queryRunId);
+              }}
+            >
+              {cancelMutation.isPending ? "Stopping…" : "Stop"}
+            </Button>
+          )}
         </section>
       )}
 
@@ -95,6 +122,10 @@ export function ChatView({ projectId }: { projectId: string }) {
         <p role="alert" className="text-sm text-destructive">
           {result.error_message ?? "The analysis failed."}
         </p>
+      )}
+
+      {result?.status === "cancelled" && (
+        <p className="text-sm text-muted-foreground">Analysis cancelled.</p>
       )}
 
       {result?.status === "completed" && result.answer_markdown !== null && (
