@@ -21,11 +21,20 @@ import type {
 
 const RETRIEVAL_MODES: RetrievalMode[] = ["hybrid", "semantic", "lexical"];
 const RESPONSE_STYLES: ResponseStyle[] = ["detailed", "concise"];
-const ANSWER_MODELS: AnswerModel[] = ["powerful", "fast"];
+// Used only while llmConfig has not resolved at all (still loading, or the capability lookup
+// failed). The select is disabled in that state regardless, so these values are never actually
+// choosable — they just keep the disabled control non-empty. Once llmConfig resolves, Mode B's
+// options always come from llmConfig.models so a v1 backend publishing a single tier cannot
+// offer a phantom one the user could select and submit.
+const FALLBACK_MODE_B_TIERS: AnswerModel[] = ["powerful", "fast"];
 
 const UNCONFIGURED_WARNING =
   "No external LLM API is configured, so every answer uses the built-in offline provider. " +
   "Configure a provider API key to choose a model.";
+
+const NO_AVAILABLE_MODELS_WARNING =
+  "The configured providers have no available models right now (missing API keys or disabled). " +
+  "Every answer uses the built-in offline provider until one becomes available.";
 
 const RETRIEVAL_DESCRIPTIONS: Record<RetrievalMode, string> = {
   hybrid: "Combines vector similarity and keyword search (recommended)",
@@ -128,6 +137,13 @@ export function QuestionForm({ disabled, onSubmit, llmConfig }: QuestionFormProp
   const modelSelectable = hasModelOptions
     ? configuredOk && availableEntries.length > 0
     : configuredOk;
+  // Distinguishes "no provider is configured at all" from "providers are configured but none
+  // currently have an available model" — the select renders blank in both cases, so the copy
+  // must not claim nothing is configured when something is, just unavailable.
+  const noAvailableModels = hasModelOptions && configuredOk && availableEntries.length === 0;
+
+  const modeBTiers: AnswerModel[] =
+    llmConfig !== undefined ? llmConfig.models.map((option) => option.tier) : FALLBACK_MODE_B_TIERS;
 
   const selectedOptionId = modelSelectable
     ? resolveDefaultOptionId(
@@ -277,9 +293,9 @@ export function QuestionForm({ disabled, onSubmit, llmConfig }: QuestionFormProp
                   setSelectedTier(event.target.value as AnswerModel);
                 }}
               >
-                {ANSWER_MODELS.map((model) => (
-                  <option key={model} value={model}>
-                    {model}
+                {modeBTiers.map((tier) => (
+                  <option key={tier} value={tier}>
+                    {tier}
                   </option>
                 ))}
               </select>
@@ -302,7 +318,9 @@ export function QuestionForm({ disabled, onSubmit, llmConfig }: QuestionFormProp
           >
             {modelSelectable
               ? (selectedDescription ?? "Chooses which configured model writes the answer")
-              : UNCONFIGURED_WARNING}
+              : noAvailableModels
+                ? NO_AVAILABLE_MODELS_WARNING
+                : UNCONFIGURED_WARNING}
           </p>
         </div>
         <div className="ml-auto">

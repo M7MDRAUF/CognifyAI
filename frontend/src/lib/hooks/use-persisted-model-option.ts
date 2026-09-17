@@ -60,10 +60,13 @@ export function usePersistedModelOption(
       } else {
         localStorage.setItem(STORAGE_KEY, optionId);
       }
-      setLocalOverride(optionId);
     } catch {
       /* localStorage unavailable in some restricted contexts; nothing to remember */
     }
+    // Outside the try: a selection must take effect in this session even when persistence
+    // fails, or a blocked localStorage (private browsing, blocked site data) makes the
+    // control inert — the user picks a value and watches it silently revert.
+    setLocalOverride(optionId);
   };
 
   return [selectedOptionId, setSelectedOptionId] as const;
