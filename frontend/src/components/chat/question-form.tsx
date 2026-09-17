@@ -9,6 +9,7 @@ import { usePersistedModelOption } from "@/lib/hooks/use-persisted-model-option"
 import {
   type LlmConfig,
   type LlmModelOptionEntry,
+  type LlmProviderInfo,
   type UnavailableReason,
   providerLabel,
 } from "@/lib/types/llm";
@@ -54,9 +55,22 @@ function unavailableReasonLabel(reason: UnavailableReason | null | undefined): s
       return "needs an API key";
     case "provider_disabled":
       return "disabled";
+    case "offline_mode":
+      return "offline mode only";
     default:
       return "unavailable";
   }
+}
+
+/**
+ * Prefers the label the backend published for this provider (`providers[]`), so a sixth
+ * provider's optgroup heading is correct the moment the backend ships it, with no frontend
+ * deploy required to teach it a new id. Falls back to the local map (`providerLabel`) for a
+ * v1 backend that sends no `providers[]` at all, and finally to the raw id.
+ */
+function resolveProviderLabel(providerId: string, providers: readonly LlmProviderInfo[]): string {
+  const published = providers.find((provider) => provider.id === providerId)?.label;
+  return published ?? providerLabel(providerId);
 }
 
 /**
@@ -271,7 +285,10 @@ export function QuestionForm({ disabled, onSubmit, llmConfig }: QuestionFormProp
                 }}
               >
                 {[...providerGroups.entries()].map(([provider, entries]) => (
-                  <optgroup key={provider} label={providerLabel(provider)}>
+                  <optgroup
+                    key={provider}
+                    label={resolveProviderLabel(provider, llmConfig?.providers ?? [])}
+                  >
                     {entries.map((entry) => (
                       <option key={entry.id} value={entry.id} disabled={!entry.available}>
                         {entry.available

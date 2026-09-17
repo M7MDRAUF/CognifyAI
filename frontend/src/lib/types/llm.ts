@@ -20,7 +20,7 @@ export function providerLabel(id: string): string {
 }
 
 export const unavailableReasonSchema = z
-  .enum(["missing_api_key", "provider_disabled", "no_models_configured", "unknown"])
+  .enum(["missing_api_key", "provider_disabled", "offline_mode", "unknown"])
   .catch("unknown");
 export type UnavailableReason = z.infer<typeof unavailableReasonSchema>;
 
