@@ -7,6 +7,7 @@ registered here translate them centrally so the error envelope
 
 import logging
 from collections.abc import Callable, Coroutine
+from enum import StrEnum
 from typing import ClassVar
 
 from fastapi import FastAPI, Request
@@ -16,6 +17,38 @@ from app.core.config import AppEnv
 from app.core.logging import correlation_id_var
 
 logger = logging.getLogger(__name__)
+
+
+class LLMFailureKind(StrEnum):
+    """Why an LLM provider call failed, independent of any vendor SDK's exception types.
+
+    Lives here rather than in ``app.integrations.llm`` because ``core`` must not import from
+    ``app.integrations`` (see the layering rule in the Phase 2 design notes), and
+    ``LLMProviderError`` below needs to carry one of these.
+    """
+
+    TIMEOUT = "timeout"
+    CONNECTION = "connection"
+    RATE_LIMIT = "rate_limit"
+    OVERLOADED = "overloaded"
+    SERVER = "server"
+    AUTH = "auth"
+    BILLING = "billing"
+    CONTENT_FILTER = "content_filter"
+    BAD_REQUEST = "bad_request"
+    NOT_FOUND = "not_found"
+    UNKNOWN = "unknown"
+
+
+RETRYABLE_KINDS = frozenset(
+    {
+        LLMFailureKind.TIMEOUT,
+        LLMFailureKind.CONNECTION,
+        LLMFailureKind.RATE_LIMIT,
+        LLMFailureKind.OVERLOADED,
+        LLMFailureKind.SERVER,
+    }
+)
 
 
 class CognifyError(Exception):
@@ -85,12 +118,32 @@ class AgentOutputValidationError(CognifyError):
 
 
 class LLMProviderError(CognifyError):
+    """Raised for any LLM provider call failure. ``message`` is returned to the user verbatim
+    in the ``{code, message, correlation_id}`` envelope by the handler below — never interpolate
+    a raw provider response body or exception string into it. Vendor SDK exceptions can carry
+    request context including the base URL, so provider and model identity belong in the
+    attributes below and in log records, not in ``message``.
+    """
+
     code = "llm_provider_error"
     status_code = 503
 
-    def __init__(self, message: str, *, retryable: bool = False) -> None:
+    def __init__(
+        self,
+        message: str,
+        *,
+        retryable: bool = False,
+        kind: LLMFailureKind = LLMFailureKind.UNKNOWN,
+        provider: str | None = None,
+        model: str | None = None,
+        retry_after_seconds: float | None = None,
+    ) -> None:
         super().__init__(message)
         self.retryable = retryable
+        self.kind = kind
+        self.provider = provider
+        self.model = model
+        self.retry_after_seconds = retry_after_seconds
 
 
 class QdrantOperationError(CognifyError):

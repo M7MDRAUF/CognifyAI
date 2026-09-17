@@ -1,14 +1,14 @@
 """OpenAI-compatible provider (SDD section 10.2).
 
-Works against OpenAI or any compatible endpoint via ``base_url``. Retries
-timeouts/rate-limits/5xx with bounded exponential backoff and wraps every
-SDK failure in ``LLMProviderError`` so the rest of the app never imports
-the SDK's exception types.
+Works against OpenAI or any OpenAI-wire-compatible endpoint via ``base_url`` and a
+``ProviderDialect`` (DeepSeek, NVIDIA NIM, GLM, Kimi, ...). Retries timeouts/rate-limits/5xx with
+bounded, jittered exponential backoff and wraps every SDK failure in ``LLMProviderError`` so the
+rest of the app never imports the SDK's exception types.
 """
 
 import asyncio
 import logging
-from collections.abc import Awaitable, Callable, Sequence
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 
 from openai import (
     APIConnectionError,
@@ -21,8 +21,8 @@ from openai.types import CreateEmbeddingResponse
 from openai.types.chat import ChatCompletion, ChatCompletionMessageParam
 from openai.types.completion_usage import CompletionUsage
 
-from app.core.config import Settings
-from app.core.errors import LLMProviderError
+from app.core.config import LLMProviderName, Settings
+from app.core.errors import RETRYABLE_KINDS, LLMFailureKind, LLMProviderError
 from app.integrations.llm.base import (
     JsonResult,
     ModelRole,
@@ -30,31 +30,96 @@ from app.integrations.llm.base import (
     TextResult,
     TokenUsage,
 )
-from app.integrations.llm.dialects import build_chat_payload
+from app.integrations.llm.dialects import ProviderDialect, build_chat_payload
+from app.integrations.llm.errors import (
+    backoff_delay,
+    classify,
+    retry_after_seconds,
+    user_safe_message,
+)
 from app.integrations.llm.json_parsing import extract_json_object
 from app.integrations.llm.providers.openai import OPENAI_DIALECT
+from app.integrations.llm.registry import ProviderCredentials
 
 logger = logging.getLogger(__name__)
 
 _MAX_ATTEMPTS = 3
+# No longer fed directly into the sleep computation (that now lives in
+# `app.integrations.llm.errors.backoff_delay`), but kept here as the retry loop's own record of
+# its starting point -- and because moving it out entirely would also move `_with_retry` out of
+# this module, which the two monkeypatch tests in test_openai_provider.py forbid (see below).
 _BASE_BACKOFF_SECONDS = 0.5
+
+# Per-provider request timeout. This belongs on `ProviderDialect` once a later phase needs it
+# there; `dialects.py` is frozen and owned by another task right now, so it lives here as a
+# module-level mapping instead. DeepSeek's queueing is concurrency-based and a queued request can
+# sit; NVIDIA and GLM get a modest bump over the OpenAI default; Kimi's k3 model always reasons
+# and Moonshot's own ceiling is 900s, but a task held that long behind a 15s-ping SSE stream is
+# not acceptable, hence 180s rather than the vendor max.
+_DEFAULT_TIMEOUT_SECONDS = 60.0
+_PROVIDER_TIMEOUTS_SECONDS: Mapping[LLMProviderName, float] = {
+    LLMProviderName.OPENAI: 60.0,
+    LLMProviderName.DEEPSEEK: 120.0,
+    LLMProviderName.NVIDIA: 90.0,
+    LLMProviderName.GLM: 90.0,
+    LLMProviderName.KIMI: 180.0,
+    LLMProviderName.FAKE: 60.0,
+}
 
 
 class OpenAIProvider:
-    def __init__(self, settings: Settings, client: AsyncOpenAI | None = None) -> None:
-        self._client = client or AsyncOpenAI(
-            api_key=settings.llm_api_key.get_secret_value(),
-            base_url=settings.llm_base_url,
-            timeout=60.0,
-            max_retries=0,  # retries handled here for uniform error wrapping
-        )
+    def __init__(
+        self,
+        settings: Settings,
+        *,
+        dialect: ProviderDialect = OPENAI_DIALECT,
+        credentials: ProviderCredentials | None = None,
+        client: AsyncOpenAI | None = None,
+    ) -> None:
+        self._provider_name = dialect.name
+        self._capabilities = dialect.default_capabilities
+
+        if credentials is not None:
+            api_key = credentials.api_key.get_secret_value()
+            base_url = credentials.base_url
+            model_fast = credentials.model_fast
+            model_powerful = credentials.model_powerful
+        else:
+            # No credentials supplied: behave exactly as before per-provider credentials
+            # existed, so every existing test and the legacy single-provider configuration keep
+            # working unchanged.
+            api_key = settings.llm_api_key.get_secret_value()
+            base_url = settings.llm_base_url
+            model_fast = settings.llm_text_model_small
+            model_powerful = settings.llm_text_model_strong
+
+        if client is not None:
+            self._client = client
+        else:
+            if not api_key.strip():
+                # AsyncOpenAI falls back to reading the ambient OPENAI_API_KEY environment
+                # variable when api_key is empty -- with four non-OpenAI providers configurable,
+                # that is a genuine credential-confusion route (a blank DeepSeek key could
+                # silently pick up an OpenAI key from the environment). Refuse instead.
+                msg = (
+                    f"No API key configured for provider {dialect.name.value!r}; refusing to "
+                    "construct a client with a blank key."
+                )
+                raise LLMProviderError(msg, kind=LLMFailureKind.AUTH, provider=dialect.name.value)
+            timeout = _PROVIDER_TIMEOUTS_SECONDS.get(dialect.name, _DEFAULT_TIMEOUT_SECONDS)
+            self._client = AsyncOpenAI(
+                api_key=api_key,
+                base_url=base_url,
+                timeout=timeout,
+                max_retries=0,  # retries handled here for uniform error wrapping
+            )
+
         self._model_by_role = {
-            ModelRole.SMALL: settings.llm_text_model_small,
-            ModelRole.STRONG: settings.llm_text_model_strong,
+            ModelRole.SMALL: model_fast,
+            ModelRole.STRONG: model_powerful,
         }
         self._embedding_model = settings.llm_embedding_model
         self._embedding_dimensions = settings.llm_embedding_dimensions
-        self._capabilities = OPENAI_DIALECT.default_capabilities
 
     async def generate_text(self, request: TextRequest) -> TextResult:
         completion = await self._chat(request, json_mode=False)
@@ -79,7 +144,7 @@ class OpenAIProvider:
                 dimensions=self._embedding_dimensions,
             )
 
-        response = await self._with_retry(call)
+        response = await self._with_retry(call, model=self._embedding_model)
         return [list(item.embedding) for item in response.data]
 
     async def _chat(self, request: TextRequest, *, json_mode: bool) -> ChatCompletion:
@@ -94,25 +159,33 @@ class OpenAIProvider:
                 model=model, messages=messages, stream=False, **payload
             )
 
-        return await self._with_retry(call)
+        return await self._with_retry(call, model=model)
 
-    async def _with_retry[T](self, call: Callable[[], Awaitable[T]]) -> T:
+    async def _with_retry[T](self, call: Callable[[], Awaitable[T]], *, model: str) -> T:
         last_error: LLMProviderError | None = None
         for attempt in range(1, _MAX_ATTEMPTS + 1):
             try:
                 return await call()
-            except (APITimeoutError, APIConnectionError, RateLimitError) as exc:
-                last_error = LLMProviderError(f"LLM request failed: {exc}", retryable=True)
-            except APIStatusError as exc:
-                retryable = exc.status_code >= 500
+            except (APITimeoutError, APIConnectionError, RateLimitError, APIStatusError) as exc:
+                kind = classify(exc, self._provider_name)
+                retry_after = retry_after_seconds(exc)
                 last_error = LLMProviderError(
-                    f"LLM request failed with status {exc.status_code}.", retryable=retryable
+                    user_safe_message(self._provider_name, kind),
+                    retryable=kind in RETRYABLE_KINDS,
+                    kind=kind,
+                    provider=self._provider_name.value,
+                    model=model,
+                    retry_after_seconds=retry_after,
                 )
-                if not retryable:
+                if kind not in RETRYABLE_KINDS:
                     raise last_error from exc
             if attempt < _MAX_ATTEMPTS:
-                await asyncio.sleep(_BASE_BACKOFF_SECONDS * 2 ** (attempt - 1))
-        raise last_error or LLMProviderError("LLM request failed.")
+                await asyncio.sleep(backoff_delay(attempt, retry_after=retry_after))
+        raise last_error or LLMProviderError(
+            user_safe_message(self._provider_name, LLMFailureKind.UNKNOWN),
+            provider=self._provider_name.value,
+            model=model,
+        )
 
 
 def _to_message_param(role: str, content: str) -> ChatCompletionMessageParam:
