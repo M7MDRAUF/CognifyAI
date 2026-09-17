@@ -87,6 +87,9 @@ ignore_names = ["cls", "using", "with_payload"]
 [tool.coverage.run]
 branch = true
 source = ["app"]
+# SQLAlchemy drives async work through greenlets; without this, coverage silently
+# under-reports async service modules (some read ~50% while being exercised heavily).
+concurrency = ["greenlet", "thread"]
 
 [tool.coverage.report]
 show_missing = true
