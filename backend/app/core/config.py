@@ -53,6 +53,34 @@ class Settings(BaseModel):
     cors_allowed_origin: str = "http://localhost:3000"
     llm_base_url: str | None = None
 
+    # Per-provider configuration (all optional). Each provider gets an API key, base URL and
+    # fast/powerful model override, read from LLM_<PROVIDER>_* env vars mechanically derived by
+    # `_collect_raw_settings` below — no loader change needed to add these. The `LLM_` prefix on
+    # every one is deliberate: `openai_api_key` would read `OPENAI_API_KEY`, the variable the
+    # OpenAI SDK itself falls back to, which is a real credential-confusion risk.
+    llm_openai_api_key: SecretStr | None = None
+    llm_openai_base_url: str | None = None
+    llm_openai_model_fast: str | None = None
+    llm_openai_model_powerful: str | None = None
+    llm_deepseek_api_key: SecretStr | None = None
+    llm_deepseek_base_url: str | None = None
+    llm_deepseek_model_fast: str | None = None
+    llm_deepseek_model_powerful: str | None = None
+    llm_nvidia_api_key: SecretStr | None = None
+    llm_nvidia_base_url: str | None = None
+    llm_nvidia_model_fast: str | None = None
+    llm_nvidia_model_powerful: str | None = None
+    llm_glm_api_key: SecretStr | None = None
+    llm_glm_base_url: str | None = None
+    llm_glm_model_fast: str | None = None
+    llm_glm_model_powerful: str | None = None
+    llm_kimi_api_key: SecretStr | None = None
+    llm_kimi_base_url: str | None = None
+    llm_kimi_model_fast: str | None = None
+    llm_kimi_model_powerful: str | None = None
+    llm_enabled_providers: str | None = None  # optional comma-separated allow-list
+    llm_default_model: str | None = None  # an option id, e.g. "openai:gpt-4o"
+
     @field_validator("app_log_level")
     @classmethod
     def validate_log_level(cls, value: str) -> str:
@@ -72,7 +100,7 @@ class Settings(BaseModel):
 
     @property
     def llm_is_live(self) -> bool:
-        """True when a real external LLM API will actually be called.
+        """True when a real external LLM API will be called, for any non-fake provider.
 
         Deliberately stricter than the ``llm_provider`` field on ``/health``,
         which only reports whether a key is present: with ``LLM_PROVIDER=fake``
@@ -80,9 +108,23 @@ class Settings(BaseModel):
         meaningless and the UI disables it.
         """
         return (
-            self.llm_provider is LLMProviderName.OPENAI
+            self.llm_provider is not LLMProviderName.FAKE
             and self.llm_api_key.get_secret_value().strip() != ""
         )
+
+    def provider_setting(self, provider: LLMProviderName, suffix: str) -> str | None:
+        """Read a per-provider field such as ("deepseek", "base_url") without importing dialects.
+
+        Returns None when the field is unset or blank. Secret fields are unwrapped here and
+        nowhere else.
+        """
+        value: object = getattr(self, f"llm_{provider.value}_{suffix}", None)
+        if isinstance(value, SecretStr):
+            value = value.get_secret_value()
+        if not isinstance(value, str):
+            return None
+        stripped = value.strip()
+        return stripped if stripped else None
 
 
 def parse_env_file(path: Path) -> dict[str, str]:
