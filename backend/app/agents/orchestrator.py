@@ -38,7 +38,7 @@ from app.domain.models import (
     QueryRun,
     RetrievedEvidence,
 )
-from app.integrations.llm.base import LLMProvider, ModelRole, TokenUsage
+from app.integrations.llm.base import ChatProvider, ModelRole, TokenUsage
 from app.repositories.query_repository import QueryRepository
 from app.schemas.agents import (
     CitationDraft,
@@ -64,7 +64,7 @@ class Orchestrator:
         session: SupportsCommit,
         queries: QueryRepository,
         emitter: EventEmitter,
-        provider: LLMProvider,
+        provider: ChatProvider,
         retrieval: RetrievalService,
         reranking: RerankingService,
     ) -> None:

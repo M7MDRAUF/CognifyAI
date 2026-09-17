@@ -43,6 +43,9 @@ class TextRequest:
     role: ModelRole = ModelRole.SMALL
     temperature: float = 0.0
     max_tokens: int = 1024
+    # JSON Schema of the expected output, supplied so a provider that supports
+    # schema-constrained decoding can use it; providers that do not simply ignore it.
+    json_schema: JsonObject | None = None
 
 
 @dataclass(frozen=True)
@@ -59,11 +62,17 @@ class JsonResult:
 
 
 @runtime_checkable
-class LLMProvider(Protocol):
-    """The only LLM surface the application depends on."""
-
+class ChatProvider(Protocol):
     async def generate_text(self, request: TextRequest) -> TextResult: ...
 
     async def generate_json(self, request: TextRequest) -> JsonResult: ...
 
+
+@runtime_checkable
+class EmbeddingProvider(Protocol):
     async def embed_texts(self, texts: Sequence[str]) -> list[list[float]]: ...
+
+
+@runtime_checkable
+class LLMProvider(ChatProvider, EmbeddingProvider, Protocol):
+    """Both capabilities in one object. Kept for FakeProvider and the operator scripts."""

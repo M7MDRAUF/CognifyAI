@@ -20,7 +20,6 @@ from openai import (
 from openai.types import CreateEmbeddingResponse
 from openai.types.chat import ChatCompletion, ChatCompletionMessageParam
 from openai.types.completion_usage import CompletionUsage
-from openai.types.shared_params import ResponseFormatJSONObject, ResponseFormatText
 
 from app.core.config import Settings
 from app.core.errors import LLMProviderError
@@ -31,7 +30,9 @@ from app.integrations.llm.base import (
     TextResult,
     TokenUsage,
 )
+from app.integrations.llm.dialects import build_chat_payload
 from app.integrations.llm.json_parsing import extract_json_object
+from app.integrations.llm.providers.openai import OPENAI_DIALECT
 
 logger = logging.getLogger(__name__)
 
@@ -53,6 +54,7 @@ class OpenAIProvider:
         }
         self._embedding_model = settings.llm_embedding_model
         self._embedding_dimensions = settings.llm_embedding_dimensions
+        self._capabilities = OPENAI_DIALECT.default_capabilities
 
     async def generate_text(self, request: TextRequest) -> TextResult:
         completion = await self._chat(request, json_mode=False)
@@ -85,17 +87,11 @@ class OpenAIProvider:
         messages: list[ChatCompletionMessageParam] = [
             _to_message_param(message.role, message.content) for message in request.messages
         ]
-        response_format: ResponseFormatJSONObject | ResponseFormatText = (
-            {"type": "json_object"} if json_mode else {"type": "text"}
-        )
+        payload = build_chat_payload(request, self._capabilities, json_mode=json_mode)
 
         async def call() -> ChatCompletion:
             return await self._client.chat.completions.create(
-                model=model,
-                messages=messages,
-                temperature=request.temperature,
-                max_tokens=request.max_tokens,
-                response_format=response_format,
+                model=model, messages=messages, stream=False, **payload
             )
 
         return await self._with_retry(call)

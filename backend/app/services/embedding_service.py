@@ -9,7 +9,7 @@ import logging
 from collections.abc import Sequence
 
 from app.core.errors import EmbeddingFailedError, LLMProviderError
-from app.integrations.llm.base import LLMProvider
+from app.integrations.llm.base import EmbeddingProvider
 
 logger = logging.getLogger(__name__)
 
@@ -19,7 +19,7 @@ DEFAULT_BATCH_SIZE = 64
 class EmbeddingService:
     def __init__(
         self,
-        provider: LLMProvider,
+        provider: EmbeddingProvider,
         dimension: int,
         batch_size: int = DEFAULT_BATCH_SIZE,
     ) -> None:

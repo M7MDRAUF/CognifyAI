@@ -14,8 +14,8 @@ from pydantic import BaseModel, ValidationError
 from app.core.errors import AgentOutputValidationError
 from app.integrations.llm.base import (
     ChatMessage,
+    ChatProvider,
     JsonObject,
-    LLMProvider,
     ModelRole,
     TextRequest,
     TokenUsage,
@@ -38,7 +38,7 @@ class AgentResult[OutputT: BaseModel]:
 class JsonAgentRunner:
     """Drives the validate→repair→retry ladder for one agent invocation."""
 
-    def __init__(self, provider: LLMProvider, agent_label: str) -> None:
+    def __init__(self, provider: ChatProvider, agent_label: str) -> None:
         self._provider = provider
         self._agent_label = agent_label
 
@@ -55,8 +55,11 @@ class JsonAgentRunner:
             ChatMessage(role="user", content=user_prompt),
         ]
         total = TokenUsage()
+        schema = output_model.model_json_schema()
 
-        result = await self._provider.generate_json(TextRequest(messages=messages, role=role))
+        result = await self._provider.generate_json(
+            TextRequest(messages=messages, role=role, json_schema=schema)
+        )
         total = _add(total, result.usage)
         parsed = _try_validate(result.data, output_model)
         if parsed is not None:
@@ -68,7 +71,7 @@ class JsonAgentRunner:
             ChatMessage(role="user", content=self._repair_prompt(result.raw_text, output_model)),
         ]
         repair = await self._provider.generate_json(
-            TextRequest(messages=repair_messages, role=role)
+            TextRequest(messages=repair_messages, role=role, json_schema=schema)
         )
         total = _add(total, repair.usage)
         parsed = _try_validate(repair.data, output_model)
@@ -80,7 +83,7 @@ class JsonAgentRunner:
             ChatMessage(role="user", content=user_prompt),
         ]
         strict = await self._provider.generate_json(
-            TextRequest(messages=strict_messages, role=role, temperature=0.0)
+            TextRequest(messages=strict_messages, role=role, temperature=0.0, json_schema=schema)
         )
         total = _add(total, strict.usage)
         parsed = _try_validate(strict.data, output_model)

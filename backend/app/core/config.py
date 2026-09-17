@@ -26,6 +26,10 @@ class AppEnv(StrEnum):
 
 class LLMProviderName(StrEnum):
     OPENAI = "openai"
+    DEEPSEEK = "deepseek"
+    NVIDIA = "nvidia"
+    GLM = "glm"
+    KIMI = "kimi"
     FAKE = "fake"
 
 

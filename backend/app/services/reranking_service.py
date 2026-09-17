@@ -11,7 +11,7 @@ from collections.abc import Sequence
 from dataclasses import replace
 
 from app.core.errors import LLMProviderError
-from app.integrations.llm.base import ChatMessage, LLMProvider, ModelRole, TextRequest
+from app.integrations.llm.base import ChatMessage, ChatProvider, ModelRole, TextRequest
 from app.integrations.llm.json_parsing import extract_json_object
 from app.services.retrieval_types import RetrievedChunk
 
@@ -29,7 +29,7 @@ _SYSTEM_PROMPT = (
 
 class RerankingService:
     def __init__(
-        self, provider: LLMProvider, final_context_size: int = DEFAULT_FINAL_CONTEXT_SIZE
+        self, provider: ChatProvider, final_context_size: int = DEFAULT_FINAL_CONTEXT_SIZE
     ) -> None:
         self._provider = provider
         self._final_context_size = final_context_size

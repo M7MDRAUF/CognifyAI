@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.agents.orchestrator import Orchestrator
 from app.core.config import Settings
-from app.integrations.llm.base import LLMProvider
+from app.integrations.llm.base import EmbeddingProvider, LLMProvider
 from app.integrations.qdrant.client import QdrantService
 from app.repositories.chunk_repository import ChunkRepository
 from app.repositories.document_repository import DocumentRepository
@@ -33,7 +33,7 @@ def build_ingestion_service(
     session: AsyncSession,
     settings: Settings,
     qdrant: QdrantService,
-    provider: LLMProvider,
+    provider: EmbeddingProvider,
 ) -> IngestionService:
     return IngestionService(
         session=session,
@@ -50,7 +50,7 @@ async def run_ingestion_job(
     session_factory: async_sessionmaker[AsyncSession],
     settings: Settings,
     qdrant: QdrantService,
-    provider: LLMProvider,
+    provider: EmbeddingProvider,
     document_id: uuid.UUID,
 ) -> None:
     async with session_factory() as session:
