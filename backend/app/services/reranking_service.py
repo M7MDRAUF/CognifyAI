@@ -41,8 +41,14 @@ class RerankingService:
             return []
         try:
             scores = await self._score(question, candidates)
-        except (LLMProviderError, ValueError):
-            logger.warning("Reranker failed; falling back to hybrid-score order")
+        except (LLMProviderError, ValueError) as exc:
+            provider = exc.provider if isinstance(exc, LLMProviderError) else None
+            model = exc.model if isinstance(exc, LLMProviderError) else None
+            logger.warning(
+                "Reranker failed; falling back to hybrid-score order (provider=%s, model=%s)",
+                provider,
+                model,
+            )
             return self._fallback(candidates)
         scored = [
             replace(candidate, rerank_score=scores.get(index))

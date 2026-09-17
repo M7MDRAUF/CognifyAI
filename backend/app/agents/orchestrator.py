@@ -80,6 +80,12 @@ class Orchestrator:
         self._evaluator = EvaluatorAgent(JsonAgentRunner(provider, "evaluator"))
         self._usage = TokenUsage()
         self._query_run_id = uuid.UUID(int=0)
+        # Provider/model of the most recently completed `_step` rung. Snapshotted right
+        # after the final-decision step (see `_run_workflow`) so `_finish` can copy the
+        # decision agent's provenance onto `query_runs` without threading it through
+        # `FinalDecisionOutput`.
+        self._last_provider = ""
+        self._last_model = ""
 
     async def run(self, query_run: QueryRun, domain: str, objective: str) -> None:
         self._query_run_id = query_run.id
@@ -159,12 +165,17 @@ class Orchestrator:
             ),
         )
 
+        # Snapshot immediately: `_evaluate` below records its own AgentRun but does not
+        # go through `_step`, so `self._last_provider`/`self._last_model` still hold the
+        # final-decision agent's values here.
+        decision_provider, decision_model = self._last_provider, self._last_model
+
         citations = await self._persist_citations(query_run, decision, evidence)
 
         await self._emitter.emit(EventType.EVALUATION_STARTED, "Scoring the answer.")
         await self._evaluate(query_run, decision, citations, evidence, synthesis_role)
 
-        await self._finish(query_run, decision, started)
+        await self._finish(query_run, decision, started, decision_provider, decision_model)
 
     async def _retrieve(self, query_run: QueryRun, plan: PlannerOutput) -> list[RetrievedChunk]:
         await self._emitter.emit(EventType.RETRIEVAL_STARTED, "Retrieving evidence.")
@@ -228,7 +239,12 @@ class Orchestrator:
             return
         self._usage = _add_usage(self._usage, result.usage)
         await self._record_agent_run(
-            AgentName.EVALUATOR, {}, result.output.model_dump(mode="json"), started
+            AgentName.EVALUATOR,
+            {},
+            result.output.model_dump(mode="json"),
+            started,
+            provider=result.provider,
+            model=result.model,
         )
         await self._persist_evaluation(query_run.id, result.output)
 
@@ -245,8 +261,14 @@ class Orchestrator:
             await self._record_failed_agent_run(agent_name, started)
             raise
         self._usage = _add_usage(self._usage, result.usage)
+        self._last_provider, self._last_model = result.provider, result.model
         await self._record_agent_run(
-            agent_name, input_json, result.output.model_dump(mode="json"), started
+            agent_name,
+            input_json,
+            result.output.model_dump(mode="json"),
+            started,
+            provider=result.provider,
+            model=result.model,
         )
         return result.output
 
@@ -256,6 +278,9 @@ class Orchestrator:
         input_json: dict[str, object],
         output_json: dict[str, object],
         started: float,
+        *,
+        provider: str = "",
+        model: str = "",
     ) -> None:
         now = utc_now()
         await self._queries.add_agent_run(
@@ -266,6 +291,10 @@ class Orchestrator:
                 status=AgentRunStatus.COMPLETED,
                 input_json=input_json,
                 output_json=output_json,
+                # "" (fake mode / no LLM involved in this step) must persist as NULL,
+                # never as an empty string pretending to be a provider name.
+                llm_provider=provider or None,
+                llm_model=model or None,
                 started_at=now,
                 completed_at=now,
                 latency_ms=_elapsed_ms(started),
@@ -363,12 +392,22 @@ class Orchestrator:
         await self._session.commit()
 
     async def _finish(
-        self, query_run: QueryRun, decision: FinalDecisionOutput, started: float
+        self,
+        query_run: QueryRun,
+        decision: FinalDecisionOutput,
+        started: float,
+        provider: str = "",
+        model: str = "",
     ) -> None:
         query_run.answer_markdown = decision.answer_markdown
         query_run.status = QueryRunStatus.COMPLETED
         query_run.latency_ms = _elapsed_ms(started)
         query_run.token_usage_estimate = self._usage.total_tokens
+        # Denormalised headline for the dashboard/report service (SDD phase 3.5); the
+        # per-agent rows on `agent_runs` remain the source of truth. "" -> NULL, same
+        # rule as `_record_agent_run`.
+        query_run.resolved_provider = provider or None
+        query_run.resolved_model_name = model or None
         await self._session.commit()
         await self._emitter.emit(EventType.ANSWER_COMPLETED, "Analysis complete.")
 

@@ -45,6 +45,8 @@ class QueryRunRead(BaseModel):
     answer_markdown: str | None
     error_message: str | None
     latency_ms: int
+    resolved_provider: str | None = None
+    resolved_model_name: str | None = None
     created_at: datetime
 
 
@@ -67,6 +69,8 @@ class AgentRunRead(BaseModel):
     status: AgentRunStatus
     latency_ms: int | None
     error_message: str | None
+    llm_provider: str | None = None
+    llm_model: str | None = None
 
 
 class EvaluationRead(BaseModel):

@@ -52,6 +52,12 @@ class TextRequest:
 class TextResult:
     text: str
     usage: TokenUsage = field(default_factory=TokenUsage)
+    # Which provider/model actually answered (SDD phase 3.5). Left as "" by
+    # FakeProvider and the dry-run path: no external model answered, and ""
+    # must persist as SQL NULL rather than as an empty string pretending to
+    # be a provider name.
+    provider: str = ""
+    model: str = ""
 
 
 @dataclass(frozen=True)
@@ -59,6 +65,9 @@ class JsonResult:
     raw_text: str
     data: JsonObject
     usage: TokenUsage = field(default_factory=TokenUsage)
+    # See TextResult.provider/model above.
+    provider: str = ""
+    model: str = ""
 
 
 @runtime_checkable

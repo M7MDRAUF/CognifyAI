@@ -117,15 +117,28 @@ class OpenAIProvider:
         self._embedding_dimensions = settings.llm_embedding_dimensions
 
     async def generate_text(self, request: TextRequest) -> TextResult:
+        model = self._model_by_role[request.role]
         completion = await self._chat(request, json_mode=False)
         content = completion.choices[0].message.content or ""
-        return TextResult(text=content, usage=_usage(completion.usage))
+        return TextResult(
+            text=content,
+            usage=_usage(completion.usage),
+            provider=self._provider_name.value,
+            model=model,
+        )
 
     async def generate_json(self, request: TextRequest) -> JsonResult:
+        model = self._model_by_role[request.role]
         completion = await self._chat(request, json_mode=True)
         raw = completion.choices[0].message.content or ""
         data = extract_json_object(raw) or {}
-        return JsonResult(raw_text=raw, data=data, usage=_usage(completion.usage))
+        return JsonResult(
+            raw_text=raw,
+            data=data,
+            usage=_usage(completion.usage),
+            provider=self._provider_name.value,
+            model=model,
+        )
 
     async def embed_texts(self, texts: Sequence[str]) -> list[list[float]]:
         if not texts:

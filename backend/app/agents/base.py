@@ -30,9 +30,17 @@ _STRICT_INSTRUCTION = (
 
 
 class AgentResult[OutputT: BaseModel]:
-    def __init__(self, output: OutputT, usage: TokenUsage) -> None:
+    def __init__(
+        self, output: OutputT, usage: TokenUsage, *, provider: str = "", model: str = ""
+    ) -> None:
         self.output = output
         self.usage = usage
+        # Provider/model of the rung that produced this *validated* output --
+        # not necessarily the first attempt. If the first call returns
+        # malformed JSON and a repair rung succeeds, this is the repair
+        # rung's provider/model.
+        self.provider = provider
+        self.model = model
 
 
 class JsonAgentRunner:
@@ -63,7 +71,7 @@ class JsonAgentRunner:
         total = _add(total, result.usage)
         parsed = _try_validate(result.data, output_model)
         if parsed is not None:
-            return AgentResult(parsed, total)
+            return AgentResult(parsed, total, provider=result.provider, model=result.model)
 
         repair_messages = [
             *messages,
@@ -76,7 +84,7 @@ class JsonAgentRunner:
         total = _add(total, repair.usage)
         parsed = _try_validate(repair.data, output_model)
         if parsed is not None:
-            return AgentResult(parsed, total)
+            return AgentResult(parsed, total, provider=repair.provider, model=repair.model)
 
         strict_messages = [
             ChatMessage(role="system", content=f"{system_prompt}\n\n{_STRICT_INSTRUCTION}"),
@@ -88,7 +96,7 @@ class JsonAgentRunner:
         total = _add(total, strict.usage)
         parsed = _try_validate(strict.data, output_model)
         if parsed is not None:
-            return AgentResult(parsed, total)
+            return AgentResult(parsed, total, provider=strict.provider, model=strict.model)
 
         logger.error("Agent %s produced invalid output after repair", self._agent_label)
         raise AgentOutputValidationError(
