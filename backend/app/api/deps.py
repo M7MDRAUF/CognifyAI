@@ -8,7 +8,7 @@ checks below are the typed boundary around Starlette's untyped state.
 
 import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable, Coroutine
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from functools import partial
 from typing import Annotated
 
@@ -48,11 +48,7 @@ class AppResources:
     qdrant: QdrantService
     llm: LLMRouter
     event_bus: EventBus
-    # Defaulted (rather than required, like every field above) purely so callers that predate
-    # this field -- namely `tests/integration/conftest.py`, which builds `AppResources` directly
-    # and is out of this task's edit scope -- keep working unchanged, each getting its own fresh
-    # registry. `main.py`'s lifespan still passes one explicitly (see that module).
-    run_registry: RunRegistry = field(default_factory=RunRegistry)
+    run_registry: RunRegistry
 
 
 def get_app_settings(request: Request) -> Settings:

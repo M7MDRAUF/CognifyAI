@@ -112,6 +112,16 @@ class ModelOptionUnavailableError(CognifyError):
     status_code = 409
 
 
+class QueryRunNotCancellableError(CognifyError):
+    """Raised when a cancel request targets a query run that cannot be cancelled: it is
+    already in a terminal state, or it is not registered as running in this process (never
+    started here, already finished, or running on a different worker process -- see
+    ``RunRegistry``'s docstring)."""
+
+    code = "query_run_not_cancellable"
+    status_code = 409
+
+
 class ExtractionFailedError(CognifyError):
     code = "extraction_failed"
     status_code = 422

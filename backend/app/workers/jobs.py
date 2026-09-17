@@ -134,7 +134,13 @@ async def run_query_job(
     explicitly below via ``task.cancelled()``/``task.exception()`` once it is known to be this
     task's own outcome, and a cancellation of *this* coroutine (which does not resolve
     ``asyncio.wait``'s awaited task) instead propagates straight out of the ``try`` block, past
-    the code below, exactly like any other cancellation would.
+    the code below, exactly like any other cancellation would -- except that ``asyncio.wait``
+    itself does *not* cancel the futures it was waiting on when it is the one cancelled, so a bare
+    ``try/finally`` around it would orphan ``task``: still running, still billing, and now
+    unreachable by any future cancel since the ``finally`` below is about to discard its registry
+    entry. The nested ``except BaseException`` exists solely to close that gap: on the way out, it
+    cancels ``task`` itself and waits for it to actually finish unwinding before letting this
+    coroutine's own cancellation continue propagating.
     """
     started = time.monotonic()
     task: asyncio.Task[None] = asyncio.create_task(
@@ -142,21 +148,38 @@ async def run_query_job(
     )
     registry.register(query_run_id, task)
     try:
-        await asyncio.wait([task])
+        try:
+            await asyncio.wait([task])
+        except BaseException:
+            task.cancel()
+            await asyncio.wait([task])
+            raise
     finally:
-        registry.discard(query_run_id)
+        registry.discard(query_run_id, task)
 
+    # `consume_cancel_requested` must run (and its result be honoured) even when `task.cancelled()`
+    # is `False`: a `CancelledError` that arrives while a DB statement is in flight can be
+    # *replaced* by an ordinary exception raised while `AsyncSession.__aexit__` rolls back (see
+    # `RunRegistry`'s docstring) -- at that point `task.cancelled()` reports `False` even though a
+    # cancel genuinely was requested and delivered. Without tracking that separately, the run
+    # would sit at `RUNNING` forever: no terminal event, and the SSE stream never closes for a
+    # client this process already answered 202.
+    cancel_requested = registry.consume_cancel_requested(query_run_id)
     if task.cancelled():
         await _mark_cancelled(session_factory, bus, query_run_id, started)
-    elif (exc := task.exception()) is not None:  # pragma: no cover - see note below
-        # `Orchestrator.run` catches `CognifyError` and `Exception` internally and never
-        # re-raises (it always resolves via `_fail`), so the only way `task` lands here, not
-        # cancelled yet still holding an exception, is a failure outside that try -- e.g. the
-        # session/repository calls at the top of `_execute_workflow`, or a provider client that
-        # fails to resolve credentials. Not reachable through this suite's fake-provider setup,
-        # but a real one nonetheless: re-raising (rather than swallowing) keeps it visible the
-        # same way an uncaught background-task exception always was before this refactor.
-        raise exc
+    else:
+        exc = task.exception()
+        if cancel_requested:
+            await _mark_cancelled(session_factory, bus, query_run_id, started)
+        elif exc is not None:
+            # `Orchestrator.run` catches `CognifyError` and `Exception` internally and never
+            # re-raises (it always resolves via `_fail`), so the only way `task` lands here, not
+            # cancelled, with no cancel on record, and still holding an exception, is a failure
+            # outside that try -- e.g. the session/repository calls at the top of
+            # `_execute_workflow`, or a provider client that fails to resolve credentials.
+            # Re-raising (rather than swallowing) keeps it visible the same way an uncaught
+            # background-task exception always was before this refactor.
+            raise exc
 
 
 async def _execute_workflow(
@@ -202,11 +225,23 @@ async def _mark_cancelled(
     in flight -- possibly mid-transaction -- so it may be left unusable; reusing it here would
     risk operating on a broken connection. A new session from the factory has none of that
     history.
+
+    The re-read below guards against relabelling a run that is no longer ``RUNNING``:
+    ``Orchestrator._finish`` commits ``status=COMPLETED`` and only *then* awaits
+    ``emit(ANSWER_COMPLETED)`` -- another real INSERT plus COMMIT -- and ``_fail`` has the same
+    shape for ``FAILED``. For that whole window ``task.done()`` is still ``False``, so a
+    ``/cancel`` request racing in right then still succeeds and a ``CancelledError`` can land on
+    that trailing emit, *after* the terminal status is already durably committed. Without this
+    guard, this function would overwrite that committed outcome -- answer, citations, evaluation,
+    provenance all already persisted -- with ``CANCELLED``, clobbering ``latency_ms`` and leaving
+    two terminal events in the run's history.
     """
     async with session_factory() as session:
         queries = QueryRepository(session)
         query_run = await queries.get(query_run_id)
         if query_run is None:  # pragma: no cover - vanished mid-flight
+            return
+        if query_run.status is not QueryRunStatus.RUNNING:
             return
         query_run.status = QueryRunStatus.CANCELLED
         query_run.latency_ms = int((time.monotonic() - started) * 1000)

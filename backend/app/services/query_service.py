@@ -8,11 +8,11 @@ has no indexed content to retrieve from.
 import uuid
 
 from app.core.errors import (
-    CognifyError,
     ConflictError,
     InvalidModelOptionError,
     ModelOptionUnavailableError,
     ProjectNotFoundError,
+    QueryRunNotCancellableError,
     QueryRunNotFoundError,
 )
 from app.domain.enums import QueryRunStatus
@@ -32,22 +32,6 @@ from app.services.interfaces import SupportsCommit
 from app.services.run_registry import RunRegistry
 from app.utils.ids import new_uuid
 from app.utils.time import utc_now
-
-
-# Every existing `CognifyError` subclass lives in `app.core.errors` (see that module's
-# docstring: the handler registered there translates them centrally). That file is outside
-# this task's edit scope, so this one lives here instead -- it is still translated by the same
-# central handler, since `register_exception_handlers` dispatches on the `CognifyError` base
-# class regardless of which module defines the subclass.
-class QueryRunNotCancellableError(CognifyError):
-    """Raised when a cancel request targets a query run that cannot be cancelled: it is
-    already in a terminal state, or it is not registered as running in this process (never
-    started here, already finished, or running on a different worker process -- see
-    ``RunRegistry``'s docstring)."""
-
-    code = "query_run_not_cancellable"
-    status_code = 409
-
 
 _TERMINAL_QUERY_RUN_STATUSES = frozenset(
     {QueryRunStatus.COMPLETED, QueryRunStatus.FAILED, QueryRunStatus.CANCELLED}
