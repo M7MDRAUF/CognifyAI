@@ -130,18 +130,33 @@ def _enabled_provider_names(settings: Settings) -> frozenset[str] | None:
 
 
 def provider_availability(settings: Settings) -> tuple[ProviderAvailability, ...]:
-    """Report, for every known provider, whether it is usable and why not when it isn't.
+    """Report, for every known, *selectable* provider, whether it is usable and why not when
+    it isn't.
 
     Availability is derived from configuration only — never from a network probe. A working
     ``GET /v1/models`` does not prove chat works (some NVIDIA accounts get exactly that
     combination without the chat entitlement), and the endpoint this feeds must stay fast and
     always-200.
+
+    ``FAKE`` is excluded entirely unless it is the active provider (``settings.llm_provider``):
+    it has no API key of its own to be "missing", so outside of an actual fake-mode deployment
+    it would only ever show up as permanently, uninterestingly unavailable. Excluding it here --
+    rather than reporting it as unavailable -- is what makes it genuinely *unknown* to every
+    caller of this function: ``/llm/config`` (``app/api/routes/llm.py``) never publishes it as a
+    provider to pick, and ``QueryService`` (``app/services/query_service.py``) must therefore
+    reject a ``fake:`` option id as ``invalid_model_option`` (400, unrecognised) rather than
+    ``model_option_unavailable`` (409, known-but-down) in that case. This is the single
+    statement of "fake is not selectable unless it is the active provider" -- both callers read
+    it from here instead of each encoding their own copy of the rule.
     """
     enabled = _enabled_provider_names(settings)
     availabilities: list[ProviderAvailability] = []
     for provider in LLMProviderName:
-        dialect = DIALECTS[provider]
         is_default = provider is settings.llm_provider
+        if provider is LLMProviderName.FAKE and not is_default:
+            continue
+
+        dialect = DIALECTS[provider]
 
         if enabled is not None and provider.value.lower() not in enabled:
             availabilities.append(

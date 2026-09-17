@@ -10,7 +10,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 
 from app.api.deps import get_app_settings
-from app.core.config import LLMProviderName, Settings
+from app.core.config import Settings
 from app.domain.enums import AnswerModel
 from app.integrations.llm.router import LLMRouter
 from app.schemas.llm import LLMConfigResponse, LLMModelOption, LLMModelOptionEntry, LLMProviderInfo
@@ -46,12 +46,11 @@ async def get_llm_config(
             ),
             is_default=availability.is_default,
         )
+        # `provider_availability()` already excludes the offline/fake provider unless it is
+        # genuinely the one this deployment is running (see its docstring in registry.py) --
+        # no filter is needed here, and none should be re-added: that would just create a
+        # second copy of the same rule for the route and the validator to drift apart on.
         for availability in llm_router.provider_availability()
-        # The offline/fake provider is never a real selectable option: it has no API key of
-        # its own to be "missing", so outside of an actual fake-mode deployment it would only
-        # ever show up here as permanently, uninterestingly unavailable. Report it only when
-        # it is genuinely the provider this deployment is running (a dry run).
-        if availability.provider is not LLMProviderName.FAKE or availability.is_default
     ]
     model_options = [
         LLMModelOptionEntry(
@@ -62,6 +61,11 @@ async def get_llm_config(
             label=entry.display_name,
             description=entry.description,
             context_window_tokens=None,
+            # `available_models()` only ever returns entries for providers that
+            # `provider_availability()` reports as available -- there is no code path here that
+            # produces an unavailable entry, so these are constants, not a placeholder pending a
+            # future capability. If that ever changes, plumb the real per-model reason through
+            # instead of stamping `True`/`None`.
             available=True,
             unavailable_reason=None,
         )
