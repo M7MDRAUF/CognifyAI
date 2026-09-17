@@ -73,7 +73,7 @@ async def get_llm_config(
     ]
     return LLMConfigResponse(
         provider=settings.llm_provider,
-        configured=settings.llm_is_live,
+        configured=llm_router.is_live(),
         default_tier=AnswerModel.POWERFUL,
         models=[
             LLMModelOption(

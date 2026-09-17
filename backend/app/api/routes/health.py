@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 
 from app.api.deps import HealthProbe, get_app_settings, get_postgres_probe, get_qdrant_probe
 from app.core.config import Settings
+from app.integrations.llm.router import LLMRouter
 from app.schemas.health import DependencyStatus, HealthResponse
 
 router = APIRouter(tags=["health"])
@@ -20,7 +21,11 @@ async def get_health(
 ) -> JSONResponse:
     postgres: DependencyStatus = "ok" if await postgres_probe() else "error"
     qdrant: DependencyStatus = "ok" if await qdrant_probe() else "error"
-    configured = settings.llm_api_key.get_secret_value() != ""
+    # `LLMRouter(settings).is_live()` is a pure read over `settings` (no I/O, no cached client --
+    # see `routes/llm.py`'s docstring), so building one here is free. Previously this checked only
+    # the legacy `LLM_API_KEY` directly, which reported "unconfigured" while a per-provider key
+    # still resolved and billed a vendor (see `registry.is_live`'s docstring).
+    configured = LLMRouter(settings).is_live()
     body = HealthResponse(
         status="ok" if postgres == "ok" and qdrant == "ok" else "degraded",
         postgres=postgres,

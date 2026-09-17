@@ -35,12 +35,19 @@ _KIMI_ERROR_KIND_BY_TYPE: dict[str, LLMFailureKind] = {
 
 
 def _generic_status_kind(status_code: int) -> LLMFailureKind:
-    """The fallback mapping every provider gets when it has no override for this status."""
+    """The fallback mapping every provider gets when it has no override for this status.
+
+    404 and 410 both map to ``NOT_FOUND``: 410 Gone is a permanent, more specific variant of "this
+    doesn't exist" (a vendor that knows the resource is retired, e.g. an end-of-life model id,
+    rather than merely unrecognised). Without this, a 410 fell through to the catch-all
+    ``BAD_REQUEST`` below and lost that information entirely -- see ``user_safe_message``'s
+    ``NOT_FOUND`` case for the operator-facing text that recovers it.
+    """
     if status_code == 429:
         return LLMFailureKind.RATE_LIMIT
     if status_code in (401, 403):
         return LLMFailureKind.AUTH
-    if status_code == 404:
+    if status_code in (404, 410):
         return LLMFailureKind.NOT_FOUND
     if status_code >= 500:
         return LLMFailureKind.SERVER
@@ -85,6 +92,32 @@ def _classify_kimi_body(body: object) -> LLMFailureKind | None:
     return _KIMI_ERROR_KIND_BY_TYPE.get(error_type, LLMFailureKind.UNKNOWN)
 
 
+def _nvidia_404_is_entitlement_gap(body: object) -> bool:
+    """Whether a NVIDIA 404's body actually names the entitlement trap, rather than being a
+    plain unknown model id.
+
+    Live evidence for the two shapes:
+
+    - the trap: ``{"title":"Not Found","detail":"Function '<uuid>' not found"}`` -- NVIDIA's
+      internal function-routing layer never had this account's key wired to any function at all.
+    - a plain unknown model (e.g. ``gpt-4o-mini`` sent to NVIDIA, which is not one of its model
+      ids): also a 404, but with no ``"Function ... not found"`` wording. Reporting *that* as
+      "missing the Public API Endpoints entitlement" is simply wrong and sends an operator after
+      the wrong problem.
+
+    Deliberately conservative -- requires both "function" and "not found" in the detail text --
+    so an unrecognised NVIDIA 404 shape falls through to the generic mapping (``NOT_FOUND``)
+    rather than being guessed as the entitlement problem.
+    """
+    if not _is_str_keyed_dict(body):
+        return False
+    detail = body.get("detail")
+    if not isinstance(detail, str):
+        return False
+    lowered = detail.lower()
+    return "function" in lowered and "not found" in lowered
+
+
 def _classify_status_error(exc: APIStatusError, provider: LLMProviderName) -> LLMFailureKind:
     status = exc.status_code
 
@@ -103,12 +136,18 @@ def _classify_status_error(exc: APIStatusError, provider: LLMProviderName) -> LL
         # but undocumented error `type`) is still reachable; this branch is only for "the body
         # carries no information at all."
 
-    if provider is LLMProviderName.NVIDIA and status in (401, 404):
-        # NVIDIA NIM: 401 and 404 on a chat call are indistinguishable symptoms of a missing
-        # "Public API Endpoints" entitlement -- GET /v1/models succeeds regardless. Mapping 404
-        # to NOT_FOUND would send an operator hunting for a wrong model name instead of the
-        # actual entitlement problem.
-        return LLMFailureKind.AUTH
+    if provider is LLMProviderName.NVIDIA:
+        if status == 401:
+            # A 401 carries no body worth inspecting the way a 404 does here, and it is always a
+            # genuine credential-shaped failure -- possibly still the entitlement trap (see the
+            # module docstring: 401 and 404 are its two indistinguishable symptoms), so it stays
+            # unconditionally AUTH.
+            return LLMFailureKind.AUTH
+        if status == 404 and _nvidia_404_is_entitlement_gap(exc.body):
+            return LLMFailureKind.AUTH
+        # A 404 whose body does not name the entitlement trap -- e.g. a plain unknown/misspelled
+        # model id -- falls through to the generic mapping below (NOT_FOUND), instead of being
+        # blanket-classified as the entitlement problem it may well not be.
 
     # GLM: Z.ai publishes no error-body schema (see providers/glm.py's docstring), so inventing
     # a parser for an unverified shape is exactly what this project refuses to do. GLM therefore
@@ -143,14 +182,31 @@ def user_safe_message(provider: LLMProviderName, kind: LLMFailureKind) -> str:
     free of account-identifying detail.
     """
     if provider is LLMProviderName.NVIDIA and kind is LLMFailureKind.AUTH:
-        # See providers/nvidia.py: a 401 and a 404 from NVIDIA NIM's chat endpoint are both
-        # folded into AUTH here because they are indistinguishable symptoms of a missing
-        # "Public API Endpoints" entitlement. Naming that explicitly saves an operator from
-        # hunting for a wrong model name (what a plain NOT_FOUND label would suggest instead).
+        # See providers/nvidia.py: a 401 and a genuinely entitlement-shaped 404 from NVIDIA NIM's
+        # chat endpoint are both folded into AUTH here because they are indistinguishable
+        # symptoms of a missing "Public API Endpoints" entitlement. Naming that explicitly saves
+        # an operator from hunting for a wrong model name (what a plain NOT_FOUND label would
+        # suggest instead). A 404 that does *not* name the entitlement trap is classified
+        # NOT_FOUND instead (see `_nvidia_404_is_entitlement_gap`) and falls through to the case
+        # below.
         return (
             f"LLM request failed ({provider.value}, {kind.value}): this usually means the "
             "account is missing the 'Public API Endpoints' entitlement, not that the key is "
             "wrong."
+        )
+    if kind is LLMFailureKind.NOT_FOUND:
+        # Covers both a plain unknown/misspelled model id (404) and a retired one (410 Gone,
+        # which a vendor's response can name an explicit end-of-life date for -- see
+        # `_generic_status_kind`). `classify` only returns the kind, not the original status
+        # code or body, so the two are not distinguished here; naming both possibilities and
+        # pointing at the fix is still strictly more useful than the previous behaviour, where a
+        # 410 fell through to a bare, unexplained "bad_request".
+        env_prefix = f"LLM_{provider.value.upper()}"
+        return (
+            f"LLM request failed ({provider.value}, {kind.value}): the configured model id was "
+            "not found. It may be misspelled, or the vendor may have retired it (a 410 response "
+            f"names an explicit end-of-life date) -- set {env_prefix}_MODEL_FAST and/or "
+            f"{env_prefix}_MODEL_POWERFUL to a model id the vendor currently supports."
         )
     return f"LLM request failed ({provider.value}, {kind.value})."
 

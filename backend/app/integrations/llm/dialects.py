@@ -33,9 +33,11 @@ class ProviderDialect:
 
     name: LLMProviderName
     label: str
-    default_base_url: str | None  # None means "use the SDK default" (OpenAI, fake)
-    api_key_env: str
-    base_url_env: str
+    default_base_url: str | None  # None means "use the SDK default" -- only fake leaves this
+    # unset today; every dialect that can build a real ``AsyncOpenAI`` client must set an explicit
+    # value, or that SDK falls back to reading ``OPENAI_BASE_URL`` from the environment (see
+    # ``providers/openai.py``'s docstring for the credential-redirection risk that creates).
+    api_key_env: str  # named in the "no credentials resolve" error message (see router.py)
     default_capabilities: ModelCapabilities
     default_model_fast: str
     default_model_powerful: str

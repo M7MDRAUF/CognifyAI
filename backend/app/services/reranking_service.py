@@ -10,6 +10,8 @@ import logging
 from collections.abc import Sequence
 from dataclasses import replace
 
+from pydantic import BaseModel
+
 from app.core.errors import LLMProviderError
 from app.integrations.llm.base import ChatMessage, ChatProvider, ModelRole, TextRequest
 from app.integrations.llm.json_parsing import extract_json_object
@@ -25,6 +27,27 @@ _SYSTEM_PROMPT = (
     "score the passages provided. Do not invent passages or content. Respond with strict "
     'JSON of the form {"scores": {"0": 0.9, "1": 0.2}} using the passage numbers as keys.'
 )
+
+
+class _RerankerOutput(BaseModel):
+    """Shape of the reranker's expected JSON output, used only to supply a schema on the
+    request (see ``TextRequest.json_schema``) -- never for validation of the response itself.
+    ``_score`` below parses the raw dict tolerantly instead, since a model may legitimately
+    return scores for a superset of the passages provided or use malformed keys that should be
+    dropped rather than rejected outright.
+
+    Without a schema here, ``build_chat_payload`` sends nothing at all for
+    ``StructuredOutputMode.NVEXT_GUIDED_JSON`` (NVIDIA) -- neither ``response_format`` nor
+    ``extra_body`` -- silently losing structured output on every NVIDIA reranker call while
+    every other provider still gets ``{"type": "json_object"}``. Every other agent already
+    passes ``output_model.model_json_schema()`` this way (see ``JsonAgentRunner`` in
+    ``app/agents/base.py``); the reranker had simply never been given one.
+    """
+
+    scores: dict[str, float]
+
+
+_RERANKER_JSON_SCHEMA = _RerankerOutput.model_json_schema()
 
 
 class RerankingService:
@@ -68,6 +91,7 @@ class RerankingService:
             ],
             role=ModelRole.SMALL,
             temperature=0.0,
+            json_schema=_RERANKER_JSON_SCHEMA,
         )
         result = await self._provider.generate_json(request)
         data = result.data or extract_json_object(result.raw_text) or {}

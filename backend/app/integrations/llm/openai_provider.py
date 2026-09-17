@@ -202,7 +202,6 @@ class OpenAIProvider:
                     kind=kind,
                     provider=self._provider_name.value,
                     model=model,
-                    retry_after_seconds=retry_after,
                 )
                 if kind not in RETRYABLE_KINDS:
                     raise last_error from exc

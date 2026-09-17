@@ -101,19 +101,15 @@ class Settings(BaseModel):
     def max_project_size_bytes(self) -> int:
         return self.max_project_size_mb * 1024 * 1024
 
-    @property
-    def llm_is_live(self) -> bool:
-        """True when a real external LLM API will be called, for any non-fake provider.
-
-        Deliberately stricter than the ``llm_provider`` field on ``/health``,
-        which only reports whether a key is present: with ``LLM_PROVIDER=fake``
-        no external call is ever made, so per-query model selection is
-        meaningless and the UI disables it.
-        """
-        return (
-            self.llm_provider is not LLMProviderName.FAKE
-            and self.llm_api_key.get_secret_value().strip() != ""
-        )
+    # There used to be an `llm_is_live` property here (`llm_provider is not FAKE and
+    # llm_api_key is non-blank`). It depended only on the legacy `LLM_API_KEY`, so a deployment
+    # with that field blank and a real `LLM_OPENAI_API_KEY` (or any other per-provider key) still
+    # resolved a working provider and billed it -- while this property reported `False`. Whether
+    # *any* provider actually resolves can only be answered from `available_models`, which
+    # requires importing the provider dialects -- an import this module must never make (the
+    # dialects themselves import `LLMProviderName` *from* here, so the reverse would be
+    # circular). That decision now lives in `app.integrations.llm.registry.is_live` (and
+    # `LLMRouter.is_live`); `/llm/config` and `/health` both ask it instead.
 
     def provider_setting(self, provider: LLMProviderName, suffix: str) -> str | None:
         """Read a per-provider field such as ("deepseek", "base_url") without importing dialects.

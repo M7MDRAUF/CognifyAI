@@ -1,6 +1,7 @@
 """Application factory and lifespan startup validation."""
 
 import logging
+import re
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
@@ -22,6 +23,18 @@ from app.utils.ids import new_uuid
 
 logger = logging.getLogger(__name__)
 
+# A DSN embeds its credentials as `scheme://user:password@host:port/db` -- strips exactly that
+# userinfo segment, leaving the scheme, host, port and path (database name) intact. Applied before
+# either startup-failure message below is ever built: raised out of the lifespan, uvicorn logs the
+# full traceback -- including this message -- into whatever aggregates CI job logs or an
+# observability backend, which are broadly readable and long-retained. Host and database name are
+# useful for diagnosing the failure; the user and password are not, and must never reach that log.
+_DSN_CREDENTIALS = re.compile(r"//[^@/]+@")
+
+
+def redact_dsn(url: str) -> str:
+    return _DSN_CREDENTIALS.sub("//", url)
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
@@ -30,7 +43,10 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     engine = build_engine(settings.database_url)
     if not await check_postgres(engine):
         await engine.dispose()
-        msg = f"PostgreSQL is not reachable at startup (DATABASE_URL={settings.database_url!r})."
+        msg = (
+            "PostgreSQL is not reachable at startup "
+            f"(DATABASE_URL={redact_dsn(settings.database_url)!r})."
+        )
         raise RuntimeError(msg)
     qdrant = QdrantService(
         build_qdrant_client(settings.qdrant_url), settings.qdrant_collection_name
@@ -38,7 +54,10 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     router = LLMRouter(settings)
     try:
         if not await qdrant.check_ready():
-            msg = f"Qdrant is not reachable at startup (QDRANT_URL={settings.qdrant_url!r})."
+            msg = (
+                "Qdrant is not reachable at startup "
+                f"(QDRANT_URL={redact_dsn(settings.qdrant_url)!r})."
+            )
             raise RuntimeError(msg)
         await qdrant.ensure_collection(settings.llm_embedding_dimensions)
         # Fails fast on a misconfigured embedding provider (wrong LLM_EMBEDDING_PROVIDER, or a

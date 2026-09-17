@@ -84,6 +84,11 @@ class LLMRouter:
     def default_option_id(self) -> str | None:
         return registry.default_option_id(self._settings)
 
+    def is_live(self) -> bool:
+        """True when at least one real provider will actually be called -- see
+        ``registry.is_live`` for why this decision cannot live on ``Settings`` itself."""
+        return registry.is_live(self._settings)
+
     def find_model(self, option_id: str) -> ModelEntry | None:
         return registry.find_model(self._settings, option_id)
 

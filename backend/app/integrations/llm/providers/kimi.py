@@ -46,7 +46,6 @@ KIMI_DIALECT = ProviderDialect(
     label="Kimi (Moonshot)",
     default_base_url="https://api.moonshot.ai/v1",
     api_key_env="LLM_KIMI_API_KEY",
-    base_url_env="LLM_KIMI_BASE_URL",
     default_capabilities=ModelCapabilities(
         structured_output=StructuredOutputMode.JSON_OBJECT,
         supports_temperature=False,

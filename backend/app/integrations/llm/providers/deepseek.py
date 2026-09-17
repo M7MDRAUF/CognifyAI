@@ -29,7 +29,6 @@ DEEPSEEK_DIALECT = ProviderDialect(
     label="DeepSeek",
     default_base_url="https://api.deepseek.com",
     api_key_env="LLM_DEEPSEEK_API_KEY",
-    base_url_env="LLM_DEEPSEEK_BASE_URL",
     default_capabilities=ModelCapabilities(
         structured_output=StructuredOutputMode.JSON_OBJECT,
         supports_temperature=True,

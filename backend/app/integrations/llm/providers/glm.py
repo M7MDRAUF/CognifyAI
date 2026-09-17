@@ -34,7 +34,6 @@ GLM_DIALECT = ProviderDialect(
     label="GLM (Z.ai)",
     default_base_url="https://api.z.ai/api/paas/v4/",
     api_key_env="LLM_GLM_API_KEY",
-    base_url_env="LLM_GLM_BASE_URL",
     default_capabilities=ModelCapabilities(
         structured_output=StructuredOutputMode.JSON_OBJECT,
         supports_temperature=True,
