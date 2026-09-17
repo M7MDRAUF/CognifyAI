@@ -27,11 +27,12 @@ it into ``OpenAIProvider`` via that class's existing ``client=`` parameter) inst
 ``OpenAIProvider`` build one internally, purely so it has a handle to close on shutdown —
 ``OpenAIProvider`` has no public way to hand that back out, and this module has no license to add
 one (see ``openai_provider.py``'s docstring: it is frozen except for one unrelated cleanup for
-this task). ``_TIMEOUT_SECONDS`` below is therefore a deliberate, small duplicate of that module's
-own per-provider timeout table rather than an import of it.
+this task). The per-provider timeout table and the blank-key guard both live in
+``openai_provider.py`` as the single source of truth — ``timeout_seconds_for`` and
+``ensure_api_key_present`` below are imports, not copies, so this module's client construction
+(the path production actually uses, since every real client is built here with ``client=``
+injected into ``OpenAIProvider``) can never silently drift from that module's own.
 """
-
-from collections.abc import Mapping
 
 from openai import AsyncOpenAI
 
@@ -44,23 +45,13 @@ from app.integrations.llm.embeddings import (
     build_embedding_provider,
 )
 from app.integrations.llm.fake_provider import FakeProvider
-from app.integrations.llm.openai_provider import OpenAIProvider
+from app.integrations.llm.openai_provider import (
+    OpenAIProvider,
+    ensure_api_key_present,
+    timeout_seconds_for,
+)
 from app.integrations.llm.providers import DIALECTS
 from app.integrations.llm.registry import ModelEntry, ProviderAvailability, ProviderCredentials
-
-# Mirrors `OpenAIProvider`'s own `_PROVIDER_TIMEOUTS_SECONDS` (see that module's docstring for the
-# per-vendor rationale — DeepSeek's queueing, Kimi's always-reasoning model, and so on). Duplicated
-# rather than imported: that table is module-private, and this module builds its own `AsyncOpenAI`
-# client rather than letting `OpenAIProvider` build one internally (see the module docstring).
-_DEFAULT_TIMEOUT_SECONDS = 60.0
-_TIMEOUT_SECONDS: Mapping[LLMProviderName, float] = {
-    LLMProviderName.OPENAI: 60.0,
-    LLMProviderName.DEEPSEEK: 120.0,
-    LLMProviderName.NVIDIA: 90.0,
-    LLMProviderName.GLM: 90.0,
-    LLMProviderName.KIMI: 180.0,
-    LLMProviderName.FAKE: 60.0,
-}
 
 
 class LLMRouter:
@@ -170,10 +161,18 @@ class LLMRouter:
         self, provider: LLMProviderName, credentials: ProviderCredentials
     ) -> tuple[OpenAIProvider, AsyncOpenAI]:
         dialect = DIALECTS[provider]
+        api_key = credentials.api_key.get_secret_value()
+        # `registry.resolve_credentials` already filters a blank key to `None` before a
+        # `ProviderCredentials` is ever built, so this should be unreachable in practice — but
+        # this is the path production actually uses (every real client is built here, always
+        # with `client=` injected into `OpenAIProvider`, which is exactly what makes
+        # `OpenAIProvider`'s own guard dead code for production). Defend here too rather than
+        # relying solely on the caller having done it.
+        ensure_api_key_present(api_key, provider)
         raw_client = AsyncOpenAI(
-            api_key=credentials.api_key.get_secret_value(),
+            api_key=api_key,
             base_url=credentials.base_url,
-            timeout=_TIMEOUT_SECONDS.get(provider, _DEFAULT_TIMEOUT_SECONDS),
+            timeout=timeout_seconds_for(provider),
             max_retries=0,  # retries are handled inside OpenAIProvider, same as every client
         )
         wrapped = OpenAIProvider(

@@ -48,6 +48,7 @@ class RerankingService:
                 "Reranker failed; falling back to hybrid-score order (provider=%s, model=%s)",
                 provider,
                 model,
+                extra={"event_type": "reranker_fallback"},
             )
             return self._fallback(candidates)
         scored = [

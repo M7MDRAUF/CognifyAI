@@ -61,22 +61,27 @@ def _is_str_keyed_dict(value: object) -> TypeGuard[dict[str, object]]:
     return isinstance(value, dict)
 
 
-def _classify_kimi_body(body: object) -> LLMFailureKind:
+def _classify_kimi_body(body: object) -> LLMFailureKind | None:
     """Kimi's taxonomy is entirely body-driven (see ``providers/kimi.py``'s docstring).
 
     The body is untyped under mypy strict, so it is narrowed with ``isinstance`` checks rather
-    than ``cast``. When it does not parse as the documented ``{"error": {"type": ...}}`` shape,
-    the honest answer is UNKNOWN rather than guessing from an HTTP status Moonshot does not
-    document precisely for every one of these error types.
+    than ``cast``. Returns ``None`` when the body does not parse as the documented
+    ``{"error": {"type": ...}}`` shape at all -- e.g. Moonshot's edge returning an HTML body for
+    a 502, or a proxy in front of it returning an empty body -- so the caller can fall back to
+    the generic status mapping instead of discarding the one signal (the HTTP status) that *is*
+    available. This is distinct from a body that *does* parse but names an error ``type`` this
+    module has no entry for: that is a real "we don't know" and returns UNKNOWN explicitly
+    rather than guessing from a status Moonshot does not document precisely for every one of
+    these error types.
     """
     if not _is_str_keyed_dict(body):
-        return LLMFailureKind.UNKNOWN
+        return None
     error = body.get("error")
     if not _is_str_keyed_dict(error):
-        return LLMFailureKind.UNKNOWN
+        return None
     error_type = error.get("type")
     if not isinstance(error_type, str):
-        return LLMFailureKind.UNKNOWN
+        return None
     return _KIMI_ERROR_KIND_BY_TYPE.get(error_type, LLMFailureKind.UNKNOWN)
 
 
@@ -89,7 +94,14 @@ def _classify_status_error(exc: APIStatusError, provider: LLMProviderName) -> LL
         return LLMFailureKind.BILLING
 
     if provider is LLMProviderName.KIMI:
-        return _classify_kimi_body(exc.body)
+        kimi_kind = _classify_kimi_body(exc.body)
+        if kimi_kind is not None:
+            return kimi_kind
+        # The body didn't parse as Kimi's documented shape at all -- fall back to the generic
+        # status mapping rather than losing retries on a 502/429/etc. whose body just isn't
+        # JSON. UNKNOWN (below, via `_classify_kimi_body` returning a real UNKNOWN for a parsed
+        # but undocumented error `type`) is still reachable; this branch is only for "the body
+        # carries no information at all."
 
     if provider is LLMProviderName.NVIDIA and status in (401, 404):
         # NVIDIA NIM: 401 and 404 on a chat call are indistinguishable symptoms of a missing
@@ -173,9 +185,18 @@ def backoff_delay(attempt: int, *, retry_after: float | None = None) -> float:
     beyond politeness -- with several providers configured, a synchronised retry storm across
     agents would hit every vendor in lockstep.
 
-    When ``retry_after`` is present it takes precedence over the computed delay, still capped.
+    When ``retry_after`` is present it takes precedence over the computed exponential delay, but
+    is still jittered rather than honoured verbatim: a bare ``Retry-After`` would have every
+    agent that hit the same 429 retry in exact lockstep, which is the synchronised storm jitter
+    exists to prevent in the first place. The jitter is drawn from ``[retry_after, retry_after *
+    1.5]`` -- never *below* what the server asked for, but spread out above it -- with both ends
+    still capped at ``_MAX_RETRY_AFTER_SECONDS``.
     """
     if retry_after is not None:
-        return min(retry_after, _MAX_RETRY_AFTER_SECONDS)
+        lower = min(retry_after, _MAX_RETRY_AFTER_SECONDS)
+        upper = min(retry_after * 1.5, _MAX_RETRY_AFTER_SECONDS)
+        if upper <= lower:
+            return lower
+        return secrets.SystemRandom().uniform(lower, upper)
     upper = min(_MAX_RETRY_AFTER_SECONDS, _BASE_BACKOFF_SECONDS * 2 ** (attempt - 1))
     return secrets.SystemRandom().uniform(0, upper)

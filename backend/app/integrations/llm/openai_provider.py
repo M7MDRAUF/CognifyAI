@@ -51,8 +51,15 @@ _MAX_ATTEMPTS = 3
 # sit; NVIDIA and GLM get a modest bump over the OpenAI default; Kimi's k3 model always reasons
 # and Moonshot's own ceiling is 900s, but a task held that long behind a 15s-ping SSE stream is
 # not acceptable, hence 180s rather than the vendor max.
-_DEFAULT_TIMEOUT_SECONDS = 60.0
-_PROVIDER_TIMEOUTS_SECONDS: Mapping[LLMProviderName, float] = {
+#
+# This is the single source of truth for the table: every path that actually builds an
+# `AsyncOpenAI` client -- this module's own constructor below, and `LLMRouter._build_chat_client`
+# (the path production actually uses, since it always injects `client=`) -- calls
+# `timeout_seconds_for` rather than keeping its own copy. A hand-copied duplicate is how a raised
+# Kimi timeout here previously changed nothing at runtime: the router's copy, not this one, was
+# what production read.
+DEFAULT_TIMEOUT_SECONDS = 60.0
+PROVIDER_TIMEOUTS_SECONDS: Mapping[LLMProviderName, float] = {
     LLMProviderName.OPENAI: 60.0,
     LLMProviderName.DEEPSEEK: 120.0,
     LLMProviderName.NVIDIA: 90.0,
@@ -60,6 +67,28 @@ _PROVIDER_TIMEOUTS_SECONDS: Mapping[LLMProviderName, float] = {
     LLMProviderName.KIMI: 180.0,
     LLMProviderName.FAKE: 60.0,
 }
+
+
+def timeout_seconds_for(provider: LLMProviderName) -> float:
+    """The request timeout for ``provider``, from the single per-vendor table above."""
+    return PROVIDER_TIMEOUTS_SECONDS.get(provider, DEFAULT_TIMEOUT_SECONDS)
+
+
+def ensure_api_key_present(api_key: str, provider: LLMProviderName) -> None:
+    """Refuse a blank API key rather than let ``AsyncOpenAI`` silently fall back to the ambient
+    ``OPENAI_API_KEY`` environment variable -- with several non-OpenAI providers configurable,
+    that is a genuine credential-confusion route (a blank DeepSeek key could silently pick up an
+    OpenAI key from the environment). Shared by every path that actually builds an
+    ``AsyncOpenAI`` client -- this module's own constructor below, and
+    ``LLMRouter._build_chat_client`` -- so the guard applies wherever a client is actually built,
+    not only on the branch production never takes.
+    """
+    if not api_key.strip():
+        msg = (
+            f"No API key configured for provider {provider.value!r}; refusing to construct a "
+            "client with a blank key."
+        )
+        raise LLMProviderError(msg, kind=LLMFailureKind.AUTH, provider=provider.value)
 
 
 class OpenAIProvider:
@@ -91,21 +120,11 @@ class OpenAIProvider:
         if client is not None:
             self._client = client
         else:
-            if not api_key.strip():
-                # AsyncOpenAI falls back to reading the ambient OPENAI_API_KEY environment
-                # variable when api_key is empty -- with four non-OpenAI providers configurable,
-                # that is a genuine credential-confusion route (a blank DeepSeek key could
-                # silently pick up an OpenAI key from the environment). Refuse instead.
-                msg = (
-                    f"No API key configured for provider {dialect.name.value!r}; refusing to "
-                    "construct a client with a blank key."
-                )
-                raise LLMProviderError(msg, kind=LLMFailureKind.AUTH, provider=dialect.name.value)
-            timeout = _PROVIDER_TIMEOUTS_SECONDS.get(dialect.name, _DEFAULT_TIMEOUT_SECONDS)
+            ensure_api_key_present(api_key, dialect.name)
             self._client = AsyncOpenAI(
                 api_key=api_key,
                 base_url=base_url,
-                timeout=timeout,
+                timeout=timeout_seconds_for(dialect.name),
                 max_retries=0,  # retries handled here for uniform error wrapping
             )
 

@@ -16,16 +16,11 @@ from openai import AsyncOpenAI
 
 from app.core.config import LLMProviderName, Settings
 from app.core.errors import LLMFailureKind, LLMProviderError
-from app.integrations.llm.openai_provider import OpenAIProvider
+from app.integrations.llm.openai_provider import OpenAIProvider, timeout_seconds_for
 from app.integrations.llm.providers import DIALECTS
 from app.integrations.llm.registry import ProviderCredentials, resolve_credentials
 
 _EMBEDDING_CAPABLE: Final = frozenset({LLMProviderName.OPENAI})
-
-# OpenAI is the only provider embeddings ever get built for today (see `_EMBEDDING_CAPABLE`
-# above), so a single fixed timeout is enough here — this does not need the per-chat-provider
-# table `router.py` carries for `/chat/completions`.
-_EMBEDDING_TIMEOUT_SECONDS = 60.0
 
 
 class OpenAICompatibleEmbeddingProvider:
@@ -50,7 +45,7 @@ class OpenAICompatibleEmbeddingProvider:
         self._client = AsyncOpenAI(
             api_key=credentials.api_key.get_secret_value(),
             base_url=credentials.base_url,
-            timeout=_EMBEDDING_TIMEOUT_SECONDS,
+            timeout=timeout_seconds_for(credentials.provider),
             max_retries=0,  # retries are handled inside OpenAIProvider
         )
         self._delegate = OpenAIProvider(

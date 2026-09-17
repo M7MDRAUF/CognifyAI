@@ -59,9 +59,24 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     try:
         yield
     finally:
-        await qdrant.close()
-        await router.aclose()
-        await engine.dispose()
+        # Each cleanup runs independently: an earlier one raising (e.g. `qdrant.close()`
+        # hitting a network error) must never skip the others, or every HTTP pool `router` and
+        # `engine` hold open would leak. Collected and re-raised together rather than swallowed.
+        cleanup_errors: list[Exception] = []
+        try:
+            await qdrant.close()
+        except Exception as exc:
+            cleanup_errors.append(exc)
+        try:
+            await router.aclose()
+        except Exception as exc:
+            cleanup_errors.append(exc)
+        try:
+            await engine.dispose()
+        except Exception as exc:
+            cleanup_errors.append(exc)
+        if cleanup_errors:
+            raise ExceptionGroup("lifespan cleanup failed", cleanup_errors)
 
 
 async def add_correlation_id(request: Request, call_next: RequestResponseEndpoint) -> Response:
