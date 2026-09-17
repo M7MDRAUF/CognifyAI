@@ -16,7 +16,7 @@ from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from app.core.config import Settings
-from app.integrations.llm.base import LLMProvider
+from app.integrations.llm.router import LLMRouter
 from app.integrations.postgres.database import check_postgres
 from app.integrations.qdrant.client import QdrantService
 from app.repositories.chunk_repository import ChunkRepository
@@ -45,7 +45,7 @@ class AppResources:
     engine: AsyncEngine
     session_factory: async_sessionmaker[AsyncSession]
     qdrant: QdrantService
-    llm_provider: LLMProvider
+    llm: LLMRouter
     event_bus: EventBus
 
 
@@ -123,7 +123,7 @@ def get_ingestion_runner(resources: ResourcesDep, settings: SettingsDep) -> Inge
         resources.session_factory,
         settings,
         resources.qdrant,
-        resources.llm_provider,
+        resources.llm.embeddings(),
     )
 
 
@@ -141,7 +141,7 @@ def get_query_runner(resources: ResourcesDep, settings: SettingsDep) -> QueryRun
         resources.session_factory,
         settings,
         resources.qdrant,
-        resources.llm_provider,
+        resources.llm,
         resources.event_bus,
     )
 

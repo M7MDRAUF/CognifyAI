@@ -80,6 +80,9 @@ class Settings(BaseModel):
     llm_kimi_model_powerful: str | None = None
     llm_enabled_providers: str | None = None  # optional comma-separated allow-list
     llm_default_model: str | None = None  # an option id, e.g. "openai:gpt-4o"
+    # Embeddings are pinned to their own provider, independent of the chat provider LLM_PROVIDER
+    # names — see `app.integrations.llm.embeddings` for why only a verified subset is accepted.
+    llm_embedding_provider: LLMProviderName = LLMProviderName.OPENAI
 
     @field_validator("app_log_level")
     @classmethod

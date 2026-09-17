@@ -13,7 +13,7 @@ from app.api.routes import api_router
 from app.core.config import Settings, get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging, correlation_id_var
-from app.integrations.llm.provider import build_llm_provider
+from app.integrations.llm.router import LLMRouter
 from app.integrations.postgres.database import build_engine, build_session_factory, check_postgres
 from app.integrations.qdrant.client import QdrantService, build_qdrant_client
 from app.services.event_bus import EventBus
@@ -34,11 +34,16 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     qdrant = QdrantService(
         build_qdrant_client(settings.qdrant_url), settings.qdrant_collection_name
     )
+    router = LLMRouter(settings)
     try:
         if not await qdrant.check_ready():
             msg = f"Qdrant is not reachable at startup (QDRANT_URL={settings.qdrant_url!r})."
             raise RuntimeError(msg)
         await qdrant.ensure_collection(settings.llm_embedding_dimensions)
+        # Fails fast on a misconfigured embedding provider (wrong LLM_EMBEDDING_PROVIDER, or a
+        # missing key) here, at startup, instead of inside the first ingestion or query
+        # background task — see LLMRouter.require_embeddings.
+        router.require_embeddings()
     except BaseException:
         await qdrant.close()
         await engine.dispose()
@@ -47,7 +52,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         engine=engine,
         session_factory=build_session_factory(engine),
         qdrant=qdrant,
-        llm_provider=build_llm_provider(settings),
+        llm=router,
         event_bus=EventBus(),
     )
     logger.info("CognifyAI backend ready", extra={"event_type": "startup_completed"})
@@ -55,6 +60,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         yield
     finally:
         await qdrant.close()
+        await router.aclose()
         await engine.dispose()
 
 

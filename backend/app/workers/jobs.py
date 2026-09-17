@@ -4,12 +4,14 @@ LLM provider are shared/stateless and passed in from application resources."""
 
 import logging
 import uuid
+from typing import cast
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.agents.orchestrator import Orchestrator
 from app.core.config import Settings
-from app.integrations.llm.base import EmbeddingProvider, LLMProvider
+from app.integrations.llm.base import ChatProvider, EmbeddingProvider
+from app.integrations.llm.router import LLMRouter
 from app.integrations.qdrant.client import QdrantService
 from app.repositories.chunk_repository import ChunkRepository
 from app.repositories.document_repository import DocumentRepository
@@ -62,10 +64,25 @@ def build_orchestrator(
     session: AsyncSession,
     settings: Settings,
     qdrant: QdrantService,
-    provider: LLMProvider,
+    provider: EmbeddingProvider,
     bus: EventBus,
     query_run_id: uuid.UUID,
+    *,
+    chat: ChatProvider | None = None,
 ) -> Orchestrator:
+    """``provider`` always drives retrieval's embeddings. ``chat`` — keyword-only, defaulting to
+    ``provider`` — drives the agents' chat calls.
+
+    Every existing (positional-only) caller passes one object — a ``FakeProvider`` in tests, an
+    ``OpenAIProvider`` before the router existed — that is both an ``EmbeddingProvider`` and a
+    ``ChatProvider``; the ``cast`` below documents that as the invariant those call sites rely on,
+    rather than widening ``provider``'s declared type back to the full ``LLMProvider`` and losing
+    the ability to pass a real embeddings-only client. ``run_query_job`` below is the one caller
+    that does not rely on it: it always resolves and passes its own ``chat`` explicitly, so
+    ``provider`` there can be — and is — the router's dedicated embedding client, while retrieval
+    keeps using it and chat uses a different, independently-resolved provider.
+    """
+    chat_provider = chat if chat is not None else cast(ChatProvider, provider)
     chunks = ChunkRepository(session)
     retrieval = RetrievalService(
         qdrant=qdrant,
@@ -78,9 +95,9 @@ def build_orchestrator(
         session=session,
         queries=QueryRepository(session),
         emitter=emitter,
-        provider=provider,
+        provider=chat_provider,
         retrieval=retrieval,
-        reranking=RerankingService(provider),
+        reranking=RerankingService(chat_provider),
     )
 
 
@@ -88,7 +105,7 @@ async def run_query_job(
     session_factory: async_sessionmaker[AsyncSession],
     settings: Settings,
     qdrant: QdrantService,
-    provider: LLMProvider,
+    router: LLMRouter,
     bus: EventBus,
     query_run_id: uuid.UUID,
 ) -> None:
@@ -101,5 +118,11 @@ async def run_query_job(
         project = await ProjectRepository(session).get(query_run.project_id)
         domain = project.domain if project is not None else ""
         objective = project.objective if project is not None else ""
-        orchestrator = build_orchestrator(session, settings, qdrant, provider, bus, query_run_id)
+        # The request contract has no per-query model option yet (a later task); until then every
+        # run resolves the router's default chat provider.
+        chat = router.chat_for(None)
+        embeddings = router.embeddings()
+        orchestrator = build_orchestrator(
+            session, settings, qdrant, embeddings, bus, query_run_id, chat=chat
+        )
         await orchestrator.run(query_run, domain, objective)

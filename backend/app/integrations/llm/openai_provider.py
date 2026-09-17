@@ -44,11 +44,6 @@ from app.integrations.llm.registry import ProviderCredentials
 logger = logging.getLogger(__name__)
 
 _MAX_ATTEMPTS = 3
-# No longer fed directly into the sleep computation (that now lives in
-# `app.integrations.llm.errors.backoff_delay`), but kept here as the retry loop's own record of
-# its starting point -- and because moving it out entirely would also move `_with_retry` out of
-# this module, which the two monkeypatch tests in test_openai_provider.py forbid (see below).
-_BASE_BACKOFF_SECONDS = 0.5
 
 # Per-provider request timeout. This belongs on `ProviderDialect` once a later phase needs it
 # there; `dialects.py` is frozen and owned by another task right now, so it lives here as a
