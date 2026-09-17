@@ -118,9 +118,11 @@ async def run_query_job(
         project = await ProjectRepository(session).get(query_run.project_id)
         domain = project.domain if project is not None else ""
         objective = project.objective if project is not None else ""
-        # The request contract has no per-query model option yet (a later task); until then every
-        # run resolves the router's default chat provider.
-        chat = router.chat_for(None)
+        # `QueryService.create` already resolved and persisted `resolved_provider` for a
+        # caller-selected model option; for a legacy request (no `model_option_id`) it is left
+        # `NULL`, and `chat_for_provider` maps both `None` and an unrecognised value to the
+        # router's default provider, so every row -- old or new -- keeps running.
+        chat = router.chat_for_provider(query_run.resolved_provider)
         embeddings = router.embeddings()
         orchestrator = build_orchestrator(
             session, settings, qdrant, embeddings, bus, query_run_id, chat=chat

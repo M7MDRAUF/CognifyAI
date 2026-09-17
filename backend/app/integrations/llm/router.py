@@ -34,6 +34,8 @@ this task). The per-provider timeout table and the blank-key guard both live in
 injected into ``OpenAIProvider``) can never silently drift from that module's own.
 """
 
+import logging
+
 from openai import AsyncOpenAI
 
 from app.core.config import LLMProviderName, Settings
@@ -52,6 +54,8 @@ from app.integrations.llm.openai_provider import (
 )
 from app.integrations.llm.providers import DIALECTS
 from app.integrations.llm.registry import ModelEntry, ProviderAvailability, ProviderCredentials
+
+logger = logging.getLogger(__name__)
 
 
 class LLMRouter:
@@ -98,6 +102,31 @@ class LLMRouter:
             msg = f"Unknown or unavailable model option {option_id!r}."
             raise ValueError(msg)
         return self._client_for(entry.provider)
+
+    def chat_for_provider(self, provider: str | None) -> ChatProvider:
+        """Client for a provider named by its string value. ``None`` -> the default provider.
+
+        Built for ``run_query_job``, which resolves a chat client from a ``QueryRun``'s
+        persisted ``resolved_provider`` — a plain ``str | None`` column, not an
+        ``LLMProviderName``, since rows written before this feature (or by a fake-mode run)
+        leave it ``NULL``. ``None`` and any string that is not a recognised provider both fall
+        back to the default provider rather than raising: a background job has no caller to
+        report a validation error to, and the provider was already validated, if it needed to
+        be, back when the query was created.
+        """
+        if self._override is not None:
+            return self._override
+        if provider is None:
+            return self._client_for(self._settings.llm_provider)
+        try:
+            provider_name = LLMProviderName(provider)
+        except ValueError:
+            logger.warning(
+                "Unrecognised resolved_provider %r; falling back to the default provider.",
+                provider,
+            )
+            return self._client_for(self._settings.llm_provider)
+        return self._client_for(provider_name)
 
     def embeddings(self) -> EmbeddingProvider:
         """The embeddings client, pinned to ``LLM_EMBEDDING_PROVIDER`` (see ``embeddings.py``)."""

@@ -127,11 +127,12 @@ def get_ingestion_runner(resources: ResourcesDep, settings: SettingsDep) -> Inge
     )
 
 
-def get_query_service(session: SessionDep) -> QueryService:
+def get_query_service(session: SessionDep, resources: ResourcesDep) -> QueryService:
     return QueryService(
         session=session,
         projects=ProjectRepository(session),
         queries=QueryRepository(session),
+        llm=resources.llm,
     )
 
 

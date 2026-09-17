@@ -7,9 +7,16 @@ has no indexed content to retrieve from.
 
 import uuid
 
-from app.core.errors import ConflictError, ProjectNotFoundError, QueryRunNotFoundError
+from app.core.errors import (
+    ConflictError,
+    InvalidModelOptionError,
+    ModelOptionUnavailableError,
+    ProjectNotFoundError,
+    QueryRunNotFoundError,
+)
 from app.domain.enums import QueryRunStatus
 from app.domain.models import QueryRun
+from app.integrations.llm.router import LLMRouter
 from app.repositories.project_repository import ProjectRepository
 from app.repositories.query_repository import QueryRepository
 from app.schemas.queries import (
@@ -31,10 +38,12 @@ class QueryService:
         session: SupportsCommit,
         projects: ProjectRepository,
         queries: QueryRepository,
+        llm: LLMRouter,
     ) -> None:
         self._session = session
         self._projects = projects
         self._queries = queries
+        self._llm = llm
 
     async def create(self, project_id: uuid.UUID, data: QueryCreate) -> QueryRun:
         project = await self._projects.get(project_id)
@@ -46,6 +55,26 @@ class QueryService:
                 "This project has no indexed documents yet. Upload and index documents "
                 "before asking a question."
             )
+
+        # `resolved_provider`/`resolved_model_name` hold the *selected* model from creation
+        # (set here, from `model_option_id`) and the *actual* model from completion (set by
+        # the orchestrator's `_finish`); for a completed run the two agree. A legacy request
+        # with no `model_option_id` leaves both `None` here, exactly as before this feature.
+        answer_model = data.answer_model
+        resolved_provider: str | None = None
+        resolved_model_name: str | None = None
+        if data.model_option_id is not None:
+            entry = self._llm.find_model(data.model_option_id)
+            if entry is None:
+                if self._provider_prefix_is_unavailable(data.model_option_id):
+                    raise ModelOptionUnavailableError(
+                        f"Model option {data.model_option_id!r} is not currently available."
+                    )
+                raise InvalidModelOptionError(f"Unknown model option {data.model_option_id!r}.")
+            answer_model = entry.tier
+            resolved_provider = entry.provider.value
+            resolved_model_name = entry.model
+
         query_run = QueryRun(
             id=new_uuid(),
             project_id=project_id,
@@ -53,14 +82,30 @@ class QueryService:
             normalized_question="",
             retrieval_mode=data.retrieval_mode,
             response_style=data.response_style,
-            answer_model=data.answer_model,
+            answer_model=answer_model,
             status=QueryRunStatus.RUNNING,
             latency_ms=0,
+            resolved_provider=resolved_provider,
+            resolved_model_name=resolved_model_name,
             created_at=utc_now(),
         )
         await self._queries.add(query_run)
         await self._session.commit()
         return query_run
+
+    def _provider_prefix_is_unavailable(self, option_id: str) -> bool:
+        """True when ``option_id`` names a real, currently-unavailable provider.
+
+        Distinguishes "known but unavailable" (409) from "unknown" (400): only the provider
+        prefix has to name a real ``LLMProviderName`` that is missing credentials or disabled
+        -- the model suffix is not re-validated here, since an unavailable provider's model
+        catalogue cannot be resolved without credentials anyway.
+        """
+        provider_prefix, _, _ = option_id.partition(":")
+        return any(
+            availability.provider.value == provider_prefix and not availability.available
+            for availability in self._llm.provider_availability()
+        )
 
     async def list_for_project(self, project_id: uuid.UUID) -> list[QueryRun]:
         if await self._projects.get(project_id) is None:

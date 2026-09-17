@@ -97,6 +97,21 @@ class ConflictError(CognifyError):
     status_code = 409
 
 
+class InvalidModelOptionError(CognifyError):
+    """Raised when a query names a ``model_option_id`` the registry has never heard of."""
+
+    code = "invalid_model_option"
+    status_code = 400
+
+
+class ModelOptionUnavailableError(CognifyError):
+    """Raised when a query names a real ``model_option_id`` whose provider is not currently
+    available (missing credentials or disabled), so it cannot be honoured right now."""
+
+    code = "model_option_unavailable"
+    status_code = 409
+
+
 class ExtractionFailedError(CognifyError):
     code = "extraction_failed"
     status_code = 422

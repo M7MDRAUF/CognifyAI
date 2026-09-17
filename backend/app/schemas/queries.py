@@ -16,10 +16,25 @@ from app.domain.enums import (
 
 
 class QueryCreate(BaseModel):
+    """``model_option_id`` (optional) picks a concrete provider+model pair by the ``id`` a
+    ``GET /llm/config`` ``model_options[]`` entry carries. Precedence against ``answer_model``:
+
+    - absent: legacy path. ``answer_model`` alone picks the tier on the default provider,
+      bit-identical to the pre-selector behaviour.
+    - present and valid/available: wins outright. It determines both provider and model, and
+      its tier is written back into ``answer_model`` before persistence — even when it
+      conflicts with the ``answer_model`` the caller sent (e.g. ``"fast"`` plus a
+      powerful-tier option) — so the stored tier always matches what was actually selected.
+    - present but unrecognised: rejected with ``invalid_model_option`` (400).
+    - present, a real option, but its provider is currently unavailable: rejected with
+      ``model_option_unavailable`` (409) rather than silently falling back to another model.
+    """
+
     question: str
     retrieval_mode: RetrievalMode = RetrievalMode.HYBRID
     response_style: ResponseStyle = ResponseStyle.DETAILED
     answer_model: AnswerModel = AnswerModel.POWERFUL
+    model_option_id: str | None = None
 
     @field_validator("question")
     @classmethod

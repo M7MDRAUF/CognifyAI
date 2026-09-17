@@ -14,14 +14,47 @@ class LLMModelOption(BaseModel):
     description: str
 
 
+class LLMProviderInfo(BaseModel):
+    """Whether one provider is currently usable, for rendering a provider picker."""
+
+    id: str
+    label: str
+    available: bool
+    unavailable_reason: str | None = None
+    is_default: bool = False
+
+
+class LLMModelOptionEntry(BaseModel):
+    """One concrete, selectable provider+model pair. ``id`` is ``"<provider>:<model>"``."""
+
+    id: str
+    provider: str
+    tier: AnswerModel
+    model_name: str
+    label: str
+    description: str
+    context_window_tokens: int | None = None
+    available: bool
+    unavailable_reason: str | None = None
+
+
 class LLMConfigResponse(BaseModel):
     """Non-secret view of the LLM configuration.
 
     Never carries the API key: only the provider name, whether a real external
     provider will be called, and the display names of the configured models.
+
+    ``contract_version`` 2 adds ``providers``/``model_options``/``default_model_option_id``
+    on top of the unchanged v1 fields above, so a caller that only understands v1 keeps
+    working (it simply ignores the new keys) while a v2-aware caller can offer a full
+    provider+model picker instead of just a tier toggle.
     """
 
     provider: LLMProviderName
     configured: bool
     default_tier: AnswerModel
     models: list[LLMModelOption]
+    contract_version: int = 2
+    default_model_option_id: str | None = None
+    providers: list[LLMProviderInfo] = []
+    model_options: list[LLMModelOptionEntry] = []
