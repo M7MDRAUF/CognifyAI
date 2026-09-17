@@ -37,6 +37,9 @@ export const queryRunSchema = z.object({
   error_message: z.string().nullable(),
   latency_ms: z.number(),
   created_at: z.string(),
+  /** Which provider actually answered. Null for runs recorded before multi-provider support. */
+  resolved_provider: z.string().nullish(),
+  resolved_model_name: z.string().nullish(),
 });
 export type QueryRun = z.infer<typeof queryRunSchema>;
 
@@ -83,4 +86,6 @@ export interface QueryCreateInput {
   retrieval_mode: RetrievalMode;
   response_style: ResponseStyle;
   answer_model: AnswerModel;
+  /** Explicit "<provider>:<model_id>" selection. Omitted entirely when the caller has no preference. */
+  model_option_id?: string;
 }
