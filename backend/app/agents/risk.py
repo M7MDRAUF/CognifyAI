@@ -23,6 +23,8 @@ class RiskAgent:
         normalized_question: str,
         findings: Sequence[Finding],
         risk_focus: Sequence[str],
+        *,
+        role: ModelRole = ModelRole.STRONG,
     ) -> AgentResult[RiskOutput]:
         findings_json = compact_json([finding.model_dump(mode="json") for finding in findings])
         focus = ", ".join(risk_focus) if risk_focus else "(none specified)"
@@ -34,4 +36,4 @@ class RiskAgent:
             '"description": str, "severity": "low|medium|high", '
             '"likelihood": "low|medium|high", "mitigation": str}]}'
         )
-        return await self._runner.run(_SYSTEM, user, RiskOutput, role=ModelRole.STRONG)
+        return await self._runner.run(_SYSTEM, user, RiskOutput, role=role)

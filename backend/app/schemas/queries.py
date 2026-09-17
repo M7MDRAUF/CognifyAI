@@ -5,13 +5,21 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, field_validator
 
-from app.domain.enums import AgentName, AgentRunStatus, QueryRunStatus, ResponseStyle, RetrievalMode
+from app.domain.enums import (
+    AgentName,
+    AgentRunStatus,
+    AnswerModel,
+    QueryRunStatus,
+    ResponseStyle,
+    RetrievalMode,
+)
 
 
 class QueryCreate(BaseModel):
     question: str
     retrieval_mode: RetrievalMode = RetrievalMode.HYBRID
     response_style: ResponseStyle = ResponseStyle.DETAILED
+    answer_model: AnswerModel = AnswerModel.POWERFUL
 
     @field_validator("question")
     @classmethod
@@ -32,6 +40,7 @@ class QueryRunRead(BaseModel):
     normalized_question: str
     retrieval_mode: RetrievalMode
     response_style: ResponseStyle
+    answer_model: AnswerModel
     status: QueryRunStatus
     answer_markdown: str | None
     error_message: str | None

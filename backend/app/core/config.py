@@ -66,6 +66,20 @@ class Settings(BaseModel):
     def max_project_size_bytes(self) -> int:
         return self.max_project_size_mb * 1024 * 1024
 
+    @property
+    def llm_is_live(self) -> bool:
+        """True when a real external LLM API will actually be called.
+
+        Deliberately stricter than the ``llm_provider`` field on ``/health``,
+        which only reports whether a key is present: with ``LLM_PROVIDER=fake``
+        no external call is ever made, so per-query model selection is
+        meaningless and the UI disables it.
+        """
+        return (
+            self.llm_provider is LLMProviderName.OPENAI
+            and self.llm_api_key.get_secret_value().strip() != ""
+        )
+
 
 def parse_env_file(path: Path) -> dict[str, str]:
     """Parse a minimal KEY=VALUE dotenv file. Comments and blanks are skipped."""

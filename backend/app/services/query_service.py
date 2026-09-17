@@ -53,6 +53,7 @@ class QueryService:
             normalized_question="",
             retrieval_mode=data.retrieval_mode,
             response_style=data.response_style,
+            answer_model=data.answer_model,
             status=QueryRunStatus.RUNNING,
             latency_ms=0,
             created_at=utc_now(),

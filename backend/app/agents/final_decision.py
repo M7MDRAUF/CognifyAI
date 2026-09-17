@@ -28,6 +28,8 @@ class FinalDecisionAgent:
         critic: CriticOutput,
         risk: RiskOutput,
         evidence: Sequence[RetrievedChunk],
+        *,
+        role: ModelRole = ModelRole.STRONG,
     ) -> AgentResult[FinalDecisionOutput]:
         findings_json = compact_json([finding.model_dump(mode="json") for finding in findings])
         user = (
@@ -41,4 +43,4 @@ class FinalDecisionAgent:
             '"citations": [{"citation_key": str, "chunk_id": uuid, "snippet": str}], '
             '"contradictory_evidence": [str], "uncertainty": str, "next_steps": [str]}'
         )
-        return await self._runner.run(_SYSTEM, user, FinalDecisionOutput, role=ModelRole.STRONG)
+        return await self._runner.run(_SYSTEM, user, FinalDecisionOutput, role=role)

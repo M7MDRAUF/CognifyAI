@@ -21,6 +21,18 @@ class ResponseStyle(StrEnum):
     DETAILED = "detailed"
 
 
+class AnswerModel(StrEnum):
+    """Which configured text model synthesises the answer (SDD 10.3).
+
+    ``FAST`` routes the synthesis agents to ``LLM_TEXT_MODEL_SMALL`` and
+    ``POWERFUL`` to ``LLM_TEXT_MODEL_STRONG``. Named ``answer_model`` rather
+    than ``model_*`` to stay clear of Pydantic's protected ``model_`` namespace.
+    """
+
+    FAST = "fast"
+    POWERFUL = "powerful"
+
+
 class QueryRunStatus(StrEnum):
     RUNNING = "running"
     COMPLETED = "completed"

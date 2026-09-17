@@ -6,6 +6,10 @@ export type RetrievalMode = z.infer<typeof retrievalModeSchema>;
 export const responseStyleSchema = z.enum(["concise", "detailed"]);
 export type ResponseStyle = z.infer<typeof responseStyleSchema>;
 
+/** Which configured text model synthesises the answer. */
+export const answerModelSchema = z.enum(["fast", "powerful"]);
+export type AnswerModel = z.infer<typeof answerModelSchema>;
+
 export const queryRunStatusSchema = z.enum(["running", "completed", "failed"]);
 export type QueryRunStatus = z.infer<typeof queryRunStatusSchema>;
 
@@ -27,6 +31,7 @@ export const queryRunSchema = z.object({
   normalized_question: z.string(),
   retrieval_mode: retrievalModeSchema,
   response_style: responseStyleSchema,
+  answer_model: answerModelSchema,
   status: queryRunStatusSchema,
   answer_markdown: z.string().nullable(),
   error_message: z.string().nullable(),
@@ -77,4 +82,5 @@ export interface QueryCreateInput {
   question: string;
   retrieval_mode: RetrievalMode;
   response_style: ResponseStyle;
+  answer_model: AnswerModel;
 }

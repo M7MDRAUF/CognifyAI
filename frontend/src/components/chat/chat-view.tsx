@@ -12,6 +12,7 @@ import { EvaluationPanel } from "@/components/chat/evaluation-panel";
 import { QueryHistoryPanel } from "@/components/chat/query-history-panel";
 import { QuestionForm } from "@/components/chat/question-form";
 import { ApiError } from "@/lib/api/client";
+import { getLlmConfig } from "@/lib/api/llm";
 import { getQueryDetail, submitQuery } from "@/lib/api/queries";
 import { useQueryRunEvents } from "@/lib/hooks/use-query-run-events";
 import type { QueryCreateInput } from "@/lib/types/query";
@@ -25,6 +26,15 @@ export function ChatView({ projectId }: { projectId: string }) {
     if (queryRunId !== null) {
       void queryClient.invalidateQueries({ queryKey: ["query", queryRunId] });
     }
+  });
+
+  // Capability lookup is static for the life of the process; a failure simply
+  // leaves llmConfig undefined, which locks the model selector.
+  const llmConfig = useQuery({
+    queryKey: ["llm-config"],
+    queryFn: getLlmConfig,
+    staleTime: Infinity,
+    retry: false,
   });
 
   const detail = useQuery({
@@ -54,6 +64,7 @@ export function ChatView({ projectId }: { projectId: string }) {
       <DismissiblePrivacyNotice />
       <QuestionForm
         disabled={mutation.isPending || running}
+        llmConfig={llmConfig.data}
         onSubmit={(input) => {
           mutation.mutate(input);
         }}

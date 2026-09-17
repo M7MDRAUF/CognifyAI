@@ -20,7 +20,11 @@ class ResearchAgent:
         self._runner = runner
 
     async def run(
-        self, normalized_question: str, evidence: Sequence[RetrievedChunk]
+        self,
+        normalized_question: str,
+        evidence: Sequence[RetrievedChunk],
+        *,
+        role: ModelRole = ModelRole.STRONG,
     ) -> AgentResult[ResearchOutput]:
         user = (
             f"Question: {normalized_question}\n\nEvidence:\n{format_evidence(evidence)}\n\n"
@@ -28,7 +32,7 @@ class ResearchAgent:
             '"supporting_chunk_ids": [uuid]}], "themes": [str], '
             '"contradictions": [{"description": str, "chunk_ids": [uuid]}]}'
         )
-        result = await self._runner.run(_SYSTEM, user, ResearchOutput, role=ModelRole.STRONG)
+        result = await self._runner.run(_SYSTEM, user, ResearchOutput, role=role)
         result.output.key_findings = _drop_unknown_refs(result.output.key_findings, evidence)
         return result
 

@@ -33,6 +33,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from app.domain.enums import (
     AgentName,
     AgentRunStatus,
+    AnswerModel,
     DocumentStatus,
     EventType,
     EvidenceSource,
@@ -144,6 +145,9 @@ class QueryRun(Base):
     )
     response_style: Mapped[ResponseStyle] = mapped_column(
         _enum_column(ResponseStyle, "response_style")
+    )
+    answer_model: Mapped[AnswerModel] = mapped_column(
+        _enum_column(AnswerModel, "answer_model"), default=AnswerModel.POWERFUL
     )
     status: Mapped[QueryRunStatus] = mapped_column(_enum_column(QueryRunStatus, "query_run_status"))
     answer_markdown: Mapped[str | None] = mapped_column(Text(), default=None)

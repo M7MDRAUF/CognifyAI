@@ -25,6 +25,7 @@ from app.core.errors import CognifyError
 from app.domain.enums import (
     AgentName,
     AgentRunStatus,
+    AnswerModel,
     EventType,
     QueryRunStatus,
     ResponseStyle,
@@ -37,7 +38,7 @@ from app.domain.models import (
     QueryRun,
     RetrievedEvidence,
 )
-from app.integrations.llm.base import LLMProvider, TokenUsage
+from app.integrations.llm.base import LLMProvider, ModelRole, TokenUsage
 from app.repositories.query_repository import QueryRepository
 from app.schemas.agents import (
     CitationDraft,
@@ -94,6 +95,10 @@ class Orchestrator:
     async def _run_workflow(
         self, query_run: QueryRun, domain: str, objective: str, started: float
     ) -> None:
+        # The planner and reranker always stay on the small model; only the
+        # synthesis agents honour the caller's per-query choice (SDD 10.3).
+        synthesis_role = _synthesis_role(query_run)
+
         await self._emitter.emit(EventType.PLANNING_STARTED, "Planning the analysis.")
         plan = await self._step(
             AgentName.PLANNER,
@@ -108,14 +113,19 @@ class Orchestrator:
         research = await self._step(
             AgentName.RESEARCHER,
             {"normalized_question": query_run.normalized_question},
-            self._researcher.run(query_run.normalized_question, evidence),
+            self._researcher.run(query_run.normalized_question, evidence, role=synthesis_role),
         )
 
         await self._emitter.emit(EventType.CRITIC_STARTED, "Checking claim support.")
         critic = await self._step(
             AgentName.CRITIC,
             {"findings": len(research.key_findings)},
-            self._critic.run(query_run.normalized_question, research.key_findings, evidence),
+            self._critic.run(
+                query_run.normalized_question,
+                research.key_findings,
+                evidence,
+                role=synthesis_role,
+            ),
         )
 
         if critic.needs_more_retrieval and critic.expansion_queries:
@@ -125,14 +135,19 @@ class Orchestrator:
         risk = await self._step(
             AgentName.RISK,
             {"risk_focus": list(plan.risk_focus)},
-            self._risk.run(query_run.normalized_question, research.key_findings, plan.risk_focus),
+            self._risk.run(
+                query_run.normalized_question,
+                research.key_findings,
+                plan.risk_focus,
+                role=synthesis_role,
+            ),
         )
 
         await self._emitter.emit(EventType.ANSWER_STARTED, "Composing the decision.")
         response_style = ResponseStyle(query_run.response_style)
         decision = await self._step(
             AgentName.FINAL_DECISION,
-            {"response_style": response_style.value},
+            {"response_style": response_style.value, "answer_model": query_run.answer_model.value},
             self._final.run(
                 query_run.normalized_question,
                 response_style,
@@ -140,13 +155,14 @@ class Orchestrator:
                 critic,
                 risk,
                 evidence,
+                role=synthesis_role,
             ),
         )
 
         citations = await self._persist_citations(query_run, decision, evidence)
 
         await self._emitter.emit(EventType.EVALUATION_STARTED, "Scoring the answer.")
-        await self._evaluate(query_run, decision, citations, evidence)
+        await self._evaluate(query_run, decision, citations, evidence, synthesis_role)
 
         await self._finish(query_run, decision, started)
 
@@ -195,11 +211,16 @@ class Orchestrator:
         decision: FinalDecisionOutput,
         citations: Sequence[CitationDraft],
         evidence: Sequence[RetrievedChunk],
+        role: ModelRole,
     ) -> None:
         started = time.monotonic()
         try:
             result = await self._evaluator.run(
-                query_run.normalized_question, decision.answer_markdown, citations, evidence
+                query_run.normalized_question,
+                decision.answer_markdown,
+                citations,
+                evidence,
+                role=role,
             )
         except CognifyError:
             logger.warning("Evaluator failed; persisting answer without evaluation scores")
@@ -360,6 +381,13 @@ class Orchestrator:
         target.latency_ms = _elapsed_ms(started)
         await self._session.commit()
         await self._emitter.emit(EventType.WORKFLOW_FAILED, message)
+
+
+def _synthesis_role(query_run: QueryRun) -> ModelRole:
+    """Map the per-query answer model choice onto a provider model role."""
+    if AnswerModel(query_run.answer_model) is AnswerModel.FAST:
+        return ModelRole.SMALL
+    return ModelRole.STRONG
 
 
 def _elapsed_ms(started: float) -> int:

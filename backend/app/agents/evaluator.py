@@ -25,6 +25,8 @@ class EvaluatorAgent:
         answer_markdown: str,
         citations: Sequence[CitationDraft],
         evidence: Sequence[RetrievedChunk],
+        *,
+        role: ModelRole = ModelRole.STRONG,
     ) -> AgentResult[EvaluatorOutput]:
         citation_keys = ", ".join(citation.citation_key for citation in citations) or "(none)"
         user = (
@@ -35,4 +37,4 @@ class EvaluatorAgent:
             '"citation_accuracy": float, "context_sufficiency": float, '
             '"hallucination_risk": float, "explanation": str}'
         )
-        return await self._runner.run(_SYSTEM, user, EvaluatorOutput, role=ModelRole.STRONG)
+        return await self._runner.run(_SYSTEM, user, EvaluatorOutput, role=role)

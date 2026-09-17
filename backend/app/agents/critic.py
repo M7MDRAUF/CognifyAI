@@ -25,6 +25,8 @@ class CriticAgent:
         normalized_question: str,
         findings: Sequence[Finding],
         evidence: Sequence[RetrievedChunk],
+        *,
+        role: ModelRole = ModelRole.STRONG,
     ) -> AgentResult[CriticOutput]:
         findings_json = compact_json([finding.model_dump(mode="json") for finding in findings])
         user = (
@@ -34,4 +36,4 @@ class CriticAgent:
             '"unsupported_claims": [str], "hallucination_risk": float, '
             '"needs_more_retrieval": bool, "expansion_queries": [str]}'
         )
-        return await self._runner.run(_SYSTEM, user, CriticOutput, role=ModelRole.STRONG)
+        return await self._runner.run(_SYSTEM, user, CriticOutput, role=role)
