@@ -42,7 +42,13 @@ class TextRequest:
     messages: Sequence[ChatMessage]
     role: ModelRole = ModelRole.SMALL
     temperature: float = 0.0
-    max_tokens: int = 1024
+    # ``None`` means "use the budget this model needs", which ``build_chat_payload`` reads from
+    # ``ModelCapabilities.default_max_output_tokens``. It is deliberately not a number: this
+    # field used to default to a flat 1024, and because nothing in ``app/`` ever overrode it,
+    # every provider -- including four whose default "powerful" models reason before answering --
+    # got a budget sized for a direct-answering OpenAI chat model. Only a caller that genuinely
+    # wants a specific budget (the operator probe in ``scripts/check_providers.py``) sets an int.
+    max_tokens: int | None = None
     # JSON Schema of the expected output, supplied so a provider that supports
     # schema-constrained decoding can use it; providers that do not simply ignore it.
     json_schema: JsonObject | None = None

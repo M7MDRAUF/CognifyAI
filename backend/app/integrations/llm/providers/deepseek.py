@@ -14,10 +14,17 @@ worth recording here:
    ``deepseek-v4-pro``), not RPM/TPM, and a request that has not begun inference within 10
    minutes has its connection closed. HTTP 402 means out-of-balance and must never be retried —
    the error taxonomy that acts on this arrives in a later phase; this is just the fact record.
+4. Thinking mode is **on by default**, at effort ``high``, and DeepSeek documents that the
+   generation cap covers "both the visible output tokens and the reasoning tokens" — the chain of
+   thought comes back in a separate ``reasoning_content`` field this application does not read.
+   That is why ``default_max_output_tokens`` below is the reasoning budget and not the shared
+   direct-answer one: with the old flat 1,024, a high-effort chain of thought consumed the entire
+   budget and ``content`` came back empty.
 """
 
 from app.core.config import LLMProviderName
 from app.integrations.llm.capabilities import (
+    REASONING_OUTPUT_TOKENS,
     MaxTokensParam,
     ModelCapabilities,
     StructuredOutputMode,
@@ -34,6 +41,9 @@ DEEPSEEK_DIALECT = ProviderDialect(
         supports_temperature=True,
         max_tokens_param=MaxTokensParam.MAX_TOKENS,
         max_output_tokens=384_000,
+        # Point 4 of the docstring: ``deepseek-v4-pro`` thinks by default, and the generation cap
+        # covers the chain of thought as well as the visible answer.
+        default_max_output_tokens=REASONING_OUTPUT_TOKENS,
     ),
     default_model_fast="deepseek-flash",
     default_model_powerful="deepseek-v4-pro",

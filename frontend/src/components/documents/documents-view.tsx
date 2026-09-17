@@ -4,11 +4,16 @@ import { useQuery } from "@tanstack/react-query";
 
 import { DocumentTable } from "@/components/documents/document-table";
 import { UploadDropzone } from "@/components/documents/upload-dropzone";
+import { IngestionPrivacyNotice } from "@/components/privacy/data-processing-notice";
 import { listDocuments } from "@/lib/api/documents";
+import { useLlmConfig } from "@/lib/hooks/use-llm-config";
 
 const PROCESSING_STATES = new Set(["uploaded", "processing"]);
 
 export function DocumentsView({ projectId }: { projectId: string }) {
+  // Uploading is the moment a user decides to hand over a document, so it is where the
+  // destination of its text belongs — the chat notice arrives far too late.
+  const capability = useLlmConfig();
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ["documents", projectId],
     queryFn: () => listDocuments(projectId),
@@ -24,6 +29,7 @@ export function DocumentsView({ projectId }: { projectId: string }) {
 
   return (
     <section className="space-y-6">
+      <IngestionPrivacyNotice llmConfig={capability.config} capabilityStatus={capability.status} />
       <UploadDropzone projectId={projectId} />
       {isLoading && <p className="text-muted-foreground">Loading documents…</p>}
       {isError && (

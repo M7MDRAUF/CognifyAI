@@ -34,6 +34,7 @@ account they were verified against, not a cross-account guarantee -- confirm aga
 
 from app.core.config import LLMProviderName
 from app.integrations.llm.capabilities import (
+    REASONING_OUTPUT_TOKENS,
     MaxTokensParam,
     ModelCapabilities,
     StructuredOutputMode,
@@ -49,7 +50,17 @@ NVIDIA_DIALECT = ProviderDialect(
         structured_output=StructuredOutputMode.NVEXT_GUIDED_JSON,
         supports_temperature=True,
         max_tokens_param=MaxTokensParam.MAX_TOKENS,
-        max_output_tokens=4_096,  # UNVERIFIED — per-model on NIM; deliberately conservative
+        # What the hosted endpoint accepts *is* documented: ``max_tokens`` has minimum 1, maximum
+        # 131,072, default 2,048. What remains unpublished is the per-model cap, so the old
+        # ``# UNVERIFIED`` marker overstated the ignorance. The conservative choice that marker
+        # was really describing now lives in ``default_max_output_tokens``, where it belongs --
+        # this field is the endpoint's ceiling, not our budget.
+        max_output_tokens=131_072,
+        # ``deepseek-ai/deepseek-v4-flash-0731`` is a reasoning model and the endpoint's own
+        # ``reasoning_effort`` default is ``high``. NVIDIA's parameter reference is explicit that
+        # "reasoning shares this budget, so leave headroom on reasoning-heavy prompts" -- which is
+        # exactly what a flat 1,024 did not do.
+        default_max_output_tokens=REASONING_OUTPUT_TOKENS,
     ),
     # Verified callable 2026-09-17 (see module docstring). Both prior defaults were confirmed
     # dead (HTTP 410 Gone) on the same date.

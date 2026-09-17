@@ -1,7 +1,6 @@
 """Application factory and lifespan startup validation."""
 
 import logging
-import re
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
@@ -13,7 +12,7 @@ from app.api.deps import AppResources
 from app.api.routes import api_router
 from app.core.config import Settings, get_settings
 from app.core.errors import register_exception_handlers
-from app.core.logging import configure_logging, correlation_id_var
+from app.core.logging import configure_logging, correlation_id_var, redact_url_credentials
 from app.integrations.llm.router import LLMRouter
 from app.integrations.postgres.database import build_engine, build_session_factory, check_postgres
 from app.integrations.qdrant.client import QdrantService, build_qdrant_client
@@ -29,11 +28,15 @@ logger = logging.getLogger(__name__)
 # full traceback -- including this message -- into whatever aggregates CI job logs or an
 # observability backend, which are broadly readable and long-retained. Host and database name are
 # useful for diagnosing the failure; the user and password are not, and must never reach that log.
-_DSN_CREDENTIALS = re.compile(r"//[^@/]+@")
-
-
-def redact_dsn(url: str) -> str:
-    return _DSN_CREDENTIALS.sub("//", url)
+#
+# The obvious pattern for this -- ``//[^@/]+@`` -- is wrong in a way that only shows up with
+# certain passwords, which is the worst way for a redactor to be wrong. ``[^@/]`` stops at the
+# first ``/``, so a password containing one (routine: ``openssl rand -base64`` emits ``/``
+# regularly) never matches and the whole DSN is logged verbatim; a password containing ``@``
+# leaks its tail. SQLAlchemy parses both of those DSNs fine, so the connection succeeds and
+# nothing signals that redaction silently did nothing. ``redact_url_credentials`` backtracks to
+# the *last* ``@`` in the run, matching SQLAlchemy's own parse.
+redact_dsn = redact_url_credentials
 
 
 @asynccontextmanager

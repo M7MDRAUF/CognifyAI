@@ -47,6 +47,7 @@ from app.schemas.agents import (
     PlannerOutput,
 )
 from app.services.citation_service import validate_citations
+from app.services.event_bus import TERMINAL_QUERY_RUN_STATUSES
 from app.services.event_emitter import EventEmitter
 from app.services.interfaces import SupportsCommit
 from app.services.reranking_service import RerankingService
@@ -56,6 +57,11 @@ from app.utils.ids import new_uuid
 from app.utils.time import utc_now
 
 logger = logging.getLogger(__name__)
+
+# Shared with `workers.jobs`, which writes the same outcome for a failure raised before
+# `Orchestrator.run` is ever entered; one message, so the two paths are indistinguishable
+# to a user who only ever sees the row.
+UNEXPECTED_FAILURE_MESSAGE = "The analysis workflow failed unexpectedly."
 
 
 class Orchestrator:
@@ -96,7 +102,7 @@ class Orchestrator:
             await self._fail(query_run, exc.message, started)
         except Exception:
             logger.exception("Workflow crashed")
-            await self._fail(query_run, "The analysis workflow failed unexpectedly.", started)
+            await self._fail(query_run, UNEXPECTED_FAILURE_MESSAGE, started)
 
     async def _run_workflow(
         self, query_run: QueryRun, domain: str, objective: str, started: float
@@ -415,6 +421,18 @@ class Orchestrator:
         await self._session.rollback()
         refreshed = await self._queries.get(query_run.id)
         target = refreshed if refreshed is not None else query_run
+        if target.status in TERMINAL_QUERY_RUN_STATUSES:
+            # A committed terminal status is final, for every writer -- not just for
+            # `jobs._mark_cancelled`, which is where this guard first landed. `_finish` commits
+            # `COMPLETED` and only *then* awaits `emit(ANSWER_COMPLETED)`; an ordinary exception
+            # on that trailing INSERT (or a `CancelledError` replaced by a rollback error while
+            # it unwinds) arrives here with the run already durably completed. Relabelling it
+            # would falsify the audit trail and hide an answer that is already persisted behind
+            # the UI's error alert.
+            logger.warning(
+                "Not marking query run %s failed: already %s", target.id, target.status.value
+            )
+            return
         target.status = QueryRunStatus.FAILED
         target.error_message = message
         target.latency_ms = _elapsed_ms(started)

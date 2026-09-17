@@ -9,12 +9,27 @@ connects late or reconnects replays history first, then follows live.
 import asyncio
 from collections import defaultdict
 
-from app.domain.enums import EventType
+from app.domain.enums import EventType, QueryRunStatus
 from app.schemas.events import AgentEventRead
 
-TERMINAL_EVENTS = frozenset(
-    {EventType.ANSWER_COMPLETED, EventType.WORKFLOW_FAILED, EventType.WORKFLOW_CANCELLED}
-)
+# The one definition of "this run is over", for both halves of the contract: the event every
+# terminal status owes the stream, and the statuses no writer may relabel. Kept here rather
+# than beside either half because both the writers (`Orchestrator._fail`, `jobs._mark_*`) and
+# the reader (`api.routes.events`) already depend on this module, and a second copy is how the
+# guard ended up on one writer and not the others.
+_TERMINAL_EVENT_FOR_STATUS = {
+    QueryRunStatus.COMPLETED: EventType.ANSWER_COMPLETED,
+    QueryRunStatus.FAILED: EventType.WORKFLOW_FAILED,
+    QueryRunStatus.CANCELLED: EventType.WORKFLOW_CANCELLED,
+}
+
+TERMINAL_EVENTS = frozenset(_TERMINAL_EVENT_FOR_STATUS.values())
+TERMINAL_QUERY_RUN_STATUSES = frozenset(_TERMINAL_EVENT_FOR_STATUS)
+
+
+def terminal_event_for_status(status: QueryRunStatus) -> EventType | None:
+    """The terminal event a run in ``status`` owes its stream, or ``None`` while it runs."""
+    return _TERMINAL_EVENT_FOR_STATUS.get(status)
 
 
 class EventBus:

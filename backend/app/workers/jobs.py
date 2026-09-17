@@ -18,8 +18,9 @@ from typing import cast
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.agents.orchestrator import Orchestrator
+from app.agents.orchestrator import UNEXPECTED_FAILURE_MESSAGE, Orchestrator
 from app.core.config import Settings
+from app.core.errors import CognifyError
 from app.domain.enums import EventType, QueryRunStatus
 from app.integrations.llm.base import ChatProvider, EmbeddingProvider
 from app.integrations.llm.router import LLMRouter
@@ -31,7 +32,7 @@ from app.repositories.project_repository import ProjectRepository
 from app.repositories.query_repository import QueryRepository
 from app.services.chunking_service import ChunkingService
 from app.services.embedding_service import EmbeddingService
-from app.services.event_bus import EventBus
+from app.services.event_bus import TERMINAL_QUERY_RUN_STATUSES, EventBus
 from app.services.event_emitter import EventEmitter
 from app.services.ingestion_service import IngestionService
 from app.services.lexical_search_service import LexicalSearchService
@@ -41,6 +42,10 @@ from app.services.run_registry import RunRegistry
 from app.utils.files import FileStorage
 
 logger = logging.getLogger(__name__)
+
+# How long the orphan guard below keeps waiting for a cancelled workflow to unwind. Bounded so
+# a wedged provider call cannot hold up process teardown indefinitely.
+_DRAIN_TIMEOUT_SECONDS = 5.0
 
 
 def build_ingestion_service(
@@ -140,7 +145,8 @@ async def run_query_job(
     unreachable by any future cancel since the ``finally`` below is about to discard its registry
     entry. The nested ``except BaseException`` exists solely to close that gap: on the way out, it
     cancels ``task`` itself and waits for it to actually finish unwinding before letting this
-    coroutine's own cancellation continue propagating.
+    coroutine's own cancellation continue propagating -- see ``_drain`` for why that wait has to
+    absorb further cancellations to actually hold.
     """
     started = time.monotonic()
     task: asyncio.Task[None] = asyncio.create_task(
@@ -152,7 +158,7 @@ async def run_query_job(
             await asyncio.wait([task])
         except BaseException:
             task.cancel()
-            await asyncio.wait([task])
+            await _drain(task, query_run_id)
             raise
     finally:
         registry.discard(query_run_id, task)
@@ -178,8 +184,43 @@ async def run_query_job(
             # outside that try -- e.g. the session/repository calls at the top of
             # `_execute_workflow`, or a provider client that fails to resolve credentials.
             # Re-raising (rather than swallowing) keeps it visible the same way an uncaught
-            # background-task exception always was before this refactor.
+            # background-task exception always was before this refactor -- but on its own it
+            # left the run at `RUNNING` forever, since no writer covers this path: no terminal
+            # event, the SSE stream never closing for a client this process already answered
+            # 202, and `POST /cancel` answering 409 so the user cannot even clear it. Record the
+            # terminal outcome first, then re-raise.
+            await _mark_failed(session_factory, bus, query_run_id, started, exc)
             raise exc
+
+
+async def _drain(task: asyncio.Task[None], query_run_id: uuid.UUID) -> None:
+    """Waits for an already-cancelled ``task`` to finish unwinding, absorbing cancellations
+    delivered to *this* coroutine while it waits.
+
+    A plain ``await asyncio.wait([task])`` is not enough, because this runs precisely when the
+    current task is being cancelled. ``app.main`` installs ``BaseHTTPMiddleware``, so every
+    ``BackgroundTasks`` entry runs inside an anyio cancel scope, and anyio re-delivers its
+    cancellation on every loop iteration until the task leaves the scope -- so the *second*
+    delivery aborts the wait and ``run_query_job`` returns with the workflow still mid-unwind:
+    an ``AsyncSession.__aexit__`` rollback racing the lifespan's ``engine.dispose()`` and the
+    router's closed HTTP pools, its registry entry already discarded. Absorbing the extra
+    deliveries is safe because the caller re-raises its own cancellation the moment this
+    returns; the deadline keeps a wedged provider call from blocking teardown forever.
+    """
+    deadline = time.monotonic() + _DRAIN_TIMEOUT_SECONDS
+    while not task.done():
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            logger.warning(
+                "Workflow task for query run %s did not unwind within %ss; abandoning it",
+                query_run_id,
+                _DRAIN_TIMEOUT_SECONDS,
+            )
+            return
+        try:
+            await asyncio.wait([task], timeout=remaining)
+        except asyncio.CancelledError:
+            continue
 
 
 async def _execute_workflow(
@@ -226,25 +267,68 @@ async def _mark_cancelled(
     risk operating on a broken connection. A new session from the factory has none of that
     history.
 
-    The re-read below guards against relabelling a run that is no longer ``RUNNING``:
-    ``Orchestrator._finish`` commits ``status=COMPLETED`` and only *then* awaits
-    ``emit(ANSWER_COMPLETED)`` -- another real INSERT plus COMMIT -- and ``_fail`` has the same
-    shape for ``FAILED``. For that whole window ``task.done()`` is still ``False``, so a
-    ``/cancel`` request racing in right then still succeeds and a ``CancelledError`` can land on
-    that trailing emit, *after* the terminal status is already durably committed. Without this
-    guard, this function would overwrite that committed outcome -- answer, citations, evaluation,
-    provenance all already persisted -- with ``CANCELLED``, clobbering ``latency_ms`` and leaving
-    two terminal events in the run's history.
+    The re-read below applies the same terminal-state guard every other writer uses
+    (``TERMINAL_QUERY_RUN_STATUSES``): ``Orchestrator._finish`` commits ``status=COMPLETED`` and
+    only *then* awaits ``emit(ANSWER_COMPLETED)`` -- another real INSERT plus COMMIT -- and
+    ``_fail`` has the same shape for ``FAILED``. For that whole window ``task.done()`` is still
+    ``False``, so a ``/cancel`` request racing in right then still succeeds and a
+    ``CancelledError`` can land on that trailing emit, *after* the terminal status is already
+    durably committed. Without this guard, this function would overwrite that committed
+    outcome -- answer, citations, evaluation, provenance all already persisted -- with
+    ``CANCELLED``, clobbering ``latency_ms`` and leaving two terminal events in the run's
+    history. (A run left terminal-but-eventless by that race still ends the SSE stream: the
+    stream reads the run's status too -- see ``app.api.routes.events``.)
     """
     async with session_factory() as session:
         queries = QueryRepository(session)
         query_run = await queries.get(query_run_id)
         if query_run is None:  # pragma: no cover - vanished mid-flight
             return
-        if query_run.status is not QueryRunStatus.RUNNING:
+        if query_run.status in TERMINAL_QUERY_RUN_STATUSES:
             return
         query_run.status = QueryRunStatus.CANCELLED
         query_run.latency_ms = int((time.monotonic() - started) * 1000)
         await session.commit()
         emitter = EventEmitter(session, EventRepository(session), bus, query_run_id)
         await emitter.emit(EventType.WORKFLOW_CANCELLED, "The run was cancelled.")
+
+
+async def _mark_failed(
+    session_factory: async_sessionmaker[AsyncSession],
+    bus: EventBus,
+    query_run_id: uuid.UUID,
+    started: float,
+    exc: BaseException,
+) -> None:
+    """Writes the failed outcome for an exception raised *outside* ``Orchestrator.run``.
+
+    Same shape as ``_mark_cancelled`` above, for the same reasons: a fresh session, because the
+    inner task's own one may be unusable, and the shared terminal-state guard, because the row
+    may already have been resolved by a writer that did get a turn.
+
+    Never raises. The exception being recorded here is the one the caller is about to re-raise,
+    and the likeliest cause of a failure *in* this function -- an unreachable database -- is
+    also a likely cause of ``exc`` itself; losing the original to a secondary error would trade
+    a visible failure for a confusing one.
+    """
+    message = exc.message if isinstance(exc, CognifyError) else UNEXPECTED_FAILURE_MESSAGE
+    try:
+        async with session_factory() as session:
+            queries = QueryRepository(session)
+            query_run = await queries.get(query_run_id)
+            if query_run is None:
+                return
+            if query_run.status in TERMINAL_QUERY_RUN_STATUSES:
+                return
+            query_run.status = QueryRunStatus.FAILED
+            query_run.error_message = message
+            query_run.latency_ms = int((time.monotonic() - started) * 1000)
+            await session.commit()
+            emitter = EventEmitter(session, EventRepository(session), bus, query_run_id)
+            await emitter.emit(EventType.WORKFLOW_FAILED, message)
+    except Exception:
+        logger.exception(
+            "Could not record the failed outcome for query run %s; re-raising the original "
+            "failure regardless",
+            query_run_id,
+        )

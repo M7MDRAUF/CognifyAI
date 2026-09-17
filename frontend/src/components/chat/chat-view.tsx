@@ -7,14 +7,14 @@ import { AgentTimeline } from "@/components/agents/agent-timeline";
 import { WorkflowGraph } from "@/components/agents/workflow-graph";
 import { AnswerView } from "@/components/chat/answer-view";
 import { CitationsPanel } from "@/components/chat/citations-panel";
-import { DismissiblePrivacyNotice } from "@/components/chat/dismissible-privacy-notice";
 import { EvaluationPanel } from "@/components/chat/evaluation-panel";
 import { QueryHistoryPanel } from "@/components/chat/query-history-panel";
 import { QuestionForm } from "@/components/chat/question-form";
+import { ChatPrivacyNotice } from "@/components/privacy/data-processing-notice";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/client";
-import { getLlmConfig } from "@/lib/api/llm";
 import { cancelQuery, getQueryDetail, submitQuery } from "@/lib/api/queries";
+import { useLlmConfig } from "@/lib/hooks/use-llm-config";
 import { useQueryRunEvents } from "@/lib/hooks/use-query-run-events";
 import type { QueryCreateInput } from "@/lib/types/query";
 
@@ -29,14 +29,10 @@ export function ChatView({ projectId }: { projectId: string }) {
     }
   });
 
-  // Capability lookup is static for the life of the process; a failure simply
-  // leaves llmConfig undefined, which locks the model selector.
-  const llmConfig = useQuery({
-    queryKey: ["llm-config"],
-    queryFn: getLlmConfig,
-    staleTime: Infinity,
-    retry: false,
-  });
+  // Capability lookup is static for the life of the process. A failure leaves the config
+  // undefined with status "error", which locks the model selector — and, crucially, is told
+  // apart from "the backend reports nothing configured" everywhere it is rendered.
+  const capability = useLlmConfig();
 
   const detail = useQuery({
     queryKey: ["query", queryRunId],
@@ -75,10 +71,11 @@ export function ChatView({ projectId }: { projectId: string }) {
   return (
     <div className="space-y-6">
       <h2 className="text-2xl font-semibold tracking-tight">Ask a question</h2>
-      <DismissiblePrivacyNotice />
+      <ChatPrivacyNotice llmConfig={capability.config} capabilityStatus={capability.status} />
       <QuestionForm
         disabled={mutation.isPending || running}
-        llmConfig={llmConfig.data}
+        llmConfig={capability.config}
+        capabilityStatus={capability.status}
         onSubmit={(input) => {
           mutation.mutate(input);
         }}

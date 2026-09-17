@@ -9,6 +9,25 @@ those lives in docs/providers.md instead.
 from dataclasses import dataclass
 from enum import StrEnum
 
+# The output budget requested when a caller does not name one and the dialect's default models
+# answer directly, without a hidden reasoning phase. This is the value every request used to
+# carry unconditionally (it was ``TextRequest.max_tokens``'s hard-coded default), so leaving it
+# as the field default keeps OpenAI's -- and the fake provider's -- behaviour byte-identical.
+DIRECT_ANSWER_OUTPUT_TOKENS = 1_024
+
+# The output budget requested when a dialect's default models reason before answering. A
+# reasoning model spends this budget on a chain of thought *first* and returns the visible answer
+# in what is left, so a budget sized for a direct answer is consumed entirely by reasoning and the
+# response arrives with ``finish_reason="length"`` and an empty ``content`` -- see
+# ``openai_provider._read_content`` for the failure this used to become.
+#
+# 16,384 is deliberately conservative: every affected vendor's *own* default for its reasoning
+# models is far larger (DeepSeek documents 64K in thinking mode, Kimi 131,072 for ``kimi-k3``), so
+# this sits well under all of them while being 16x what was sent before. It costs nothing to set
+# generously -- ``max_tokens`` is a ceiling on generation, not a committed spend; only tokens the
+# model actually produces are billed.
+REASONING_OUTPUT_TOKENS = 16_384
+
 
 class StructuredOutputMode(StrEnum):
     NONE = "none"  # no server-side constraint; rely on the repair ladder
@@ -24,7 +43,19 @@ class MaxTokensParam(StrEnum):
 
 @dataclass(frozen=True)
 class ModelCapabilities:
+    """The two token numbers are different questions and must not be conflated.
+
+    ``max_output_tokens`` is the **ceiling the vendor accepts** for this dialect's models: the
+    clamp ``build_chat_payload`` applies so a caller can never ask for more than the endpoint
+    will take. ``default_max_output_tokens`` is **what we choose to ask for** when the caller
+    names no budget, which is every production call path -- no call site in ``app/`` passes
+    ``max_tokens`` today. Collapsing them into one number is what produced the defect this
+    separation fixes: a single 1,024 constant sized for a direct-answering model, applied to four
+    providers whose shipped "powerful" defaults reason first and answer second.
+    """
+
     structured_output: StructuredOutputMode = StructuredOutputMode.JSON_OBJECT
     supports_temperature: bool = True
     max_tokens_param: MaxTokensParam = MaxTokensParam.MAX_TOKENS
     max_output_tokens: int = 4_096
+    default_max_output_tokens: int = DIRECT_ANSWER_OUTPUT_TOKENS

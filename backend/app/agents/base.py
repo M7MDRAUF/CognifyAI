@@ -5,6 +5,12 @@ parse+validate, (2) asks the model to repair given the validation errors,
 (3) retries once with a stricter instruction, then (4) raises
 ``AgentOutputValidationError``. Every rung is covered by tests using the
 scriptable FakeProvider.
+
+"Invalid" means more than "Pydantic raised". Three of the six output models
+give every field a default, so an empty or entirely unrelated payload validates
+as a complete, empty answer; see ``_addresses_the_schema`` for how a payload
+that never engaged with the schema is told apart from one that genuinely found
+nothing.
 """
 
 import logging
@@ -113,9 +119,41 @@ class JsonAgentRunner:
         )
 
 
+def _addresses_the_schema(data: JsonObject, output_model: type[BaseModel]) -> bool:
+    """Whether ``data`` is a payload that engaged with ``output_model`` at all.
+
+    Pydantic cannot answer this on its own here. ``ResearchOutput``, ``CriticOutput`` and
+    ``RiskOutput`` give *every* field a default and inherit the default ``extra='ignore'``, so
+    ``model_validate`` accepts ``{}``, ``{"bad": 1}`` and ``{"error": "I cannot answer that"}``
+    alike and returns a fully-defaulted instance. Combined with ``generate_json`` coercing an
+    unparseable body to ``{}``, that meant a refusal, a content-filter block or a 200-with-prose
+    completed the workflow with empty findings, no risks and ``hallucination_risk = 0.0`` -- a
+    confidently wrong answer -- and the repair ladder never ran, because its only trigger is a
+    ``ValidationError`` these three models cannot raise.
+
+    The test is "at least one top-level key belongs to the schema", which is the weakest thing
+    that distinguishes the two cases that matter:
+
+    * a model that genuinely found nothing answers the question it was asked, in the shape it was
+      asked for: ``{"risks": []}``, ``{"key_findings": [], "themes": [], "contradictions": []}``.
+      Those carry a schema key and are accepted, empty lists and all.
+    * a model that did not answer returns something that is *about* not answering -- ``{}``, a
+      refusal envelope, an unrelated object, or the ``{}`` synthesised from unparsable prose.
+      None of those names a field of the schema.
+
+    A partial answer (some fields present, the rest left to their defaults) still passes, which is
+    deliberate: those fields have defaults because omitting them is legitimate. Making the fields
+    required instead would reject that case *and* change the persisted contract for rows already
+    written, which is why the fix lives here and not on the models.
+    """
+    return any(key in output_model.model_fields for key in data)
+
+
 def _try_validate[OutputT: BaseModel](
     data: JsonObject, output_model: type[OutputT]
 ) -> OutputT | None:
+    if not _addresses_the_schema(data, output_model):
+        return None
     try:
         return output_model.model_validate(data)
     except ValidationError:

@@ -63,7 +63,12 @@ def build_chat_payload(
     if capabilities.supports_temperature:
         payload["temperature"] = request.temperature
 
-    max_tokens = min(request.max_tokens, capabilities.max_output_tokens)
+    # An unset ``max_tokens`` means "whatever this model needs" -- see ``ModelCapabilities`` for
+    # why the budget we request and the ceiling we clamp to are two separate numbers.
+    requested = (
+        capabilities.default_max_output_tokens if request.max_tokens is None else request.max_tokens
+    )
+    max_tokens = min(requested, capabilities.max_output_tokens)
     if capabilities.max_tokens_param is MaxTokensParam.MAX_COMPLETION_TOKENS:
         payload["max_completion_tokens"] = max_tokens
     else:

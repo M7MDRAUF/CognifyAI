@@ -22,6 +22,13 @@ so eager construction would turn "I configured two of five providers" into a boo
 other three. A provider whose credentials do not resolve never gets a client at all; asking for
 one raises a typed, provider-naming ``LLMProviderError`` instead.
 
+**Every construction goes through the availability gate** (``_require_available``), which asks
+``registry.availability_for`` — the same computation ``/llm/config`` and ``/health`` publish.
+Resolvable credentials are necessary but not sufficient: a provider excluded by
+``LLM_ENABLED_PROVIDERS``, or any real provider while the deployment runs offline, is refused
+here even though its key resolves perfectly well. Without that gate the allow-list was advisory,
+applied only where availability was *rendered* and never where a vendor was actually called.
+
 **Closing:** the router builds its own ``AsyncOpenAI`` instance for every real client (injecting
 it into ``OpenAIProvider`` via that class's existing ``client=`` parameter) instead of letting
 ``OpenAIProvider`` build one internally, purely so it has a handle to close on shutdown —
@@ -67,6 +74,7 @@ class LLMRouter:
         self._clients: dict[LLMProviderName, LLMProvider] = {}
         self._raw_clients: dict[LLMProviderName, AsyncOpenAI] = {}
         self._embedding_client: OpenAICompatibleEmbeddingProvider | None = None
+        self._closed = False
 
     @classmethod
     def from_single_provider(cls, settings: Settings, provider: LLMProvider) -> "LLMRouter":
@@ -116,8 +124,15 @@ class LLMRouter:
         ``LLMProviderName``, since rows written before this feature (or by a fake-mode run)
         leave it ``NULL``. ``None`` and any string that is not a recognised provider both fall
         back to the default provider rather than raising: a background job has no caller to
-        report a validation error to, and the provider was already validated, if it needed to
-        be, back when the query was created.
+        report a validation error to, and the *shape* of the value was already validated, if it
+        needed to be, back when the query was created.
+
+        What creation-time validation cannot speak for is *availability*, which is deployment
+        configuration and can change between the row being written and the job running it — an
+        operator who adds ``LLM_ENABLED_PROVIDERS`` and restarts has already-queued rows naming
+        the provider they just switched off. ``_client_for``'s gate therefore still applies on
+        this path, and a run whose ``resolved_provider`` is no longer available fails with a
+        typed ``LLMProviderError`` rather than quietly billing that vendor.
         """
         if self._override is not None:
             return self._override
@@ -139,6 +154,10 @@ class LLMRouter:
             return self._override
         if self._settings.llm_provider is LLMProviderName.FAKE:
             return self._client_for(LLMProviderName.FAKE)
+        # Checked here as well as in `_client_for`: this accessor builds and caches its own
+        # client, so without it a late ingestion job would open an HTTP pool `aclose` has
+        # already finished walking and will never revisit.
+        self._ensure_open(self._settings.llm_embedding_provider)
         if self._embedding_client is None:
             self._embedding_client = build_embedding_provider(self._settings)
         return self._embedding_client
@@ -153,31 +172,76 @@ class LLMRouter:
         """
         return self.embeddings()
 
-    def default_provider(self) -> LLMProvider:
-        """The provider ``LLM_PROVIDER`` names. Back-compat for ``seed_demo.py`` /
-        ``compare_baseline.py``, which only ever wanted one provider."""
+    def default_provider(self) -> ChatProvider:
+        """The **chat** client for the provider ``LLM_PROVIDER`` names.
+
+        Typed as ``ChatProvider``, not ``LLMProvider``, even though the object behind it is an
+        ``OpenAIProvider`` that also implements ``embed_texts``. That incidental capability is
+        how ``scripts/compare_baseline.py`` came to hand the *chat* client to
+        ``EmbeddingService`` and send embedding requests to the chat vendor, bypassing
+        ``LLM_EMBEDDING_PROVIDER`` and the ``_EMBEDDING_CAPABLE`` pin. Embeddings come from
+        ``embeddings()``; this accessor must not be a second, unguarded door to them.
+        """
         if self._override is not None:
             return self._override
         return self._client_for(self._settings.llm_provider)
 
     async def aclose(self) -> None:
-        """Close every cached client's underlying ``AsyncOpenAI`` (and the embedding client's)."""
-        for raw_client in self._raw_clients.values():
-            await raw_client.close()
+        """Close every cached client's underlying ``AsyncOpenAI`` (and the embedding client's).
+
+        Shutdown is *total*: every client that exists is closed exactly once, whatever any other
+        client's ``close()`` does, and whatever else is running on the loop. Three properties,
+        each of which was previously absent:
+
+        - **Snapshot first.** The caches are copied and cleared *before* the first ``await``.
+          Iterating ``self._raw_clients.values()`` across an ``await`` meant a background query
+          job calling ``chat_for_provider``/``embeddings`` mid-shutdown (``workers/jobs.py``
+          does exactly that, on an inner task) raised ``RuntimeError: dictionary changed size
+          during iteration`` — after which *nothing* was closed and every pool stayed open.
+        - **Per-item isolation.** One flaky vendor's ``close()`` must not abandon the others or
+          the embedding client, for the same reason ``main.py``'s lifespan cleanup spells out:
+          an earlier failure that skips later cleanups leaks every pool they hold. Failures are
+          collected and re-raised together as an ``ExceptionGroup``, mirroring that ``finally``.
+        - **Closed stays closed.** ``_client_for`` refuses afterwards, so a late arrival cannot
+          build a client that nothing will ever close.
+        """
+        self._closed = True
+        raw_clients = list(self._raw_clients.values())
+        embedding_client = self._embedding_client
         self._raw_clients.clear()
         self._clients.clear()
-        if self._embedding_client is not None:
-            await self._embedding_client.aclose()
-            self._embedding_client = None
+        self._embedding_client = None
+
+        failures: list[Exception] = []
+        for raw_client in raw_clients:
+            try:
+                await raw_client.close()
+            # Broad on purpose: every remaining client must still get its turn.
+            except Exception as exc:
+                failures.append(exc)
+        if embedding_client is not None:
+            try:
+                await embedding_client.aclose()
+            # Broad for the same reason as the loop above.
+            except Exception as exc:
+                failures.append(exc)
+        if failures:
+            raise ExceptionGroup("LLM client shutdown failed", failures)
 
     def _client_for(self, provider: LLMProviderName) -> LLMProvider:
         cached = self._clients.get(provider)
         if cached is not None:
             return cached
         if provider is LLMProviderName.FAKE:
+            # Resolved before the availability gate below: `FakeProvider` constructs no client,
+            # places no call and spends nothing, so "is this provider available" does not apply
+            # to it -- and `provider_availability` does not publish a row for it outside fake
+            # mode anyway.
             fake = FakeProvider(dimension=self._settings.llm_embedding_dimensions)
             self._clients[provider] = fake
             return fake
+        self._ensure_open(provider)
+        self._require_available(provider)
         credentials = registry.resolve_credentials(self._settings, provider)
         if credentials is None:
             dialect = DIALECTS[provider]
@@ -191,6 +255,55 @@ class LLMRouter:
         self._raw_clients[provider] = raw_client
         return client
 
+    def _ensure_open(self, provider: LLMProviderName) -> None:
+        """Refuse to open a *new* connection pool once ``aclose`` has run.
+
+        ``aclose`` closes the clients that exist when it starts; anything built afterwards would
+        be closed by nobody. ``CONNECTION`` rather than ``AUTH`` because this is a transport
+        condition, not a configuration one — and non-retryable, since the process is on its way
+        down and retrying cannot bring it back.
+        """
+        if not self._closed:
+            return
+        msg = (
+            f"This router has been closed; refusing to build a new client for "
+            f"{provider.value!r} during shutdown."
+        )
+        raise LLMProviderError(msg, kind=LLMFailureKind.CONNECTION, provider=provider.value)
+
+    def _require_available(self, provider: LLMProviderName) -> None:
+        """Refuse a provider the catalogue reports unavailable, before any client is built.
+
+        ``LLM_ENABLED_PROVIDERS`` and offline mode used to be applied only in
+        ``registry.provider_availability`` — i.e. only on the path that *renders* the answer to
+        "is an external LLM in use". This method is the enforcement half: with the allow-list
+        excluding the default provider, ``/llm/config`` reported ``configured: false`` and the UI
+        told the user every answer was local, while this method's absence let ``chat_for_provider``
+        and ``embeddings()`` hand out live clients for that very provider and bill it. Same
+        computation, now consulted by both halves.
+
+        ``LLMFailureKind.AUTH`` for every reason, matching the no-credentials refusal just below
+        it: all three are configuration refusals to build a client at all, none is retryable, and
+        a second kind would only split one condition across two branches of every caller.
+        """
+        availability = registry.availability_for(self._settings, provider)
+        if availability is not None and availability.available:
+            return
+        reason = availability.unavailable_reason if availability is not None else None
+        if reason is registry.UnavailableReason.PROVIDER_DISABLED:
+            detail = (
+                f"it is excluded by LLM_ENABLED_PROVIDERS={self._settings.llm_enabled_providers!r}"
+            )
+        elif reason is registry.UnavailableReason.OFFLINE_MODE:
+            detail = "this deployment runs offline (LLM_PROVIDER=fake)"
+        else:
+            detail = "it is not currently available"
+        msg = (
+            f"Provider {provider.value!r} is not available for use: {detail}. Refusing to build "
+            "a client for a provider this deployment reports as unavailable."
+        )
+        raise LLMProviderError(msg, kind=LLMFailureKind.AUTH, provider=provider.value)
+
     def _build_chat_client(
         self, provider: LLMProviderName, credentials: ProviderCredentials
     ) -> tuple[OpenAIProvider, AsyncOpenAI]:
@@ -203,12 +316,18 @@ class LLMRouter:
         # `OpenAIProvider`'s own guard dead code for production). Defend here too rather than
         # relying solely on the caller having done it.
         ensure_api_key_present(api_key, provider)
-        raw_client = AsyncOpenAI(
-            api_key=api_key,
-            base_url=credentials.base_url,
-            timeout=timeout_seconds_for(provider),
-            max_retries=0,  # retries are handled inside OpenAIProvider, same as every client
-        )
+        # `without_ambient_openai_env` is what keeps the resolved credential the *only* thing on
+        # the wire: the SDK otherwise reads `OPENAI_ORG_ID`, `OPENAI_PROJECT_ID` and
+        # `OPENAI_CUSTOM_HEADERS` from the process environment and merges them into the headers
+        # of every request, to every vendor. See its docstring for why no argument here can
+        # close that.
+        with registry.without_ambient_openai_env():
+            raw_client = AsyncOpenAI(
+                api_key=api_key,
+                base_url=credentials.base_url,
+                timeout=timeout_seconds_for(provider),
+                max_retries=0,  # retries are handled inside OpenAIProvider, same as every client
+            )
         wrapped = OpenAIProvider(
             self._settings, dialect=dialect, credentials=credentials, client=raw_client
         )

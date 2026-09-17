@@ -16,8 +16,12 @@ carrying that provider's default capabilities. Vendors ship new model ids consta
 up is a one-line ``.env`` change, never a code change.
 """
 
+import os
+from collections.abc import Generator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from enum import StrEnum
+from typing import Final
 
 from pydantic import SecretStr
 
@@ -28,6 +32,54 @@ from app.integrations.llm.providers import DIALECTS
 
 _FAST_DESCRIPTION = "Quicker and cheaper synthesis"
 _POWERFUL_DESCRIPTION = "Highest quality synthesis (recommended)"
+
+# Every environment variable `openai.AsyncOpenAI.__init__` consults when the corresponding
+# argument is unset (`openai==2.41.1`, `_client.py:173-224`). Enumerated rather than matched by
+# an `OPENAI_*` prefix so adding one is a deliberate edit against the pinned SDK, not a guess.
+_AMBIENT_OPENAI_ENV_VARS: Final = (
+    "OPENAI_API_KEY",
+    "OPENAI_ADMIN_KEY",
+    "OPENAI_BASE_URL",
+    "OPENAI_CUSTOM_HEADERS",
+    "OPENAI_ORG_ID",
+    "OPENAI_PROJECT_ID",
+    "OPENAI_WEBHOOK_SECRET",
+)
+
+
+@contextmanager
+def without_ambient_openai_env() -> Generator[None]:
+    """Hide the SDK's ambient configuration variables for the duration of a client construction.
+
+    This is the third leg of the same guarantee ``resolve_credentials`` makes for the key and the
+    base URL, which is why it lives here rather than next to either construction site: *nothing
+    but the credentials this module resolved may reach the wire.* The pinned SDK treats the
+    process environment as a configuration source for seven values, and two of them are
+    cross-vendor hazards on every provider, not just OpenAI: ``OPENAI_ORG_ID``/
+    ``OPENAI_PROJECT_ID`` stamp the operator's OpenAI account identifiers onto a DeepSeek or Kimi
+    request, and ``OPENAI_CUSTOM_HEADERS`` injects *arbitrary* headers — including a replacement
+    ``Authorization``, which silently substitutes the bearer token the app resolved.
+
+    **Argument-level defences cannot close this.** ``default_headers={}`` does not work:
+    ``_client.py:224`` is ``{**parsed, **default_headers}``, so an empty mapping merges to the
+    env-parsed headers unchanged. ``organization=Omit()``/``project=Omit()`` plus an explicit
+    ``Authorization`` entry closes those three names, but any *other* injected header still
+    rides along, because only keys you name can be overridden. The environment is the only
+    place the whole channel can be shut.
+
+    Scrubbing is scoped to the constructor call rather than done once at process start because
+    this package has no startup hook of its own, and a process-wide mutation would be invisible
+    to anyone reading the construction site. ``AsyncOpenAI.__init__`` is synchronous and contains
+    no ``await``, so no other coroutine on the event loop can observe the scrubbed environment;
+    it is restored in a ``finally`` regardless of how construction ends.
+    """
+    saved = {name: os.environ[name] for name in _AMBIENT_OPENAI_ENV_VARS if name in os.environ}
+    for name in saved:
+        del os.environ[name]
+    try:
+        yield
+    finally:
+        os.environ.update(saved)
 
 
 @dataclass(frozen=True)
@@ -74,19 +126,37 @@ def resolve_credentials(
     dialect default (no legacy fallback exists for the API key, since there is nothing safe to
     default a credential to). Returns ``None`` when no API key resolves at all — that is what
     "unavailable" means.
+
+    **The key and the base URL are resolved as one unit, not by two independent ladders.** The
+    legacy ``LLM_BASE_URL`` is only consulted when the key *itself* came from the legacy
+    ``LLM_API_KEY``. Gating both on "is this the provider ``LLM_PROVIDER`` names" looks
+    symmetric but is not: the *sources* can differ even when that gate agrees. A deployment that
+    uses the documented self-host escape hatch (``LLM_PROVIDER=openai`` plus
+    ``LLM_BASE_URL=http://ollama.local:11434/v1``, ``.env.example:23``) and *later* adds a real
+    ``LLM_OPENAI_API_KEY`` would otherwise pair that real key with the leftover URL and send it,
+    as a bearer token, to a host that is not OpenAI. An explicitly-configured per-provider key
+    therefore gets either its own ``LLM_<PROVIDER>_BASE_URL`` or the dialect default, never the
+    legacy one.
+
+    The mirror direction — a legacy key with a per-provider ``LLM_<PROVIDER>_BASE_URL`` — is
+    deliberately left open: that URL is configured *for the very provider* whose key resolved, so
+    no vendor mixing can occur, and it is how an operator points the legacy configuration at a
+    proxy for that same vendor.
     """
     dialect = DIALECTS[provider]
     is_legacy_provider = provider is settings.llm_provider
 
     api_key = settings.provider_setting(provider, "api_key")
+    used_legacy_key = False
     if api_key is None and is_legacy_provider:
         legacy_key = settings.llm_api_key.get_secret_value().strip()
         api_key = legacy_key or None
+        used_legacy_key = api_key is not None
     if api_key is None:
         return None
 
     base_url = settings.provider_setting(provider, "base_url")
-    if base_url is None and is_legacy_provider:
+    if base_url is None and used_legacy_key:
         # Blank (e.g. an uncommented `LLM_BASE_URL=` in .env.example) means unset, matching
         # `provider_setting`'s own blank handling — not "use an empty base URL".
         base_url = (settings.llm_base_url or "").strip() or None
@@ -212,6 +282,28 @@ def provider_availability(settings: Settings) -> tuple[ProviderAvailability, ...
             )
         )
     return tuple(availabilities)
+
+
+def availability_for(settings: Settings, provider: LLMProviderName) -> ProviderAvailability | None:
+    """The row ``provider_availability`` publishes for ``provider``, or ``None`` when it
+    publishes none.
+
+    This is the single enforcement point the execution path uses. Before it existed, availability
+    was computed here and consumed *for display only* — ``/llm/config`` and ``/health`` read it,
+    while ``LLMRouter._client_for`` and ``build_embedding_provider`` went straight to
+    ``resolve_credentials`` and happily built a live client for a provider the very same API had
+    just reported unavailable. Both now ask this function first, so "what we told the user" and
+    "what we will actually call" are derived from one computation rather than two.
+
+    ``None`` means the provider is not published at all: ``provider_availability`` omits ``FAKE``
+    outside fake mode (see its docstring). Callers must treat that as "not usable" too — except
+    for ``FAKE`` itself, which builds no client and places no call, and which
+    ``LLMRouter._client_for`` therefore resolves before consulting this.
+    """
+    for availability in provider_availability(settings):
+        if availability.provider is provider:
+            return availability
+    return None
 
 
 def _model_entry(

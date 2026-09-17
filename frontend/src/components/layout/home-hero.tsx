@@ -4,7 +4,8 @@ const FEATURES = [
   {
     title: "Document ingestion",
     description:
-      "Upload PDFs, DOCX, and spreadsheets. Documents are chunked, embedded, and indexed locally.",
+      "Upload PDFs, DOCX, and spreadsheets. Text is extracted and chunked on the server, then " +
+      "each chunk is sent to OpenAI to generate embeddings for the search index.",
   },
   {
     title: "Agentic RAG pipeline",
@@ -29,9 +30,10 @@ export function HomeHero() {
       <section className="flex flex-col items-center gap-6 text-center">
         <h1 className="text-5xl font-bold tracking-tight">CognifyAI</h1>
         <p className="max-w-xl text-lg text-muted-foreground">
-          Local-first decision intelligence. Upload your documents, ask complex questions, and get
+          Decision intelligence over your own documents. Upload them, ask complex questions, and get
           source-grounded recommendations with citations, risk analysis, and measurable trust
-          metrics.
+          metrics. Document text and questions are processed by the AI providers this deployment is
+          configured with.
         </p>
         <Link
           href="/projects"

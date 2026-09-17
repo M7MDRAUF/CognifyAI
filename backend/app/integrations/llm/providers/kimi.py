@@ -35,6 +35,7 @@ generation is bounded by this application's own per-provider timeout rather than
 
 from app.core.config import LLMProviderName
 from app.integrations.llm.capabilities import (
+    REASONING_OUTPUT_TOKENS,
     MaxTokensParam,
     ModelCapabilities,
     StructuredOutputMode,
@@ -50,7 +51,15 @@ KIMI_DIALECT = ProviderDialect(
         structured_output=StructuredOutputMode.JSON_OBJECT,
         supports_temperature=False,
         max_tokens_param=MaxTokensParam.MAX_COMPLETION_TOKENS,
+        # 131,072 is Moonshot's documented *default* for ``kimi-k3``, not its maximum (that is
+        # 1,048,576). It is kept as the clamp deliberately: this one number covers both models in
+        # this dialect, and Moonshot publishes no per-model ceiling for ``kimi-k2.6``, whose 256K
+        # context implies a smaller one. A clamp set to K3's maximum would be a ceiling neither
+        # model is known to accept.
         max_output_tokens=131_072,
+        # ``kimi-k3`` always has thinking mode enabled and cannot be asked not to; the trace is
+        # returned in ``reasoning_content`` and is charged against this budget.
+        default_max_output_tokens=REASONING_OUTPUT_TOKENS,
     ),
     default_model_fast="kimi-k2.6",
     default_model_powerful="kimi-k3",

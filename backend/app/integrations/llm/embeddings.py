@@ -18,7 +18,13 @@ from app.core.config import LLMProviderName, Settings
 from app.core.errors import LLMFailureKind, LLMProviderError
 from app.integrations.llm.openai_provider import OpenAIProvider, timeout_seconds_for
 from app.integrations.llm.providers import DIALECTS
-from app.integrations.llm.registry import ProviderCredentials, resolve_credentials
+from app.integrations.llm.registry import (
+    ProviderCredentials,
+    UnavailableReason,
+    availability_for,
+    resolve_credentials,
+    without_ambient_openai_env,
+)
 
 _EMBEDDING_CAPABLE: Final = frozenset({LLMProviderName.OPENAI})
 
@@ -42,12 +48,18 @@ class OpenAICompatibleEmbeddingProvider:
 
     def __init__(self, settings: Settings, *, credentials: ProviderCredentials) -> None:
         dialect = DIALECTS[credentials.provider]
-        self._client = AsyncOpenAI(
-            api_key=credentials.api_key.get_secret_value(),
-            base_url=credentials.base_url,
-            timeout=timeout_seconds_for(credentials.provider),
-            max_retries=0,  # retries are handled inside OpenAIProvider
-        )
+        # Same reasoning as `LLMRouter._build_chat_client`: the SDK reads `OPENAI_ORG_ID`,
+        # `OPENAI_PROJECT_ID` and `OPENAI_CUSTOM_HEADERS` from the process environment and merges
+        # them into every request's headers, and no constructor argument can fully contest that.
+        # The embedding client ingests whole documents, so it is the last place an ambient
+        # header should be able to redirect or re-authenticate a request.
+        with without_ambient_openai_env():
+            self._client = AsyncOpenAI(
+                api_key=credentials.api_key.get_secret_value(),
+                base_url=credentials.base_url,
+                timeout=timeout_seconds_for(credentials.provider),
+                max_retries=0,  # retries are handled inside OpenAIProvider
+            )
         self._delegate = OpenAIProvider(
             settings, dialect=dialect, credentials=credentials, client=self._client
         )
@@ -67,17 +79,35 @@ def build_embedding_provider(settings: Settings) -> OpenAICompatibleEmbeddingPro
     every query at runtime, inside a background task — the worst place to discover a missing key.
     Called both by ``LLMRouter.require_embeddings`` (wired into the lifespan, so this becomes a
     startup failure) and by ``LLMRouter.embeddings`` (the request-time accessor).
+
+    Resolvable credentials are not enough: the provider must also be one this deployment reports
+    as *available* (``registry.availability_for``, the same computation ``/llm/config`` renders).
+    Ingestion is the largest disclosure in the product — every chunk of every uploaded document
+    is sent to this client — so an operator who excludes a vendor with ``LLM_ENABLED_PROVIDERS``
+    must not keep having documents embedded by it while the API reports nothing is configured.
+    Fake mode never reaches here at all: ``LLMRouter.embeddings`` resolves ``FAKE`` first.
     """
     provider = settings.llm_embedding_provider
+    availability = availability_for(settings, provider)
     credentials: ProviderCredentials | None = None
-    if provider in _EMBEDDING_CAPABLE:
+    if provider in _EMBEDDING_CAPABLE and availability is not None and availability.available:
         credentials = resolve_credentials(settings, provider)
     if credentials is None:
+        disabled = (
+            availability is not None
+            and availability.unavailable_reason is UnavailableReason.PROVIDER_DISABLED
+        )
+        allow_list = (
+            f" It is currently excluded by LLM_ENABLED_PROVIDERS="
+            f"{settings.llm_enabled_providers!r}."
+            if disabled
+            else ""
+        )
         msg = (
             f"No usable embeddings provider is configured (LLM_EMBEDDING_PROVIDER="
             f"{provider.value!r}). Only {sorted(p.value for p in _EMBEDDING_CAPABLE)} "
-            "has a verified embeddings API today. Set LLM_EMBEDDING_PROVIDER=openai and "
-            "LLM_OPENAI_API_KEY. Refusing to start rather than fail inside a background task."
+            f"has a verified embeddings API today.{allow_list} Set LLM_EMBEDDING_PROVIDER=openai "
+            "and LLM_OPENAI_API_KEY. Refusing to start rather than fail inside a background task."
         )
         raise LLMProviderError(msg, kind=LLMFailureKind.AUTH, provider=provider.value)
     return OpenAICompatibleEmbeddingProvider(settings, credentials=credentials)

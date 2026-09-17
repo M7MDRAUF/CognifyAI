@@ -4,6 +4,12 @@ Works against OpenAI or any OpenAI-wire-compatible endpoint via ``base_url`` and
 ``ProviderDialect`` (DeepSeek, NVIDIA NIM, GLM, Kimi, ...). Retries timeouts/rate-limits/5xx with
 bounded, jittered exponential backoff and wraps every SDK failure in ``LLMProviderError`` so the
 rest of the app never imports the SDK's exception types.
+
+Not every failure is an SDK exception. A 2xx response can still carry no usable answer -- a reply
+truncated at the token cap, a reasoning model that spent its whole budget thinking, an endpoint
+that answers "still working" with no choices at all. ``_read_content`` classifies those into the
+same ``LLMProviderError`` taxonomy rather than returning an empty string, which is what they used
+to become.
 """
 
 import asyncio
@@ -19,6 +25,7 @@ from openai import (
 )
 from openai.types import CreateEmbeddingResponse
 from openai.types.chat import ChatCompletion, ChatCompletionMessageParam
+from openai.types.chat.chat_completion import Choice
 from openai.types.completion_usage import CompletionUsage
 
 from app.core.config import LLMProviderName, Settings
@@ -44,6 +51,9 @@ from app.integrations.llm.registry import ProviderCredentials
 logger = logging.getLogger(__name__)
 
 _MAX_ATTEMPTS = 3
+
+# The ``finish_reason`` every one of the five vendors documents for "stopped at the token cap".
+_LENGTH_FINISH_REASON = "length"
 
 # Per-provider request timeout. This belongs on `ProviderDialect` once a later phase needs it
 # there; `dialects.py` is frozen and owned by another task right now, so it lives here as a
@@ -138,7 +148,7 @@ class OpenAIProvider:
     async def generate_text(self, request: TextRequest) -> TextResult:
         model = self._model_by_role[request.role]
         completion = await self._chat(request, json_mode=False)
-        content = completion.choices[0].message.content or ""
+        content = self._read_content(completion, model=model)
         return TextResult(
             text=content,
             usage=_usage(completion.usage),
@@ -149,12 +159,95 @@ class OpenAIProvider:
     async def generate_json(self, request: TextRequest) -> JsonResult:
         model = self._model_by_role[request.role]
         completion = await self._chat(request, json_mode=True)
-        raw = completion.choices[0].message.content or ""
+        raw = self._read_content(completion, model=model)
         data = extract_json_object(raw) or {}
         return JsonResult(
             raw_text=raw,
             data=data,
             usage=_usage(completion.usage),
+            provider=self._provider_name.value,
+            model=model,
+        )
+
+    def _read_content(self, completion: ChatCompletion, *, model: str) -> str:
+        """The assistant text of the first choice, or a classified failure explaining its absence.
+
+        This replaces ``completion.choices[0].message.content or ""``, which turned three
+        distinguishable outcomes into either an empty string or an unclassified ``TypeError``:
+
+        * **No choices at all.** NVIDIA NIM documents a ``202`` "result is pending, poll using the
+          requestId" response for ``POST /v1/chat/completions``. 202 is a 2xx, so the SDK does not
+          raise and leniently constructs a ``ChatCompletion`` whose ``choices`` is ``None``;
+          indexing it raised ``TypeError``, which ``_with_retry`` does not catch and the agent
+          layer does not catch either, so it surfaced as an unclassified HTTP 500. It is a
+          transient, genuinely retryable condition, and is classified as one here.
+        * **``finish_reason == "length"``.** The reply was cut off by the output-token budget.
+          OpenAI's own guidance is to check for this *before* parsing, because the JSON will be
+          partial -- and a partial body that happens to parse is worse than one that does not.
+        * **Empty ``content``.** A reasoning model that spends its whole budget on the chain of
+          thought returns ``content: null`` with the trace in a separate ``reasoning_content``
+          field this application does not consume. That used to read as an empty answer with no
+          error anywhere.
+
+        The last two are raised **non-retryable** on purpose. Re-issuing the identical request
+        under the identical budget cannot succeed, and the agent repair ladder would do exactly
+        that three times over: because ``LLMProviderError`` is not a ``ValidationError``, raising
+        here means the ladder is skipped entirely and one billed call reports the problem instead
+        of three producing a misleading "malformed output" message.
+        """
+        choices = completion.choices
+        if not choices:
+            raise self._failure(
+                model=model,
+                kind=LLMFailureKind.SERVER,
+                retryable=True,
+                detail=(
+                    "the provider accepted the request but returned no completion. Some "
+                    "endpoints answer a queued or cold-starting model this way; retrying is "
+                    "usually enough."
+                ),
+            )
+
+        choice = choices[0]
+        content = choice.message.content or ""
+        if choice.finish_reason == _LENGTH_FINISH_REASON:
+            raise self._failure(
+                model=model,
+                kind=LLMFailureKind.BAD_REQUEST,
+                retryable=False,
+                detail=(
+                    "the reply was cut off by the output-token budget, so it is incomplete and "
+                    "must not be parsed. If this model reasons before answering, the reasoning "
+                    "is charged against the same budget -- raise this provider's "
+                    "default_max_output_tokens, or ask for a shorter answer."
+                ),
+            )
+        if not content.strip():
+            raise self._failure(
+                model=model,
+                kind=LLMFailureKind.BAD_REQUEST,
+                retryable=False,
+                detail=(
+                    "the model returned its internal reasoning and no answer. The reasoning is "
+                    "charged against the same output-token budget as the answer -- raise this "
+                    "provider's default_max_output_tokens."
+                    if _has_reasoning_trace(choice)
+                    else "the model returned an empty response."
+                ),
+            )
+        return content
+
+    def _failure(
+        self, *, model: str, kind: LLMFailureKind, retryable: bool, detail: str
+    ) -> LLMProviderError:
+        """An ``LLMProviderError`` in the same shape ``user_safe_message`` produces.
+
+        ``detail`` must be safe to show a user: never a response body, a base URL or a key.
+        """
+        return LLMProviderError(
+            f"LLM request failed ({self._provider_name.value}, {kind.value}): {detail}",
+            retryable=retryable,
+            kind=kind,
             provider=self._provider_name.value,
             model=model,
         )
@@ -212,6 +305,19 @@ class OpenAIProvider:
             provider=self._provider_name.value,
             model=model,
         )
+
+
+def _has_reasoning_trace(choice: Choice) -> bool:
+    """Whether the message carries a non-empty ``reasoning_content``.
+
+    Not a declared field of the SDK's ``ChatCompletionMessage`` -- it is a vendor extension that
+    DeepSeek, GLM, Kimi and NVIDIA all return alongside ``content`` -- so it arrives in
+    ``model_extra``. Read only to tell an operator *why* the answer is missing; the trace itself
+    is never returned, logged or persisted.
+    """
+    extra = choice.message.model_extra or {}
+    reasoning = extra.get("reasoning_content")
+    return isinstance(reasoning, str) and bool(reasoning.strip())
 
 
 def _to_message_param(role: str, content: str) -> ChatCompletionMessageParam:

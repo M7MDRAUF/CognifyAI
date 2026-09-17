@@ -19,7 +19,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "CognifyAI",
   description:
-    "Local-first Agentic RAG decision intelligence platform: source-grounded answers with citations, risk analysis, and evaluation metrics.",
+    "Agentic RAG decision intelligence platform: source-grounded answers with citations, risk analysis, and evaluation metrics.",
 };
 
 export default function RootLayout({

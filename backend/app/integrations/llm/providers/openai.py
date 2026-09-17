@@ -27,7 +27,12 @@ OPENAI_DIALECT = ProviderDialect(
         structured_output=StructuredOutputMode.JSON_OBJECT,
         supports_temperature=True,
         max_tokens_param=MaxTokensParam.MAX_TOKENS,
-        max_output_tokens=128_000,
+        # 16,384 is ``gpt-4o``'s documented *output* ceiling. The 128,000 that stood here is its
+        # context window, which is a different quantity -- and since this field is the clamp
+        # ``build_chat_payload`` applies, the effect of the mix-up was that the clamp could never
+        # bind. ``default_max_output_tokens`` is left at the shared default: neither OpenAI
+        # default model reasons before answering, so the budget requested is unchanged.
+        max_output_tokens=16_384,
     ),
     default_model_fast="gpt-4o-mini",
     default_model_powerful="gpt-4o",

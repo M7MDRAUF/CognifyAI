@@ -33,6 +33,48 @@ _KIMI_ERROR_KIND_BY_TYPE: dict[str, LLMFailureKind] = {
     "resource_not_found_error": LLMFailureKind.NOT_FOUND,
 }
 
+# Z.ai's error-code table, from `docs.z.ai/api-reference/api-code` -- a first-class
+# API-reference page linked from `docs.z.ai/llms.txt`. (`providers/glm.py`'s docstring and
+# `docs/providers.md` still assert that Z.ai publishes no error schema; neither file is this
+# module's to edit, but the premise they state is false and this table is the evidence.)
+#
+# Only codes whose kind *differs* from what `_generic_status_kind` would return are listed:
+# this map exists to correct the status mapping, not to restate it. `1302` is the deliberate
+# exception -- it is here because it shares HTTP 429 with the six billing codes above it, and it
+# is the one of the seven that genuinely is a rate limit. That collision is the whole defect:
+# Z.ai returns 429 where OpenAI and DeepSeek return 402/403, so an empty balance, an expired
+# package and a plan that excludes the model were all being retried as transient throttling.
+#
+# Codes the audit's remediation suggested but whose vendor rows it did not quote (1308, 1313,
+# 1221, 1222) are deliberately absent: they fall through to the status mapping, which is exactly
+# the behaviour they have today, rather than being guessed at.
+_GLM_ERROR_KIND_BY_CODE: dict[str, LLMFailureKind] = {
+    "1113": LLMFailureKind.BILLING,  # 429 insufficient balance or no resource package
+    "1211": LLMFailureKind.NOT_FOUND,  # 400 unknown model, please check the model code
+    "1301": LLMFailureKind.CONTENT_FILTER,  # 400 potentially unsafe or sensitive content
+    "1302": LLMFailureKind.RATE_LIMIT,  # 429 rate limit reached for requests
+    "1305": LLMFailureKind.OVERLOADED,  # 429 service may be temporarily overloaded
+    "1309": LLMFailureKind.BILLING,  # 429 GLM Coding Plan package has expired
+    "1310": LLMFailureKind.BILLING,  # 429 weekly/monthly limit exhausted
+    "1311": LLMFailureKind.BILLING,  # 429 subscription plan does not include this model
+    "1314": LLMFailureKind.BILLING,  # 429 enterprise package has expired
+    "1315": LLMFailureKind.BILLING,  # 429 key is limited to the enterprise coding package
+}
+
+# OpenAI multiplexes transient throttling and permanent quota exhaustion onto HTTP 429 and tells
+# them apart only in the body. Its error-codes guide marks every code below "Retry advised: No",
+# while `slow_down` -- same status -- is "Retry advised: Yes". Without this set, the single most
+# common way an OpenAI integration dies in production was reported as a rate limit and retried.
+_OPENAI_QUOTA_CODES = frozenset(
+    {
+        "insufficient_quota",
+        "credit_balance_exhausted",
+        "organization_spend_limit_exceeded",
+        "project_spend_limit_exceeded",
+        "organization_usage_limit_exceeded",
+    }
+)
+
 
 def _generic_status_kind(status_code: int) -> LLMFailureKind:
     """The fallback mapping every provider gets when it has no override for this status.
@@ -42,6 +84,20 @@ def _generic_status_kind(status_code: int) -> LLMFailureKind:
     rather than merely unrecognised). Without this, a 410 fell through to the catch-all
     ``BAD_REQUEST`` below and lost that information entirely -- see ``user_safe_message``'s
     ``NOT_FOUND`` case for the operator-facing text that recovers it.
+
+    408 and 409 are the two 4xx codes that are not the caller's mistake, and they are named here
+    for the same reason: the catch-all ``BAD_REQUEST`` made them non-retryable, so a transient
+    gateway timeout in front of any provider failed a whole agent step on the first attempt. The
+    pinned SDK's own ``_should_retry`` (``openai/_base_client.py:807-815``) retries both by name
+    -- "Retry on request timeouts" and "Retry on lock timeouts" -- and since every client in this
+    application is constructed with ``max_retries=0`` and the retry loop is reimplemented on top
+    of this taxonomy, not matching it made the reimplementation strictly worse than the policy it
+    replaced. 408 is a server-side request timeout, so it joins the client-side ``APITimeoutError``
+    under ``TIMEOUT``. 409 has no kind of its own in the taxonomy (which lives in ``app.core`` and
+    is not this module's to extend); ``SERVER`` is the closest honest label -- vendor-side and
+    transient -- and it carries the retry the SDK considered worth making. Both are cheap to be
+    wrong about: every wire call this application makes is a stateless chat-completion or
+    embedding read, so a retry costs at most two extra attempts.
     """
     if status_code == 429:
         return LLMFailureKind.RATE_LIMIT
@@ -49,6 +105,10 @@ def _generic_status_kind(status_code: int) -> LLMFailureKind:
         return LLMFailureKind.AUTH
     if status_code in (404, 410):
         return LLMFailureKind.NOT_FOUND
+    if status_code == 408:
+        return LLMFailureKind.TIMEOUT
+    if status_code == 409:
+        return LLMFailureKind.SERVER
     if status_code >= 500:
         return LLMFailureKind.SERVER
     return LLMFailureKind.BAD_REQUEST
@@ -68,28 +128,104 @@ def _is_str_keyed_dict(value: object) -> TypeGuard[dict[str, object]]:
     return isinstance(value, dict)
 
 
+def _error_payload(body: object) -> dict[str, object] | None:
+    """The inner error object, from either shape an ``APIStatusError`` body can arrive in.
+
+    This is the fix for the defect that made every body-driven table in this module dead code.
+    The SDK **unwraps** the ``error`` envelope before it constructs the exception --
+    ``openai/_client.py:1088``, ``data = body.get("error", body) if is_mapping(body) else body``
+    -- so what ``exc.body`` actually holds in production is the *inner* object,
+    ``{"message", "type", "code"}``, with no ``error`` key left on it. The Kimi classifier below
+    was written against the wire shape and required ``body["error"]`` to be a dict, a condition
+    that can never hold for a real Moonshot response: the whole ``_KIMI_ERROR_KIND_BY_TYPE``
+    table was unreachable, and an exhausted Kimi balance was retried as a rate limit. The unit
+    tests passed only because they hand-built the envelope the SDK had already stripped.
+
+    Both shapes are accepted, rather than swapping one guess for another: the unwrapped object
+    the SDK delivers today, and the raw envelope -- which is what a caller hand-building an
+    exception passes, what a future SDK that stopped unwrapping would deliver, and what a
+    gateway that re-wraps an upstream error can produce.
+
+    Returns ``None`` only when the body is not a JSON object at all (HTML from an edge proxy, a
+    bare string, a list), so the caller can fall back to the status mapping. A body that *is* an
+    object but carries nothing the caller recognises is the caller's decision, not this
+    function's.
+    """
+    if not _is_str_keyed_dict(body):
+        return None
+    nested = body.get("error")
+    if _is_str_keyed_dict(nested):
+        return nested
+    return body
+
+
 def _classify_kimi_body(body: object) -> LLMFailureKind | None:
     """Kimi's taxonomy is entirely body-driven (see ``providers/kimi.py``'s docstring).
 
     The body is untyped under mypy strict, so it is narrowed with ``isinstance`` checks rather
-    than ``cast``. Returns ``None`` when the body does not parse as the documented
-    ``{"error": {"type": ...}}`` shape at all -- e.g. Moonshot's edge returning an HTML body for
-    a 502, or a proxy in front of it returning an empty body -- so the caller can fall back to
-    the generic status mapping instead of discarding the one signal (the HTTP status) that *is*
-    available. This is distinct from a body that *does* parse but names an error ``type`` this
-    module has no entry for: that is a real "we don't know" and returns UNKNOWN explicitly
-    rather than guessing from a status Moonshot does not document precisely for every one of
-    these error types.
+    than ``cast``. Returns ``None`` whenever the body yields no error ``type`` this module has an
+    entry for, so the caller falls back to the generic status mapping.
+
+    That covers two cases which used to be treated differently and should not have been. A body
+    that does not parse at all -- Moonshot's edge returning HTML for a 502, or an empty body from
+    a proxy -- obviously carries no information. But a body that *does* parse and names a ``type``
+    this map has no entry for used to return ``UNKNOWN``, which is not retryable, so a Kimi 5xx
+    carrying a documented error name was handled *worse* than the same 5xx carrying nothing
+    (measured: one attempt versus three). Moonshot's own ``server_error``, ``unexpected_output``
+    and ``server_unavailable`` all took that path. "We do not recognise this name" is not the same
+    claim as "we do not know whether this is transient", and the HTTP status answers the second
+    question by itself -- so the status is never discarded now, and one new vendor error string
+    can no longer disable every Kimi 5xx retry at once.
     """
-    if not _is_str_keyed_dict(body):
+    payload = _error_payload(body)
+    if payload is None:
         return None
-    error = body.get("error")
-    if not _is_str_keyed_dict(error):
-        return None
-    error_type = error.get("type")
+    error_type = payload.get("type")
     if not isinstance(error_type, str):
         return None
-    return _KIMI_ERROR_KIND_BY_TYPE.get(error_type, LLMFailureKind.UNKNOWN)
+    return _KIMI_ERROR_KIND_BY_TYPE.get(error_type)
+
+
+def _classify_glm_body(body: object) -> LLMFailureKind | None:
+    """GLM's taxonomy is driven by the documented ``error.code``.
+
+    Returns ``None`` when the body yields no code ``_GLM_ERROR_KIND_BY_CODE`` lists, so the
+    caller falls back to the generic status mapping -- the same residual path Kimi takes, and
+    the behaviour GLM had for everything when it had no override at all.
+
+    The code is accepted as either a JSON string (the form Z.ai's documented example quotes) or
+    a JSON number, because tolerating that one variation costs nothing and cannot misclassify,
+    whereas guessing wrong about it would put an un-retryable billing failure straight back into
+    the retry ladder. That is the same mistake, in miniature, that ``_error_payload`` exists to
+    undo.
+    """
+    payload = _error_payload(body)
+    if payload is None:
+        return None
+    code = payload.get("code")
+    if isinstance(code, int):
+        code = str(code)
+    if not isinstance(code, str):
+        return None
+    return _GLM_ERROR_KIND_BY_CODE.get(code)
+
+
+def _names_openai_quota_exhaustion(body: object) -> bool:
+    """Whether an OpenAI 429 body names one of the permanent quota/spend codes.
+
+    ``insufficient_quota`` is published as the error ``type`` on older responses and as the
+    ``code`` on current ones, so both fields are checked against the same set. Each value is
+    ``isinstance``-checked before the membership test rather than passed to ``in`` directly: a
+    body whose ``code`` is itself an object would raise ``TypeError`` on an unhashable value,
+    and a classifier is the last place that should be able to throw.
+    """
+    payload = _error_payload(body)
+    if payload is None:
+        return False
+    return any(
+        isinstance(value, str) and value in _OPENAI_QUOTA_CODES
+        for value in (payload.get("code"), payload.get("type"))
+    )
 
 
 def _nvidia_404_is_entitlement_gap(body: object) -> bool:
@@ -126,15 +262,34 @@ def _classify_status_error(exc: APIStatusError, provider: LLMProviderName) -> LL
         # retrying it would be pointless -- the account needs topping up, not a retry.
         return LLMFailureKind.BILLING
 
+    if (
+        provider is LLMProviderName.OPENAI
+        and status == 429
+        and _names_openai_quota_exhaustion(exc.body)
+    ):
+        # OpenAI: quota or spend exhausted. It shares HTTP 429 with ordinary throttling and is
+        # distinguishable only by the body, so without this the most common way an OpenAI
+        # account dies was retried three times and reported as a rate limit. Any other 429 --
+        # `slow_down`, or no body at all -- falls through to RATE_LIMIT below and keeps its
+        # retries. Same reasoning as DeepSeek's 402 above, different status.
+        return LLMFailureKind.BILLING
+
     if provider is LLMProviderName.KIMI:
         kimi_kind = _classify_kimi_body(exc.body)
         if kimi_kind is not None:
             return kimi_kind
-        # The body didn't parse as Kimi's documented shape at all -- fall back to the generic
-        # status mapping rather than losing retries on a 502/429/etc. whose body just isn't
-        # JSON. UNKNOWN (below, via `_classify_kimi_body` returning a real UNKNOWN for a parsed
-        # but undocumented error `type`) is still reachable; this branch is only for "the body
-        # carries no information at all."
+        # The body named no error type this module knows -- either it didn't parse as JSON at
+        # all, or it named a type with no entry in the table. Either way the HTTP status is the
+        # only signal left, and it is never worth discarding: fall through to the generic
+        # mapping below rather than losing retries on a 502/429/etc.
+
+    if provider is LLMProviderName.GLM:
+        glm_kind = _classify_glm_body(exc.body)
+        if glm_kind is not None:
+            return glm_kind
+        # Same residual path as Kimi's: a body with no code Z.ai's table lists (an HTML page
+        # from a proxy, or a code added after this map was written) falls through to the status
+        # mapping, which is what GLM did for everything before it had an override.
 
     if provider is LLMProviderName.NVIDIA:
         if status == 401:
@@ -148,10 +303,6 @@ def _classify_status_error(exc: APIStatusError, provider: LLMProviderName) -> LL
         # A 404 whose body does not name the entitlement trap -- e.g. a plain unknown/misspelled
         # model id -- falls through to the generic mapping below (NOT_FOUND), instead of being
         # blanket-classified as the entitlement problem it may well not be.
-
-    # GLM: Z.ai publishes no error-body schema (see providers/glm.py's docstring), so inventing
-    # a parser for an unverified shape is exactly what this project refuses to do. GLM therefore
-    # gets no per-provider override and falls through to the generic status-only mapping below.
 
     return _generic_status_kind(status)
 

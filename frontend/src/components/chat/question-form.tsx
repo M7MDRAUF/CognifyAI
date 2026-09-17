@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import type { CapabilityStatus } from "@/lib/hooks/use-llm-config";
 import { usePersistedModelOption } from "@/lib/hooks/use-persisted-model-option";
 import {
   type LlmConfig,
@@ -29,13 +30,31 @@ const RESPONSE_STYLES: ResponseStyle[] = ["detailed", "concise"];
 // offer a phantom one the user could select and submit.
 const FALLBACK_MODE_B_TIERS: AnswerModel[] = ["powerful", "fast"];
 
-const UNCONFIGURED_WARNING =
+/**
+ * The provider id of the built-in offline provider (`LLM_PROVIDER=fake`) — the one configuration
+ * in which answers really are produced locally, because the router returns the fake provider for
+ * chat and for embeddings alike. Anywhere else, promising an offline provider would be a claim
+ * nothing enforces (ORCH-1).
+ */
+const OFFLINE_PROVIDER_ID = "fake";
+
+const OFFLINE_PROVIDER_NOTICE =
   "No external LLM API is configured, so every answer uses the built-in offline provider. " +
   "Configure a provider API key to choose a model.";
 
+const NO_PROVIDER_WARNING =
+  "No LLM provider is currently available, so questions are disabled. Ask an administrator to " +
+  "configure a provider API key.";
+
 const NO_AVAILABLE_MODELS_WARNING =
-  "The configured providers have no available models right now (missing API keys or disabled). " +
-  "Every answer uses the built-in offline provider until one becomes available.";
+  "The configured providers have no available models right now (missing API keys or disabled), " +
+  "so questions are disabled until one becomes available.";
+
+const CAPABILITY_PENDING_NOTICE = "Checking which models are available…";
+
+const CAPABILITY_UNKNOWN_WARNING =
+  "Could not determine which models are configured. The backend's default provider will answer, " +
+  "and it may be an external API.";
 
 const RETRIEVAL_DESCRIPTIONS: Record<RetrievalMode, string> = {
   hybrid: "Combines vector similarity and keyword search (recommended)",
@@ -103,6 +122,25 @@ function resolveDefaultOptionId(
   return availableEntries[0]?.id ?? null;
 }
 
+/**
+ * The copy under a locked Model control. Every distinguishable state gets its own sentence:
+ * collapsing them is how the form came to tell users their answers were offline whenever the
+ * capability lookup merely hiccuped (A16-3).
+ */
+function lockedModelMessage(
+  llmConfig: LlmConfig | undefined,
+  capabilityStatus: CapabilityStatus,
+  noAvailableModels: boolean,
+): string {
+  if (llmConfig === undefined) {
+    return capabilityStatus === "error" ? CAPABILITY_UNKNOWN_WARNING : CAPABILITY_PENDING_NOTICE;
+  }
+  if (llmConfig.provider === OFFLINE_PROVIDER_ID) {
+    return OFFLINE_PROVIDER_NOTICE;
+  }
+  return noAvailableModels ? NO_AVAILABLE_MODELS_WARNING : NO_PROVIDER_WARNING;
+}
+
 function groupByProvider(
   entries: readonly LlmModelOptionEntry[],
 ): Map<string, LlmModelOptionEntry[]> {
@@ -123,9 +161,20 @@ interface QuestionFormProps {
   onSubmit: (input: QueryCreateInput) => void;
   /** Undefined while the capability request is in flight or has failed. */
   llmConfig?: LlmConfig;
+  /**
+   * Tells "still loading" apart from "the lookup failed"; both leave `llmConfig` undefined, and
+   * neither means "nothing is configured". Defaults to "pending" so a caller that has not
+   * resolved the lookup at all cannot accidentally assert anything.
+   */
+  capabilityStatus?: CapabilityStatus;
 }
 
-export function QuestionForm({ disabled, onSubmit, llmConfig }: QuestionFormProps) {
+export function QuestionForm({
+  disabled,
+  onSubmit,
+  llmConfig,
+  capabilityStatus = "pending",
+}: QuestionFormProps) {
   const [question, setQuestion] = useState("");
   const [retrievalMode, setRetrievalMode] = useState<RetrievalMode>("hybrid");
   const [responseStyle, setResponseStyle] = useState<ResponseStyle>("detailed");
@@ -155,6 +204,14 @@ export function QuestionForm({ disabled, onSubmit, llmConfig }: QuestionFormProp
   // currently have an available model" — the select renders blank in both cases, so the copy
   // must not claim nothing is configured when something is, just unavailable.
   const noAvailableModels = hasModelOptions && configuredOk && availableEntries.length === 0;
+  const capabilityPending = llmConfig === undefined && capabilityStatus !== "error";
+  // The backend published something, and none of it can answer. Submitting anyway would send a
+  // question the UI cannot describe the destination of, so the form stops here instead. The
+  // built-in offline provider is excluded: it is reported as unconfigured yet does answer.
+  const nothingCanAnswer =
+    llmConfig !== undefined &&
+    llmConfig.provider !== OFFLINE_PROVIDER_ID &&
+    (!configuredOk || noAvailableModels);
 
   const modeBTiers: AnswerModel[] =
     llmConfig !== undefined ? llmConfig.models.map((option) => option.tier) : FALLBACK_MODE_B_TIERS;
@@ -317,7 +374,7 @@ export function QuestionForm({ disabled, onSubmit, llmConfig }: QuestionFormProp
                 ))}
               </select>
             )}
-            {!modelSelectable && (
+            {!modelSelectable && !capabilityPending && (
               <Badge variant="warning" aria-hidden>
                 unavailable
               </Badge>
@@ -328,20 +385,22 @@ export function QuestionForm({ disabled, onSubmit, llmConfig }: QuestionFormProp
           <p
             id="answer-model-description"
             className={
-              modelSelectable
+              modelSelectable || capabilityPending
                 ? "text-xs text-muted-foreground"
                 : "max-w-xs text-xs text-amber-700 dark:text-amber-300"
             }
           >
             {modelSelectable
               ? (selectedDescription ?? "Chooses which configured model writes the answer")
-              : noAvailableModels
-                ? NO_AVAILABLE_MODELS_WARNING
-                : UNCONFIGURED_WARNING}
+              : lockedModelMessage(llmConfig, capabilityStatus, noAvailableModels)}
           </p>
         </div>
         <div className="ml-auto">
-          <Button type="submit" disabled={disabled}>
+          <Button
+            type="submit"
+            disabled={disabled || nothingCanAnswer}
+            aria-describedby={nothingCanAnswer ? "answer-model-description" : undefined}
+          >
             {disabled ? (
               "Analyzing…"
             ) : (

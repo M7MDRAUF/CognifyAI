@@ -82,6 +82,30 @@ class QueryService:
             answer_model = entry.tier
             resolved_provider = entry.provider.value
             resolved_model_name = entry.model
+        elif not self._llm.available_models():
+            # A request that names no model runs on whatever the deployment provides. When the
+            # catalogue is empty there is nothing to run it on, and accepting it anyway is how a
+            # query used to be created, queued, dispatched to a background worker and only then
+            # fail -- after the worker had resolved a live client and billed the vendor the API
+            # was simultaneously reporting as unavailable. Reject it here, where there is still
+            # a caller to tell.
+            #
+            # The test is `available_models()`, not `is_live()`: `is_live()` is deliberately
+            # False in fake/offline mode (no *real* provider will be called), but fake mode is a
+            # working configuration that answers queries, and its two synthetic entries keep the
+            # catalogue non-empty. This rejects exactly the case where nothing at all can serve
+            # the request.
+            #
+            # `ModelOptionUnavailableError` (409 `model_option_unavailable`) rather than a new
+            # code: it is the same condition the branch above already returns for a *named*
+            # option whose provider is unavailable, so a client that handles "the model you
+            # asked for is not available right now" needs no new case, and the alternative --
+            # 400 `invalid_model_option` -- would be a lie, since nothing about the request is
+            # malformed.
+            raise ModelOptionUnavailableError(
+                "No language model is currently available to answer this question. The server "
+                "has no provider configured, or every configured provider is disabled."
+            )
 
         query_run = QueryRun(
             id=new_uuid(),
