@@ -334,6 +334,14 @@ class LLMRouter:
             )
         elif reason is registry.UnavailableReason.OFFLINE_MODE:
             detail = "this deployment runs offline (LLM_PROVIDER=fake)"
+        elif reason is registry.UnavailableReason.MISSING_API_KEY:
+            # Named explicitly rather than left to the generic branch below. Adding this gate in
+            # front of `_client_for`'s no-credentials refusal made that refusal -- the one message
+            # in this module that told an operator *which variable to set* -- unreachable, because
+            # a provider with no key is reported unavailable here first. A missing key is also the
+            # commonest reason by a wide margin, so the regression replaced the most useful
+            # message with the least useful one on the most travelled path.
+            detail = f"no API key is configured; set {DIALECTS[provider].api_key_env}"
         else:
             detail = "it is not currently available"
         msg = (
