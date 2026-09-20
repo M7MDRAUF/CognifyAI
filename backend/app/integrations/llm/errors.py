@@ -39,11 +39,17 @@ _KIMI_ERROR_KIND_BY_TYPE: dict[str, LLMFailureKind] = {
 # module's to edit, but the premise they state is false and this table is the evidence.)
 #
 # Only codes whose kind *differs* from what `_generic_status_kind` would return are listed:
-# this map exists to correct the status mapping, not to restate it. `1302` is the deliberate
-# exception -- it is here because it shares HTTP 429 with the six billing codes above it, and it
-# is the one of the seven that genuinely is a rate limit. That collision is the whole defect:
-# Z.ai returns 429 where OpenAI and DeepSeek return 402/403, so an empty balance, an expired
-# package and a plan that excludes the model were all being retried as transient throttling.
+# this map exists to correct the status mapping, not to restate it. The collision it corrects is
+# the whole defect: Z.ai returns 429 where OpenAI and DeepSeek return 402/403, so an empty
+# balance, an expired package and a plan that excludes the model were all being retried as
+# transient throttling.
+#
+# `1302` -- "rate limit reached for requests", the one 429 in Z.ai's table that genuinely *is*
+# throttling -- is deliberately **absent** for the same reason, though it reads as an exception
+# at first glance. An entry for it would map 429 to RATE_LIMIT, which is exactly what the status
+# mapping already returns, so it changed no behaviour: deleting it left the suite green because
+# there was nothing to observe. Listing it would restate the rule this map exists to correct, and
+# the map's value is precisely that every line in it is a correction.
 #
 # Codes the audit's remediation suggested but whose vendor rows it did not quote (1308, 1313,
 # 1221, 1222) are deliberately absent: they fall through to the status mapping, which is exactly
@@ -52,7 +58,6 @@ _GLM_ERROR_KIND_BY_CODE: dict[str, LLMFailureKind] = {
     "1113": LLMFailureKind.BILLING,  # 429 insufficient balance or no resource package
     "1211": LLMFailureKind.NOT_FOUND,  # 400 unknown model, please check the model code
     "1301": LLMFailureKind.CONTENT_FILTER,  # 400 potentially unsafe or sensitive content
-    "1302": LLMFailureKind.RATE_LIMIT,  # 429 rate limit reached for requests
     "1305": LLMFailureKind.OVERLOADED,  # 429 service may be temporarily overloaded
     "1309": LLMFailureKind.BILLING,  # 429 GLM Coding Plan package has expired
     "1310": LLMFailureKind.BILLING,  # 429 weekly/monthly limit exhausted

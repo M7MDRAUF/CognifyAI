@@ -65,4 +65,7 @@ class LLMConfigResponse(BaseModel):
     # override is configured -- the provider id then fixes only the API dialect, not the host, so
     # a client must not name that vendor as the destination.
     embedding_provider: LLMProviderName | None = None
-    embedding_endpoint_is_default: bool = False
+    # No default: the one construction site always computes it, so a default here would be
+    # unreachable, and an unreachable fail-safe is worse than none -- it reads as a
+    # guarantee while a future second construction site could silently take it.
+    embedding_endpoint_is_default: bool
