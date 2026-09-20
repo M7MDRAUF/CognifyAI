@@ -11,7 +11,9 @@ from enum import StrEnum
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError, field_validator
+
+from app.core.logging import redact_url_credentials
 
 VALID_LOG_LEVELS = frozenset({"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"})
 
@@ -84,6 +86,37 @@ class Settings(BaseModel):
     # names — see `app.integrations.llm.embeddings` for why only a verified subset is accepted.
     llm_embedding_provider: LLMProviderName = LLMProviderName.OPENAI
 
+    @field_validator(
+        "llm_base_url",
+        "llm_openai_base_url",
+        "llm_deepseek_base_url",
+        "llm_nvidia_base_url",
+        "llm_glm_base_url",
+        "llm_kimi_base_url",
+    )
+    @classmethod
+    def validate_base_url(cls, value: str | None) -> str | None:
+        """Reject a base URL that is not an absolute http(s) endpoint.
+
+        These values decide where a provider credential is *sent*, and nothing else validated
+        them: `file://`, `ftp://` and bare non-URLs were all accepted, and a typo produced a
+        confusing SDK error at first use rather than a clear refusal at boot.
+
+        This could not be added until `load_settings` redacted its own failures. Pydantic echoes
+        the rejected input verbatim into `str(ValidationError)` -- confirmed, not assumed -- and
+        this message is raised at startup where uvicorn logs it. Since the documented self-host
+        escape hatch lets an operator put credentials in the URL, a validator that printed what
+        it rejected would leak exactly the value it exists to police. Blank is left to
+        `provider_setting`, which already treats it as unset.
+        """
+        if value is None or value.strip() == "":
+            return value
+        stripped = value.strip()
+        if not stripped.startswith(("http://", "https://")):
+            msg = "must be an absolute http:// or https:// URL"
+            raise ValueError(msg)
+        return stripped
+
     @field_validator("app_log_level")
     @classmethod
     def validate_log_level(cls, value: str) -> str:
@@ -152,9 +185,50 @@ def _collect_raw_settings(env_file: Path | None) -> dict[str, str]:
     return collected
 
 
+def _describe_without_values(exc: ValidationError) -> str:
+    """Field names and reasons, never the rejected values.
+
+    Rebuilt from ``exc.errors()`` rather than scrubbed out of ``str(exc)``. Running a generic
+    secret scrubber over the rendered text was tried and is wrong twice over: it masks anything
+    long, so ``llm_embedding_dimensions`` came back as ``[redacted]`` and the message stopped
+    naming the field an operator has to fix -- and it would still be a denylist guessing at which
+    substrings are sensitive, on a string that contains the value by construction. Omitting the
+    value entirely is the only version that cannot be wrong about it.
+
+    ``msg`` still passes through ``redact_url_credentials`` as defence in depth: a validator is
+    free to interpolate the offending value into its own message (``validate_log_level`` does),
+    and the one field where that value is realistically credential-bearing is a base URL.
+    """
+    lines = ["Invalid configuration:"]
+    for error in exc.errors():
+        location = ".".join(str(part) for part in error["loc"]) or "(root)"
+        lines.append(f"  {location}: {redact_url_credentials(error['msg'])}")
+    return "\n".join(lines)
+
+
+class SettingsValidationError(RuntimeError):
+    """An invalid configuration, carrying a message with every value redacted."""
+
+
 def load_settings(env_file: Path | None = DEFAULT_ENV_FILE) -> Settings:
-    """Build Settings from the environment; raises ValidationError when incomplete."""
-    return Settings.model_validate(_collect_raw_settings(env_file))
+    """Build Settings from the environment; raises on an incomplete or invalid configuration.
+
+    The failure is re-raised with its text redacted, because pydantic includes the rejected input
+    in the message (``input_value='...'``) and this runs during startup, where uvicorn writes the
+    whole traceback to a log that is usually aggregated and long-retained. Several settings here
+    are credential-bearing in normal use -- `DATABASE_URL` embeds a password, and the documented
+    self-hosted escape hatch lets a provider base URL carry `user:password@` -- so an invalid one
+    would put the credential in that log at the moment the operator is least able to notice.
+
+    ``SettingsValidationError`` rather than the original ``ValidationError``: the structured
+    ``errors()`` list carries the same raw input in a field this cannot rewrite, so letting the
+    original escape would leave the leak one ``exc.errors()`` call away from returning. The field
+    names and the reason survive; only the values are masked.
+    """
+    try:
+        return Settings.model_validate(_collect_raw_settings(env_file))
+    except ValidationError as exc:
+        raise SettingsValidationError(_describe_without_values(exc)) from None
 
 
 def read_database_url(env_file: Path | None = DEFAULT_ENV_FILE) -> str:
