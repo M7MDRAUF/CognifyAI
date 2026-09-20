@@ -28,14 +28,18 @@ from app.schemas.queries import (
     QueryRunDetail,
     QueryRunRead,
 )
+from app.services import event_bus
 from app.services.interfaces import SupportsCommit
 from app.services.run_registry import RunRegistry
 from app.utils.ids import new_uuid
 from app.utils.time import utc_now
 
-_TERMINAL_QUERY_RUN_STATUSES = frozenset(
-    {QueryRunStatus.COMPLETED, QueryRunStatus.FAILED, QueryRunStatus.CANCELLED}
-)
+# Re-exported, not redefined. `event_bus` owns the one statement of "this run is over", because
+# it is the module that has to map each terminal status to its terminal event; `jobs.py`,
+# `orchestrator.py` and the SSE route already read it from there. A second frozenset here was
+# equal to that one, which is precisely the failure mode worth removing -- a duplicate stays equal
+# right up until someone adds a status to one of them, and then the divergence is silent.
+TERMINAL_QUERY_RUN_STATUSES = event_bus.TERMINAL_QUERY_RUN_STATUSES
 
 
 class QueryService:
@@ -161,7 +165,7 @@ class QueryService:
         asynchronously, once the cancelled task unwinds -- see ``app.workers.jobs``.
         """
         query_run = await self.get_query_run(query_run_id)
-        if query_run.status in _TERMINAL_QUERY_RUN_STATUSES:
+        if query_run.status in TERMINAL_QUERY_RUN_STATUSES:
             raise QueryRunNotCancellableError(
                 f"Query run {query_run_id} is already {query_run.status.value} "
                 "and cannot be cancelled."

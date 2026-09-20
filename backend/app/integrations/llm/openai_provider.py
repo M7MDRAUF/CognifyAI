@@ -46,7 +46,7 @@ from app.integrations.llm.errors import (
 )
 from app.integrations.llm.json_parsing import extract_json_object
 from app.integrations.llm.providers.openai import OPENAI_DIALECT
-from app.integrations.llm.registry import ProviderCredentials
+from app.integrations.llm.registry import ProviderCredentials, without_ambient_openai_env
 
 logger = logging.getLogger(__name__)
 
@@ -131,12 +131,22 @@ class OpenAIProvider:
             self._client = client
         else:
             ensure_api_key_present(api_key, dialect.name)
-            self._client = AsyncOpenAI(
-                api_key=api_key,
-                base_url=base_url,
-                timeout=timeout_seconds_for(dialect.name),
-                max_retries=0,  # retries handled here for uniform error wrapping
-            )
+            # Scrubbed for the same reason `router.py` scrubs its own construction: with the
+            # ambient `OPENAI_*` variables visible, `OPENAI_CUSTOM_HEADERS` replaces the
+            # `Authorization` header on every request this client makes -- to *any* vendor -- and
+            # `OPENAI_ORG_ID`/`OPENAI_PROJECT_ID` stamp the operator's OpenAI account onto it.
+            # This branch is unreachable from application code today (the router always injects
+            # `client=`), which is exactly why it is worth closing: an unreachable path that is
+            # one call site away from being reachable, and differs in security behaviour from the
+            # path beside it, is how the hole gets reopened. It also covers the legacy branch
+            # above passing `base_url=None`, since the scrub hides `OPENAI_BASE_URL` too.
+            with without_ambient_openai_env():
+                self._client = AsyncOpenAI(
+                    api_key=api_key,
+                    base_url=base_url,
+                    timeout=timeout_seconds_for(dialect.name),
+                    max_retries=0,  # retries handled here for uniform error wrapping
+                )
 
         self._model_by_role = {
             ModelRole.SMALL: model_fast,

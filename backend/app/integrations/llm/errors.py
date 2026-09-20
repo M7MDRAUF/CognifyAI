@@ -76,6 +76,12 @@ _OPENAI_QUOTA_CODES = frozenset(
 )
 
 
+# The keys that mark an object as an error payload in its own right rather than a bare envelope
+# around one. `_error_payload` uses this to decide whether descending into a nested `error` is
+# unwrapping or over-unwrapping; see its docstring for why the difference is not academic.
+_ERROR_FIELDS = frozenset({"message", "type", "code", "param"})
+
+
 def _generic_status_kind(status_code: int) -> LLMFailureKind:
     """The fallback mapping every provider gets when it has no override for this status.
 
@@ -150,11 +156,21 @@ def _error_payload(body: object) -> dict[str, object] | None:
     bare string, a list), so the caller can fall back to the status mapping. A body that *is* an
     object but carries nothing the caller recognises is the caller's decision, not this
     function's.
+
+    Unwrapping happens **at most once**, and only when the outer object is a bare envelope --
+    that is, when it carries no error fields of its own. Descending into a nested ``error`` on an
+    object that already looks like an error payload would invert the classification it exists to
+    get right: a Moonshot body of ``{"type": "exceeded_current_quota_error", ..., "error":
+    {"type": "rate_limit_reached_error"}}`` would be read as the inner rate limit and retried,
+    turning a permanently-failing exhausted balance back into three billed attempts. That is
+    precisely the bug this function was written to fix, reintroduced through the other door. No
+    vendor is documented to nest that way, which is the point: this module has already been wrong
+    once about what shape a body arrives in, and the cost of not assuming again is one condition.
     """
     if not _is_str_keyed_dict(body):
         return None
     nested = body.get("error")
-    if _is_str_keyed_dict(nested):
+    if _is_str_keyed_dict(nested) and not _ERROR_FIELDS & body.keys():
         return nested
     return body
 

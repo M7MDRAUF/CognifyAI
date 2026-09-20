@@ -9,7 +9,17 @@ import { uploadDocument } from "@/lib/api/documents";
 import { ALLOWED_EXTENSIONS, validateFileForUpload } from "@/lib/utils/validation";
 import { cn } from "@/lib/utils";
 
-export function UploadDropzone({ projectId }: { projectId: string }) {
+interface UploadDropzoneProps {
+  projectId: string;
+  /**
+   * Holds the control shut while the surface above it cannot yet say where a document's text
+   * is sent. Uploading is the moment the decision is made and it is irreversible once the
+   * chunks have been embedded, so the disclosure has to land first (V6 §1).
+   */
+  disabled?: boolean;
+}
+
+export function UploadDropzone({ projectId, disabled = false }: UploadDropzoneProps) {
   const queryClient = useQueryClient();
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
@@ -27,6 +37,11 @@ export function UploadDropzone({ projectId }: { projectId: string }) {
   });
 
   const handleFiles = (files: FileList | null) => {
+    // Checked here rather than only on the button: a drop lands on the region, which has no
+    // disabled state of its own, so the button alone would leave the drag-and-drop path open.
+    if (disabled) {
+      return;
+    }
     if (files === null || files.length === 0) {
       return;
     }
@@ -79,11 +94,12 @@ export function UploadDropzone({ projectId }: { projectId: string }) {
       onDrop={handleDrop}
       className={cn(
         "rounded-lg border border-dashed p-6 text-center transition-colors",
-        isDragging && "border-primary bg-primary/5",
+        isDragging && !disabled && "border-primary bg-primary/5",
+        disabled && "opacity-60",
       )}
     >
       <p className="text-sm text-muted-foreground">
-        {isDragging
+        {isDragging && !disabled
           ? "Drop your file here"
           : "Drag and drop a file here, or click to browse. PDF, TXT, Markdown, DOCX, CSV, or XLSX (max 25 MB)."}
       </p>
@@ -93,6 +109,7 @@ export function UploadDropzone({ projectId }: { projectId: string }) {
         accept={accept}
         className="sr-only"
         aria-label="Upload document"
+        disabled={disabled}
         onChange={(event) => {
           handleFiles(event.target.files);
           event.target.value = "";
@@ -100,7 +117,7 @@ export function UploadDropzone({ projectId }: { projectId: string }) {
       />
       <Button
         className="mt-4"
-        disabled={mutation.isPending}
+        disabled={disabled || mutation.isPending}
         onClick={() => inputRef.current?.click()}
       >
         {mutation.isPending ? "Uploading…" : "Choose file"}

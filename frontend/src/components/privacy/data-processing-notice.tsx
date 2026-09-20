@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 
 import type { CapabilityStatus } from "@/lib/hooks/use-llm-config";
-import type { LlmConfig } from "@/lib/types/llm";
+import { type LlmConfig, providerLabel } from "@/lib/types/llm";
 
 const STORAGE_KEY = "cognify_privacy_dismissed";
 
@@ -18,27 +18,62 @@ const STORAGE_KEY = "cognify_privacy_dismissed";
 const OFFLINE_PROVIDER_ID = "fake";
 
 /**
- * Embeddings are pinned to OpenAI regardless of the chat provider the user picks:
- * `_EMBEDDING_CAPABLE` in `app/integrations/llm/embeddings.py` is `frozenset({OPENAI})`, and
- * `LLM_EMBEDDING_PROVIDER` may not name anything outside it. `/llm/config` does not publish the
- * embedding provider, so this is the one fact here that the contract cannot tell us; if that set
- * ever widens, this name has to be published by the backend rather than assumed here.
+ * What the deployment will be told to call the place document text is sent — or `null` when
+ * nothing the backend published justifies naming a vendor.
+ *
+ * Two facts are required before a name may be printed, and both come from `/llm/config`:
+ *
+ *  - `embedding_provider`, because the chat `provider` says nothing about it: embeddings are a
+ *    second, independent egress channel.
+ *  - `embedding_endpoint_is_default === true`, because the provider id fixes only the *API
+ *    dialect*. `LLM_OPENAI_BASE_URL`, and the documented `LLM_BASE_URL` self-host hatch, point
+ *    an "openai"-dialect client at any host it likes (`registry.resolve_credentials`), and then
+ *    the chunks never reach OpenAI. Round 1 hardcoded "OpenAI" from the dialect alone and was
+ *    wrong in every one of those deployments.
+ *
+ * Absent keys (an older backend), a null provider, and an overridden endpoint all land in the
+ * same place: describe the destination without naming it. Saying less is always available;
+ * naming the wrong company is not.
  */
-const EMBEDDING_DESTINATION = "OpenAI";
+function embeddingDestination(llmConfig: LlmConfig): string | null {
+  const provider = llmConfig.embedding_provider;
+  if (provider === null || provider === undefined) {
+    return null;
+  }
+  if (llmConfig.embedding_endpoint_is_default !== true) {
+    return null;
+  }
+  return providerLabel(provider);
+}
+
+const UNNAMED_DESTINATION = "the embedding service this deployment is configured with";
 
 const CHAT_EGRESS =
   "Your question and the retrieved document excerpts are sent to the configured external LLM " +
   "API to produce the answer.";
 
-const EMBEDDING_EGRESS =
-  "Every chunk of every uploaded document, and your question, are sent to " +
-  `${EMBEDDING_DESTINATION} to generate embeddings for indexing and search — whichever chat ` +
-  "provider you select.";
+/**
+ * The question is embedded only when retrieval actually runs a vector search:
+ * `RetrievalService._semantic` returns `[]` for `RetrievalMode.LEXICAL` and `embed_query` is
+ * never called. Lexical is offered by a select in the same form, so the flat "and your
+ * question" this replaces was false in a state the user can pick for themselves.
+ */
+function embeddingEgress(destination: string | null): string {
+  return (
+    "Every chunk of every uploaded document is sent to " +
+    `${destination ?? UNNAMED_DESTINATION} to generate embeddings for indexing and search — ` +
+    "whichever chat provider you select. In hybrid or semantic retrieval mode your question is " +
+    "embedded there too."
+  );
+}
 
-const INGESTION_EGRESS =
-  "Indexing a document sends the text of every one of its chunks to " +
-  `${EMBEDDING_DESTINATION} to generate embeddings. This happens on every upload, whichever ` +
-  "chat provider is selected.";
+function ingestionEgress(destination: string | null): string {
+  return (
+    "Indexing a document sends the text of every one of its chunks to " +
+    `${destination ?? UNNAMED_DESTINATION} to generate embeddings. This happens on every ` +
+    "upload, whichever chat provider is selected."
+  );
+}
 
 const CHAT_UNKNOWN =
   "Could not confirm how this deployment is configured, so your question, the retrieved " +
@@ -47,6 +82,15 @@ const CHAT_UNKNOWN =
 const INGESTION_UNKNOWN =
   "Could not confirm how this deployment is configured, so indexing an uploaded document may " +
   "send its text to an external embedding API.";
+
+/**
+ * Said while the lookup is still in flight — the one surface where silence is not safe,
+ * because the upload control sits directly below this notice and is the first thing on the
+ * page. The chat surface can stay quiet: its action is behind a button the user has to reach.
+ */
+const INGESTION_PENDING =
+  "Checking where this deployment sends document text to be embedded. Uploads are paused " +
+  "until that is known.";
 
 interface Notice {
   text: string;
@@ -74,11 +118,12 @@ function chatNotice(llmConfig: LlmConfig | undefined, status: CapabilityStatus):
   if (llmConfig === undefined || llmConfig.provider === OFFLINE_PROVIDER_ID) {
     return null;
   }
+  const embedding = embeddingEgress(embeddingDestination(llmConfig));
   if (!llmConfig.configured) {
     // No chat model is selectable, so only the ingestion/search half is claimed here.
-    return { text: EMBEDDING_EGRESS, badge: "External embedding active" };
+    return { text: embedding, badge: "External embedding active" };
   }
-  return { text: `${CHAT_EGRESS} ${EMBEDDING_EGRESS}`, badge: "External LLM active" };
+  return { text: `${CHAT_EGRESS} ${embedding}`, badge: "External LLM active" };
 }
 
 function ingestionNotice(
@@ -88,10 +133,16 @@ function ingestionNotice(
   if (status === "error") {
     return { text: INGESTION_UNKNOWN, badge: "External processing unconfirmed" };
   }
-  if (llmConfig === undefined || llmConfig.provider === OFFLINE_PROVIDER_ID) {
+  if (llmConfig === undefined) {
+    return { text: INGESTION_PENDING, badge: "Checking where document text goes" };
+  }
+  if (llmConfig.provider === OFFLINE_PROVIDER_ID) {
     return null;
   }
-  return { text: INGESTION_EGRESS, badge: "External embedding active" };
+  return {
+    text: ingestionEgress(embeddingDestination(llmConfig)),
+    badge: "External embedding active",
+  };
 }
 
 function noopUnsubscribe() {

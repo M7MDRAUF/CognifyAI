@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends
 from app.api.deps import get_app_settings
 from app.core.config import Settings
 from app.domain.enums import AnswerModel
+from app.integrations.llm.embeddings import embedding_destination
 from app.integrations.llm.router import LLMRouter
 from app.schemas.llm import LLMConfigResponse, LLMModelOption, LLMModelOptionEntry, LLMProviderInfo
 
@@ -71,6 +72,7 @@ async def get_llm_config(
         )
         for entry in llm_router.available_models()
     ]
+    embedding_provider, embedding_endpoint_is_default = embedding_destination(settings)
     return LLMConfigResponse(
         provider=settings.llm_provider,
         configured=llm_router.is_live(),
@@ -91,4 +93,6 @@ async def get_llm_config(
         default_model_option_id=llm_router.default_option_id(),
         providers=providers,
         model_options=model_options,
+        embedding_provider=embedding_provider,
+        embedding_endpoint_is_default=embedding_endpoint_is_default,
     )

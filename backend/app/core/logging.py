@@ -48,8 +48,20 @@ _OPAQUE_TOKEN = r"[A-Za-z0-9_-]{20,}"  # noqa: S105 -- a regex, not a credential
 # citation to non-retrieved chunk %s"). Ids are not credentials here -- `query_run_id` and
 # `correlation_id` are already emitted unredacted as first-class payload fields below -- and none
 # of the configured vendors issues a UUID-shaped key.
+#
+# The exemption applies only where the UUID *ends*, which is what the trailing lookahead is for:
+# it must exempt an id, not merely the leading 36 characters of something longer. Without that
+# boundary a `<uuid>-<tail>` token had its UUID consumed here and scanning resumed at the tail,
+# which then survived in clear whenever it fell under `_OPAQUE_TOKEN`'s 20-character floor --
+# coverage `_OPAQUE_TOKEN` did have before this branch was added, and a narrowing that reaches
+# past the five LLM vendors the exemption was reasoned about, since `redact_secrets` runs on every
+# record from every library. No matching lookbehind is needed: a token whose UUID is *preceded* by
+# a token character is already claimed whole by `_OPAQUE_TOKEN`, which begins matching at that
+# earlier character and never reaches this branch.
 _UUID = r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
-_SECRET_LIKE_TOKEN = re.compile(f"(?P<keep>{_UUID})|{_DOTTED_SECRET}|{_OPAQUE_TOKEN}")
+_SECRET_LIKE_TOKEN = re.compile(
+    f"(?P<keep>{_UUID})(?![A-Za-z0-9_-])|{_DOTTED_SECRET}|{_OPAQUE_TOKEN}"
+)
 _URL = re.compile(r"https?://\S+")
 # `_URL` covers http(s) only, so a DSN (`postgresql+asyncpg://user:pw@host/db`) kept its password.
 # The greedy `\S*` backtracks to the *last* `@` in the run rather than stopping at the first, so
@@ -58,7 +70,16 @@ _URL = re.compile(r"https?://\S+")
 # the line has to stay diagnosable. The cost of that greed is that a URL with no userinfo but an
 # `@` in its path redacts the path instead; over-redacting a rare path is the right way round for
 # a redactor, and `_URL` already collapses http(s) URLs wholesale before this rule sees them.
-_URI_USERINFO = re.compile(r"(?P<scheme>[A-Za-z][A-Za-z0-9+.-]*://)\S*@")
+#
+# The scheme is length-bounded rather than `*`. Unbounded, this pattern is quadratic in the
+# longest run of scheme-legal characters: the engine retries the run from every start position,
+# each time scanning to its end looking for a `://` that is not there. Measured before the bound:
+# 5k characters 0.02s, 40k 1.38s, 80k 5.64s. That only became reachable when redaction was
+# extended from the exception field to *every* record's message -- and this application logs
+# SQLAlchemy errors whose `[parameters: ...]` carries uploaded document text, so the long run is
+# attacker-supplied. 31 is comfortably above the longest scheme in use here (`postgresql+asyncpg`,
+# 18), and turns each attempt into constant work.
+_URI_USERINFO = re.compile(r"(?P<scheme>[A-Za-z][A-Za-z0-9+.-]{0,31}://)\S*@")
 
 
 def _mask_secret_like(match: re.Match[str]) -> str:

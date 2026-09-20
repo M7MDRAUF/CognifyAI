@@ -411,12 +411,37 @@ def is_live(settings: Settings) -> bool:
 
 
 def default_option_id(settings: Settings) -> str | None:
-    """Pick the default model option id.
+    """Pick the default model option id -- the one the option-less path will actually use.
 
     ``LLM_DEFAULT_MODEL`` when it names an available entry; otherwise, when the default
     provider's own credentials resolved only through the legacy ``LLM_API_KEY`` fallback, an
     explicitly-configured alternative provider's powerful entry (see below); otherwise the
-    default provider's powerful entry; otherwise the first available entry; otherwise ``None``.
+    default provider's powerful entry; otherwise ``None``.
+
+    **Never the first available entry.** ``/llm/config`` publishes this id as "the id
+    ``POST /queries`` will use when ``model_option_id`` is omitted" (``docs/api.md``), and the
+    path a query with no ``model_option_id`` takes resolves ``LLM_PROVIDER``
+    (``LLMRouter.chat_for(None)``) -- which must keep doing so, since routing to whichever vendor
+    happens to hold a key would bill one the operator never selected (pinned by
+    ``test_llm_router.py::test_chat_for_default_with_no_credentials_raises_naming_provider`` and
+    ``test_provider_factory_guard.py::test_provider_with_no_credentials_is_refused``). A
+    terminal ``models[0]`` fallback made that claim false: with ``LLM_PROVIDER=openai``
+    unconfigured and a working DeepSeek key, this advertised ``deepseek:deepseek-flash``,
+    ``/llm/config`` reported ``configured: true``, the query was accepted with 202, and the
+    worker then hard-failed on ``Provider 'openai' is not available for use``. ``models[0]`` is
+    enum declaration order -- no operator ever signalled it, and it is not even tier-correct
+    (it is the FAST entry, while ``default_tier`` is POWERFUL). ``None`` is the honest answer:
+    the catalogue still offers the other providers' entries to a caller that selects one
+    explicitly, and ``providers[].is_default`` still names the unavailable default, which is
+    what makes the misconfiguration visible instead of papering over it.
+
+    Of the two branches that can still name another provider, ``LLM_DEFAULT_MODEL`` is an exact
+    option id the operator typed, and ``LLMRouter``'s option-less path follows it for that
+    reason. The placeholder branch below is a *heuristic*, so execution deliberately does not
+    follow it; it only fires when the default provider is itself available, so the option-less
+    path still answers -- from the default provider rather than from the entry preselected here.
+    Closing that last gap means resolving this id once, at request time, and persisting it on the
+    run (``QueryService.create``), not widening what execution infers.
 
     The second branch exists because the legacy key cannot be told apart from a copy-pasted
     ``.env.example`` placeholder (``LLM_API_KEY=sk-replace-me`` is syntactically a key). Without
@@ -454,7 +479,7 @@ def default_option_id(settings: Settings) -> str | None:
         if entry.provider is settings.llm_provider and entry.tier is AnswerModel.POWERFUL:
             return entry.option_id
 
-    return models[0].option_id
+    return None
 
 
 def find_model(settings: Settings, option_id: str) -> ModelEntry | None:

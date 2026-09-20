@@ -3,9 +3,15 @@ import Link from "next/link";
 const FEATURES = [
   {
     title: "Document ingestion",
+    // This page is static and server-rendered: it never fetches `/llm/config`, so any vendor
+    // it names is a guess. "OpenAI" was a guess, and a wrong one both under `LLM_PROVIDER=fake`
+    // (nothing is sent anywhere) and wherever a base URL override points the embedding client
+    // at another host. The disclosure that matters — the text leaves the server — survives
+    // without the name; the surfaces that *can* ask the backend name it (privacy/*).
     description:
       "Upload PDFs, DOCX, and spreadsheets. Text is extracted and chunked on the server, then " +
-      "each chunk is sent to OpenAI to generate embeddings for the search index.",
+      "each chunk is sent to the embedding service this deployment is configured with — which " +
+      "may be an external API — to build the search index.",
   },
   {
     title: "Agentic RAG pipeline",

@@ -101,7 +101,11 @@ class LLMRouter:
         return registry.find_model(self._settings, option_id)
 
     def chat_for(self, option_id: str | None = None) -> ChatProvider:
-        """Resolve ``option_id`` to its provider's client, or the default provider's when None.
+        """Resolve ``option_id`` to its provider's client, or the deployment default's when None.
+
+        ``None`` resolves through ``_default_client``, which is the same answer
+        ``registry.default_option_id`` advertises through ``/llm/config``.
+
 
         An unknown or unavailable ``option_id`` raises ``ValueError`` — callers are expected to
         validate against ``available_models``/``find_model`` before reaching here.
@@ -109,7 +113,7 @@ class LLMRouter:
         if self._override is not None:
             return self._override
         if option_id is None:
-            return self._client_for(self._settings.llm_provider)
+            return self._default_client()
         entry = registry.find_model(self._settings, option_id)
         if entry is None:
             msg = f"Unknown or unavailable model option {option_id!r}."
@@ -117,13 +121,13 @@ class LLMRouter:
         return self._client_for(entry.provider)
 
     def chat_for_provider(self, provider: str | None) -> ChatProvider:
-        """Client for a provider named by its string value. ``None`` -> the default provider.
+        """Client for a provider named by its string value. ``None`` -> the deployment default.
 
         Built for ``run_query_job``, which resolves a chat client from a ``QueryRun``'s
         persisted ``resolved_provider`` — a plain ``str | None`` column, not an
         ``LLMProviderName``, since rows written before this feature (or by a fake-mode run)
         leave it ``NULL``. ``None`` and any string that is not a recognised provider both fall
-        back to the default provider rather than raising: a background job has no caller to
+        back to ``_default_client`` rather than raising: a background job has no caller to
         report a validation error to, and the *shape* of the value was already validated, if it
         needed to be, back when the query was created.
 
@@ -137,7 +141,7 @@ class LLMRouter:
         if self._override is not None:
             return self._override
         if provider is None:
-            return self._client_for(self._settings.llm_provider)
+            return self._default_client()
         try:
             provider_name = LLMProviderName(provider)
         except ValueError:
@@ -145,7 +149,7 @@ class LLMRouter:
                 "Unrecognised resolved_provider %r; falling back to the default provider.",
                 provider,
             )
-            return self._client_for(self._settings.llm_provider)
+            return self._default_client()
         return self._client_for(provider_name)
 
     def embeddings(self) -> EmbeddingProvider:
@@ -227,6 +231,40 @@ class LLMRouter:
                 failures.append(exc)
         if failures:
             raise ExceptionGroup("LLM client shutdown failed", failures)
+
+    def _default_client(self) -> LLMProvider:
+        """The one resolution of "no option was given": ``LLM_DEFAULT_MODEL``'s provider when it
+        names an available entry, otherwise ``LLM_PROVIDER``'s.
+
+        ``/llm/config`` advertises ``default_model_option_id`` as the id a query with no
+        ``model_option_id`` will use, and ``registry.default_option_id`` answers
+        ``LLM_DEFAULT_MODEL`` first. This method is the half that makes that branch true: without
+        it the API named the operator's chosen option while this path quietly answered — and
+        billed — from ``LLM_PROVIDER``'s vendor instead, on a run whose ``resolved_provider`` is
+        ``NULL``, so nothing afterwards recorded which vendor had actually served it.
+
+        **This is the only inference permitted here, and it is not really an inference.**
+        ``LLM_DEFAULT_MODEL`` is one exact ``"<provider>:<model>"`` id the operator typed: a
+        *more* specific instruction than ``LLM_PROVIDER``, not a competing one. Everything else
+        the registry may advertise stays out: it must never become "use whichever vendor happens
+        to hold a key", which would silently bill a vendor nobody selected — the same defect
+        pointed the other way, and the one
+        ``test_llm_router.py::test_chat_for_default_with_no_credentials_raises_naming_provider``
+        and ``test_provider_factory_guard.py::test_provider_with_no_credentials_is_refused``
+        exist to forbid. ``registry.find_model`` returns only entries the catalogue actually
+        offers, so a stale or mistyped value redirects nothing, and the availability gate in
+        ``_client_for`` still applies to whichever provider is resolved.
+
+        ``default_provider()`` deliberately does *not* route through here: it means "the client
+        for the provider ``LLM_PROVIDER`` names", which is a different question with its own
+        callers (``build_llm_provider``, the operator scripts).
+        """
+        configured_default = self._settings.llm_default_model
+        if configured_default is not None:
+            entry = registry.find_model(self._settings, configured_default)
+            if entry is not None:
+                return self._client_for(entry.provider)
+        return self._client_for(self._settings.llm_provider)
 
     def _client_for(self, provider: LLMProviderName) -> LLMProvider:
         cached = self._clients.get(provider)

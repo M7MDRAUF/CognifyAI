@@ -71,6 +71,33 @@ class OpenAICompatibleEmbeddingProvider:
         await self._client.close()
 
 
+def embedding_destination(settings: Settings) -> tuple[LLMProviderName | None, bool]:
+    """Where document text is actually sent to be embedded: ``(provider, endpoint_is_default)``.
+
+    Published by ``/llm/config`` so the UI can stop asserting a destination it cannot see. It had
+    to: the frontend named "OpenAI" from a constant, reasoning that ``_EMBEDDING_CAPABLE`` pins
+    the provider. It pins the *dialect*, not the *host* -- ``LLM_OPENAI_BASE_URL``, or the legacy
+    ``LLM_BASE_URL`` self-host hatch that ``.env.example`` documents, redirects the same
+    credential to an entirely different endpoint. A claim about where a user's documents go must
+    be derived here, where the answer is known, not asserted in a component.
+
+    ``(None, ...)`` means nothing is embedded remotely: fake/offline mode, or a configuration in
+    which no embedding provider resolves at all. The second element is ``False`` whenever a base
+    URL override is in play, which is the signal the UI needs to stop naming a vendor: the API
+    dialect is still OpenAI's, but the operator, not OpenAI, chose the host.
+    """
+    if settings.llm_provider is LLMProviderName.FAKE:
+        return None, False
+    provider = settings.llm_embedding_provider
+    availability = availability_for(settings, provider)
+    if provider not in _EMBEDDING_CAPABLE or availability is None or not availability.available:
+        return None, False
+    credentials = resolve_credentials(settings, provider)
+    if credentials is None:
+        return None, False
+    return provider, credentials.base_url == DIALECTS[provider].default_base_url
+
+
 def build_embedding_provider(settings: Settings) -> OpenAICompatibleEmbeddingProvider:
     """Resolve ``settings.llm_embedding_provider`` to a client, or raise naming the fix.
 

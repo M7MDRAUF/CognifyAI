@@ -30,7 +30,10 @@ export function DocumentsView({ projectId }: { projectId: string }) {
   return (
     <section className="space-y-6">
       <IngestionPrivacyNotice llmConfig={capability.config} capabilityStatus={capability.status} />
-      <UploadDropzone projectId={projectId} />
+      {/* Held shut only while the lookup is genuinely in flight. A *failed* lookup releases
+          it: the notice hedges honestly in that state, and the query is never retried, so
+          locking on error would disable uploads for the life of the page. */}
+      <UploadDropzone projectId={projectId} disabled={capability.status === "pending"} />
       {isLoading && <p className="text-muted-foreground">Loading documents…</p>}
       {isError && (
         <p role="alert" className="text-destructive">

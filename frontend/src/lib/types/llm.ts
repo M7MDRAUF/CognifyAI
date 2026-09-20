@@ -66,5 +66,23 @@ export const llmConfigSchema = z.object({
   default_model_option_id: z.string().nullable().default(null),
   providers: z.array(llmProviderInfoSchema).default([]),
   model_options: z.array(llmModelOptionEntrySchema).default([]),
+  // --- embedding destination: nullish, never defaulted ---
+  //
+  // Document text goes to a *second*, independent egress channel that `provider` says nothing
+  // about, so no honest disclosure can be derived without these two fields.
+  //
+  // Three states, deliberately distinguishable — defaulting either key would invent a claim
+  // the backend never made:
+  //   undefined  the key is absent: an older backend that cannot tell us either way
+  //   null       nothing is embedded remotely (the built-in offline provider)
+  //   "openai"   that provider's API dialect receives the text
+  /** Which provider embeds document text, or null when nothing is embedded remotely. */
+  embedding_provider: llmProviderSchema.nullish(),
+  /**
+   * False when a base URL override is configured. The provider id is the *dialect*; a
+   * self-hosted endpoint speaking that dialect is a different destination entirely, so the
+   * vendor may only be named when this is explicitly `true`.
+   */
+  embedding_endpoint_is_default: z.boolean().nullish(),
 });
 export type LlmConfig = z.infer<typeof llmConfigSchema>;

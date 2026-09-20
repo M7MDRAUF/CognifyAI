@@ -52,9 +52,16 @@ const NO_AVAILABLE_MODELS_WARNING =
 
 const CAPABILITY_PENDING_NOTICE = "Checking which models are available…";
 
+/**
+ * Every clause here is hedged on purpose. The commonest cause of this state is the backend
+ * being unreachable, in which case *nothing* answers — so the round-1 copy's promise that "the
+ * backend's default provider will answer" was an assertion that is false in precisely the
+ * situation it was written for. The lookup is never retried (`use-llm-config.ts`), so whatever
+ * this says has to stay true for the life of the page.
+ */
 const CAPABILITY_UNKNOWN_WARNING =
-  "Could not determine which models are configured. The backend's default provider will answer, " +
-  "and it may be an external API.";
+  "Could not determine which models are configured. Asking may still work — the backend " +
+  "decides, and it may use an external API — or it may fail.";
 
 const RETRIEVAL_DESCRIPTIONS: Record<RetrievalMode, string> = {
   hybrid: "Combines vector similarity and keyword search (recommended)",
@@ -248,6 +255,14 @@ export function QuestionForm({
 
   const handleSubmit = (event: React.SyntheticEvent) => {
     event.preventDefault();
+    // The gate the Ask button advertises, enforced on every path that reaches a submit.
+    // A disabled `<button type="submit">` blocks the click and nothing else: Ctrl+Enter called
+    // this function directly, so the form submitted a question while rendering "questions are
+    // disabled" (V6 §4) and could queue a second run mid-flight. Enforcing it here rather than
+    // in the key handler leaves one copy of the rule, and covers any future submit path.
+    if (disabled || nothingCanAnswer) {
+      return;
+    }
     if (question.trim() === "") {
       setError("Enter a question to analyze.");
       return;

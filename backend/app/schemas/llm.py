@@ -58,3 +58,11 @@ class LLMConfigResponse(BaseModel):
     default_model_option_id: str | None = None
     providers: list[LLMProviderInfo] = []
     model_options: list[LLMModelOptionEntry] = []
+    # Where document text goes to be embedded. Separate from `provider` because embeddings are a
+    # separate axis: a user selecting a local or offline chat model does not stop ingestion
+    # sending every chunk of every uploaded document to the embedding endpoint. `None` means
+    # nothing is embedded remotely. `embedding_endpoint_is_default` is False when a base URL
+    # override is configured -- the provider id then fixes only the API dialect, not the host, so
+    # a client must not name that vendor as the destination.
+    embedding_provider: LLMProviderName | None = None
+    embedding_endpoint_is_default: bool = False
