@@ -153,14 +153,30 @@ def _agent_trace(agent_runs: Sequence[AgentRun]) -> str:
     return "\n".join(rows)
 
 
+def _as_blockquote(snippet: str) -> str:
+    """Quote every line of a snippet, not just the first.
+
+    A snippet is an arbitrary slice of a chunk, so it routinely contains blank lines and partial
+    Markdown -- a table cut below its header row, a list cut mid-item. Prefixing only the first
+    line meant the first blank line inside the snippet *ended* the blockquote, and everything
+    after it leaked into the report as ordinary body text: that is why a cited table fragment
+    reached the appendix as a run of bare pipes rather than as quoted evidence.
+
+    Quoting every line also contains the snippet's own Markdown. An excerpt beginning "## " or
+    "---" would otherwise restructure the generated document -- a report assembled out of
+    document text must not let the documents it cites decide its structure. A blank line becomes
+    a bare ">" so the quote survives it.
+    """
+    return "\n".join(f"> {line}" if line else ">" for line in snippet.splitlines())
+
+
 def _citation_appendix(citations: Sequence[Citation]) -> str:
     if not citations:
         return "_No citations._"
     blocks: list[str] = []
     for citation in citations:
-        blocks.append(
-            f"**[{citation.citation_key}]** {citation.source_filename}\n\n> {citation.snippet}"
-        )
+        quoted = _as_blockquote(citation.snippet)
+        blocks.append(f"**[{citation.citation_key}]** {citation.source_filename}\n\n{quoted}")
     return "\n\n".join(blocks)
 
 
