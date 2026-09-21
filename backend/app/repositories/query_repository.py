@@ -10,10 +10,85 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.domain.enums import QueryRunStatus
 from app.domain.models import AgentRun, Citation, EvaluationResult, QueryRun, RetrievedEvidence
 
+# Namespace for every advisory lock this application takes, occupying the ``classid`` half of
+# PostgreSQL's two-key advisory lock space. Advisory locks are a single global namespace shared
+# by everything connected to the database, and a collision between two unrelated uses of it is
+# silent and close to undiagnosable: one feature simply waits on another for no visible reason.
+# Reserving a ``classid`` costs nothing and makes that impossible by construction. The value is
+# the ASCII of "QuAd" (query admission), chosen only to be memorable in ``pg_locks`` output.
+ADVISORY_LOCK_NAMESPACE = 0x51754164
+
+
+def _admission_lock_key(project_id: uuid.UUID) -> int:
+    """A stable signed-int4 key for ``project_id``.
+
+    Stable is the operative word: Python's ``hash`` is salted per process (``PYTHONHASHSEED``),
+    so two workers would derive different keys for the same project and would not exclude one
+    another at all. Folding the UUID's own bits is deterministic everywhere and needs no digest,
+    since a v4 UUID is already uniform.
+
+    The ``objid`` half of a two-key advisory lock is a *signed* 32-bit integer, hence the shift
+    into range. Thirty-two bits means two distinct projects can share a key; the consequence is
+    that their admissions serialise with each other, for the microseconds admission holds the
+    lock. It is never incorrect -- the count each one then takes is still filtered by
+    ``project_id`` -- so the collision costs a little ordering and nothing else.
+    """
+    folded = project_id.int ^ (project_id.int >> 64)
+    folded = (folded ^ (folded >> 32)) & 0xFFFFFFFF
+    return folded - 0x80000000
+
 
 class QueryRepository:
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
+
+    async def lock_project_admission(self, project_id: uuid.UUID) -> None:
+        """Serialise query admission for one project, for the rest of this transaction.
+
+        The cap in ``QueryService._reject_if_at_capacity`` is a check-then-act: it counts the
+        project's in-flight runs and only afterwards does ``create`` insert and commit the new
+        one. Nothing in between made that pair atomic -- ``query_runs`` carries a plain index and
+        no constraint -- so N simultaneous requests for one project all counted the same
+        pre-insert total, all found room under the cap, and all were admitted. The endpoint is
+        anonymous, so N is the caller's to choose, and each admitted run commits 7-20 billed
+        vendor completions.
+
+        A transaction-scoped advisory lock keyed on the project, rather than the alternatives:
+
+        * ``SELECT ... FROM projects WHERE id = :id FOR UPDATE`` would serialise admission
+          correctly, but it does so by joining the lock graph that every other writer of that row
+          is already in. Inserting a document, a chunk or a query run takes ``FOR KEY SHARE`` on
+          the parent ``projects`` row to satisfy the foreign key, and ``FOR UPDATE`` conflicts
+          with ``FOR KEY SHARE`` -- so admission would queue behind the whole of an ingestion
+          transaction, and ingestion behind admission, which is both slow and one inconsistent
+          lock ordering away from a genuine deadlock. An advisory lock names a number, not a row,
+          so it cannot conflict with anything that is not this function.
+        * a partial unique index or an exclusion constraint cannot express "at most N"; a unique
+          index expresses "at most one". Encoding N would mean a slot column and a migration, and
+          N is a runtime setting (``max_running_queries_per_project``) that a constraint would
+          freeze into the schema.
+
+        Deadlock: this is the only advisory lock the application takes, it is taken once per
+        transaction, and no transaction holds one while requesting another -- so no cycle can
+        form among advisory locks. Nor can one form with row locks: while holding this, admission
+        only counts ``query_runs`` (no row locks) and inserts one row (``FOR KEY SHARE`` on the
+        project). A transaction that blocks admission that way -- deleting the project -- never
+        requests this lock, so there is no cycle to close.
+
+        Lock-holder death: ``pg_advisory_xact_lock`` releases at COMMIT or ROLLBACK, and
+        unconditionally when the backend exits, including a crashed client or a dropped
+        connection. There is no residue and no way to wedge a project permanently -- which is the
+        failure ``_reject_if_at_capacity``'s deadline window exists to prevent for ``RUNNING``
+        rows, and which the session-scoped ``pg_advisory_lock`` would have reintroduced, since
+        that one outlives the transaction and would leak across a pooled connection's next use.
+
+        Unrelated projects: the key is derived from ``project_id``, so admissions for different
+        projects do not wait on one another (see ``_admission_lock_key`` for the collision case).
+        """
+        key = _admission_lock_key(project_id)
+        await self._session.execute(
+            select(func.pg_advisory_xact_lock(ADVISORY_LOCK_NAMESPACE, key))
+        )
 
     async def add(self, query_run: QueryRun) -> None:
         self._session.add(query_run)

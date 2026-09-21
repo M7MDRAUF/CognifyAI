@@ -145,6 +145,23 @@ class QueryService:
     async def _reject_if_at_capacity(self, project_id: uuid.UUID) -> None:
         """Refuses a query while the project already has its maximum number of runs in flight.
 
+        The count below and the ``create``/``commit`` above are one decision, not two, and the
+        lock taken first is what makes them one. Counting and *then* inserting is a check-then-act:
+        every request in a simultaneous batch read the same pre-insert total, every one found room
+        under the cap, and every one was admitted -- eight concurrent requests against a cap of
+        three were all accepted, where the same eight sent one after another give three accepted
+        and five refused. The property that held was "at most N as seen by a serialized reader",
+        which is not the property worth anything here, because ``POST /projects/{id}/queries``
+        takes no credential: an attacker picks the concurrency, and each admitted run commits
+        7-20 billed vendor completions.
+
+        ``lock_project_admission`` holds for the remainder of this transaction, which is the
+        transaction that inserts and commits the new row, so the next admission for this project
+        cannot begin counting until this one's row is visible. Releasing it any earlier -- between
+        the count and the insert -- would restore the race exactly. See the repository for why
+        this is an advisory lock rather than ``FOR UPDATE`` on the project row, why it cannot
+        deadlock against ingestion, and why it needs no cleanup when a holder dies.
+
         Capacity rather than correctness, but it belongs beside the checks above for exactly the
         reason the comment in ``create`` records for the model-availability gate: this is the
         last point at which there is still a caller to tell, and everything past the commit is
@@ -173,6 +190,7 @@ class QueryService:
         executing, because ``_execute_workflow`` now guarantees every run resolves within it
         (see ``app.workers.jobs``), so excluding it is sound rather than merely convenient.
         """
+        await self._queries.lock_project_admission(project_id)
         in_flight_since = utc_now() - timedelta(seconds=self._settings.query_run_deadline_seconds)
         running = await self._queries.count_by_project_and_status(
             project_id, QueryRunStatus.RUNNING, created_after=in_flight_since
