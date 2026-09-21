@@ -14,12 +14,14 @@ from qdrant_client.http.models import QueryResponse, ScoredPoint
 from qdrant_client.models import (
     CollectionInfo,
     Distance,
+    ExtendedPointId,
     FieldCondition,
     Filter,
     MatchValue,
     PayloadSchemaType,
     PointIdsList,
     PointStruct,
+    Record,
     UpdateResult,
     VectorParams,
 )
@@ -39,6 +41,14 @@ from app.integrations.qdrant.collections import (
 # the embedding batch size, so the streaming pipeline issues one write per embedded batch,
 # and it is what the client's own ``upload_points`` helper defaults to.
 UPSERT_BATCH_SIZE = 64
+
+# How many point ids one page of ``point_ids_for_document`` asks for. Larger than the write
+# batch on purpose: that page carries ids and nothing else -- no vectors, no payload -- so a
+# full page is tens of kilobytes rather than megabytes, and the ingestion pipeline needs the
+# *whole* list before it can decide anything, so fewer round trips is strictly better here.
+# The body still does not grow with the document: a bigger document costs more pages, not a
+# bigger page.
+SCROLL_PAGE_SIZE = 1024
 
 
 class QdrantClientLike(Protocol):
@@ -73,6 +83,16 @@ class QdrantClientLike(Protocol):
     async def delete(
         self, collection_name: str, points_selector: Filter | PointIdsList
     ) -> UpdateResult: ...
+
+    async def scroll(
+        self,
+        collection_name: str,
+        scroll_filter: Filter,
+        limit: int,
+        offset: ExtendedPointId | None,
+        with_payload: bool,
+        with_vectors: bool,
+    ) -> tuple[list[Record], ExtendedPointId | None]: ...
 
     async def close(self) -> None: ...
 
@@ -186,6 +206,51 @@ class QdrantService:
             raise QdrantOperationError(f"Qdrant search failed: {exc}") from exc
         return [_to_hit(point) for point in response.points]
 
+    async def point_ids_for_document(
+        self, project_id: uuid.UUID, document_id: uuid.UUID
+    ) -> set[uuid.UUID]:
+        """Which points this collection *actually* holds for one document, right now.
+
+        The ingestion pipeline derives a point id from the text and the vector space, so a
+        matching id on a chunk row says what the vector would be called -- not that it is
+        still there. Those are different claims whenever the collection has been emptied,
+        dropped and recreated, restored from an empty snapshot, or swapped for another host's
+        collection of the same name, and in every one of those cases the row is the stale
+        witness. So reuse is decided against this, and the leftovers to clean up are computed
+        from it too: a point returned here that no current row refers to is an orphan no other
+        read would find.
+
+        Scrolled by payload filter rather than probed by candidate id, which costs the same
+        order of round trips and answers the larger question: the id probe can only confirm
+        what the rows already predicted, while this also returns the points the rows have
+        forgotten. ``document_id`` and ``project_id`` are both payload-indexed
+        (``PAYLOAD_INDEXES``), and ids come back without payloads or vectors.
+        """
+        found: set[uuid.UUID] = set()
+        offset: ExtendedPointId | None = None
+        while True:
+            try:
+                records, next_offset = await self._client.scroll(
+                    collection_name=self.collection_name,
+                    scroll_filter=_project_filter(project_id, document_id),
+                    limit=SCROLL_PAGE_SIZE,
+                    offset=offset,
+                    with_payload=False,
+                    with_vectors=False,
+                )
+            except Exception as exc:
+                raise QdrantOperationError(f"Qdrant scroll failed: {exc}") from exc
+            for record in records:
+                point_id = _as_uuid(record.id)
+                if point_id is not None:
+                    found.add(point_id)
+            # ``None`` is the documented end of the scroll. The other two conditions are
+            # termination guards, not expected outcomes: a page that returns nothing, or one
+            # that hands back the cursor it was given, would otherwise loop forever.
+            if next_offset is None or not records or next_offset == offset:
+                return found
+            offset = next_offset
+
     async def delete_by_project(self, project_id: uuid.UUID) -> None:
         await self._delete(_project_filter(project_id))
 
@@ -229,6 +294,20 @@ class QdrantService:
 
     async def close(self) -> None:
         await self._client.close()
+
+
+def _as_uuid(point_id: ExtendedPointId) -> uuid.UUID | None:
+    """Point ids this application writes are uuids; anything else is not ours to reason about.
+
+    The collection is shared, and Qdrant also allows integer ids, so a point written by
+    something other than this pipeline can in principle come back from a scroll. Returning
+    ``None`` for it keeps such a point out of both the reuse set and the delete set, which is
+    the only safe thing to do with a point whose ownership is not established.
+    """
+    try:
+        return uuid.UUID(str(point_id))
+    except ValueError:
+        return None
 
 
 def _to_hit(point: ScoredPoint) -> SemanticHit:
