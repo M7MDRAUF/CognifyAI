@@ -76,7 +76,23 @@ def strip_invisible(text: str) -> str:
 
 _EOCD_SIGNATURE = b"PK\x05\x06"
 _EOCD_RECORD_LENGTH = 22
+# The largest value the record's 16-bit comment-length field can hold, and therefore the window
+# ``zipfile._EndRecData`` searches for the record (its ``ZIP_MAX_COMMENT``). Matched deliberately:
+# a search narrower than CPython's would leave archives whose record the parser finds and this
+# module does not -- unbounded for the same reason the entry count left them unbounded.
 _EOCD_MAX_COMMENT_LENGTH = 65535
+
+# The ZIP64 end-of-central-directory record and the locator that precedes the 32-bit record.
+_ZIP64_EOCD_SIGNATURE = b"PK\x06\x06"
+_ZIP64_EOCD_LENGTH = 56
+_ZIP64_EOCD_SIZE_OFFSET = 40
+_ZIP64_LOCATOR_SIGNATURE = b"PK\x06\x07"
+_ZIP64_LOCATOR_LENGTH = 20
+
+# The fixed part of one central-directory file header. Every record is this long plus its name,
+# extra field and comment, so a directory of N bytes holds at most N // 46 records -- the bound
+# ``_max_parsable_members`` rests on.
+_CENTRAL_DIRECTORY_RECORD_LENGTH = 46
 
 # An OOXML package is small: python-docx writes about a dozen parts, and even a figure-heavy
 # report or a hundred-sheet workbook stays in the low hundreds. Within the per-file size limit a
@@ -159,32 +175,97 @@ def _has_zip_signature(content: bytes) -> bool:
     return content.startswith(b"PK\x03\x04")
 
 
-def _declared_member_count(content: bytes) -> int | None:
-    """Entry count from the end-of-central-directory record, or None if it cannot be read.
+def _zip64_central_directory_size(content: bytes, eocd_index: int) -> int | None:
+    """The central directory's size as the ZIP64 record states it, or None if there is none.
+
+    Located the way ``zipfile._EndRecData64`` locates it: the locator sits immediately before the
+    32-bit record, and the record itself is taken from the locator's own offset field when the
+    signature is there, falling back to the position immediately before the locator.
+
+    Read whenever the locator is present, not only when the 32-bit size carries the 0xFFFFFFFF
+    sentinel, because CPython's override is unconditional as well -- ``_EndRecData64`` replaces
+    the size and offset outright. An archive may therefore pair a truthful ZIP64 record with a
+    32-bit field that understates it, and the parser will use the ZIP64 value; a guard reading
+    the 32-bit field in that case would be reading a number nothing consults.
+
+    Every slice below is taken at an offset the surrounding check has already proved is inside
+    ``content``, so none of them can come back short -- which matters, because a short slice
+    would read as a *smaller* integer and quietly weaken the bound built from it.
+    """
+    locator = eocd_index - _ZIP64_LOCATOR_LENGTH
+    if locator < 0 or content[locator : locator + 4] != _ZIP64_LOCATOR_SIGNATURE:
+        return None
+    stated_offset = int.from_bytes(content[locator + 8 : locator + 16], "little")
+    for candidate in (stated_offset, locator - _ZIP64_EOCD_LENGTH):
+        if candidate < 0 or candidate + _ZIP64_EOCD_LENGTH > len(content):
+            continue
+        if content[candidate : candidate + 4] != _ZIP64_EOCD_SIGNATURE:
+            continue
+        start = candidate + _ZIP64_EOCD_SIZE_OFFSET
+        return int.from_bytes(content[start : start + 8], "little")
+    return None
+
+
+def _max_parsable_members(content: bytes) -> int | None:
+    """An upper bound on the ``ZipInfo`` objects ``zipfile`` can build from this archive.
 
     Read before ``zipfile.ZipFile`` is constructed: that constructor parses the whole central
     directory and allocates one ``ZipInfo`` per entry, so a count taken afterwards would not
-    bound anything. ``0xFFFF`` means either exactly 65535 entries or the ZIP64 sentinel for more
-    than that; both readings are far above the ceiling, so neither needs a special case. When the
-    record is missing the archive is malformed and ``zipfile`` will reject it below.
+    bound anything.
+
+    The quantity read here is the directory's *byte size*, not its entry count, because the entry
+    count is not what the parser obeys. ``ZipFile._RealGetContents`` walks ``while total < size_cd``
+    and never looks at the end-of-central-directory record's total-entries field at all, so an
+    archive that understates that field simply skips a guard built on it -- measured at roughly
+    600x the intended cost, synchronously in the request path. Each record costs at least its
+    46-byte fixed header, so ``size_cd // 46`` bounds the walk whatever else the archive claims,
+    and the result is clamped by the uploaded length because ``fp.read(size_cd)`` cannot return
+    more bytes than were uploaded.
+
+    The bound overshoots: real records carry a name, so a package of N members usually reports
+    room for something like 1.5N. That is the cost of a bound that cannot be lied about, and the
+    ceiling has the headroom for it -- an OOXML package runs to a dozen parts, a figure-heavy
+    report or a hundred-sheet workbook to the low hundreds.
+
+    None means no readable record, and nothing needs bounding in that case: ``_EndRecData``
+    returns None over the same window, so ``zipfile`` raises ``BadZipFile`` before it reads a
+    single central-directory record.
     """
-    window = _EOCD_MAX_COMMENT_LENGTH + _EOCD_RECORD_LENGTH
-    index = content.rfind(_EOCD_SIGNATURE, max(0, len(content) - window))
-    if index == -1 or index + 12 > len(content):
+    if len(content) < _EOCD_RECORD_LENGTH:
         return None
-    return int.from_bytes(content[index + 10 : index + 12], "little")
+    window = _EOCD_MAX_COMMENT_LENGTH + _EOCD_RECORD_LENGTH
+    # The end bound keeps ``rfind`` off a truncated trailing signature that cannot be a record,
+    # which CPython's fast path likewise steps over to reach the real one behind it.
+    index = content.rfind(
+        _EOCD_SIGNATURE,
+        max(0, len(content) - window),
+        len(content) - _EOCD_RECORD_LENGTH + len(_EOCD_SIGNATURE),
+    )
+    if index == -1:
+        return None
+    # The search above guarantees a whole record follows ``index``, so the 32-bit size field is
+    # there to be read; it is used only when no ZIP64 record overrode it.
+    size = _zip64_central_directory_size(content, index)
+    if size is None:
+        size = int.from_bytes(content[index + 12 : index + 16], "little")
+    return min(size, len(content)) // _CENTRAL_DIRECTORY_RECORD_LENGTH
 
 
 def _zip_member_prefixes(content: bytes, *, max_file_size_bytes: int) -> set[str]:
     """Top-level member names, rejecting an archive whose expanded form is out of bounds."""
-    declared_members = _declared_member_count(content)
-    if declared_members is not None and declared_members > _MAX_ARCHIVE_MEMBERS:
-        raise InvalidFileTypeError(f"Archive declares more than {_MAX_ARCHIVE_MEMBERS} members.")
+    parsable_members = _max_parsable_members(content)
+    if parsable_members is not None and parsable_members > _MAX_ARCHIVE_MEMBERS:
+        raise InvalidFileTypeError(
+            f"Archive's central directory has room for more than {_MAX_ARCHIVE_MEMBERS} members."
+        )
     try:
         with zipfile.ZipFile(io.BytesIO(content)) as archive:
             members = archive.infolist()
     except zipfile.BadZipFile:
         return set()
+    # Unreachable while the bound above holds -- it is an upper bound on exactly this number --
+    # and kept because it is exact and costs nothing: it is what notices if the directory walk
+    # above is ever no longer the one CPython performs.
     if len(members) > _MAX_ARCHIVE_MEMBERS:
         raise InvalidFileTypeError(f"Archive contains more than {_MAX_ARCHIVE_MEMBERS} members.")
     # file_size is the uncompressed length recorded in the central directory, and zipfile stops
