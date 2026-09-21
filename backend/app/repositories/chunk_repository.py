@@ -32,6 +32,22 @@ class ChunkRepository:
         )
         return list(result.all())
 
+    async def point_ids_by_document(self, document_id: uuid.UUID) -> set[uuid.UUID]:
+        """The Qdrant point ids this document's chunks currently hold.
+
+        Deliberately a scalar select rather than ``list_by_document``: the ingestion pipeline
+        derives a chunk's primary key from its text, so a reprocess deletes and re-inserts the
+        *same* ids inside one transaction. Loading the old rows as ORM entities would put those
+        identities in the session's identity map and make the re-insert collide with them, so
+        this read must not produce entities.
+        """
+        result = await self._session.scalars(
+            select(Chunk.qdrant_point_id)
+            .where(Chunk.document_id == document_id)
+            .where(Chunk.qdrant_point_id.is_not(None))
+        )
+        return {point_id for point_id in result.all() if point_id is not None}
+
     async def get_many(self, chunk_ids: Sequence[uuid.UUID]) -> dict[uuid.UUID, Chunk]:
         if not chunk_ids:
             return {}

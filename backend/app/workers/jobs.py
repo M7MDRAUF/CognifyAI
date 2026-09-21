@@ -19,7 +19,7 @@ from typing import cast
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.agents.orchestrator import UNEXPECTED_FAILURE_MESSAGE, Orchestrator
-from app.core.config import Settings
+from app.core.config import LLMProviderName, Settings
 from app.core.errors import CognifyError
 from app.domain.enums import EventType, QueryRunStatus
 from app.integrations.llm.base import ChatProvider, EmbeddingProvider
@@ -63,6 +63,28 @@ def _deadline_message(seconds: int) -> str:
     return f"This analysis exceeded its maximum run time of {seconds}s and was stopped."
 
 
+def embedding_identity(settings: Settings) -> str:
+    """Names the vector space this deployment's embeddings belong to.
+
+    ``IngestionService`` reuses a stored vector only while this string is unchanged, so it has
+    to name everything that decides what a vector *means*: which vendor produced it, with
+    which model, at which dimension. ``LLMRouter.embeddings`` resolves ``FAKE`` ahead of
+    ``LLM_EMBEDDING_PROVIDER``, and this mirrors that resolution rather than reading
+    ``LLM_PROVIDER`` directly, so a deployment leaving fake mode re-embeds instead of keeping
+    vectors no vendor ever produced.
+
+    A base-URL override is deliberately not part of it: it can carry a credential, and the
+    lever for "same model name, different host" is ``QDRANT_COLLECTION_NAME``, which is also
+    part of the identity a point id is derived from.
+    """
+    provider = (
+        LLMProviderName.FAKE
+        if settings.llm_provider is LLMProviderName.FAKE
+        else settings.llm_embedding_provider
+    )
+    return f"{provider.value}|{settings.llm_embedding_model}|{settings.llm_embedding_dimensions}"
+
+
 def build_ingestion_service(
     session: AsyncSession,
     settings: Settings,
@@ -77,6 +99,7 @@ def build_ingestion_service(
         chunking=ChunkingService(),
         embeddings=EmbeddingService(provider, settings.llm_embedding_dimensions),
         qdrant=qdrant,
+        embedding_identity=embedding_identity(settings),
     )
 
 

@@ -18,6 +18,7 @@ from qdrant_client.models import (
     Filter,
     MatchValue,
     PayloadSchemaType,
+    PointIdsList,
     PointStruct,
     UpdateResult,
     VectorParams,
@@ -69,7 +70,9 @@ class QdrantClientLike(Protocol):
         with_payload: bool,
     ) -> QueryResponse: ...
 
-    async def delete(self, collection_name: str, points_selector: Filter) -> UpdateResult: ...
+    async def delete(
+        self, collection_name: str, points_selector: Filter | PointIdsList
+    ) -> UpdateResult: ...
 
     async def close(self) -> None: ...
 
@@ -188,6 +191,25 @@ class QdrantService:
 
     async def delete_by_document(self, project_id: uuid.UUID, document_id: uuid.UUID) -> None:
         await self._delete(_project_filter(project_id, document_id))
+
+    async def delete_points(self, point_ids: Sequence[uuid.UUID]) -> None:
+        """Delete exactly these points, in bounded batches.
+
+        The filter deletes above remove everything under a project or a document. This is the
+        targeted counterpart the ingestion pipeline needs, because a reprocess that keeps a
+        document's unchanged vectors must remove only the points whose text is gone -- a
+        document-wide delete would throw away precisely what was not re-bought. Batched at
+        ``UPSERT_BATCH_SIZE`` for the same reason writes are: the request body must not grow
+        with the size of the document. Ids that no longer exist are ignored by Qdrant, which
+        is what makes this safe to use as a compensating delete after a partial write.
+        """
+        for start in range(0, len(point_ids), UPSERT_BATCH_SIZE):
+            batch = point_ids[start : start + UPSERT_BATCH_SIZE]
+            selector = PointIdsList(points=[str(point_id) for point_id in batch])
+            try:
+                await self._client.delete(self.collection_name, selector)
+            except Exception as exc:
+                raise QdrantOperationError(f"Qdrant delete failed: {exc}") from exc
 
     async def _delete(self, points_selector: Filter) -> None:
         try:
