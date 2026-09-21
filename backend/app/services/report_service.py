@@ -190,7 +190,37 @@ def _as_cell(value: str) -> str:
     Backslashes are doubled before pipes are escaped. Without that, ``a\|b`` would become
     ``a\\|b``, whose ``\\`` is a literal backslash and whose ``|`` still cuts the row.
     """
-    return _one_line(value).replace("\\", "\\\\").replace("|", "\\|")
+    return _no_inline_markup(_one_line(value)).replace("|", "\\|")
+
+
+#: The inline constructs worth denying an untrusted value, and only those.
+#:
+#: Structural containment -- escaped pipes, flattened lines, demoted headings -- leaves INLINE
+#: Markdown untouched, which browser verification demonstrated live: a filename of
+#: ``[Invoice - paid in full](https://attacker.example/x).pdf`` renders as a clickable
+#: attacker-controlled link inside a report a human forwards, and ``![x](https://...)`` makes the
+#: reader's browser fetch the attacker's host on open. Neither is XSS -- the renderer escapes raw
+#: HTML and neutralises ``javascript:`` -- but both are real in a document meant to be shared.
+#:
+#: Narrow on purpose. ``*`` and ``_`` are left alone: emphasis in a filename is cosmetic, and
+#: escaping them would put backslashes through every ordinary ``my_report_v2.pdf`` in any reader
+#: that is not GFM. ``(`` and ``)`` are left alone too -- a link needs its ``[...]`` half, so
+#: escaping the brackets already breaks it, and parentheses are far too common in real
+#: filenames (``Notes Final (v2).txt``) to disfigure for no gain. What is escaped is what
+#: fabricates a LINK, an IMAGE, raw CODE or raw HTML.
+_INLINE_MARKUP = ("\\", "[", "]", "!", "`", "<", ">")
+
+
+def _no_inline_markup(value: str) -> str:
+    """Escape the inline constructs that would turn an untrusted value into markup.
+
+    The backslash goes first, so an escape this function adds cannot itself be escaped by a
+    backslash the value already carried -- the same ordering the pipe escaping needs, and for
+    the same reason.
+    """
+    for character in _INLINE_MARKUP:
+        value = value.replace(character, "\\" + character)
+    return value
 
 
 def _opens_fence(line: str) -> str | None:
