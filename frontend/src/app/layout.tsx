@@ -28,7 +28,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    // `suppressHydrationWarning` covers this element's OWN attributes only, one level deep --
+    // children are still diffed normally, so a real mismatch anywhere inside the app still
+    // reports. It is here because browser extensions inject attributes onto <html> before React
+    // hydrates, which React cannot distinguish from a genuine server/client divergence: Katalon
+    // Recorder adds `katalonextensionid`, and Grammarly, ColorZilla and others behave the same
+    // way. The attributes this app sets here are two static font CSS variables and a constant
+    // class string, so there is no server/client-varying value for this to mask.
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
       <body className="min-h-full flex flex-col">
         <AppHeader />
         <Providers>
