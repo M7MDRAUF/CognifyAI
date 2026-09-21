@@ -3,6 +3,10 @@
 Content signatures are checked with stdlib only: PDF by magic bytes,
 DOCX/XLSX by ZIP structure, and text formats by UTF-8 decodability,
 so a renamed binary cannot masquerade as a supported document.
+
+The ZIP structure check is also where an archive's *expanded* size is bounded. The size limit
+below applies to the bytes received, which for an archive is the compressed form; the member
+count and the summed uncompressed size are the same limit applied to what those bytes become.
 """
 
 import io
@@ -32,6 +36,20 @@ _WINDOWS_RESERVED_NAMES = frozenset(
 _UNSAFE_CHARS = re.compile(r"[^A-Za-z0-9._-]+")
 _MAX_BASENAME_LENGTH = 80
 
+_EOCD_SIGNATURE = b"PK\x05\x06"
+_EOCD_RECORD_LENGTH = 22
+_EOCD_MAX_COMMENT_LENGTH = 65535
+
+# An OOXML package is small: python-docx writes about a dozen parts, and even a figure-heavy
+# report or a hundred-sheet workbook stays in the low hundreds. Within the per-file size limit a
+# central directory can otherwise declare well over half a million entries, one ZipInfo each,
+# allocated synchronously in the request path before any response is sent.
+_MAX_ARCHIVE_MEMBERS = 2048
+# Five times the 25 MB per-file limit this is deployed with. Without it a well-formed archive
+# picks its own expansion factor, and an office document whose parts genuinely inflate past this
+# would exceed the cell ceiling in the tabular parser anyway.
+_MAX_ARCHIVE_UNCOMPRESSED_BYTES = 128 * 1024 * 1024
+
 
 @dataclass(frozen=True)
 class ValidatedUpload:
@@ -58,12 +76,41 @@ def _has_zip_signature(content: bytes) -> bool:
     return content.startswith(b"PK\x03\x04")
 
 
+def _declared_member_count(content: bytes) -> int | None:
+    """Entry count from the end-of-central-directory record, or None if it cannot be read.
+
+    Read before ``zipfile.ZipFile`` is constructed: that constructor parses the whole central
+    directory and allocates one ``ZipInfo`` per entry, so a count taken afterwards would not
+    bound anything. ``0xFFFF`` means either exactly 65535 entries or the ZIP64 sentinel for more
+    than that; both readings are far above the ceiling, so neither needs a special case. When the
+    record is missing the archive is malformed and ``zipfile`` will reject it below.
+    """
+    window = _EOCD_MAX_COMMENT_LENGTH + _EOCD_RECORD_LENGTH
+    index = content.rfind(_EOCD_SIGNATURE, max(0, len(content) - window))
+    if index == -1 or index + 12 > len(content):
+        return None
+    return int.from_bytes(content[index + 10 : index + 12], "little")
+
+
 def _zip_member_prefixes(content: bytes) -> set[str]:
+    """Top-level member names, rejecting an archive whose expanded form is out of bounds."""
+    declared_members = _declared_member_count(content)
+    if declared_members is not None and declared_members > _MAX_ARCHIVE_MEMBERS:
+        raise InvalidFileTypeError(f"Archive declares more than {_MAX_ARCHIVE_MEMBERS} members.")
     try:
         with zipfile.ZipFile(io.BytesIO(content)) as archive:
-            return {name.split("/")[0] for name in archive.namelist()}
+            members = archive.infolist()
     except zipfile.BadZipFile:
         return set()
+    if len(members) > _MAX_ARCHIVE_MEMBERS:
+        raise InvalidFileTypeError(f"Archive contains more than {_MAX_ARCHIVE_MEMBERS} members.")
+    # file_size is the uncompressed length recorded in the central directory, and zipfile stops
+    # handing out decompressed bytes once that many have been read, so no member can deliver more
+    # than it declares here. Summing them bounds inflation before any parser opens the archive.
+    if sum(member.file_size for member in members) > _MAX_ARCHIVE_UNCOMPRESSED_BYTES:
+        limit_mb = _MAX_ARCHIVE_UNCOMPRESSED_BYTES // (1024 * 1024)
+        raise InvalidFileTypeError(f"Archive expands to more than {limit_mb} MB when decompressed.")
+    return {member.filename.split("/")[0] for member in members}
 
 
 def _is_valid_text(content: bytes) -> bool:
