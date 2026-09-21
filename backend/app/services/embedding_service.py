@@ -27,6 +27,16 @@ class EmbeddingService:
         self._dimension = dimension
         self._batch_size = batch_size
 
+    @property
+    def batch_size(self) -> int:
+        """How many texts a caller should hand over at a time.
+
+        ``embed`` batches the provider call but still returns every vector it was asked
+        for, so it bounds the provider payload and nothing else. A caller that wants only
+        one batch of vectors resident has to stream at this size.
+        """
+        return self._batch_size
+
     async def embed(self, texts: Sequence[str]) -> list[list[float]]:
         if not texts:
             return []

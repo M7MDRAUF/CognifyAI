@@ -6,11 +6,18 @@ idempotent: existing chunks are replaced, never duplicated.
 """
 
 import asyncio
+import contextlib
 import logging
 import uuid
+from collections.abc import Sequence
 from datetime import datetime
 
-from app.core.errors import CognifyError, DocumentNotFoundError, ExtractionFailedError
+from app.core.errors import (
+    CognifyError,
+    DocumentNotFoundError,
+    ExtractionFailedError,
+    QdrantOperationError,
+)
 from app.domain.enums import DocumentStatus
 from app.domain.models import Chunk, Document
 from app.integrations.parsers import extract_blocks
@@ -88,12 +95,7 @@ class IngestionService:
         rows = [self._build_chunk(document, draft, now) for draft in drafts]
         await self._chunks.add_all(rows)
 
-        vectors = await self._embeddings.embed([draft.text for draft in drafts])
-        points = [
-            self._build_point(document, chunk, vector, now)
-            for chunk, vector in zip(rows, vectors, strict=True)
-        ]
-        await self._qdrant.upsert_points(points)
+        await self._index_chunks(document, rows, now)
 
         document.status = DocumentStatus.INDEXED
         document.updated_at = utc_now()
@@ -102,6 +104,35 @@ class IngestionService:
             "Document ingested",
             extra={"event_type": "document_indexed", "latency_ms": 0},
         )
+
+    async def _index_chunks(
+        self, document: Document, rows: Sequence[Chunk], created_at: datetime
+    ) -> None:
+        """Embed one batch, write it, drop it, then take the next.
+
+        Embedding the whole document first kept a vector for every chunk resident at once
+        purely to build one proportional write. Streaming keeps one batch of vectors alive
+        instead; the points, their ids and their payloads are unchanged, so what is stored
+        is the same either way.
+        """
+        batch_size = self._embeddings.batch_size
+        try:
+            for start in range(0, len(rows), batch_size):
+                batch = rows[start : start + batch_size]
+                vectors = await self._embeddings.embed([chunk.text for chunk in batch])
+                await self._qdrant.upsert_points(
+                    [
+                        self._build_point(document, chunk, vector, created_at)
+                        for chunk, vector in zip(batch, vectors, strict=True)
+                    ]
+                )
+        except Exception:
+            # A batched write is not atomic, and the caller rolls the chunk rows back on
+            # failure. Without this, a failure part-way would leave vectors behind that no
+            # chunk row can hydrate -- state the single un-batched write never produced.
+            with contextlib.suppress(QdrantOperationError):
+                await self._qdrant.delete_by_document(document.project_id, document.id)
+            raise
 
     @staticmethod
     def _build_chunk(document: Document, draft: ChunkDraft, created_at: datetime) -> Chunk:

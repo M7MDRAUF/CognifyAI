@@ -31,6 +31,14 @@ from app.integrations.qdrant.collections import (
     SemanticHit,
 )
 
+# The request body must never grow with the size of the uploaded document. qdrant-client
+# serialises an upsert into one JSON ``str`` and httpx then encodes that into one ``bytes``,
+# both live at the same time, and neither library caps a request body -- so an un-batched
+# write turned a document into a proportional body plus two full copies of it. 64 matches
+# the embedding batch size, so the streaming pipeline issues one write per embedded batch,
+# and it is what the client's own ``upload_points`` helper defaults to.
+UPSERT_BATCH_SIZE = 64
+
 
 class QdrantClientLike(Protocol):
     """Subset of the async Qdrant client used by the application."""
@@ -135,20 +143,25 @@ class QdrantService:
             )
 
     async def upsert_points(self, points: Sequence[ChunkPoint]) -> None:
-        if not points:
-            return
-        structs = [
-            PointStruct(
-                id=str(point.point_id),
-                vector={VECTOR_NAME: point.vector},
-                payload=point.payload(),
-            )
-            for point in points
-        ]
-        try:
-            await self._client.upsert(self.collection_name, structs)
-        except Exception as exc:
-            raise QdrantOperationError(f"Qdrant upsert failed: {exc}") from exc
+        """Write points in fixed-size batches, in order.
+
+        Batching is what keeps the request bounded; it is not a performance tweak. Points
+        are written in their given order and nothing about a point changes, so the stored
+        result is identical to a single write of the same sequence.
+        """
+        for start in range(0, len(points), UPSERT_BATCH_SIZE):
+            structs = [
+                PointStruct(
+                    id=str(point.point_id),
+                    vector={VECTOR_NAME: point.vector},
+                    payload=point.payload(),
+                )
+                for point in points[start : start + UPSERT_BATCH_SIZE]
+            ]
+            try:
+                await self._client.upsert(self.collection_name, structs)
+            except Exception as exc:
+                raise QdrantOperationError(f"Qdrant upsert failed: {exc}") from exc
 
     async def search(
         self,
