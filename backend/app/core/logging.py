@@ -153,6 +153,25 @@ class JsonLogFormatter(logging.Formatter):
 # these loggers by name in a throwaway process, never through APP_LOG_LEVEL.
 _VENDOR_LOGGERS: Final = ("openai", "httpx", "httpcore")
 
+# Uvicorn is the one library that is *not* covered by "root is the sink for every library logger"
+# above. It installs its own handlers on these three and sets `propagate = False`, so their
+# records never reach root, never meet `JsonLogFormatter`, and never pass through
+# `redact_secrets`. `uvicorn.access` formats the request target including its query string, so a
+# credential a client puts in a URL is written to stdout verbatim. Observed, not theorised:
+#
+#     INFO:  127.0.0.1:48625 - "GET /api/v1/health?token=sk-CANARY... HTTP/1.1" 200 OK
+#
+# The application never builds such a URL itself, so this is defence in depth rather than a live
+# leak -- but a logger must never be the thing that leaks a credential, which is exactly the
+# standard `redact_secrets` is held to. It also left the stream half plain-text and half JSON,
+# so anything parsing these logs structurally silently dropped every request line.
+#
+# Taking their handlers away and turning propagation back on routes them through the same single
+# root handler as everything else. Levels are deliberately *not* capped the way `_VENDOR_LOGGERS`
+# are: uvicorn's records are its own one-line summaries, never request bodies or prompts, and
+# `uvicorn.error` carries startup and lifespan failures an operator must not lose.
+_SERVER_LOGGERS: Final = ("uvicorn", "uvicorn.error", "uvicorn.access")
+
 
 def configure_logging(level: str) -> None:
     handler = logging.StreamHandler(sys.stdout)
@@ -161,8 +180,26 @@ def configure_logging(level: str) -> None:
     root.handlers.clear()
     root.addHandler(handler)
     root.setLevel(level)
+    # `logging.config.fileConfig` and `dictConfig` default to `disable_existing_loggers=True`,
+    # which sets `disabled = True` on every logger that already exists and is not named in the
+    # config they are given -- a flag nothing else here resets, and which silences a logger even
+    # with a level and a reachable handler. `alembic/env.py` calls `fileConfig` on import, so any
+    # process that runs a migration before serving (an entrypoint doing `alembic upgrade head`
+    # then starting the app in-process, or a test session that migrates then exercises the app)
+    # loses every application log line afterwards, with nothing to indicate why.
+    #
+    # `configure_logging` is the single place that establishes this process's logging, so it
+    # asserts the state it intends rather than assuming nothing else has touched it.
+    root.disabled = False
     # `root.level` is the numeric level `setLevel` just resolved; a higher number is quieter, so
     # `max` never makes a vendor logger noisier than the application itself.
     vendor_level = max(root.level, logging.WARNING)
     for name in _VENDOR_LOGGERS:
         logging.getLogger(name).setLevel(vendor_level)
+    # Must run after root's handler is installed: these loggers have no handler of their own
+    # afterwards, so until root has one their records would have nowhere to go.
+    for name in _SERVER_LOGGERS:
+        server_logger = logging.getLogger(name)
+        server_logger.handlers.clear()
+        server_logger.propagate = True
+        server_logger.disabled = False
