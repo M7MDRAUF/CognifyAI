@@ -5,6 +5,7 @@ trace, and the risk/contradiction detail from the agents' stored output — into
 a single Markdown document with all ten required sections.
 """
 
+import re
 import uuid
 from collections.abc import Sequence
 
@@ -75,7 +76,8 @@ def render_report_markdown(
         f"# {_title(query_run)}",
         "## User Question\n\n" + query_run.question,
         "## Executive Summary\n\n" + _executive_summary(query_run, evaluation),
-        "## Final Recommendation\n\n" + (query_run.answer_markdown or "_No answer was produced._"),
+        "## Final Recommendation\n\n"
+        + _demote_headings(query_run.answer_markdown or "_No answer was produced._"),
         "## Evidence Table\n\n" + _evidence_table(citations),
         "## Contradictory Evidence\n\n" + _contradictions(agent_runs),
         "## Risk Matrix\n\n" + _risk_matrix(agent_runs),
@@ -94,6 +96,83 @@ def _executive_summary(query_run: QueryRun, evaluation: EvaluationResult | None)
     return " ".join(parts)
 
 
+# --- containment -----------------------------------------------------------------------------
+#
+# Same invariant as _as_blockquote below, applied to the values that are not snippets: a report
+# assembled out of document text must not let the documents it cites decide its structure. The
+# interpolation site is the last point where that structure is still the code's decision, so the
+# containment belongs there -- one helper per kind of place a value can land, and every one of
+# them applied.
+
+# An ATX heading at level 1 or 2 only: those are the levels that open a sibling of the report's
+# own "# " title and "## " sections. Level 3 and deeper are already subordinate to the section
+# they sit in, so they are left exactly as the model wrote them.
+_ATX_HEADING = re.compile(r"^(?P<indent> {0,3})#{1,2}(?P<rest>[ \t].*|)$")
+_CODE_FENCE = re.compile(r"^ {0,3}(?P<marker>`{3,}|~{3,})")
+
+
+def _one_line(value: str) -> str:
+    """Flatten an untrusted value so it cannot leave the line the report put it on.
+
+    Every structural break in Markdown needs a line of its own: a heading, a thematic rule, the
+    end of a table row, the end of a list. Collapsing whitespace runs to single spaces denies the
+    value that line, which is the whole of the control for a value emitted inside running text.
+    """
+    return " ".join(value.split())
+
+
+def _as_cell(value: str) -> str:
+    r"""Contain an untrusted value inside one GFM table cell.
+
+    Neither grammar break here is hypothetical. ``source_filename`` is the uploaded name exactly
+    as the uploader typed it -- ``document_service.py`` stores the raw value and only the on-disk
+    copy is sanitized -- and ``citation_key`` and ``mitigation`` are unconstrained model strings.
+
+    A raw ``|`` re-cuts the row. GFM splits a row on unescaped pipes and discards the cells past
+    the header's column count, so a filename carrying three pipes pushes the page number and
+    relevance score the system computed off the end of the row and leaves the uploader's own
+    numbers rendered in their place -- in the very table the report uses to evidence provenance.
+    A raw newline is worse: it ends the row and the table, and everything after it is emitted as
+    ordinary report body, which is how a ``## `` inside a cell opens a forged report section.
+
+    Backslashes are doubled before pipes are escaped. Without that, ``a\|b`` would become
+    ``a\\|b``, whose ``\\`` is a literal backslash and whose ``|`` still cuts the row.
+    """
+    return _one_line(value).replace("\\", "\\\\").replace("|", "\\|")
+
+
+def _demote_headings(markdown: str) -> str:
+    """Keep the answer body's own headings inside the section that holds them.
+
+    ``answer_markdown`` is the one field intended to be Markdown, so it must not be blockquoted
+    -- the model's formatting is the point of it. But left alone its headings land at column zero
+    of the generated report, where a ``## `` opens a sibling of the report's own sections rather
+    than a subsection of Final Recommendation. Demoting levels 1 and 2 to level 3 preserves the
+    formatting and fixes the nesting; deeper headings are already subordinate and are untouched.
+
+    Fenced code is skipped, so a ``# `` comment inside a code block stays a comment.
+    """
+    lines: list[str] = []
+    fence: str | None = None
+    # split("\n") rather than splitlines() so the join round-trips the text exactly.
+    for line in markdown.split("\n"):
+        fence_match = _CODE_FENCE.match(line)
+        if fence_match is not None:
+            marker = fence_match.group("marker")
+            if fence is None:
+                fence = marker
+            elif marker[0] == fence[0] and len(marker) >= len(fence):
+                fence = None
+            lines.append(line)
+            continue
+        heading = _ATX_HEADING.match(line) if fence is None else None
+        if heading is None:
+            lines.append(line)
+        else:
+            lines.append(f"{heading.group('indent')}###{heading.group('rest')}")
+    return "\n".join(lines)
+
+
 def _evidence_table(citations: Sequence[Citation]) -> str:
     if not citations:
         return "_No supporting evidence was cited._"
@@ -101,7 +180,7 @@ def _evidence_table(citations: Sequence[Citation]) -> str:
     for citation in citations:
         page = str(citation.page_number) if citation.page_number is not None else "—"
         rows.append(
-            f"| {citation.citation_key} | {citation.source_filename} | {page} "
+            f"| {_as_cell(citation.citation_key)} | {_as_cell(citation.source_filename)} | {page} "
             f"| {citation.relevance_score:.2f} |"
         )
     return "\n".join(rows)
@@ -111,7 +190,7 @@ def _contradictions(agent_runs: Sequence[AgentRun]) -> str:
     decision = _validated(agent_runs, AgentName.FINAL_DECISION, FinalDecisionOutput)
     if decision is None or not decision.contradictory_evidence:
         return "_No contradictory evidence was identified._"
-    return "\n".join(f"- {item}" for item in decision.contradictory_evidence)
+    return "\n".join(f"- {_one_line(item)}" for item in decision.contradictory_evidence)
 
 
 def _risk_matrix(agent_runs: Sequence[AgentRun]) -> str:
@@ -122,7 +201,7 @@ def _risk_matrix(agent_runs: Sequence[AgentRun]) -> str:
     for risk in risk_output.risks:
         rows.append(
             f"| {risk.category.value} | {risk.severity.value} "
-            f"| {risk.likelihood.value} | {risk.mitigation} |"
+            f"| {risk.likelihood.value} | {_as_cell(risk.mitigation)} |"
         )
     return "\n".join(rows)
 
@@ -138,7 +217,8 @@ def _evaluation_metrics(evaluation: EvaluationResult | None) -> str:
             f"- Context sufficiency: {evaluation.context_sufficiency:.2f}",
             f"- Hallucination risk: {evaluation.hallucination_risk:.2f}",
             "",
-            evaluation.explanation,
+            # Free model prose, contained the way a cited snippet already is.
+            _as_blockquote(evaluation.explanation),
         ]
     )
 
@@ -176,7 +256,12 @@ def _citation_appendix(citations: Sequence[Citation]) -> str:
     blocks: list[str] = []
     for citation in citations:
         quoted = _as_blockquote(citation.snippet)
-        blocks.append(f"**[{citation.citation_key}]** {citation.source_filename}\n\n{quoted}")
+        # Flattened rather than cell-escaped: this is a prose line, not a table row, so a pipe
+        # here is harmless and escaping one would only leak a backslash into the appendix. The
+        # newline is the break that matters, and flattening is what denies it.
+        key = _one_line(citation.citation_key)
+        filename = _one_line(citation.source_filename)
+        blocks.append(f"**[{key}]** {filename}\n\n{quoted}")
     return "\n\n".join(blocks)
 
 
