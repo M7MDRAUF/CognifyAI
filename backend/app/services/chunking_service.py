@@ -17,9 +17,24 @@ from app.utils.text import CHARS_PER_TOKEN, estimate_tokens
 BLOCK_SEPARATOR = "\n\n"
 
 # One accepted upload must not turn a linear byte budget into an unbounded number of
-# chunks. The 25 MB upload cap yields ~8.4k chunks at the default window advance, so
-# this leaves ample headroom for any real document while bounding the loop below.
-MAX_CHUNKS = 50_000
+# chunks -- nor into an unbounded *bill*. Every 64 drafts that leave this function become one
+# billed provider request in ``EmbeddingService.embed``, and the ingestion path is reachable
+# anonymously and repeatably (``POST /documents/{id}/reindex``), while the only quota on it
+# sums ``Document.file_size_bytes`` -- a column a reindex never moves. So this ceiling, not
+# the byte quota, is what bounds one run's spend.
+#
+# 10,000 is chosen against both edges of the 25 MB upload cap, from measured strides rather
+# than from the constants alone. Ordinary prose breaks its window at the first whitespace
+# below the 3600-char target and advances ~3117 chars, so a 25 MB text file chunks to ~8.4k
+# (~132 billed requests): accepted, with headroom. Placing whitespace only at the minimum
+# window end -- the layout that maximises chunk count for the same accepted byte count --
+# advances ~1805 chars and inflates that to ~14.5k (~227 billed requests): refused. Note the
+# advance cannot be driven below 1800 by adding more whitespace, because `_next_start` walks
+# forward to the next word boundary; layouts that try come out *coarser*, not finer.
+#
+# So this ceiling refuses the inflation rather than the bytes admission already allowed, and
+# caps one document at ~157 billed embedding requests.
+MAX_CHUNKS = 10_000
 
 
 @dataclass(frozen=True)
@@ -42,12 +57,23 @@ class _Span:
 
 
 class ChunkingService:
-    def __init__(self, target_tokens: int = 900, overlap_tokens: int = 120) -> None:
+    def __init__(
+        self,
+        target_tokens: int = 900,
+        overlap_tokens: int = 120,
+        max_chunks: int | None = None,
+    ) -> None:
         if target_tokens <= 0 or overlap_tokens < 0 or overlap_tokens >= target_tokens:
             msg = "target_tokens must be positive and overlap_tokens smaller than target."
             raise ValueError(msg)
+        if max_chunks is not None and max_chunks <= 0:
+            msg = "max_chunks must be positive when set."
+            raise ValueError(msg)
         self._target_chars = target_tokens * CHARS_PER_TOKEN
         self._overlap_chars = overlap_tokens * CHARS_PER_TOKEN
+        # None means "use MAX_CHUNKS", resolved per call rather than captured here so the
+        # module default stays the single place the production ceiling is stated.
+        self._max_chunks = max_chunks
 
     def build_chunks(self, blocks: list[ExtractedBlock]) -> list[ChunkDraft]:
         full_text, spans = self._assemble(blocks)
@@ -57,12 +83,16 @@ class ChunkingService:
         # once per chunk instead of rescanned: a linear scan here cost O(blocks) per
         # chunk, i.e. O(chunks x blocks) for one upload, on the event-loop thread.
         span_starts = [span.start for span in spans]
+        max_chunks = MAX_CHUNKS if self._max_chunks is None else self._max_chunks
         drafts: list[ChunkDraft] = []
         position = 0
         text_length = len(full_text)
         while position < text_length:
-            if len(drafts) >= MAX_CHUNKS:
-                msg = "Document produced too many chunks to index."
+            # Refused here, inside the loop, rather than after the list is built: this is the
+            # last decision point before any draft can reach a billed embedding request, and
+            # stopping at the ceiling also bounds the peak memory a refused document holds.
+            if len(drafts) >= max_chunks:
+                msg = "Document produced too many chunks to index. Split it into smaller documents."
                 raise ExtractionFailedError(msg)
             window_end = self._window_end(full_text, position, text_length)
             raw = full_text[position:window_end]
