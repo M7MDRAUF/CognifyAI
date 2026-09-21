@@ -5,6 +5,7 @@ indexing before the document is marked as indexed. Reprocessing is
 idempotent: existing chunks are replaced, never duplicated.
 """
 
+import asyncio
 import logging
 import uuid
 from datetime import datetime
@@ -66,8 +67,16 @@ class IngestionService:
     async def _run_pipeline(self, document: Document) -> None:
         content = self._storage.read(document.project_id, document.filename)
         extension = document.filename.rsplit(".", maxsplit=1)[-1].lower()
-        blocks = extract_blocks(content, extension)
-        drafts = self._chunking.build_chunks(blocks)
+
+        # Parsing and chunking are synchronous and CPU-bound. Called inline they hold the
+        # single uvicorn event loop for their whole duration -- ingestion runs as a
+        # Starlette BackgroundTask on that loop -- so no route, SSE stream or healthcheck
+        # is served meanwhile. The offload gives the loop a scheduling point either way.
+        def parse_and_chunk() -> list[ChunkDraft]:
+            blocks = extract_blocks(content, extension)
+            return self._chunking.build_chunks(blocks)
+
+        drafts = await asyncio.to_thread(parse_and_chunk)
         if not drafts:
             raise ExtractionFailedError("Document produced no usable text chunks.")
 

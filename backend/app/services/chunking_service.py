@@ -7,12 +7,19 @@ carries char offsets into the concatenated text plus the page number and
 section title of the block where the window starts.
 """
 
+from bisect import bisect_right
 from dataclasses import dataclass
 
+from app.core.errors import ExtractionFailedError
 from app.integrations.parsers.base import ExtractedBlock
 from app.utils.text import CHARS_PER_TOKEN, estimate_tokens
 
 BLOCK_SEPARATOR = "\n\n"
+
+# One accepted upload must not turn a linear byte budget into an unbounded number of
+# chunks. The 25 MB upload cap yields ~8.4k chunks at the default window advance, so
+# this leaves ample headroom for any real document while bounding the loop below.
+MAX_CHUNKS = 50_000
 
 
 @dataclass(frozen=True)
@@ -46,17 +53,24 @@ class ChunkingService:
         full_text, spans = self._assemble(blocks)
         if full_text.strip() == "":
             return []
+        # _assemble emits spans in ascending start order, so their starts are searched
+        # once per chunk instead of rescanned: a linear scan here cost O(blocks) per
+        # chunk, i.e. O(chunks x blocks) for one upload, on the event-loop thread.
+        span_starts = [span.start for span in spans]
         drafts: list[ChunkDraft] = []
         position = 0
         text_length = len(full_text)
         while position < text_length:
+            if len(drafts) >= MAX_CHUNKS:
+                msg = "Document produced too many chunks to index."
+                raise ExtractionFailedError(msg)
             window_end = self._window_end(full_text, position, text_length)
             raw = full_text[position:window_end]
             stripped = raw.strip()
             if stripped != "":
                 lead = len(raw) - len(raw.lstrip())
                 char_start = position + lead
-                span = self._span_at(spans, char_start)
+                span = self._span_at(spans, span_starts, char_start)
                 drafts.append(
                     ChunkDraft(
                         chunk_index=len(drafts),
@@ -119,12 +133,17 @@ class ChunkingService:
         return BLOCK_SEPARATOR.join(parts), spans
 
     @staticmethod
-    def _span_at(spans: list[_Span], position: int) -> _Span | None:
-        for span in spans:
-            if span.start <= position < span.end:
-                return span
-        # Position may fall on a separator; attribute it to the next block.
-        for span in spans:
-            if span.start > position:
-                return span
-        return spans[-1] if spans else None
+    def _span_at(spans: list[_Span], span_starts: list[int], position: int) -> _Span | None:
+        """The span containing `position`, else the next one, else the last one.
+
+        `span_starts` is the ascending list of `span.start` built by build_chunks.
+        """
+        if not spans:
+            return None
+        index = bisect_right(span_starts, position) - 1
+        if index >= 0 and position < spans[index].end:
+            return spans[index]
+        # Position may fall on a separator; attribute it to the next block. Spans are
+        # disjoint and ascending, so index + 1 is the first one starting after position.
+        following = index + 1
+        return spans[following] if following < len(spans) else spans[-1]
