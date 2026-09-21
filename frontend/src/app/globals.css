@@ -1,5 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+/* Supplies the `prose` classes `AnswerView` and `ReportsView` render agent answers with.
+   Without it those classes exist in the markup but resolve to nothing, so every heading,
+   list and table in an answer rendered as unstyled body text. */
+@plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
 

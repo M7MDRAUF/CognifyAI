@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import ReactMarkdown from "react-markdown";
+import { Markdown } from "@/components/ui/markdown";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -105,9 +105,7 @@ export function ReportsView({ projectId }: { projectId: string }) {
             >
               Download Markdown
             </a>
-            <div className="prose prose-sm max-w-none dark:prose-invert">
-              <ReactMarkdown>{report.markdown_content}</ReactMarkdown>
-            </div>
+            <Markdown>{report.markdown_content}</Markdown>
           </CardContent>
         </Card>
       )}
