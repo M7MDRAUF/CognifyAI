@@ -8,7 +8,9 @@ services:
       POSTGRES_PASSWORD: cognify
       POSTGRES_DB: cognify
     ports:
-      - "5432:5432"
+      # Loopback only: the backend reaches this over the compose network by
+      # service name, and the host-run dev workflow connects on localhost.
+      - "127.0.0.1:5432:5432"
     volumes:
       - ./data/postgres:/var/lib/postgresql/data
     healthcheck:
@@ -20,7 +22,9 @@ services:
   qdrant:
     image: qdrant/qdrant:v1.13.4
     ports:
-      - "6333:6333"
+      # Loopback only, as with postgres; Qdrant additionally runs with no API
+      # key, so this listener must not be reachable from another host.
+      - "127.0.0.1:6333:6333"
     volumes:
       - ./data/qdrant:/qdrant/storage
     healthcheck:
