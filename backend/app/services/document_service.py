@@ -9,7 +9,7 @@ from app.core.errors import (
     FileTooLargeError,
     ProjectNotFoundError,
 )
-from app.core.security import validate_upload
+from app.core.security import sanitize_display_filename, validate_upload
 from app.domain.enums import DocumentStatus
 from app.domain.models import Document
 from app.integrations.qdrant.client import QdrantService
@@ -74,7 +74,13 @@ class DocumentService:
             id=document_id,
             project_id=project_id,
             filename=stored_filename,
-            original_filename=original_filename[:_MAX_ORIGINAL_FILENAME_LENGTH],
+            # The single write point for the copy every downstream consumer reads: the agent
+            # prompts, the Qdrant payload, the report and the API schema. `validated`
+            # above carries the sanitized *on-disk* name only, so this is where the
+            # documented filename control has to hold for the displayed one.
+            original_filename=sanitize_display_filename(
+                original_filename, limit=_MAX_ORIGINAL_FILENAME_LENGTH
+            ),
             mime_type=declared_mime_type.split(";", maxsplit=1)[0].strip().lower(),
             file_size_bytes=len(content),
             status=DocumentStatus.UPLOADED,

@@ -36,6 +36,12 @@ _WINDOWS_RESERVED_NAMES = frozenset(
 _UNSAFE_CHARS = re.compile(r"[^A-Za-z0-9._-]+")
 _MAX_BASENAME_LENGTH = 80
 
+# The C0 and C1 control ranges, DEL, and the two Unicode line separators -- everything that
+# ``str.splitlines()`` breaks on, plus everything that can move a terminal cursor. Unlike
+# ``_UNSAFE_CHARS`` this keeps spaces, punctuation and non-Latin letters, because the name it
+# cleans is read by a person and by a model rather than written to the filesystem.
+_DISPLAY_UNSAFE = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]+")
+
 _EOCD_SIGNATURE = b"PK\x05\x06"
 _EOCD_RECORD_LENGTH = 22
 _EOCD_MAX_COMMENT_LENGTH = 65535
@@ -70,6 +76,23 @@ def sanitize_filename(original_filename: str) -> str:
     if stem == "" or stem.lower() in _WINDOWS_RESERVED_NAMES:
         stem = "file"
     return f"{stem}.{extension}" if extension else stem
+
+
+def sanitize_display_filename(original_filename: str, *, limit: int) -> str:
+    """Return the user-visible name: readable, but unable to forge a line downstream.
+
+    ``sanitize_filename`` above produces the on-disk basename and is deliberately far more
+    aggressive than a displayed name should be. This is the other copy of the uploader's
+    string -- ``Document.original_filename`` -- and it is the one that reaches the agent
+    prompts, the Qdrant payload, the generated report and the API schema. PRD.md:542,
+    SDD.md:1086 and docs/security.md:12 all state that user-provided filenames are sanitized;
+    until this existed that claim held only for the copy written to disk.
+
+    Windows reserved names are deliberately left alone: this value never names a file.
+    """
+    basename = re.split(r"[\\/]", original_filename)[-1]
+    cleaned = _DISPLAY_UNSAFE.sub(" ", basename).strip()
+    return cleaned[:limit].strip() or "upload"
 
 
 def _has_zip_signature(content: bytes) -> bool:
