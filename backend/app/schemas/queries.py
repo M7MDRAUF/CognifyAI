@@ -13,6 +13,7 @@ from app.domain.enums import (
     ResponseStyle,
     RetrievalMode,
 )
+from app.schemas._text import is_visually_blank, reject_control_characters
 
 # The question is re-sent, in full, as part of the prompt for every one of the 7-20 billed vendor
 # chat completions a single accepted run drives (directly for the planner, and via
@@ -47,8 +48,9 @@ class QueryCreate(BaseModel):
     @field_validator("question")
     @classmethod
     def question_must_not_be_blank(cls, value: str) -> str:
+        reject_control_characters(value, field="Question")
         stripped = value.strip()
-        if stripped == "":
+        if stripped == "" or is_visually_blank(stripped):
             msg = "Question must not be empty."
             raise ValueError(msg)
         return stripped
