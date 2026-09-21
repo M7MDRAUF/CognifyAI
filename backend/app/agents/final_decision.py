@@ -3,7 +3,7 @@
 from collections.abc import Sequence
 
 from app.agents.base import AgentResult, JsonAgentRunner
-from app.agents.prompts import SAFETY_RULES, compact_json, format_evidence
+from app.agents.prompts import SAFETY_RULES, compact_json, format_evidence, format_question
 from app.domain.enums import ResponseStyle
 from app.integrations.llm.base import ModelRole
 from app.schemas.agents import CriticOutput, FinalDecisionOutput, Finding, RiskOutput
@@ -33,7 +33,7 @@ class FinalDecisionAgent:
     ) -> AgentResult[FinalDecisionOutput]:
         findings_json = compact_json([finding.model_dump(mode="json") for finding in findings])
         user = (
-            f"Question: {normalized_question}\n"
+            f"Question: {format_question(normalized_question)}\n"
             f"Response style: {response_style.value}\n\n"
             f"Findings:\n{findings_json}\n\n"
             f"Critic notes: {compact_json(critic.model_dump(mode='json'))}\n\n"

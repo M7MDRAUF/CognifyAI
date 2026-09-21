@@ -3,7 +3,7 @@
 from collections.abc import Sequence
 
 from app.agents.base import AgentResult, JsonAgentRunner
-from app.agents.prompts import SAFETY_RULES, compact_json, format_evidence
+from app.agents.prompts import SAFETY_RULES, compact_json, format_evidence, format_question
 from app.integrations.llm.base import ModelRole
 from app.schemas.agents import CriticOutput, Finding
 from app.services.retrieval_types import RetrievedChunk
@@ -30,7 +30,8 @@ class CriticAgent:
     ) -> AgentResult[CriticOutput]:
         findings_json = compact_json([finding.model_dump(mode="json") for finding in findings])
         user = (
-            f"Question: {normalized_question}\n\nFindings:\n{findings_json}\n\n"
+            f"Question: {format_question(normalized_question)}\n\n"
+            f"Findings:\n{findings_json}\n\n"
             f"Evidence:\n{format_evidence(evidence)}\n\n"
             'Return JSON: {"supported_claims": [{"claim": str, "chunk_ids": [uuid]}], '
             '"unsupported_claims": [str], "hallucination_risk": float, '

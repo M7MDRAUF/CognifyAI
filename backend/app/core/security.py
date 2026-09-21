@@ -42,6 +42,38 @@ _MAX_BASENAME_LENGTH = 80
 # cleans is read by a person and by a model rather than written to the filesystem.
 _DISPLAY_UNSAFE = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]+")
 
+# Characters that occupy no width and change how the text around them is read: the bidi
+# embedding, override and isolate controls (U+202A-U+202E, U+2066-U+2069), the zero-width
+# characters with no orthographic role (U+200B, U+2060-U+2064, U+FEFF), and the Unicode tag
+# block, which spells ASCII invisibly.
+#
+# Deliberately absent, and the reason this is a separate class from ``_DISPLAY_UNSAFE``:
+#
+# * U+200C and U+200D are orthography. Persian and the Indic scripts need U+200C between
+#   morphemes, and an emoji sequence is joined with U+200D.
+# * U+200E and U+200F are direction *marks*, not overrides, and appear in legitimately mixed
+#   text.
+# * Strong right-to-left letters are script, never a control. An Arabic or Hebrew name reads
+#   right to left because of its own letters and must survive exactly as it was written.
+#
+# The trick this closes is the one that needs an explicit override: U+202E reverses everything
+# after it, so ``invoice<RLO>fdp.exe`` is *displayed* as ``invoiceexe.pdf`` by any conforming
+# renderer -- the frontend, the generated report, and a terminal reading a prompt alike.
+_INVISIBLE = re.compile(
+    "[\u200b\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff\U000e0000-\U000e007f]+"
+)
+
+
+def strip_invisible(text: str) -> str:
+    """Remove bidi override/embedding controls and zero-width formatting characters.
+
+    Removed rather than replaced with a space, unlike the control ranges above: these occupy no
+    width, so a space would open a gap the author never wrote and would corrupt a name that is
+    otherwise legitimate.
+    """
+    return _INVISIBLE.sub("", text)
+
+
 _EOCD_SIGNATURE = b"PK\x05\x06"
 _EOCD_RECORD_LENGTH = 22
 _EOCD_MAX_COMMENT_LENGTH = 65535
@@ -89,9 +121,15 @@ def sanitize_display_filename(original_filename: str, *, limit: int) -> str:
     until this existed that claim held only for the copy written to disk.
 
     Windows reserved names are deliberately left alone: this value never names a file.
+
+    Backslash is kept as a path separator here even though this value never names a file and a
+    Linux-legal ``my\\file.txt`` therefore loses its stem. The alternative is worse: a legacy
+    ``Content-Disposition`` filename is a full Windows path, and preserving it would print the
+    uploader's home directory into a report that gets shared. The cost is one rare filename
+    rendering short; the benefit is not leaking a local directory tree.
     """
     basename = re.split(r"[\\/]", original_filename)[-1]
-    cleaned = _DISPLAY_UNSAFE.sub(" ", basename).strip()
+    cleaned = _DISPLAY_UNSAFE.sub(" ", strip_invisible(basename)).strip()
     return cleaned[:limit].strip() or "upload"
 
 

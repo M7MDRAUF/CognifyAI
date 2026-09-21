@@ -3,7 +3,7 @@
 from collections.abc import Sequence
 
 from app.agents.base import AgentResult, JsonAgentRunner
-from app.agents.prompts import SAFETY_RULES, compact_json
+from app.agents.prompts import SAFETY_RULES, compact_json, format_label_list, format_question
 from app.integrations.llm.base import ModelRole
 from app.schemas.agents import Finding, RiskOutput
 
@@ -27,9 +27,12 @@ class RiskAgent:
         role: ModelRole = ModelRole.STRONG,
     ) -> AgentResult[RiskOutput]:
         findings_json = compact_json([finding.model_dump(mode="json") for finding in findings])
-        focus = ", ".join(risk_focus) if risk_focus else "(none specified)"
+        # `risk_focus` is `PlannerOutput.risk_focus`: model output, joined onto a line of the
+        # instruction region, so one entry carrying a line terminator would write a line there.
+        focus = format_label_list(risk_focus, empty="(none specified)")
         user = (
-            f"Question: {normalized_question}\nRisk focus: {focus}\n\n"
+            f"Question: {format_question(normalized_question)}\n"
+            f"Risk focus: {focus}\n\n"
             f"Findings:\n{findings_json}\n\n"
             'Return JSON: {"risks": [{"category": '
             '"implementation|ethical|privacy|data_quality|operational|academic", '

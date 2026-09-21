@@ -3,7 +3,13 @@
 from collections.abc import Sequence
 
 from app.agents.base import AgentResult, JsonAgentRunner
-from app.agents.prompts import SAFETY_RULES, format_evidence
+from app.agents.prompts import (
+    SAFETY_RULES,
+    format_answer,
+    format_evidence,
+    format_label_list,
+    format_question,
+)
 from app.integrations.llm.base import ModelRole
 from app.schemas.agents import CitationDraft, EvaluatorOutput
 from app.services.retrieval_types import RetrievedChunk
@@ -28,9 +34,14 @@ class EvaluatorAgent:
         *,
         role: ModelRole = ModelRole.STRONG,
     ) -> AgentResult[EvaluatorOutput]:
-        citation_keys = ", ".join(citation.citation_key for citation in citations) or "(none)"
+        # Three model-authored values reach this prompt, and all three land outside the fence:
+        # the planner's question, the decision agent's Markdown, and these citation keys.
+        citation_keys = format_label_list(
+            [citation.citation_key for citation in citations], empty="(none)"
+        )
         user = (
-            f"Question: {normalized_question}\n\nAnswer:\n{answer_markdown}\n\n"
+            f"Question: {format_question(normalized_question)}\n\n"
+            f"Answer:\n{format_answer(answer_markdown)}\n\n"
             f"Citations present: {citation_keys}\n\n"
             f"Evidence:\n{format_evidence(evidence)}\n\n"
             'Return JSON: {"answer_relevance": float, "faithfulness": float, '

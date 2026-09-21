@@ -3,7 +3,7 @@
 from collections.abc import Sequence
 
 from app.agents.base import AgentResult, JsonAgentRunner
-from app.agents.prompts import SAFETY_RULES, format_evidence
+from app.agents.prompts import SAFETY_RULES, format_evidence, format_question
 from app.integrations.llm.base import ModelRole
 from app.schemas.agents import Finding, ResearchOutput
 from app.services.retrieval_types import RetrievedChunk
@@ -27,7 +27,8 @@ class ResearchAgent:
         role: ModelRole = ModelRole.STRONG,
     ) -> AgentResult[ResearchOutput]:
         user = (
-            f"Question: {normalized_question}\n\nEvidence:\n{format_evidence(evidence)}\n\n"
+            f"Question: {format_question(normalized_question)}\n\n"
+            f"Evidence:\n{format_evidence(evidence)}\n\n"
             'Return JSON: {"key_findings": [{"statement": str, "theme": str, '
             '"supporting_chunk_ids": [uuid]}], "themes": [str], '
             '"contradictions": [{"description": str, "chunk_ids": [uuid]}]}'
