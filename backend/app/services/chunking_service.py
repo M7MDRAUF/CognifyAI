@@ -10,6 +10,7 @@ section title of the block where the window starts.
 from bisect import bisect_right
 from dataclasses import dataclass
 
+from app.core.config import upload_cap_mb
 from app.core.errors import ExtractionFailedError
 from app.integrations.parsers.base import ExtractedBlock
 from app.utils.text import CHARS_PER_TOKEN, estimate_tokens
@@ -23,18 +24,36 @@ BLOCK_SEPARATOR = "\n\n"
 # sums ``Document.file_size_bytes`` -- a column a reindex never moves. So this ceiling, not
 # the byte quota, is what bounds one run's spend.
 #
-# 10,000 is chosen against both edges of the 25 MB upload cap, from measured strides rather
-# than from the constants alone. Ordinary prose breaks its window at the first whitespace
-# below the 3600-char target and advances ~3117 chars, so a 25 MB text file chunks to ~8.4k
-# (~132 billed requests): accepted, with headroom. Placing whitespace only at the minimum
-# window end -- the layout that maximises chunk count for the same accepted byte count --
-# advances ~1805 chars and inflates that to ~14.5k (~227 billed requests): refused. Note the
-# advance cannot be driven below 1800 by adding more whitespace, because `_next_start` walks
-# forward to the next word boundary; layouts that try come out *coarser*, not finer.
+# It is therefore stated per megabyte of the *advertised upload cap*, not as a round number.
+# A fixed 10,000 was calibrated against a 25 MB deployment and left only 16% headroom there, so
+# an operator who raised MAX_UPLOAD_SIZE_MB past about 30 -- 29.8 MiB for prose, 28.7 for the
+# densest ordinary layout below -- started having ordinary documents refused by a ceiling that
+# had not moved with it, in response to changing a setting about bytes. Derived, the two cannot
+# drift: raising the cap raises the bill the operator has agreed to, and lowering it tightens
+# this in step.
 #
-# So this ceiling refuses the inflation rather than the bytes admission already allowed, and
-# caps one document at ~157 billed embedding requests.
-MAX_CHUNKS = 10_000
+# 440 is picked from measured strides, between the two edges it has to separate:
+#
+# * The densest *ordinary* layouts measured all sit at 336-349 chunks per MiB -- prose 336,
+#   report paragraphs 337, base64 at 76-char lines 340, 600-character tokens 349 -- because a
+#   window breaks at the first whitespace below the 3600-char target and advances ~3117 chars.
+#   Text with no whitespace at all (CJK) is coarser still, at 292. So 440 leaves 26% headroom
+#   over the worst ordinary shape rather than 16%.
+# * The floor on the advance is 1800 chars, giving 582 chunks per MiB, and that layout is
+#   refused with 24% to spare. The advance cannot be driven below it: a window that ends at
+#   ``position + 1801`` needs whitespace there and none in the 1799 characters after it, which
+#   is exactly what the *next* window would need for its own short end, so short windows cannot
+#   repeat. Worth stating plainly, because this edge is not only adversarial -- a machine
+#   generated file of 1799-character lines reaches the same 582 and is refused too.
+#
+# At the deployed 25 MB cap that is 11,000 chunks, or ~172 billed embedding requests for one
+# document: about 7 per MB of whatever cap the operator sets.
+_CHUNKS_PER_CAP_MB = 440
+
+
+def default_max_chunks() -> int:
+    """The production ceiling, derived from the cap the product advertises."""
+    return upload_cap_mb() * _CHUNKS_PER_CAP_MB
 
 
 @dataclass(frozen=True)
@@ -71,8 +90,9 @@ class ChunkingService:
             raise ValueError(msg)
         self._target_chars = target_tokens * CHARS_PER_TOKEN
         self._overlap_chars = overlap_tokens * CHARS_PER_TOKEN
-        # None means "use MAX_CHUNKS", resolved per call rather than captured here so the
-        # module default stays the single place the production ceiling is stated.
+        # None means "use the derived default", resolved per call rather than captured here
+        # so that the derivation stays the single place the production ceiling is stated --
+        # and so a cap change is picked up without rebuilding the service.
         self._max_chunks = max_chunks
 
     def build_chunks(self, blocks: list[ExtractedBlock]) -> list[ChunkDraft]:
@@ -83,7 +103,7 @@ class ChunkingService:
         # once per chunk instead of rescanned: a linear scan here cost O(blocks) per
         # chunk, i.e. O(chunks x blocks) for one upload, on the event-loop thread.
         span_starts = [span.start for span in spans]
-        max_chunks = MAX_CHUNKS if self._max_chunks is None else self._max_chunks
+        max_chunks = default_max_chunks() if self._max_chunks is None else self._max_chunks
         drafts: list[ChunkDraft] = []
         position = 0
         text_length = len(full_text)

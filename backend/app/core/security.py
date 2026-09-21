@@ -83,10 +83,32 @@ _EOCD_MAX_COMMENT_LENGTH = 65535
 # central directory can otherwise declare well over half a million entries, one ZipInfo each,
 # allocated synchronously in the request path before any response is sent.
 _MAX_ARCHIVE_MEMBERS = 2048
-# Five times the 25 MB per-file limit this is deployed with. Without it a well-formed archive
-# picks its own expansion factor, and an office document whose parts genuinely inflate past this
-# would exceed the cell ceiling in the tabular parser anyway.
-_MAX_ARCHIVE_UNCOMPRESSED_BYTES = 128 * 1024 * 1024
+_ONE_MB = 1024 * 1024
+
+# What an archive may declare it decompresses to. Two derived limits, both required, because
+# neither one alone separates an office document from a bomb.
+#
+# The ratio is the discriminator. A previous fixed 128 MB was justified as "five times the 25 MB
+# per-file limit", which is simply not what OOXML does: measured on workbooks openpyxl wrote
+# itself, a realistic 120,000-row x 7-column sheet expands 8.7x (4.62 MB of wire bytes to
+# 40.3 MB), and one whose cells repeat -- a category column, a status column, anything an
+# ordinary export is full of -- reaches 23.5x. A four-paragraph .docx from python-docx is 22.5x
+# on its boilerplate alone. So a full-size legitimate workbook expanded past that fixed ceiling
+# and was refused at upload. A zip bomb is nothing like those: the 160 MB member the tests build
+# arrives in ~160 KB, about 1000x. 64x sits above every legitimate ratio measured, with roughly
+# 2.4x of headroom, and still refuses that bomb by more than an order of magnitude.
+#
+# The multiple of the per-file cap is the backstop, and it is needed because a ratio alone is
+# unbounded in absolute terms: at 64x a full-size upload could declare 1.6 GB, and openpyxl
+# materializes xl/sharedStrings.xml in full even in read-only mode, so "declared" would become
+# "allocated". 12x admits the 8.7x realistic shape at full size with headroom and caps one
+# archive at 300 MB on the deployed 25 MB configuration.
+#
+# Both are expressed against arguments rather than against a deployment: the cap arrives in
+# ``validate_upload``'s own ``max_file_size_bytes``, so lowering MAX_UPLOAD_SIZE_MB tightens this
+# without anything else being edited.
+_MAX_ARCHIVE_EXPANSION_RATIO = 64
+_MAX_ARCHIVE_EXPANSION_OF_CAP = 12
 
 
 @dataclass(frozen=True)
@@ -153,7 +175,7 @@ def _declared_member_count(content: bytes) -> int | None:
     return int.from_bytes(content[index + 10 : index + 12], "little")
 
 
-def _zip_member_prefixes(content: bytes) -> set[str]:
+def _zip_member_prefixes(content: bytes, *, max_file_size_bytes: int) -> set[str]:
     """Top-level member names, rejecting an archive whose expanded form is out of bounds."""
     declared_members = _declared_member_count(content)
     if declared_members is not None and declared_members > _MAX_ARCHIVE_MEMBERS:
@@ -168,9 +190,15 @@ def _zip_member_prefixes(content: bytes) -> set[str]:
     # file_size is the uncompressed length recorded in the central directory, and zipfile stops
     # handing out decompressed bytes once that many have been read, so no member can deliver more
     # than it declares here. Summing them bounds inflation before any parser opens the archive.
-    if sum(member.file_size for member in members) > _MAX_ARCHIVE_UNCOMPRESSED_BYTES:
-        limit_mb = _MAX_ARCHIVE_UNCOMPRESSED_BYTES // (1024 * 1024)
-        raise InvalidFileTypeError(f"Archive expands to more than {limit_mb} MB when decompressed.")
+    expanded = sum(member.file_size for member in members)
+    if expanded > len(content) * _MAX_ARCHIVE_EXPANSION_RATIO:
+        raise InvalidFileTypeError(
+            f"Archive decompresses to {expanded // max(len(content), 1)}x its uploaded size; "
+            f"at most {_MAX_ARCHIVE_EXPANSION_RATIO}x is supported."
+        )
+    if expanded > max_file_size_bytes * _MAX_ARCHIVE_EXPANSION_OF_CAP:
+        limit_mb = max_file_size_bytes * _MAX_ARCHIVE_EXPANSION_OF_CAP // _ONE_MB
+        raise InvalidFileTypeError(f"Archive decompresses to more than {limit_mb} MB.")
     return {member.filename.split("/")[0] for member in members}
 
 
@@ -184,13 +212,14 @@ def _is_valid_text(content: bytes) -> bool:
     return True
 
 
-def _content_matches_extension(extension: str, content: bytes) -> bool:
+def _content_matches_extension(extension: str, content: bytes, *, cap_bytes: int) -> bool:
     if extension == "pdf":
         return content.startswith(b"%PDF-")
-    if extension == "docx":
-        return _has_zip_signature(content) and "word" in _zip_member_prefixes(content)
-    if extension == "xlsx":
-        return _has_zip_signature(content) and "xl" in _zip_member_prefixes(content)
+    if extension in {"docx", "xlsx"}:
+        prefix = "word" if extension == "docx" else "xl"
+        if not _has_zip_signature(content):
+            return False
+        return prefix in _zip_member_prefixes(content, max_file_size_bytes=cap_bytes)
     return _is_valid_text(content)
 
 
@@ -219,6 +248,6 @@ def validate_upload(
     if len(content) > max_file_size_bytes:
         limit_mb = max_file_size_bytes // (1024 * 1024)
         raise FileTooLargeError(f"File exceeds the {limit_mb} MB per-file limit.")
-    if not _content_matches_extension(extension, content):
+    if not _content_matches_extension(extension, content, cap_bytes=max_file_size_bytes):
         raise InvalidFileTypeError(f"File content does not look like a valid .{extension} file.")
     return ValidatedUpload(extension=extension, sanitized_filename=sanitized)

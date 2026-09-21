@@ -49,7 +49,21 @@ class Settings(BaseModel):
     llm_text_model_strong: str
     llm_embedding_model: str
     llm_embedding_dimensions: int = Field(gt=0)
-    max_upload_size_mb: int = Field(gt=0)
+    # The advertised per-file cap, and the one number every expansion ceiling behind it is
+    # derived from: ``app.core.security`` bounds what an archive may decompress to,
+    # ``app.integrations.parsers.tabular`` bounds the materialized grid, and
+    # ``app.services.chunking_service`` bounds the chunks one document may buy. Raising this
+    # therefore raises those in step -- which is the point: they used to be hardcoded against a
+    # 25 MB deployment, so an operator who raised this started getting ordinary documents
+    # refused by a ceiling that had not moved.
+    #
+    # The upper bound is new and exists because of that same derivation. Peak memory for one
+    # document scales linearly from here (a full-size CSV materializes roughly 12 bytes of
+    # Python objects per uploaded byte before it is chunked), so an unbounded setting is an
+    # unbounded allocation in the request path. At the maximum below, one document may
+    # materialize a ~6 GB grid and buy ~3,500 embedding requests; past that the setting is
+    # almost certainly a typo, and a typo here is an out-of-memory kill rather than a refusal.
+    max_upload_size_mb: int = Field(gt=0, le=512)
     max_project_size_mb: int = Field(default=250, gt=0)
     # Admission control for the query workflow. One accepted POST /projects/{id}/queries
     # commits a run that issues 7-20 billed vendor chat completions, so both of these bound
@@ -251,3 +265,20 @@ def read_database_url(env_file: Path | None = DEFAULT_ENV_FILE) -> str:
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
     return load_settings()
+
+
+def upload_cap_mb() -> int:
+    """The advertised per-file upload cap, for the expansion ceilings derived from it.
+
+    Read through a function rather than captured in a module constant at import time, for two
+    reasons. The modules that derive from it (``parsers.tabular``, ``services.chunking_service``)
+    are imported by tooling that never loads a configuration, so an import-time read would turn a
+    missing environment variable into an import error far from where it matters. And a test --
+    or an operator reload -- that changes the cap must change the ceilings with it; captured at
+    import, the two would silently disagree, which is the exact failure this derivation exists to
+    remove.
+
+    It is deliberately the only thing those modules take from settings: each one owns its own
+    expansion factor, measured for what it expands, and states it next to the code that spends it.
+    """
+    return get_settings().max_upload_size_mb
