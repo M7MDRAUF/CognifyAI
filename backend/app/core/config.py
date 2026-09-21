@@ -51,6 +51,12 @@ class Settings(BaseModel):
     llm_embedding_dimensions: int = Field(gt=0)
     max_upload_size_mb: int = Field(gt=0)
     max_project_size_mb: int = Field(default=250, gt=0)
+    # Admission control for the query workflow. One accepted POST /projects/{id}/queries
+    # commits a run that issues 7-20 billed vendor chat completions, so both of these bound
+    # what a single (anonymous) caller can spend -- see `QueryService.create` and
+    # `app.workers.jobs._execute_workflow`.
+    max_running_queries_per_project: int = Field(default=3, gt=0)
+    query_run_deadline_seconds: int = Field(default=600, gt=0)
     upload_dir: str = "./data/uploads"
     cors_allowed_origin: str = "http://localhost:3000"
     llm_base_url: str | None = None

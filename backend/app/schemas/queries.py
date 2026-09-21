@@ -3,7 +3,7 @@
 import uuid
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.domain.enums import (
     AgentName,
@@ -13,6 +13,14 @@ from app.domain.enums import (
     ResponseStyle,
     RetrievalMode,
 )
+
+# The question is re-sent, in full, as part of the prompt for every one of the 7-20 billed vendor
+# chat completions a single accepted run drives (directly for the planner, and via
+# `normalized_question`'s fallback for the rest), so an unbounded `question` is an unbounded
+# per-call input-token bill chosen by the caller. 4000 characters is roughly 1000 tokens: far
+# more than any decision question needs, and small enough that the prompt size stays dominated by
+# the retrieved evidence rather than by the request body.
+MAX_QUESTION_LENGTH = 4000
 
 
 class QueryCreate(BaseModel):
@@ -30,7 +38,7 @@ class QueryCreate(BaseModel):
       ``model_option_unavailable`` (409) rather than silently falling back to another model.
     """
 
-    question: str
+    question: str = Field(max_length=MAX_QUESTION_LENGTH)
     retrieval_mode: RetrievalMode = RetrievalMode.HYBRID
     response_style: ResponseStyle = ResponseStyle.DETAILED
     answer_model: AnswerModel = AnswerModel.POWERFUL

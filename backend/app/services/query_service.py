@@ -6,7 +6,9 @@ has no indexed content to retrieve from.
 """
 
 import uuid
+from datetime import timedelta
 
+from app.core.config import Settings
 from app.core.errors import (
     ConflictError,
     InvalidModelOptionError,
@@ -50,12 +52,22 @@ class QueryService:
         queries: QueryRepository,
         llm: LLMRouter,
         registry: RunRegistry,
+        *,
+        settings: Settings,
     ) -> None:
+        """``settings`` carries the accept path's capacity limits.
+
+        Required, not optional. It was briefly keyword-with-a-default because this
+        constructor's five-argument shape predates the cap -- but a default of ``None``
+        meaning "cap not enforced" is a spend control that fails open, which is the
+        very shape this finding is about. Every call site passes it.
+        """
         self._session = session
         self._projects = projects
         self._queries = queries
         self._llm = llm
         self._registry = registry
+        self._settings = settings
 
     async def create(self, project_id: uuid.UUID, data: QueryCreate) -> QueryRun:
         project = await self._projects.get(project_id)
@@ -67,6 +79,7 @@ class QueryService:
                 "This project has no indexed documents yet. Upload and index documents "
                 "before asking a question."
             )
+        await self._reject_if_at_capacity(project_id)
 
         # `resolved_provider`/`resolved_model_name` hold the *selected* model from creation
         # (set here, from `model_option_id`) and the *actual* model from completion (set by
@@ -128,6 +141,47 @@ class QueryService:
         await self._queries.add(query_run)
         await self._session.commit()
         return query_run
+
+    async def _reject_if_at_capacity(self, project_id: uuid.UUID) -> None:
+        """Refuses a query while the project already has its maximum number of runs in flight.
+
+        Capacity rather than correctness, but it belongs beside the checks above for exactly the
+        reason the comment in ``create`` records for the model-availability gate: this is the
+        last point at which there is still a caller to tell, and everything past the commit is
+        billed. One accepted run drives 7-20 vendor chat completions -- six agents at up to three
+        repair rungs each (``agents/base.py``), plus a reranker completion per retrieval round --
+        and nothing downstream counts them: ``workers/jobs.py`` spawns the workflow
+        unconditionally, ``RunRegistry.register`` is a plain dict insert, and ``query_runs``
+        carries no constraint on concurrent runs. Without this, one caller can hold an arbitrary
+        number of those workflows open at once.
+
+        Counted from ``query_runs`` rather than from ``RunRegistry`` deliberately: the registry
+        is in-process only (see its docstring), so on a multi-worker deployment it would bound
+        each worker separately and bound the deployment not at all.
+
+        ``ConflictError`` (409 ``conflicting_state``) rather than a new code: it is the shape the
+        chunk-count refusal above already uses for "this project cannot take this query right
+        now", and a 429 would invite a client to retry immediately on a condition that clears
+        only when a run finishes.
+
+        The count is bounded to runs created within the last ``query_run_deadline_seconds``, and
+        that window is load-bearing rather than an optimisation. ``RUNNING`` is not a liveness
+        fact: a process that dies mid-run leaves its row at ``RUNNING`` permanently, and
+        ``cancel`` cannot clear it either -- it answers 409 for a run this process holds no task
+        for. Counting those would let a single crash cap a project forever, turning a cost
+        control into a permanent refusal. A row older than the deadline *cannot* still be
+        executing, because ``_execute_workflow`` now guarantees every run resolves within it
+        (see ``app.workers.jobs``), so excluding it is sound rather than merely convenient.
+        """
+        in_flight_since = utc_now() - timedelta(seconds=self._settings.query_run_deadline_seconds)
+        running = await self._queries.count_by_project_and_status(
+            project_id, QueryRunStatus.RUNNING, created_after=in_flight_since
+        )
+        if running >= self._settings.max_running_queries_per_project:
+            raise ConflictError(
+                "This project already has the maximum number of analyses in progress. Wait "
+                "for one to finish, or cancel it, before asking another question."
+            )
 
     def _provider_prefix_is_unavailable(self, option_id: str) -> bool:
         """True when ``option_id`` names a real, currently-unavailable provider.

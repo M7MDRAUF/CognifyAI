@@ -48,6 +48,21 @@ logger = logging.getLogger(__name__)
 _DRAIN_TIMEOUT_SECONDS = 5.0
 
 
+class _RunDeadlineExceededError(Exception):
+    """A workflow that outlived ``settings.query_run_deadline_seconds``.
+
+    Private to this module and never raised through HTTP. It exists so ``run_query_job`` can tell
+    its own wall clock firing apart from an arbitrary ``TimeoutError`` surfacing from, say, a
+    database driver: the first is a policy decision with a caller-visible explanation, the second
+    is an unexplained failure that must stay loud.
+    """
+
+
+def _deadline_message(seconds: int) -> str:
+    """The user-visible ``error_message`` for a run stopped by its own deadline."""
+    return f"This analysis exceeded its maximum run time of {seconds}s and was stopped."
+
+
 def build_ingestion_service(
     session: AsyncSession,
     settings: Settings,
@@ -177,6 +192,24 @@ async def run_query_job(
         exc = task.exception()
         if cancel_requested:
             await _mark_cancelled(session_factory, bus, query_run_id, started)
+        elif isinstance(exc, _RunDeadlineExceededError):
+            # Recorded but *not* re-raised, unlike the branch below. This is the run's own wall
+            # clock firing -- a deliberate policy outcome with a message the caller can read off
+            # the row -- not an unexplained failure, and re-raising it would surface every
+            # deadline as an uncaught background-task exception in the server log.
+            logger.warning(
+                "Query run %s exceeded its %ss deadline and was stopped",
+                query_run_id,
+                settings.query_run_deadline_seconds,
+            )
+            await _mark_failed(
+                session_factory,
+                bus,
+                query_run_id,
+                started,
+                exc,
+                message=_deadline_message(settings.query_run_deadline_seconds),
+            )
         elif exc is not None:
             # `Orchestrator.run` catches `CognifyError` and `Exception` internally and never
             # re-raises (it always resolves via `_fail`), so the only way `task` lands here, not
@@ -231,27 +264,50 @@ async def _execute_workflow(
     bus: EventBus,
     query_run_id: uuid.UUID,
 ) -> None:
-    """The workflow body that used to be ``run_query_job`` itself. Unchanged in substance --
-    only pulled out so ``run_query_job`` can run it as a task it can cancel independently."""
-    async with session_factory() as session:
-        queries = QueryRepository(session)
-        query_run = await queries.get(query_run_id)
-        if query_run is None:  # pragma: no cover - created just before scheduling
-            logger.error("Query run %s vanished before the workflow started", query_run_id)
-            return
-        project = await ProjectRepository(session).get(query_run.project_id)
-        domain = project.domain if project is not None else ""
-        objective = project.objective if project is not None else ""
-        # `QueryService.create` already resolved and persisted `resolved_provider` for a
-        # caller-selected model option; for a legacy request (no `model_option_id`) it is left
-        # `NULL`, and `chat_for_provider` maps both `None` and an unrecognised value to the
-        # router's default provider, so every row -- old or new -- keeps running.
-        chat = router.chat_for_provider(query_run.resolved_provider)
-        embeddings = router.embeddings()
-        orchestrator = build_orchestrator(
-            session, settings, qdrant, embeddings, bus, query_run_id, chat=chat
-        )
-        await orchestrator.run(query_run, domain, objective)
+    """The workflow body that used to be ``run_query_job`` itself, plus the run's wall clock.
+
+    ``asyncio.timeout`` is the only deadline a run has. The per-HTTP-request provider timeouts
+    (60-180s, ``openai_provider.py``) bound one call, and a run makes 7-20 of them, each retried
+    up to three times -- so they bound nothing about the run as a whole, and a workflow whose
+    provider simply never answers previously sat at ``RUNNING`` forever: no terminal event, an
+    SSE stream that never closes for a client already answered 202, and a vendor bill still open.
+
+    On expiry the scope cancels this task; ``CancelledError`` is a ``BaseException``, so it
+    passes straight through ``Orchestrator.run``'s ``except Exception`` catch-all (the property
+    ``test_cancellation`` already pins) and reaches ``__aexit__``, which converts it to
+    ``TimeoutError``. That is re-raised as ``_RunDeadlineExceededError`` so ``run_query_job`` can
+    record the right outcome; ``Timeout.expired()`` distinguishes it from a ``TimeoutError``
+    raised by anything else inside the block.
+    """
+    deadline = asyncio.timeout(settings.query_run_deadline_seconds)
+    try:
+        async with deadline, session_factory() as session:
+            queries = QueryRepository(session)
+            query_run = await queries.get(query_run_id)
+            if query_run is None:  # pragma: no cover - created just before scheduling
+                logger.error("Query run %s vanished before the workflow started", query_run_id)
+                return
+            project = await ProjectRepository(session).get(query_run.project_id)
+            domain = project.domain if project is not None else ""
+            objective = project.objective if project is not None else ""
+            # `QueryService.create` already resolved and persisted `resolved_provider` for a
+            # caller-selected model option; for a legacy request (no `model_option_id`) it is
+            # left `NULL`, and `chat_for_provider` maps both `None` and an unrecognised value to
+            # the router's default provider, so every row -- old or new -- keeps running.
+            chat = router.chat_for_provider(query_run.resolved_provider)
+            embeddings = router.embeddings()
+            orchestrator = build_orchestrator(
+                session, settings, qdrant, embeddings, bus, query_run_id, chat=chat
+            )
+            await orchestrator.run(query_run, domain, objective)
+    except TimeoutError as exc:
+        # The conversion happens in `Timeout.__aexit__`, so this `except` has to sit *outside*
+        # the `async with` to see it at all.
+        if not deadline.expired():
+            raise
+        raise _RunDeadlineExceededError(
+            _deadline_message(settings.query_run_deadline_seconds)
+        ) from exc
 
 
 async def _mark_cancelled(
@@ -299,8 +355,14 @@ async def _mark_failed(
     query_run_id: uuid.UUID,
     started: float,
     exc: BaseException,
+    *,
+    message: str | None = None,
 ) -> None:
     """Writes the failed outcome for an exception raised *outside* ``Orchestrator.run``.
+
+    ``message`` overrides the recorded ``error_message`` for a failure the caller deserves a
+    specific explanation of -- today, a run stopped by its own deadline. Without it every such
+    run would read ``UNEXPECTED_FAILURE_MESSAGE``, which is the one thing a deadline is not.
 
     Same shape as ``_mark_cancelled`` above, for the same reasons: a fresh session, because the
     inner task's own one may be unusable, and the shared terminal-state guard, because the row
@@ -311,7 +373,8 @@ async def _mark_failed(
     also a likely cause of ``exc`` itself; losing the original to a secondary error would trade
     a visible failure for a confusing one.
     """
-    message = exc.message if isinstance(exc, CognifyError) else UNEXPECTED_FAILURE_MESSAGE
+    if message is None:
+        message = exc.message if isinstance(exc, CognifyError) else UNEXPECTED_FAILURE_MESSAGE
     try:
         async with session_factory() as session:
             queries = QueryRepository(session)

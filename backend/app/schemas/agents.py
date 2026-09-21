@@ -17,7 +17,12 @@ from app.schemas.common import Score
 class RetrievalPlan(BaseModel):
     # May be empty; the planner agent backfills the normalized question as a
     # fallback query so retrieval always has at least one query to run.
-    queries: list[str] = Field(default_factory=list[str])
+    #
+    # Bounded like `PlannerOutput.sub_questions` below, and for a reason the sibling field does
+    # not have: `RetrieverAgent.retrieve` iterates every entry, and each one costs a billed
+    # embedding call plus a Qdrant search plus a hydration SELECT. Unbounded, the retrieval
+    # fan-out of an accepted run is decided by model output rather than by anything in source.
+    queries: list[str] = Field(default_factory=list[str], max_length=8)
     semantic_top_k: int = 30
     lexical_top_k: int = 30
 
@@ -59,7 +64,9 @@ class CriticOutput(BaseModel):
     unsupported_claims: list[str] = Field(default_factory=list[str])
     hallucination_risk: Score = 0.0
     needs_more_retrieval: bool = False
-    expansion_queries: list[str] = Field(default_factory=list[str])
+    # Bounded for the same reason as `RetrievalPlan.queries`: these drive the second retrieval
+    # round (`Orchestrator._expand`) through the same per-query embedding call.
+    expansion_queries: list[str] = Field(default_factory=list[str], max_length=8)
 
 
 # --- Risk (FR-AGENT-005) ---

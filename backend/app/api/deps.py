@@ -129,13 +129,19 @@ def get_ingestion_runner(resources: ResourcesDep, settings: SettingsDep) -> Inge
     )
 
 
-def get_query_service(session: SessionDep, resources: ResourcesDep) -> QueryService:
+def get_query_service(
+    session: SessionDep, resources: ResourcesDep, settings: SettingsDep
+) -> QueryService:
+    """``settings`` carries the accept path's capacity limits, and every production
+    ``QueryService`` is built here, so the admission cap in ``QueryService.create`` is always
+    active in a running deployment."""
     return QueryService(
         session=session,
         projects=ProjectRepository(session),
         queries=QueryRepository(session),
         llm=resources.llm,
         registry=resources.run_registry,
+        settings=settings,
     )
 
 
