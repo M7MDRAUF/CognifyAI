@@ -104,7 +104,7 @@ python_version = "3.12"
 strict = true
 disallow_any_unimported = true
 warn_unreachable = true
-files = ["app", "tests", "alembic", "scripts"]
+files = ["app", "tests", "alembic", "scripts", "evals"]
 
 # Names required by external-interface signatures (pydantic validators and the
 # Qdrant client surface) that are not read inside every stub/fake body.
