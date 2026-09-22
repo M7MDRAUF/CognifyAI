@@ -338,13 +338,17 @@ class Orchestrator:
         started = time.monotonic()
         agent_run_id = await self._open_agent_run(AgentName.EVALUATOR, {})
         try:
-            result = await self._evaluator.run(
-                query_run.normalized_question,
-                decision.answer_markdown,
-                citations,
-                evidence,
-                role=role,
-            )
+            # C-14: the evaluator records its own run rather than going through `_step`, so it
+            # has to bind its own name -- otherwise every record its provider call makes is the
+            # one step in the run with no agent to attribute it to.
+            with bound_context(agent_name=AgentName.EVALUATOR.value):
+                result = await self._evaluator.run(
+                    query_run.normalized_question,
+                    decision.answer_markdown,
+                    citations,
+                    evidence,
+                    role=role,
+                )
         except CognifyError as exc:
             logger.warning("Evaluator failed; persisting answer without evaluation scores")
             await self._record_charged_failure(AgentName.EVALUATOR.value, exc, started)
