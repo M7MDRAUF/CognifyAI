@@ -17,6 +17,16 @@ dependencies = [
     "python-multipart>=0.0.32",
     "openai>=2.41.1",
     "sse-starlette>=3.4.4",
+    # A RUNTIME dependency, not a dev one, and the distinction is the whole point. openpyxl
+    # imports `iterparse` from the stdlib unconditionally and overrides it only when defusedxml
+    # is importable (openpyxl/xml/functions.py). It was previously reachable only through the
+    # dev group, which CI installs and `uv sync --no-dev` excludes -- so every gate tested a
+    # hardened parser that the shipped image did not contain, verified by listing the image's
+    # own distributions. lxml does not cover this: it is present transitively via python-docx
+    # and hardens `fromstring`, but `iterparse` sits outside that branch, and `iterparse` is
+    # what reads xl/worksheets/sheet*.xml and xl/sharedStrings.xml -- the two most
+    # attacker-controlled parts of an upload.
+    "defusedxml>=0.7.1",
 ]
 
 [dependency-groups]
