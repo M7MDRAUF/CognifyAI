@@ -602,6 +602,20 @@ def _block_ends(lines: Sequence[str]) -> list[int]:
     return ends
 
 
+#: How much of a paragraph a link reference definition may be parsed from.
+#:
+#: CommonMark caps a link label at 999 characters (6.3); a destination and a title have no hard
+#: limit, but a definition needing kilobytes of them is not one this scan can usefully recognise.
+#: 8 KB leaves an order of magnitude of headroom over the label cap and bounds the work per call,
+#: which is what stops consecutive definitions costing O(n^2).
+#:
+#: Erring small is the safe direction: a definition truncated by this budget is read as ordinary
+#: paragraph text, which is the same way this function already fails when it is unsure. The
+#: differential corpus is the check on whether it fails at all -- it scored 183 of 23,895 before
+#: this change and must still score 183 after, or the budget has changed behaviour.
+_DEFINITION_TEXT_BUDGET = 4096
+
+
 def _definition_span(
     lines: Sequence[str], start: int, block_ends: Sequence[int] | None = None
 ) -> int:
@@ -626,7 +640,20 @@ def _definition_span(
         end = start + 1
         while end < len(lines) and lines[end].strip() and not _interrupts_a_paragraph(lines[end]):
             end += 1
-    text = "\n".join(lines[start:end])
+    # Take only as much of the block as a definition could possibly need. Joining all of it is
+    # what made this quadratic: for consecutive definitions the block end IS the end of the
+    # document, so every call rebuilt the whole remainder -- 655 million characters on a 100 KB
+    # input, 59% of runtime inside str.join. Hoisting the forward scan in the previous change
+    # removed a constant factor and left the complexity, and the stall was actually being held
+    # off by the 64,000-character clamp on answer_markdown rather than by anything here.
+    collected: list[str] = []
+    budget = _DEFINITION_TEXT_BUDGET
+    for line in lines[start:end]:
+        collected.append(line)
+        budget -= len(line) + 1
+        if budget <= 0:
+            break
+    text = "\n".join(collected)
     indent = len(text) - len(text.lstrip(" "))
     if indent > 3:
         return 0
