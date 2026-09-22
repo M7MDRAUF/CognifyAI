@@ -155,8 +155,11 @@ def sanitize_display_filename(original_filename: str, *, limit: int) -> str:
     aggressive than a displayed name should be. This is the other copy of the uploader's
     string -- ``Document.original_filename`` -- and it is the one that reaches the agent
     prompts, the Qdrant payload, the generated report and the API schema. PRD.md:542,
-    SDD.md:1086 and docs/security.md:12 all state that user-provided filenames are sanitized;
-    until this existed that claim held only for the copy written to disk.
+    SDD.md:1086 and the "Rules in force" section of docs/security.md all state that
+    user-provided filenames are sanitized; until this existed that claim held only for the copy
+    written to disk. That last reference is by section and not by line on purpose: the bullet it
+    names has already moved once, and a line number into that file goes stale faster than the
+    claim it points at does.
 
     Windows reserved names are deliberately left alone: this value never names a file.
 

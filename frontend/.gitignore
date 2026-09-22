@@ -32,7 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
-# ...and .env.example IS opted in. ci.yml:97 copies it to .env for compose
+# ...and .env.example IS opted in. ci.yml:170 copies it to .env for compose
 # interpolation on a clean checkout; while `.env*` swallowed it that step failed and
 # `docker compose config`/`build` were never reached. The root .gitignore already uses
 # the precise patterns (.env, .env.local, .env.*.local), which is why
