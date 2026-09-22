@@ -33,5 +33,11 @@ class RetrievedChunk:
     lexical_score: float | None
     hybrid_score: float
     rerank_score: float | None
+    # Dense, unique, global over the final reranked set: 0..K-1, no gap and no collision.
     rank: int
     source: EvidenceSource
+    # Which retrieval round found this chunk (0 = initial, 1 = expansion), and its rank *within*
+    # that round. Kept for diagnostics only and never used for ordering -- the collision N-004
+    # describes is exactly what happens when a round-local rank is mistaken for a global one.
+    round_index: int = 0
+    round_rank: int | None = None

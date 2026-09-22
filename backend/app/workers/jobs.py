@@ -153,7 +153,7 @@ def build_orchestrator(
         emitter=emitter,
         provider=chat_provider,
         retrieval=retrieval,
-        reranking=RerankingService(chat_provider),
+        reranking=RerankingService(chat_provider, settings.final_context_size),
     )
 
 

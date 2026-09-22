@@ -71,6 +71,11 @@ class Settings(BaseModel):
     # `app.workers.jobs._execute_workflow`.
     max_running_queries_per_project: int = Field(default=3, gt=0)
     query_run_deadline_seconds: int = Field(default=600, gt=0)
+    # The one global top-K applied to the final context (D-9, SDD 9.4.1). A setting rather than
+    # a constant so a deployment can change it and the value is recorded in the run's trace --
+    # a baseline measured at one K is not comparable with one measured at another, so the number
+    # has to be visible rather than compiled in.
+    final_context_size: int = Field(default=8, gt=0, le=64)
     upload_dir: str = "./data/uploads"
     cors_allowed_origin: str = "http://localhost:3000"
     llm_base_url: str | None = None

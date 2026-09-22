@@ -87,6 +87,25 @@ class RiskLevel(StrEnum):
     HIGH = "high"
 
 
+class SelectionState(StrEnum):
+    """How far a retrieved chunk got (M-8, SDD 8.5).
+
+    Ordered: each value implies the ones before it. `selected_for_context` was a boolean written
+    `True` for every row, so a candidate the reranker cut and a chunk the agents actually read
+    were indistinguishable — and "what evidence did this answer see" was unanswerable from the
+    persisted record.
+
+    `SELECTED` and `SUPPLIED` differ deliberately. A run cancelled between the top-K cut and the
+    next agent call has rows that were selected and never supplied; collapsing them would claim
+    an agent saw evidence it never received.
+    """
+
+    CANDIDATE = "candidate"
+    RERANKED = "reranked"
+    SELECTED = "selected"
+    SUPPLIED = "supplied"
+
+
 class EvidenceSource(StrEnum):
     SEMANTIC = "semantic"
     LEXICAL = "lexical"

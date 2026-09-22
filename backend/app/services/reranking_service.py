@@ -7,6 +7,7 @@ evidence, and any provider/parse failure falls back to hybrid-score order.
 """
 
 import logging
+import math
 from collections.abc import Sequence
 from dataclasses import replace
 
@@ -115,10 +116,7 @@ class RerankingService:
             replace(candidate, rerank_score=scores.get(index))
             for index, candidate in enumerate(candidates)
         ]
-        scored.sort(key=self._sort_key, reverse=True)
-        return [replace(chunk, rank=rank) for rank, chunk in enumerate(scored)][
-            : self._final_context_size
-        ]
+        return self._cut(scored)
 
     async def _score(self, question: str, candidates: Sequence[RetrievedChunk]) -> dict[int, float]:
         request = TextRequest(
@@ -139,12 +137,33 @@ class RerankingService:
         if not isinstance(raw_scores, dict):
             raise ValueError("Reranker response did not contain a 'scores' object.")
         scores: dict[int, float] = {}
+        rejected = 0
         for key, value in raw_scores.items():
             index = _safe_int(key)
-            score = _safe_float(value)
+            score = safe_score(value)
+            if score is None and _is_non_finite(value):
+                rejected += 1
             # Only accept scores for passages we actually provided.
             if index is not None and score is not None and 0 <= index < len(candidates):
                 scores[index] = max(0.0, min(1.0, score))
+        if rejected:
+            # Sanitized: the count and the passage count, never the provider's payload.
+            logger.warning(
+                "Reranker returned %d non-finite score(s) out of %d passages; they were rejected "
+                "as unscored rather than clamped",
+                rejected,
+                len(candidates),
+                extra={"event_type": "rerank_non_finite_score"},
+            )
+        if rejected and rejected >= len(candidates):
+            # Every score unusable is not a degraded ranking, it is no ranking. Failing here
+            # routes through `rerank`'s existing fallback, which is labelled approximate --
+            # rather than silently returning an empty score map that reads as "nothing scored".
+            msg = (
+                f"Reranker returned {rejected} non-finite scores and no usable one; "
+                "refusing to treat the result as a ranking."
+            )
+            raise ValueError(msg)
         return scores
 
     @staticmethod
@@ -164,15 +183,63 @@ class RerankingService:
         return fence("passages", "\n".join(lines))
 
     @staticmethod
-    def _sort_key(chunk: RetrievedChunk) -> tuple[float, float]:
-        # Unscored candidates fall back to hybrid order behind scored ones.
-        return (chunk.rerank_score if chunk.rerank_score is not None else -1.0, chunk.hybrid_score)
+    def _sort_key(chunk: RetrievedChunk) -> tuple[float, float, str]:
+        """``rerank_score`` desc, ``hybrid_score`` desc, ``chunk_id`` asc (ADR-006).
+
+        Unscored candidates fall back behind scored ones -- ``-1.0`` is below the ``0.0`` a
+        reranker can legitimately return, so *judged irrelevant* still outranks *never judged*.
+
+        The third term is load-bearing, not tidiness. Without it two chunks with identical
+        scores order arbitrarily, so the final context differs between runs on identical input
+        and no evaluation baseline is comparable. ``chunk_id`` is ascending while the first two
+        are descending, hence the negation at the call site rather than a bare ``reverse=True``.
+        """
+        return (
+            chunk.rerank_score if chunk.rerank_score is not None else -1.0,
+            chunk.hybrid_score,
+            str(chunk.chunk_id),
+        )
+
+    def _cut(self, scored: Sequence[RetrievedChunk]) -> list[RetrievedChunk]:
+        """Order, cut to one global top-K, **then** number (ADR-006).
+
+        Numbering after the cut is what makes ranks dense and unique over the set that actually
+        reaches the synthesis agents: `0..K-1`, no gap and no collision. Numbering before the cut
+        left the survivors carrying their pre-cut positions, and numbering per round -- which is
+        what happened before the union existed -- gave two chunks rank 0 (N-004).
+        """
+        ordered = _sorted_by_policy(scored)[: self._final_context_size]
+        return [replace(chunk, rank=rank) for rank, chunk in enumerate(ordered)]
 
     def _fallback(self, candidates: Sequence[RetrievedChunk]) -> list[RetrievedChunk]:
-        ordered = sorted(candidates, key=lambda chunk: chunk.hybrid_score, reverse=True)
-        return [replace(chunk, rank=rank) for rank, chunk in enumerate(ordered)][
-            : self._final_context_size
-        ]
+        """Hybrid order, same single cut, same dense numbering.
+
+        A degraded ordering is acceptable; an unlabelled one is not, so callers that reach this
+        after a union flag the result approximate -- hybrid scores are normalised *per round*, so
+        comparing them across rounds is exactly the thing this policy otherwise forbids.
+        """
+        return self._cut([replace(chunk, rerank_score=None) for chunk in candidates])
+
+
+def _is_non_finite(value: object) -> bool:
+    """Whether ``value`` was a number the model sent that is not a usable score."""
+    return (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and not math.isfinite(float(value))
+    )
+
+
+def _sorted_by_policy(chunks: Sequence[RetrievedChunk]) -> list[RetrievedChunk]:
+    """The one ordering the final context uses, shared by the scored and fallback paths."""
+    return sorted(
+        chunks,
+        key=lambda chunk: (
+            -(chunk.rerank_score if chunk.rerank_score is not None else -1.0),
+            -chunk.hybrid_score,
+            str(chunk.chunk_id),
+        ),
+    )
 
 
 def _safe_int(value: object) -> int | None:
@@ -182,9 +249,24 @@ def _safe_int(value: object) -> int | None:
         return None
 
 
-def _safe_float(value: object) -> float | None:
+def safe_score(value: object) -> float | None:
+    """A finite float, or ``None`` for anything that is not a usable score (N-001).
+
+    **Non-finite values are rejected here, before any clamping.** They cannot be clamped into
+    range: every comparison against ``NaN`` is false, so ``max(0.0, min(1.0, nan))`` returns
+    ``1.0`` and a passage the model never scored becomes *perfectly* relevant. ``+inf`` clamps to
+    ``1.0`` for the same reason. ``json.loads`` accepts bare ``NaN`` and ``Infinity``, so this is
+    reachable straight from provider output -- a ranking-manipulation primitive, not a
+    theoretical concern, and one that promotes a chunk to the top of the context window.
+
+    ``bool`` is excluded first because ``True`` is an ``int`` in Python and would otherwise score
+    a passage 1.0.
+    """
     if isinstance(value, bool):
         return None
     if isinstance(value, (int, float)):
-        return float(value)
+        number = float(value)
+        if not math.isfinite(number):
+            return None
+        return number
     return None

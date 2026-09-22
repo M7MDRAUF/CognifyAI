@@ -42,6 +42,7 @@ from app.domain.enums import (
     QueryRunStatus,
     ResponseStyle,
     RetrievalMode,
+    SelectionState,
 )
 
 
@@ -206,7 +207,14 @@ class AgentRun(Base):
 
 class RetrievedEvidence(Base):
     __tablename__ = "retrieved_evidence"
-    __table_args__ = (Index("ix_retrieved_evidence_query_run_id", "query_run_id"),)
+    # One row per chunk per run (N-003). `_expand` wrote round two's rows without checking round
+    # one's and nothing in the schema forbade it, so one chunk could appear twice for one run
+    # with two different ranks. The constraint makes that impossible rather than unlikely, and is
+    # what lets persistence be an upsert instead of a blind insert.
+    __table_args__ = (
+        Index("ix_retrieved_evidence_query_run_id", "query_run_id"),
+        UniqueConstraint("query_run_id", "chunk_id", name="uq_retrieved_evidence_query_run_chunk"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(), primary_key=True)
     query_run_id: Mapped[uuid.UUID] = mapped_column(
@@ -219,7 +227,16 @@ class RetrievedEvidence(Base):
     hybrid_score: Mapped[float] = mapped_column(Float())
     rerank_score: Mapped[float | None] = mapped_column(Float(), default=None)
     rank: Mapped[int] = mapped_column(Integer())
+    # Kept, and now *derived*: true exactly when the state is `selected` or `supplied`. Existing
+    # readers keep working; the state below is what actually carries the information.
     selected_for_context: Mapped[bool] = mapped_column(default=False)
+    selection_state: Mapped[SelectionState] = mapped_column(
+        _enum_column(SelectionState, "selection_state"), default=SelectionState.CANDIDATE
+    )
+    # Which retrieval round found this chunk and its rank within that round. Diagnostics only --
+    # a round-local rank mistaken for a global one is precisely N-004.
+    round_index: Mapped[int | None] = mapped_column(Integer(), default=None)
+    round_rank: Mapped[int | None] = mapped_column(Integer(), default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 

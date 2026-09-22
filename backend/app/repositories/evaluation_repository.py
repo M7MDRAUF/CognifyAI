@@ -14,7 +14,17 @@ from app.domain.models import AgentRun, EvaluationResult, QueryRun
 from app.schemas.agents import RiskOutput
 
 # Sum of the retriever agent's reported evidence count, stored in output_json.
-_RETRIEVED = cast(AgentRun.output_json["retrieved"].astext, Integer)
+# How many chunks a retriever step put into the final context.
+#
+# `P3-T06` replaced the scalar `{"retrieved": N}` with the retrieval envelope (M-1), whose
+# equivalent field is `selected`. The legacy key is read as a fallback rather than dropped:
+# rows written before that change carry only `retrieved`, and ignoring them would move a
+# dashboard number for a reason that has nothing to do with the data. `coalesce` returns the
+# first non-NULL, so a post-envelope row reads `selected` and a historical row reads `retrieved`.
+_RETRIEVED = func.coalesce(
+    cast(AgentRun.output_json["selected"].astext, Integer),
+    cast(AgentRun.output_json["retrieved"].astext, Integer),
+)
 
 _HALLUCINATION_BUCKETS: tuple[tuple[str, float, float], ...] = (
     ("0.0-0.2", 0.0, 0.2),

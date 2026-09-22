@@ -29,6 +29,11 @@ from app.integrations.llm.base import (
 
 logger = logging.getLogger(__name__)
 
+# How much of a failing response the repair rung may quote back. Generous enough to contain
+# any genuine agent payload and far short of the sizes that made the repair call the most
+# expensive one in the ladder.
+MAX_REPAIR_EXCERPT_CHARS = 8_000
+
 _STRICT_INSTRUCTION = (
     "Your previous response was not valid JSON for the required schema. Respond again with "
     "ONLY a single valid JSON object and no surrounding text or code fences."
@@ -94,7 +99,9 @@ class JsonAgentRunner:
 
         repair_messages = [
             *messages,
-            ChatMessage(role="assistant", content=result.raw_text),
+            # Bounded for the same reason as the repair instruction: this turn re-sends the
+            # identical payload, so leaving it unbounded would make that bound decorative.
+            ChatMessage(role="assistant", content=result.raw_text[:MAX_REPAIR_EXCERPT_CHARS]),
             ChatMessage(role="user", content=self._repair_prompt(result.raw_text, output_model)),
         ]
         repair = await self._provider.generate_json(
@@ -128,11 +135,27 @@ class JsonAgentRunner:
 
     @staticmethod
     def _repair_prompt(raw_text: str, output_model: type[BaseModel]) -> str:
+        """The repair rung's prompt, with the offending payload **bounded** (L-8).
+
+        The failing response was embedded verbatim, so an agent whose output was too large
+        was asked to fix it in a call *larger than the one that overran* -- and if that
+        failed, the strict rung paid again. The bound is what stops an over-long output
+        from costing three escalating calls instead of one.
+
+        Marked when truncated: a model handed a silently-cut fragment sees valid JSON that
+        simply ends, and "fix this" is the wrong instruction for a payload we cut ourselves.
+        """
         schema_keys = ", ".join(output_model.model_fields)
+        excerpt = raw_text
+        if len(excerpt) > MAX_REPAIR_EXCERPT_CHARS:
+            excerpt = (
+                excerpt[:MAX_REPAIR_EXCERPT_CHARS]
+                + "\n... [truncated; your response exceeded the size limit]"
+            )
         return (
             "The JSON you returned did not match the required schema. Required top-level "
             f"fields: {schema_keys}. Return ONLY a corrected JSON object.\n\n"
-            f"Your previous response was:\n{raw_text}"
+            f"Your previous response was:\n{excerpt}"
         )
 
 

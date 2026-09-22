@@ -9,7 +9,7 @@ import logging
 import uuid
 from typing import cast
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, ValidationInfo, field_validator
 
 from app.domain.enums import RiskCategory, RiskLevel
 from app.schemas.common import Score
@@ -127,15 +127,57 @@ class PlannerOutput(BaseModel):
 
 
 # --- Researcher (FR-AGENT-003) ---
+# Every field below is **re-sent**: a finding written by the researcher is carried into the
+# critic's prompt, the risk agent's, the final decision's and the evaluator's. So an unbounded
+# field is not one over-long value, it is one over-long value paid for four more times -- and
+# each of those calls may itself spend three repair rungs and three retries (N-008).
+#
+# The limits are generous relative to any real statement and tight relative to a document: a
+# finding is a sentence, not a chapter.
+MAX_FINDING_STATEMENT_LENGTH = 2_000
+MAX_THEME_LENGTH = 200
+MAX_CONTRADICTION_LENGTH = 2_000
+MAX_CHUNK_REFERENCES = 16
+
+
 class Finding(BaseModel):
-    statement: str
-    theme: str = ""
-    supporting_chunk_ids: list[uuid.UUID] = Field(default_factory=list[uuid.UUID])
+    statement: str = Field(max_length=MAX_FINDING_STATEMENT_LENGTH)
+    theme: str = Field(default="", max_length=MAX_THEME_LENGTH)
+    supporting_chunk_ids: list[uuid.UUID] = Field(
+        default_factory=list[uuid.UUID], max_length=MAX_CHUNK_REFERENCES
+    )
+
+    @field_validator("statement", "theme", mode="before")
+    @classmethod
+    def _clamp(cls, value: object, info: ValidationInfo) -> object:
+        # Clamped, not rejected, for the reason `docs/api.md` gives: a rejection spends a repair
+        # call whose prompt embeds the offending payload, then a stricter retry, then fails the
+        # run -- two further billed calls, one larger than the call that overran, to produce
+        # nothing.
+        limit = MAX_FINDING_STATEMENT_LENGTH if info.field_name == "statement" else MAX_THEME_LENGTH
+        return _clamp_text(value, limit, f"Finding.{info.field_name}")
+
+    @field_validator("supporting_chunk_ids", mode="before")
+    @classmethod
+    def _clamp_refs(cls, value: object) -> object:
+        return _clamp_items(value, MAX_CHUNK_REFERENCES, "Finding.supporting_chunk_ids")
 
 
 class Contradiction(BaseModel):
-    description: str
-    chunk_ids: list[uuid.UUID] = Field(default_factory=list[uuid.UUID])
+    description: str = Field(max_length=MAX_CONTRADICTION_LENGTH)
+    chunk_ids: list[uuid.UUID] = Field(
+        default_factory=list[uuid.UUID], max_length=MAX_CHUNK_REFERENCES
+    )
+
+    @field_validator("description", mode="before")
+    @classmethod
+    def _clamp(cls, value: object) -> object:
+        return _clamp_text(value, MAX_CONTRADICTION_LENGTH, "Contradiction.description")
+
+    @field_validator("chunk_ids", mode="before")
+    @classmethod
+    def _clamp_refs(cls, value: object) -> object:
+        return _clamp_items(value, MAX_CHUNK_REFERENCES, "Contradiction.chunk_ids")
 
 
 class ResearchOutput(BaseModel):

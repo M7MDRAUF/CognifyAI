@@ -5,9 +5,12 @@ trace, and the risk/contradiction detail from the agents' stored output — into
 a single Markdown document with all ten required sections.
 """
 
+import logging
 import re
 import uuid
 from collections.abc import Sequence
+from dataclasses import dataclass
+from enum import StrEnum
 
 from pydantic import BaseModel, ValidationError
 
@@ -20,6 +23,8 @@ from app.schemas.agents import FinalDecisionOutput, RiskOutput
 from app.services.interfaces import SupportsCommit
 from app.utils.ids import new_uuid
 from app.utils.time import utc_now
+
+logger = logging.getLogger(__name__)
 
 
 class ReportService:
@@ -81,6 +86,7 @@ def render_report_markdown(
         "## Evidence Table\n\n" + _evidence_table(citations),
         "## Contradictory Evidence\n\n" + _contradictions(agent_runs),
         "## Risk Matrix\n\n" + _risk_matrix(agent_runs),
+        "## Uncertainty and Next Steps\n\n" + _uncertainty(agent_runs),
         "## Evaluation Metrics\n\n" + _evaluation_metrics(evaluation),
         "## Agent Trace Summary\n\n" + _agent_trace(agent_runs),
         "## Appendix: Citations\n\n" + _citation_appendix(citations),
@@ -1102,16 +1108,61 @@ def _evidence_table(citations: Sequence[Citation]) -> str:
 
 
 def _contradictions(agent_runs: Sequence[AgentRun]) -> str:
-    decision = _validated(agent_runs, AgentName.FINAL_DECISION, FinalDecisionOutput)
+    rendered = _render_state(agent_runs, AgentName.FINAL_DECISION, FinalDecisionOutput)
+    decision = rendered.value
     if decision is None or not decision.contradictory_evidence:
-        return "_No contradictory evidence was identified._"
+        return _absent_note(
+            rendered.state if decision is None else RenderState.EMPTY,
+            subject="final decision",
+            empty="_No contradictory evidence was identified._",
+        )
     return "\n".join(f"- {_one_line(item)}" for item in decision.contradictory_evidence)
 
 
+def _uncertainty(agent_runs: Sequence[AgentRun]) -> str:
+    """Surface `uncertainty` and `next_steps` (C-15).
+
+    Both fields exist on `FinalDecisionOutput`, both are explicitly requested by the prompt, and
+    before this **no consumer read either**. The model was asked to state what it was unsure
+    about, did so, and the answer was dropped on the floor -- which is worse than not asking,
+    because the run pays for the tokens and the reader is left with an answer that looks more
+    confident than the agent that wrote it.
+
+    Decision D-7 chose to surface them rather than delete the fields.
+    """
+    rendered = _render_state(agent_runs, AgentName.FINAL_DECISION, FinalDecisionOutput)
+    decision = rendered.value
+    if decision is None:
+        return _absent_note(
+            rendered.state,
+            subject="final decision",
+            empty="_No uncertainty was recorded._",
+        )
+
+    blocks: list[str] = []
+    uncertainty = _one_line(decision.uncertainty).strip()
+    blocks.append(
+        f"**Stated uncertainty.** {uncertainty}"
+        if uncertainty
+        else "_The final decision agent stated no uncertainty._"
+    )
+    if decision.next_steps:
+        blocks.append("**Suggested next steps.**")
+        blocks.extend(f"- {_one_line(step)}" for step in decision.next_steps)
+    else:
+        blocks.append("_No next steps were suggested._")
+    return "\n".join(blocks)
+
+
 def _risk_matrix(agent_runs: Sequence[AgentRun]) -> str:
-    risk_output = _validated(agent_runs, AgentName.RISK, RiskOutput)
+    rendered = _render_state(agent_runs, AgentName.RISK, RiskOutput)
+    risk_output = rendered.value
     if risk_output is None or not risk_output.risks:
-        return "_No risks were identified._"
+        return _absent_note(
+            rendered.state if risk_output is None else RenderState.EMPTY,
+            subject="risk analysis",
+            empty="_No risks were identified._",
+        )
     rows = ["| Category | Severity | Likelihood | Mitigation |", "| --- | --- | --- | --- |"]
     for risk in risk_output.risks:
         rows.append(
@@ -1186,13 +1237,62 @@ def _citation_appendix(citations: Sequence[Citation]) -> str:
     return "\n\n".join(blocks)
 
 
-def _validated[ModelT: BaseModel](
+class RenderState(StrEnum):
+    """Why a report section has nothing to show (N-011).
+
+    `_validated` returned `None` for three genuinely different situations, and every caller
+    rendered the same sentence for all of them. So `"_No risks were identified._"` -- a positive
+    claim about the analysis -- was printed when the risk agent never ran, when its output could
+    not be parsed, and when it genuinely found no risks. A reader could not tell a clean bill of
+    health from a broken one.
+    """
+
+    NOT_RUN = "not_run"
+    UNREADABLE = "unreadable"
+    EMPTY = "empty"
+    PRESENT = "present"
+
+
+@dataclass(frozen=True)
+class Rendered[ModelT: BaseModel]:
+    """A validated agent output, or the reason there isn't one."""
+
+    state: RenderState
+    value: ModelT | None = None
+
+
+def _render_state[ModelT: BaseModel](
     agent_runs: Sequence[AgentRun], agent_name: AgentName, model: type[ModelT]
-) -> ModelT | None:
+) -> Rendered[ModelT]:
+    """Which of the four states this section is in, and the output if there is one."""
     for run in agent_runs:
-        if run.agent_name is agent_name and run.output_json is not None:
-            try:
-                return model.model_validate(run.output_json)
-            except ValidationError:
-                return None
-    return None
+        if run.agent_name is not agent_name:
+            continue
+        if run.output_json is None:
+            # The step ran and failed. `P2-T06` records why on the row itself; here it is
+            # enough that the section says the step did not produce output rather than
+            # claiming a result.
+            return Rendered(RenderState.UNREADABLE)
+        try:
+            return Rendered(RenderState.PRESENT, model.model_validate(run.output_json))
+        except ValidationError:
+            logger.warning(
+                "Report could not parse %s output; rendering it as unreadable rather than as "
+                "an empty result",
+                agent_name.value,
+                extra={"event_type": "report_unreadable_output"},
+            )
+            return Rendered(RenderState.UNREADABLE)
+    return Rendered(RenderState.NOT_RUN)
+
+
+def _absent_note(state: RenderState, *, subject: str, empty: str) -> str:
+    """The sentence for a section with nothing to show, distinguishing *why*."""
+    if state is RenderState.NOT_RUN:
+        return f"_The {subject} step did not run for this query._"
+    if state is RenderState.UNREADABLE:
+        return (
+            f"_The {subject} step produced output that could not be read. This is not a "
+            "statement that there were none._"
+        )
+    return empty

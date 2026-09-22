@@ -32,6 +32,7 @@ from app.domain.enums import (
     QueryRunStatus,
     ResponseStyle,
     RetrievalMode,
+    SelectionState,
 )
 from app.domain.models import (
     AgentRun,
@@ -50,12 +51,12 @@ from app.schemas.agents import (
     FinalDecisionOutput,
     PlannerOutput,
 )
-from app.services.citation_service import validate_citations
+from app.services.citation_service import CitationReport, validate_citations
 from app.services.event_bus import TERMINAL_QUERY_RUN_STATUSES
 from app.services.event_emitter import EventEmitter
 from app.services.interfaces import SupportsCommit
 from app.services.reranking_service import RerankingService
-from app.services.retrieval_service import RetrievalService
+from app.services.retrieval_service import HydrationReport, RetrievalService
 from app.services.retrieval_types import RetrievedChunk
 from app.utils.ids import new_uuid
 from app.utils.time import utc_now
@@ -86,6 +87,9 @@ class Orchestrator:
         # Held directly as well as through the retriever: the reranker's usage has to be read
         # after each retrieval round, and the retriever deliberately does not surface it.
         self._reranking = reranking
+        self._retrieval = retrieval
+        # Citation anchoring counts from the most recent run, for the trace (L-1).
+        self._citation_report = CitationReport()
         self._researcher = ResearchAgent(JsonAgentRunner(provider, "researcher"))
         self._critic = CriticAgent(JsonAgentRunner(provider, "critic"))
         self._risk = RiskAgent(JsonAgentRunner(provider, "risk"))
@@ -99,6 +103,9 @@ class Orchestrator:
         # `FinalDecisionOutput`.
         self._last_provider = ""
         self._last_model = ""
+        # The deduplicated candidate pool from every retrieval round so far. An expansion unions
+        # into it and reranks the whole thing once, which is what makes the final cut global.
+        self._candidates: list[RetrievedChunk] = []
 
     async def run(self, query_run: QueryRun, domain: str, objective: str) -> None:
         self._query_run_id = query_run.id
@@ -212,23 +219,39 @@ class Orchestrator:
         await self._finish(query_run, started)
 
     async def _retrieve(self, query_run: QueryRun, plan: PlannerOutput) -> list[RetrievedChunk]:
-        await self._emitter.emit(EventType.RETRIEVAL_STARTED, "Retrieving evidence.")
-        await self._emitter.emit(EventType.RERANKING_STARTED, "Reranking candidates.")
+        # C-7: each event is emitted at the boundary it names. These two used to fire back to
+        # back *before* retrieval ran, so the timestamps said retrieval and reranking began at
+        # the same instant and neither told a reader when anything actually started.
+        await self._emitter.emit(
+            EventType.RETRIEVAL_STARTED, "Retrieving evidence.", payload={"round": 0}
+        )
         started = time.monotonic()
         mode = RetrievalMode(query_run.retrieval_mode)
-        evidence = await self._retriever.retrieve(
-            query_run.project_id, plan.retrieval_plan.queries, mode, query_run.normalized_question
+        # The round-one *candidate pool* is kept, not just the reranked result: an expansion
+        # unions this pool with round two's and reranks the union once (C-10, ADR-006).
+        self._candidates = await self._retriever.gather(
+            query_run.project_id, plan.retrieval_plan.queries, mode, round_index=0
         )
+        await self._emitter.emit(
+            EventType.RERANKING_STARTED,
+            "Reranking candidates.",
+            payload={"round": 0, "candidates": len(self._candidates)},
+        )
+        evidence = await self._retriever.rerank(query_run.normalized_question, self._candidates)
         # M-7: the reranker's call is made inside this step and its usage was discarded outright,
         # so a run's token estimate omitted one billed call per retrieval round.
         await self._meter_reranker(started)
         await self._record_agent_run(
             AgentName.RETRIEVER,
             {"queries": list(plan.retrieval_plan.queries)},
-            {"retrieved": len(evidence)},
+            self._retrieval_envelope(round_index=0, selected=evidence),
             started,
         )
-        await self._persist_evidence(query_run.id, evidence)
+        # Both writes, in order: every candidate the round gathered, then the subset that
+        # survived the cut. The upsert means the second write updates the first rather than
+        # duplicating it, which is what makes the selection state meaningful.
+        await self._persist_evidence(query_run.id, self._candidates)
+        await self._persist_evidence(query_run.id, evidence, state=SelectionState.SELECTED)
         await self._emitter.emit(
             EventType.RETRIEVAL_COMPLETED, "Evidence selected.", payload={"count": len(evidence)}
         )
@@ -241,21 +264,55 @@ class Orchestrator:
         evidence: Sequence[RetrievedChunk],
     ) -> list[RetrievedChunk]:
         await self._emitter.emit(
-            EventType.RETRIEVAL_STARTED, "Expanding retrieval per critic feedback."
+            EventType.RETRIEVAL_STARTED,
+            "Expanding retrieval per critic feedback.",
+            payload={"round": 1},
         )
         mode = RetrievalMode(query_run.retrieval_mode)
         started = time.monotonic()
-        extra = await self._retriever.retrieve(
-            query_run.project_id, expansion_queries, mode, query_run.normalized_question
+        # C-10: gather round two's *candidates*, union them with round one's candidate pool, and
+        # rerank the union **once**. The previous code reranked each round separately -- each cut
+        # to K -- and then pooled the two results without cutting again, so an expanded run
+        # handed up to 2K chunks downstream and a round-two chunk had never been scored on the
+        # same scale as a round-one chunk.
+        extra_candidates = await self._retriever.gather(
+            query_run.project_id, expansion_queries, mode, round_index=1
         )
+        union: dict[uuid.UUID, RetrievedChunk] = {item.chunk_id: item for item in self._candidates}
+        for item in extra_candidates:
+            # `setdefault`: a chunk found in both rounds keeps its round-one identity, so
+            # `round_index` records where it was *first* discovered.
+            union.setdefault(item.chunk_id, item)
+        self._candidates = list(union.values())
+
+        await self._emitter.emit(
+            EventType.RERANKING_STARTED,
+            "Reranking the expanded union.",
+            payload={"round": 1, "candidates": len(self._candidates)},
+        )
+        reranked = await self._retriever.rerank(query_run.normalized_question, self._candidates)
         # The expansion round is a second billed reranker call. Counting only the first round is
         # how "seven agent rows for eight billed completions" happened (L-3).
         await self._meter_reranker(started)
-        pooled: dict[uuid.UUID, RetrievedChunk] = {item.chunk_id: item for item in evidence}
-        for item in extra:
-            pooled.setdefault(item.chunk_id, item)
-        await self._persist_evidence(query_run.id, extra)
-        return list(pooled.values())
+        await self._persist_evidence(query_run.id, extra_candidates)
+        await self._persist_evidence(query_run.id, reranked, state=SelectionState.SELECTED)
+        # L-3: the expansion round records its own agent run. Seven rows were written for eight
+        # billed completions, because this round produced none -- so the trace showed one
+        # retrieval where two had happened and one reranker call where two were paid for.
+        await self._record_agent_run(
+            AgentName.RETRIEVER,
+            {"queries": list(expansion_queries), "round": 1},
+            self._retrieval_envelope(round_index=1, selected=reranked),
+            started,
+        )
+        # C-6: the expansion round emitted only RETRIEVAL_STARTED, so a client watching the
+        # stream saw a round begin and never end.
+        await self._emitter.emit(
+            EventType.RETRIEVAL_COMPLETED,
+            "Expanded evidence selected.",
+            payload={"round": 1, "count": len(reranked)},
+        )
+        return reranked
 
     async def _evaluate(
         self,
@@ -502,6 +559,37 @@ class Orchestrator:
         )
         await self._session.commit()
 
+    def _retrieval_envelope(
+        self, *, round_index: int, selected: Sequence[RetrievedChunk]
+    ) -> dict[str, object]:
+        """The retriever step's record: an envelope, not a scalar (M-1, SDD 8.5).
+
+        `{"retrieved": N}` answered one question and hid every other one. It could not say how
+        many candidates were gathered, how many survived the cut, whether the rerank fell back,
+        how many chunks were lost to hydration, or which model the reranker billed -- and with
+        the expansion round recording nothing at all, it could not even say how many rounds ran.
+        """
+        hydration = self._retrieval_report()
+        return {
+            "schema_version": 1,
+            "round_index": round_index,
+            "candidates": len(self._candidates),
+            "selected": len(selected),
+            "rerank_fallback": all(chunk.rerank_score is None for chunk in selected)
+            and bool(selected),
+            "hydration_requested": hydration.requested,
+            "hydration_hydrated": hydration.hydrated,
+            "hydration_dropped": hydration.dropped,
+            "reranker_provider": self._reranking.last_provider or None,
+            "reranker_model": self._reranking.last_model or None,
+            "reranker_prompt_tokens": self._reranking.last_usage.prompt_tokens,
+            "reranker_completion_tokens": self._reranking.last_usage.completion_tokens,
+        }
+
+    def _retrieval_report(self) -> HydrationReport:
+        """Hydration counts from the retrieval service, via the retriever that owns it."""
+        return self._retrieval.last_hydration
+
     async def _meter_reranker(self, started: float) -> None:
         """Accumulate and record the reranker's own call for the round just completed."""
         usage = self._reranking.last_usage
@@ -539,9 +627,21 @@ class Orchestrator:
         )
 
     async def _persist_evidence(
-        self, query_run_id: uuid.UUID, evidence: Sequence[RetrievedChunk]
+        self,
+        query_run_id: uuid.UUID,
+        evidence: Sequence[RetrievedChunk],
+        *,
+        state: SelectionState = SelectionState.CANDIDATE,
     ) -> None:
+        """Upsert one row per chunk, recording how far it actually got (M-8, N-003).
+
+        Every row used to be written `selected_for_context=True`, so the column recorded nothing
+        and "what evidence did this answer see" was unanswerable from the database. `state` is
+        the caller's honest claim: candidates as `candidate`, the reranked cut as `selected`,
+        and `supplied` once the synthesis agents have actually been handed it.
+        """
         now = utc_now()
+        selected = state in {SelectionState.SELECTED, SelectionState.SUPPLIED}
         rows = [
             RetrievedEvidence(
                 id=new_uuid(),
@@ -553,12 +653,16 @@ class Orchestrator:
                 hybrid_score=item.hybrid_score,
                 rerank_score=item.rerank_score,
                 rank=item.rank,
-                selected_for_context=True,
+                # Derived, so the legacy boolean can never disagree with the state beside it.
+                selected_for_context=selected,
+                selection_state=state,
+                round_index=item.round_index,
+                round_rank=item.round_rank,
                 created_at=now,
             )
             for item in evidence
         ]
-        await self._queries.add_evidence(rows)
+        await self._queries.upsert_evidence(rows)
         await self._session.commit()
 
     async def _persist_citations(
@@ -567,7 +671,10 @@ class Orchestrator:
         decision: FinalDecisionOutput,
         evidence: Sequence[RetrievedChunk],
     ) -> list[CitationDraft]:
-        valid = validate_citations(decision.citations, evidence)
+        # L-1: the answer text is the second rule. Without it, citations that the answer never
+        # referred to were still rendered as supporting references.
+        valid, report = validate_citations(decision.citations, evidence, decision.answer_markdown)
+        self._citation_report = report
         now = utc_now()
         by_chunk = {item.chunk_id: item for item in evidence}
         rows = [
@@ -580,9 +687,7 @@ class Orchestrator:
                 snippet=draft.snippet,
                 source_filename=by_chunk[draft.chunk_id].source_filename,
                 page_number=by_chunk[draft.chunk_id].page_number,
-                relevance_score=(
-                    by_chunk[draft.chunk_id].rerank_score or by_chunk[draft.chunk_id].hybrid_score
-                ),
+                relevance_score=relevance_of(by_chunk[draft.chunk_id]),
                 created_at=now,
             )
             for draft in valid
@@ -664,6 +769,22 @@ class Orchestrator:
         target.token_usage_estimate = self._usage.total_tokens
         await self._session.commit()
         await self._emitter.emit(EventType.WORKFLOW_FAILED, message)
+
+
+def relevance_of(chunk: RetrievedChunk) -> float:
+    """The relevance the report shows for a citation, on the reranker's 0..1 scale when there is
+    one and on the hybrid scale otherwise (C-11).
+
+    `rerank_score or hybrid_score` treated a **legitimate zero** as absent, because 0.0 is falsy
+    -- so a chunk the reranker judged outright irrelevant was silently promoted to its hybrid
+    score, which is usually much higher. `_sort_key`, one file away in the reranking service,
+    always used `is not None`; the two disagreed about what a zero means.
+
+    The two scales are different and the column shows whichever applies: a `rerank_score` is the
+    model's 0..1 relevance judgement, a `hybrid_score` is the normalised retrieval score. A
+    citation showing the hybrid score is one the reranker never scored -- not one it scored zero.
+    """
+    return chunk.rerank_score if chunk.rerank_score is not None else chunk.hybrid_score
 
 
 def _failure_excerpt(exc: BaseException) -> str:

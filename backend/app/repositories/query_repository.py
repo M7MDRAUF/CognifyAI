@@ -5,6 +5,7 @@ from collections.abc import Sequence
 from datetime import datetime
 
 from sqlalchemy import func, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.domain.enums import QueryRunStatus
@@ -190,8 +191,56 @@ class QueryRepository:
         total = result.scalar_one_or_none()
         return None if total is None else int(total)
 
-    async def add_evidence(self, evidence: Sequence[RetrievedEvidence]) -> None:
-        self._session.add_all(list(evidence))
+    async def upsert_evidence(self, evidence: Sequence[RetrievedEvidence]) -> None:
+        """One row per chunk per run, whichever round found it (N-003).
+
+        An upsert rather than an insert because a chunk retrieved in round one and again in
+        round two is **one** piece of evidence. Writing both left the same chunk twice with two
+        different ranks, so "how much evidence did this run gather" had no single answer.
+
+        On conflict the later write wins for the ranking fields: an expansion reranks the union,
+        so round two's scores are the ones computed over the full candidate set and supersede
+        round one's. `round_index` is deliberately **not** updated -- it records where the chunk
+        was *first* discovered, which the second write does not know better.
+        """
+        if not evidence:
+            return
+        rows = [
+            {
+                "id": row.id,
+                "query_run_id": row.query_run_id,
+                "chunk_id": row.chunk_id,
+                "source": row.source,
+                "semantic_score": row.semantic_score,
+                "lexical_score": row.lexical_score,
+                "hybrid_score": row.hybrid_score,
+                "rerank_score": row.rerank_score,
+                "rank": row.rank,
+                "selected_for_context": row.selected_for_context,
+                "selection_state": row.selection_state,
+                "round_index": row.round_index,
+                "round_rank": row.round_rank,
+                "created_at": row.created_at,
+            }
+            for row in evidence
+        ]
+        statement = pg_insert(RetrievedEvidence).values(rows)
+        await self._session.execute(
+            statement.on_conflict_do_update(
+                constraint="uq_retrieved_evidence_query_run_chunk",
+                set_={
+                    "source": statement.excluded.source,
+                    "semantic_score": statement.excluded.semantic_score,
+                    "lexical_score": statement.excluded.lexical_score,
+                    "hybrid_score": statement.excluded.hybrid_score,
+                    "rerank_score": statement.excluded.rerank_score,
+                    "rank": statement.excluded.rank,
+                    "selected_for_context": statement.excluded.selected_for_context,
+                    "selection_state": statement.excluded.selection_state,
+                    "round_rank": statement.excluded.round_rank,
+                },
+            )
+        )
         await self._session.flush()
 
     async def add_citations(self, citations: Sequence[Citation]) -> None:
