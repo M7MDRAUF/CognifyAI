@@ -37,7 +37,13 @@ _STRICT_INSTRUCTION = (
 
 class AgentResult[OutputT: BaseModel]:
     def __init__(
-        self, output: OutputT, usage: TokenUsage, *, provider: str = "", model: str = ""
+        self,
+        output: OutputT,
+        usage: TokenUsage,
+        *,
+        provider: str = "",
+        model: str = "",
+        attempt_count: int = 1,
     ) -> None:
         self.output = output
         self.usage = usage
@@ -47,6 +53,11 @@ class AgentResult[OutputT: BaseModel]:
         # rung's provider/model.
         self.provider = provider
         self.model = model
+        # Which rung produced it: 1 first try, 2 after a repair, 3 after the strict retry.
+        # `usage` already accumulates across rungs, so the tokens were never lost -- but a
+        # three-rung step and a one-rung step with a verbose model looked identical, and only
+        # this tells them apart. `agent_runs.attempt_count` is written from it.
+        self.attempt_count = attempt_count
 
 
 class JsonAgentRunner:
@@ -77,7 +88,9 @@ class JsonAgentRunner:
         total = _add(total, result.usage)
         parsed = _try_validate(result.data, output_model)
         if parsed is not None:
-            return AgentResult(parsed, total, provider=result.provider, model=result.model)
+            return AgentResult(
+                parsed, total, provider=result.provider, model=result.model, attempt_count=1
+            )
 
         repair_messages = [
             *messages,
@@ -90,7 +103,9 @@ class JsonAgentRunner:
         total = _add(total, repair.usage)
         parsed = _try_validate(repair.data, output_model)
         if parsed is not None:
-            return AgentResult(parsed, total, provider=repair.provider, model=repair.model)
+            return AgentResult(
+                parsed, total, provider=repair.provider, model=repair.model, attempt_count=2
+            )
 
         strict_messages = [
             ChatMessage(role="system", content=f"{system_prompt}\n\n{_STRICT_INSTRUCTION}"),
@@ -102,7 +117,9 @@ class JsonAgentRunner:
         total = _add(total, strict.usage)
         parsed = _try_validate(strict.data, output_model)
         if parsed is not None:
-            return AgentResult(parsed, total, provider=strict.provider, model=strict.model)
+            return AgentResult(
+                parsed, total, provider=strict.provider, model=strict.model, attempt_count=3
+            )
 
         logger.error("Agent %s produced invalid output after repair", self._agent_label)
         raise AgentOutputValidationError(

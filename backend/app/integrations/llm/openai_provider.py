@@ -15,7 +15,9 @@ to become.
 import asyncio
 import logging
 from collections.abc import Awaitable, Callable, Mapping, Sequence
+from typing import Final
 
+import httpx
 from openai import (
     APIConnectionError,
     APIStatusError,
@@ -84,6 +86,30 @@ def timeout_seconds_for(provider: LLMProviderName) -> float:
     return PROVIDER_TIMEOUTS_SECONDS.get(provider, DEFAULT_TIMEOUT_SECONDS)
 
 
+# How long a connection may take to establish. Separate from the total, and much shorter: a host
+# that will not answer a TCP handshake in 10s is not going to answer a completion in 180.
+_CONNECT_TIMEOUT_SECONDS: Final = 10.0
+
+
+def request_timeout_for(provider: LLMProviderName) -> httpx.Timeout:
+    """An **explicit, total** request budget -- level 8 of the deadline hierarchy (SDD 13.0.1).
+
+    A bare ``float`` handed to ``AsyncOpenAI`` becomes an ``httpx`` timeout whose ``read`` leg is
+    **per-read**: every byte received resets it. A provider that drips one token every 30 seconds
+    therefore runs indefinitely under a "120-second timeout", and a run's only real bound was the
+    600-second ``asyncio.timeout`` around the whole workflow -- which a single stalled call can
+    consume entirely (L-9).
+
+    ``httpx.Timeout`` has no single "whole request" leg, so the total budget is expressed as the
+    read/write/pool ceiling with a short connect leg in front of it. That bounds a stalled
+    *transfer*, which is the observed failure. The remaining case -- a response that keeps
+    trickling bytes forever, each within the read window -- is bounded by the runner-side
+    per-call deadline above this layer, which is why SDD 13.0.1 specifies both and not either.
+    """
+    total = timeout_seconds_for(provider)
+    return httpx.Timeout(total, connect=min(_CONNECT_TIMEOUT_SECONDS, total))
+
+
 def ensure_api_key_present(api_key: str, provider: LLMProviderName) -> None:
     """Refuse a blank API key rather than let ``AsyncOpenAI`` silently fall back to the ambient
     ``OPENAI_API_KEY`` environment variable -- with several non-OpenAI providers configurable,
@@ -144,7 +170,7 @@ class OpenAIProvider:
                 self._client = AsyncOpenAI(
                     api_key=api_key,
                     base_url=base_url,
-                    timeout=timeout_seconds_for(dialect.name),
+                    timeout=request_timeout_for(dialect.name),
                     max_retries=0,  # retries handled here for uniform error wrapping
                 )
 
@@ -157,29 +183,64 @@ class OpenAIProvider:
 
     async def generate_text(self, request: TextRequest) -> TextResult:
         model = self._model_by_role[request.role]
-        completion = await self._chat(request, json_mode=False)
-        content = self._read_content(completion, model=model)
+        content, usage = await self._chat_and_read(request, json_mode=False)
         return TextResult(
             text=content,
-            usage=_usage(completion.usage),
+            usage=usage,
             provider=self._provider_name.value,
             model=model,
         )
 
     async def generate_json(self, request: TextRequest) -> JsonResult:
         model = self._model_by_role[request.role]
-        completion = await self._chat(request, json_mode=True)
-        raw = self._read_content(completion, model=model)
+        raw, usage = await self._chat_and_read(request, json_mode=True)
         data = extract_json_object(raw) or {}
         return JsonResult(
             raw_text=raw,
             data=data,
-            usage=_usage(completion.usage),
+            usage=usage,
             provider=self._provider_name.value,
             model=model,
         )
 
-    def _read_content(self, completion: ChatCompletion, *, model: str) -> str:
+    async def _chat_and_read(
+        self, request: TextRequest, *, json_mode: bool
+    ) -> tuple[str, TokenUsage]:
+        """Send the request and read its content **inside** the retry boundary (N-007).
+
+        Content validation used to sit outside ``_with_retry``, so a response classified
+        ``SERVER``/``retryable=True`` -- NVIDIA's 202-with-no-choices, a genuinely transient
+        condition the adapter already knew how to name -- could not re-enter the bounded path.
+        The ``retryable`` flag on those errors was therefore dead in the one place it was
+        deliberately set to ``True``.
+
+        Usage is still read before validation, for N-002: ``_read_content`` raises for a
+        billed-but-unusable response, and evaluating usage afterwards loses every charged
+        failure's spend.
+        """
+        model = self._model_by_role[request.role]
+        messages: list[ChatCompletionMessageParam] = [
+            _to_message_param(message.role, message.content) for message in request.messages
+        ]
+        payload = build_chat_payload(request, self._capabilities, json_mode=json_mode)
+
+        async def call() -> tuple[str, TokenUsage]:
+            completion = await self._client.chat.completions.create(
+                model=model, messages=messages, stream=False, **payload
+            )
+            usage = _usage(completion.usage)
+            content = self._read_content(completion, model=model, usage=completion.usage)
+            return content, usage
+
+        return await self._with_retry(call, model=model)
+
+    def _read_content(
+        self,
+        completion: ChatCompletion,
+        *,
+        model: str,
+        usage: CompletionUsage | None = None,
+    ) -> str:
         """The assistant text of the first choice, or a classified failure explaining its absence.
 
         This replaces ``completion.choices[0].message.content or ""``, which turned three
@@ -211,6 +272,7 @@ class OpenAIProvider:
                 model=model,
                 kind=LLMFailureKind.SERVER,
                 retryable=True,
+                usage=usage,
                 detail=(
                     "the provider accepted the request but returned no completion. Some "
                     "endpoints answer a queued or cold-starting model this way; retrying is "
@@ -225,6 +287,7 @@ class OpenAIProvider:
                 model=model,
                 kind=LLMFailureKind.BAD_REQUEST,
                 retryable=False,
+                usage=usage,
                 detail=(
                     "the reply was cut off by the output-token budget, so it is incomplete and "
                     "must not be parsed. If this model reasons before answering, the reasoning "
@@ -237,6 +300,7 @@ class OpenAIProvider:
                 model=model,
                 kind=LLMFailureKind.BAD_REQUEST,
                 retryable=False,
+                usage=usage,
                 detail=(
                     "the model returned its internal reasoning and no answer. The reasoning is "
                     "charged against the same output-token budget as the answer -- raise this "
@@ -248,11 +312,21 @@ class OpenAIProvider:
         return content
 
     def _failure(
-        self, *, model: str, kind: LLMFailureKind, retryable: bool, detail: str
+        self,
+        *,
+        model: str,
+        kind: LLMFailureKind,
+        retryable: bool,
+        detail: str,
+        usage: CompletionUsage | None = None,
     ) -> LLMProviderError:
         """An ``LLMProviderError`` in the same shape ``user_safe_message`` produces.
 
         ``detail`` must be safe to show a user: never a response body, a base URL or a key.
+
+        ``usage`` is the charged-attempt metadata from N-002. It is carried on the error rather
+        than logged and dropped, because the component that has to *account* for the spend is the
+        metering decorator several frames up, not this adapter.
         """
         return LLMProviderError(
             f"LLM request failed ({self._provider_name.value}, {kind.value}): {detail}",
@@ -260,6 +334,8 @@ class OpenAIProvider:
             kind=kind,
             provider=self._provider_name.value,
             model=model,
+            prompt_tokens=None if usage is None else usage.prompt_tokens,
+            completion_tokens=None if usage is None else usage.completion_tokens,
         )
 
     async def embed_texts(self, texts: Sequence[str]) -> list[list[float]]:
@@ -277,23 +353,26 @@ class OpenAIProvider:
         response = await self._with_retry(call, model=self._embedding_model)
         return [list(item.embedding) for item in response.data]
 
-    async def _chat(self, request: TextRequest, *, json_mode: bool) -> ChatCompletion:
-        model = self._model_by_role[request.role]
-        messages: list[ChatCompletionMessageParam] = [
-            _to_message_param(message.role, message.content) for message in request.messages
-        ]
-        payload = build_chat_payload(request, self._capabilities, json_mode=json_mode)
+    @staticmethod
+    def is_retryable(kind: LLMFailureKind) -> bool:
+        """**The** retry decision (SDD 13.0, ADR-008).
 
-        async def call() -> ChatCompletion:
-            return await self._client.chat.completions.create(
-                model=model, messages=messages, stream=False, **payload
-            )
+        Public because it *is* the contract: ADR-008 names it as the single place the decision is
+        made, and a contract test asserting "exactly these five categories retry" has to be able
+        to reach it.
 
-        return await self._with_retry(call, model=model)
+        One function, consulted by one caller, deciding from the category alone. The previous
+        arrangement expressed the decision twice -- a ``retryable`` boolean on every error, and
+        a ``kind not in RETRYABLE_KINDS`` test that never read it -- which is two sources of
+        truth for one question, and the one place the flag was deliberately set to ``True`` was
+        outside the loop that could have acted on it.
+        """
+        return kind in RETRYABLE_KINDS
 
     async def _with_retry[T](self, call: Callable[[], Awaitable[T]], *, model: str) -> T:
         last_error: LLMProviderError | None = None
         for attempt in range(1, _MAX_ATTEMPTS + 1):
+            retry_after: float | None = None
             try:
                 return await call()
             except (APITimeoutError, APIConnectionError, RateLimitError, APIStatusError) as exc:
@@ -301,19 +380,56 @@ class OpenAIProvider:
                 retry_after = retry_after_seconds(exc)
                 last_error = LLMProviderError(
                     user_safe_message(self._provider_name, kind),
-                    retryable=kind in RETRYABLE_KINDS,
+                    retryable=self.is_retryable(kind),
                     kind=kind,
                     provider=self._provider_name.value,
                     model=model,
                 )
-                if kind not in RETRYABLE_KINDS:
-                    raise last_error from exc
-            if attempt < _MAX_ATTEMPTS:
-                await asyncio.sleep(backoff_delay(attempt, retry_after=retry_after))
+            except LLMProviderError as exc:
+                # Raised by `_read_content` for a 2xx carrying no usable answer. It reaches this
+                # handler only because validation now runs inside the boundary (N-007); before,
+                # it was raised a frame above and could never be retried.
+                kind = exc.kind
+                last_error = exc
+            # Derived from the decision, never from the delay: a backoff can legitimately be
+            # zero (a `Retry-After: 0`, or a test clock), and reading `delay > 0` as "retried"
+            # reports "not retrying" on a line immediately followed by another attempt.
+            will_retry = self.is_retryable(kind) and attempt < _MAX_ATTEMPTS
+            delay = backoff_delay(attempt, retry_after=retry_after) if will_retry else 0.0
+            self._log_attempt(
+                attempt=attempt, kind=kind, model=model, delay=delay, retried=will_retry
+            )
+            if not self.is_retryable(kind):
+                raise last_error
+            if will_retry:
+                await asyncio.sleep(delay)
         raise last_error or LLMProviderError(
             user_safe_message(self._provider_name, LLMFailureKind.UNKNOWN),
             provider=self._provider_name.value,
             model=model,
+        )
+
+    def _log_attempt(
+        self, *, attempt: int, kind: LLMFailureKind, model: str, delay: float, retried: bool
+    ) -> None:
+        """One structured line per failed attempt (L-10).
+
+        This module previously contained a ``logger`` and **zero calls to it**: retries, rate
+        limits and timeouts were entirely invisible, and the only evidence a call had been
+        retried three times was the wall-clock gap.
+
+        Deliberately no response body, no base URL and no key -- provider and model identity are
+        first-class fields, and ``JsonLogFormatter`` redacts the message besides.
+        """
+        logger.warning(
+            "LLM attempt %d/%d failed (%s) for provider=%s model=%s; %s",
+            attempt,
+            _MAX_ATTEMPTS,
+            kind.value,
+            self._provider_name.value,
+            model,
+            f"retrying in {delay:.2f}s" if retried else "not retrying",
+            extra={"event_type": "llm_attempt_failed"},
         )
 
 

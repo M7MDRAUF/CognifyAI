@@ -1,6 +1,7 @@
 """Application factory and lifespan startup validation."""
 
 import logging
+import re
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
@@ -103,9 +104,40 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             raise ExceptionGroup("lifespan cleanup failed", cleanup_errors)
 
 
+# A correlation id is caller-supplied, bound into every log record of the request, and reflected
+# in the response header. Unvalidated, that is three separate problems at once:
+#
+#   - **Log shaping.** The formatter writes `"correlation_id": <value>` into a JSON line. A value
+#     carrying a newline splits one record into two, and the second is attacker-authored -- it can
+#     forge a whole log entry, including a different level and a different run id. Every endpoint
+#     here is anonymous, so this needs no account to reach.
+#   - **Header reflection.** The value is echoed back verbatim; a control character or a CR/LF in a
+#     response header is a response-splitting primitive against anything in front of this service.
+#   - **Unbounded size.** The value is copied into every record of the request. A megabyte header
+#     becomes a megabyte per log line.
+#
+# The rule is deliberately narrow: a canonical UUID, or a bounded token of the characters an id
+# is actually made of. Anything else is **replaced**, never sanitised -- a repaired value is still
+# attacker-chosen, and a caller whose id was rejected must not be able to tell by reading it back.
+MAX_CORRELATION_ID_LENGTH = 128
+_CORRELATION_ID_PATTERN = re.compile(
+    rf"\A[A-Za-z0-9][A-Za-z0-9._-]{{0,{MAX_CORRELATION_ID_LENGTH - 1}}}\Z"
+)
+
+
+def normalize_correlation_id(incoming: str | None) -> str:
+    """The caller's id when it is safe to use, otherwise a fresh server-owned one.
+
+    Never raises and never returns the input modified: the answer is either exactly what the
+    caller sent or a value this process generated.
+    """
+    if incoming and _CORRELATION_ID_PATTERN.match(incoming):
+        return incoming
+    return str(new_uuid())
+
+
 async def add_correlation_id(request: Request, call_next: RequestResponseEndpoint) -> Response:
-    incoming = request.headers.get("X-Correlation-ID")
-    correlation_id = incoming if incoming else str(new_uuid())
+    correlation_id = normalize_correlation_id(request.headers.get("X-Correlation-ID"))
     token = correlation_id_var.set(correlation_id)
     try:
         response = await call_next(request)

@@ -44,6 +44,10 @@ class QueryCreate(BaseModel):
     response_style: ResponseStyle = ResponseStyle.DETAILED
     answer_model: AnswerModel = AnswerModel.POWERFUL
     model_option_id: str | None = None
+    # The named profile this run routes by (SDD 10.3). Additive and optional; absent means
+    # `balanced`, or the `answer_model` alias when one was sent. An unknown name is rejected
+    # 400 rather than coerced -- see `QueryService.create`.
+    routing_profile: str | None = None
 
     @field_validator("question")
     @classmethod
@@ -96,6 +100,11 @@ class AgentRunRead(BaseModel):
     error_message: str | None
     llm_provider: str | None = None
     llm_model: str | None = None
+    # Additive, and safe for the frontend's non-strict `z.object`, which strips fields it does
+    # not know. `failure_excerpt` is deliberately **not** exposed here: it is a diagnostic for an
+    # operator reading the database, not something to put on an anonymous API surface.
+    attempt_count: int = 1
+    error_classification: str | None = None
 
 
 class EvaluationRead(BaseModel):

@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.agents.orchestrator import UNEXPECTED_FAILURE_MESSAGE, Orchestrator
 from app.core.config import LLMProviderName, Settings
 from app.core.errors import CognifyError
+from app.core.logging import bound_context
 from app.domain.enums import EventType, QueryRunStatus
 from app.integrations.llm.base import ChatProvider, EmbeddingProvider
 from app.integrations.llm.router import LLMRouter
@@ -322,7 +323,13 @@ async def _execute_workflow(
             orchestrator = build_orchestrator(
                 session, settings, qdrant, embeddings, bus, query_run_id, chat=chat
             )
-            await orchestrator.run(query_run, domain, objective)
+            # Bound here rather than at the top of the function: `project_id` is only known once
+            # the run row is loaded, and binding a half-populated context would put records on
+            # the wire that claim a run id and omit the project. The `finally` inside
+            # `bound_context` is what makes this safe under the deadline above -- expiry cancels
+            # this task, and a `CancelledError` would skip any except-based cleanup.
+            with bound_context(query_run_id=query_run_id, project_id=query_run.project_id):
+                await orchestrator.run(query_run, domain, objective)
     except TimeoutError as exc:
         # The conversion happens in `Timeout.__aexit__`, so this `except` has to sit *outside*
         # the `async with` to see it at all.
@@ -365,6 +372,11 @@ async def _mark_cancelled(
             return
         if query_run.status in TERMINAL_QUERY_RUN_STATUSES:
             return
+        # L-12: spend on every terminal path, not only on success. The metering rows were
+        # committed one per attempt as the run proceeded, so they survive the inner task's
+        # broken session -- which is exactly why the total is read back from the table here
+        # rather than carried in memory from an orchestrator that no longer exists.
+        query_run.token_usage_estimate = await queries.total_tokens_for(query_run_id)
         query_run.status = QueryRunStatus.CANCELLED
         query_run.latency_ms = int((time.monotonic() - started) * 1000)
         await session.commit()
@@ -406,6 +418,9 @@ async def _mark_failed(
                 return
             if query_run.status in TERMINAL_QUERY_RUN_STATUSES:
                 return
+            # L-12, same reasoning as `_mark_cancelled`: a run stopped by its deadline has
+            # usually spent the most, and recorded NULL.
+            query_run.token_usage_estimate = await queries.total_tokens_for(query_run_id)
             query_run.status = QueryRunStatus.FAILED
             query_run.error_message = message
             query_run.latency_ms = int((time.monotonic() - started) * 1000)

@@ -1,0 +1,16 @@
+{
+  "rate_table_version": "2026-09-22.1",
+  "currency": "USD",
+  "unit": "per_1m_tokens",
+  "note": "Published list prices, entered by hand and dated. A model absent from this file is reported unpriced, never zero -- see ADR-004. Every report that quotes a cost also quotes rate_table_version, so a figure can be reproduced against the rates that produced it.",
+  "rates": {
+    "deepseek": {
+      "deepseek-chat": { "prompt": 0.27, "completion": 1.1 },
+      "deepseek-reasoner": { "prompt": 0.55, "completion": 2.19 }
+    },
+    "openai": {
+      "gpt-4o-mini": { "prompt": 0.15, "completion": 0.6 },
+      "gpt-4o": { "prompt": 2.5, "completion": 10.0 }
+    }
+  }
+}

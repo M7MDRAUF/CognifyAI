@@ -14,7 +14,13 @@ from pydantic import BaseModel
 
 from app.agents.prompts import fence, flatten
 from app.core.errors import LLMProviderError
-from app.integrations.llm.base import ChatMessage, ChatProvider, ModelRole, TextRequest
+from app.integrations.llm.base import (
+    ChatMessage,
+    ChatProvider,
+    ModelRole,
+    TextRequest,
+    TokenUsage,
+)
 from app.integrations.llm.json_parsing import extract_json_object
 from app.services.retrieval_types import RetrievedChunk
 
@@ -62,10 +68,25 @@ class RerankingService:
     ) -> None:
         self._provider = provider
         self._final_context_size = final_context_size
+        # Usage and provenance of the most recent `rerank` call. Reset at the top of every call,
+        # so a caller always reads the round it just asked for and never a stale earlier round.
+        self.last_usage = TokenUsage()
+        self.last_provider = ""
+        self.last_model = ""
 
     async def rerank(
         self, question: str, candidates: Sequence[RetrievedChunk]
     ) -> list[RetrievedChunk]:
+        """Rerank and cut. Usage from the call is recorded on ``last_usage`` (M-7).
+
+        The reranker fires once per retrieval round and its usage was discarded outright, so a
+        run's token estimate omitted one to two billed calls. It is exposed as state rather than
+        returned, because the return type is consumed by callers that have no use for it and
+        widening it would ripple through the retriever for no gain.
+        """
+        self.last_usage = TokenUsage()
+        self.last_provider = ""
+        self.last_model = ""
         if not candidates:
             return []
         try:
@@ -79,6 +100,16 @@ class RerankingService:
                 model,
                 extra={"event_type": "reranker_fallback"},
             )
+            # A failed rerank can still have been charged -- `LLMProviderError` carries the
+            # charged-attempt usage from N-002. Falling back must not also mean forgetting the
+            # bill.
+            if isinstance(exc, LLMProviderError) and exc.charged_tokens is not None:
+                self.last_usage = TokenUsage(
+                    prompt_tokens=exc.prompt_tokens or 0,
+                    completion_tokens=exc.completion_tokens or 0,
+                )
+                self.last_provider = provider or ""
+                self.last_model = model or ""
             return self._fallback(candidates)
         scored = [
             replace(candidate, rerank_score=scores.get(index))
@@ -100,6 +131,9 @@ class RerankingService:
             json_schema=_RERANKER_JSON_SCHEMA,
         )
         result = await self._provider.generate_json(request)
+        self.last_usage = result.usage
+        self.last_provider = result.provider
+        self.last_model = result.model
         data = result.data or extract_json_object(result.raw_text) or {}
         raw_scores = data.get("scores")
         if not isinstance(raw_scores, dict):

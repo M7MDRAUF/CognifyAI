@@ -57,7 +57,7 @@ from app.integrations.llm.fake_provider import FakeProvider
 from app.integrations.llm.openai_provider import (
     OpenAIProvider,
     ensure_api_key_present,
-    timeout_seconds_for,
+    request_timeout_for,
 )
 from app.integrations.llm.providers import DIALECTS
 from app.integrations.llm.registry import ModelEntry, ProviderAvailability, ProviderCredentials
@@ -371,7 +371,7 @@ class LLMRouter:
             raw_client = AsyncOpenAI(
                 api_key=api_key,
                 base_url=credentials.base_url,
-                timeout=timeout_seconds_for(provider),
+                timeout=request_timeout_for(provider),
                 max_retries=0,  # retries are handled inside OpenAIProvider, same as every client
             )
         wrapped = OpenAIProvider(

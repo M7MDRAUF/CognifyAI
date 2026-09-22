@@ -8,7 +8,14 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.domain.enums import QueryRunStatus
-from app.domain.models import AgentRun, Citation, EvaluationResult, QueryRun, RetrievedEvidence
+from app.domain.models import (
+    AgentRun,
+    Citation,
+    EvaluationResult,
+    LLMCall,
+    QueryRun,
+    RetrievedEvidence,
+)
 
 # Namespace for every advisory lock this application takes, occupying the ``classid`` half of
 # PostgreSQL's two-key advisory lock space. Advisory locks are a single global namespace shared
@@ -135,6 +142,15 @@ class QueryRepository:
         self._session.add(agent_run)
         await self._session.flush()
 
+    async def get_agent_run(self, agent_run_id: uuid.UUID) -> AgentRun | None:
+        """For the two-phase write: the row is inserted RUNNING, then resolved in place.
+
+        Resolving in place rather than inserting a second row is what keeps "exactly one row per
+        attempted component" true -- a second row would double every step in the trace and make
+        `list_agent_runs` unusable for counting attempts.
+        """
+        return await self._session.get(AgentRun, agent_run_id)
+
     async def list_agent_runs(self, query_run_id: uuid.UUID) -> list[AgentRun]:
         result = await self._session.scalars(
             select(AgentRun)
@@ -142,6 +158,37 @@ class QueryRepository:
             .order_by(AgentRun.started_at)
         )
         return list(result.all())
+
+    async def add_llm_call(self, call: LLMCall) -> None:
+        """One row per provider HTTP attempt (M-7, L-12, C-12)."""
+        self._session.add(call)
+        await self._session.flush()
+
+    async def list_llm_calls(self, query_run_id: uuid.UUID) -> list[LLMCall]:
+        result = await self._session.scalars(
+            select(LLMCall)
+            .where(LLMCall.query_run_id == query_run_id)
+            .order_by(LLMCall.created_at, LLMCall.rung, LLMCall.attempt)
+        )
+        return list(result.all())
+
+    async def total_tokens_for(self, query_run_id: uuid.UUID) -> int | None:
+        """Summed tokens across every recorded attempt, or ``None`` when nothing was recorded.
+
+        ``None`` rather than ``0``: a run with no metering rows spent nothing *that we know of*,
+        and a run whose vendor reported no usage is not a free run. Returning ``0`` for either
+        is the claim that made ``token_usage_estimate`` unusable for reconciliation.
+        """
+        result = await self._session.execute(
+            select(
+                func.sum(
+                    func.coalesce(LLMCall.prompt_tokens, 0)
+                    + func.coalesce(LLMCall.completion_tokens, 0)
+                )
+            ).where(LLMCall.query_run_id == query_run_id)
+        )
+        total = result.scalar_one_or_none()
+        return None if total is None else int(total)
 
     async def add_evidence(self, evidence: Sequence[RetrievedEvidence]) -> None:
         self._session.add_all(list(evidence))

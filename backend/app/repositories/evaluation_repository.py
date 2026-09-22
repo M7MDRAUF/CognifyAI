@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from pydantic import ValidationError
-from sqlalchemy import Integer, cast, func, select
+from sqlalchemy import ColumnElement, Integer, cast, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.domain.enums import AgentName, AgentRunStatus, QueryRunStatus
@@ -74,6 +74,31 @@ class EvaluationRepository:
             recent_queries=await self._recent_queries(project_id),
         )
 
+    @staticmethod
+    def _eligible(project_id: uuid.UUID) -> list[ColumnElement[bool]]:
+        """The single analytics eligibility predicate (N-006, SDD 13.0.2).
+
+        A run counts toward **quality** analytics when it is completed, produced an answer, and
+        was evaluated. Three aggregates previously filtered on project alone while a fourth also
+        filtered on completion, so the quality figures averaged failed and cancelled runs
+        together with successful ones -- reporting an answer-relevance score for work that
+        produced no answer.
+
+        The evaluation join is what enforces the third clause: an evaluator-failed run has no
+        `evaluation_results` row, and an inner join drops it. That is the intended behaviour --
+        **excluded, not zero-filled**. A run with no evaluation contributes nothing to an
+        average; contributing a zero would drag every mean toward the floor in proportion to how
+        often the evaluator failed, which is a property of the evaluator and not of the answers.
+
+        Returned as a list of clauses rather than a single `and_`, so each caller can add its own
+        without nesting, and so a reader sees the clauses that apply at the call site.
+        """
+        return [
+            QueryRun.project_id == project_id,
+            QueryRun.status == QueryRunStatus.COMPLETED,
+            QueryRun.answer_markdown.is_not(None),
+        ]
+
     async def _status_counts(self, project_id: uuid.UUID) -> dict[QueryRunStatus, int]:
         rows = await self._session.execute(
             select(QueryRun.status, func.count())
@@ -95,7 +120,7 @@ class EvaluationRepository:
                 )
                 .select_from(EvaluationResult)
                 .join(QueryRun, EvaluationResult.query_run_id == QueryRun.id)
-                .where(QueryRun.project_id == project_id)
+                .where(*self._eligible(project_id))
             )
         ).one()
         return (_f(row[0]), _f(row[1]), _f(row[2]), _f(row[3]))
@@ -107,10 +132,7 @@ class EvaluationRepository:
             await self._session.execute(
                 select(
                     func.avg(QueryRun.latency_ms), func.avg(QueryRun.token_usage_estimate)
-                ).where(
-                    QueryRun.project_id == project_id,
-                    QueryRun.status == QueryRunStatus.COMPLETED,
-                )
+                ).where(*self._eligible(project_id))
             )
         ).one()
         return (_f(row[0]), _f(row[1]))
@@ -141,7 +163,7 @@ class EvaluationRepository:
             select(QueryRun.created_at, EvaluationResult.answer_relevance)
             .select_from(EvaluationResult)
             .join(QueryRun, EvaluationResult.query_run_id == QueryRun.id)
-            .where(QueryRun.project_id == project_id)
+            .where(*self._eligible(project_id))
             .order_by(QueryRun.created_at)
         )
         return [(created_at, float(score)) for created_at, score in rows]
@@ -178,7 +200,7 @@ class EvaluationRepository:
         scores = await self._session.scalars(
             select(EvaluationResult.hallucination_risk)
             .join(QueryRun, EvaluationResult.query_run_id == QueryRun.id)
-            .where(QueryRun.project_id == project_id)
+            .where(*self._eligible(project_id))
         )
         buckets = {label: 0 for label, _, _ in _HALLUCINATION_BUCKETS}
         for score in scores:
@@ -205,6 +227,12 @@ class EvaluationRepository:
             )
             .select_from(QueryRun)
             .join(EvaluationResult, EvaluationResult.query_run_id == QueryRun.id, isouter=True)
+            # **Deliberately not eligibility-filtered** (SDD 13.0.2 permits this where the
+            # aggregate documents why). This is an activity feed, not a quality metric: it shows
+            # the last ten runs *whatever happened to them*, and its `status` and `error_message`
+            # columns exist precisely so a failed run is visible. Hiding failures here would be
+            # the opposite of what an operator opens it for. The outer join is what lets an
+            # unevaluated run appear with NULL scores rather than vanishing.
             .where(QueryRun.project_id == project_id)
             .order_by(QueryRun.created_at.desc())
             .limit(10)

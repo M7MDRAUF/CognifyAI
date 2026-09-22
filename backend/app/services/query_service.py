@@ -12,6 +12,7 @@ from app.core.config import Settings
 from app.core.errors import (
     ConflictError,
     InvalidModelOptionError,
+    InvalidRoutingProfileError,
     ModelOptionUnavailableError,
     ProjectNotFoundError,
     QueryRunNotCancellableError,
@@ -19,6 +20,7 @@ from app.core.errors import (
 )
 from app.domain.enums import QueryRunStatus
 from app.domain.models import QueryRun
+from app.integrations.llm.profiles import PROFILES, resolve
 from app.integrations.llm.router import LLMRouter
 from app.repositories.project_repository import ProjectRepository
 from app.repositories.query_repository import QueryRepository
@@ -85,6 +87,19 @@ class QueryService:
         # (set here, from `model_option_id`) and the *actual* model from completion (set by
         # the orchestrator's `_finish`); for a completed run the two agree. A legacy request
         # with no `model_option_id` leaves both `None` here, exactly as before this feature.
+        # Reject an unknown profile before anything is created or billed (SDD 10.3.3). Not
+        # coerced to the default: a caller who asked for `powerful-synthesis` and silently got
+        # `balanced` would be handed an answer written by a model they did not choose, on a run
+        # whose recorded provenance contradicts its own request.
+        try:
+            profile = resolve(data.routing_profile, data.answer_model)
+        except KeyError as exc:
+            msg = (
+                f"Routing profile {data.routing_profile!r} is not recognised. "
+                f"Known profiles: {', '.join(sorted(PROFILES))}."
+            )
+            raise InvalidRoutingProfileError(msg) from exc
+
         answer_model = data.answer_model
         resolved_provider: str | None = None
         resolved_model_name: str | None = None
@@ -132,6 +147,7 @@ class QueryService:
             retrieval_mode=data.retrieval_mode,
             response_style=data.response_style,
             answer_model=answer_model,
+            routing_profile=profile.name,
             status=QueryRunStatus.RUNNING,
             latency_ms=0,
             resolved_provider=resolved_provider,

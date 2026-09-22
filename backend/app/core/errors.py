@@ -112,6 +112,18 @@ class ModelOptionUnavailableError(CognifyError):
     status_code = 409
 
 
+class InvalidRoutingProfileError(CognifyError):
+    """A request named a routing profile this deployment does not define (SDD 10.3.3).
+
+    400 and not 409: the name is wrong, not temporarily unavailable, and retrying it unchanged
+    can never succeed. Refused rather than coerced to the default -- silently substituting a
+    profile bills a vendor the caller did not choose.
+    """
+
+    code = "invalid_routing_profile"
+    status_code = 400
+
+
 class QueryRunNotCancellableError(CognifyError):
     """Raised when a cancel request targets a query run that cannot be cancelled: it is
     already in a terminal state, or it is not registered as running in this process (never
@@ -161,12 +173,32 @@ class LLMProviderError(CognifyError):
         kind: LLMFailureKind = LLMFailureKind.UNKNOWN,
         provider: str | None = None,
         model: str | None = None,
+        prompt_tokens: int | None = None,
+        completion_tokens: int | None = None,
     ) -> None:
         super().__init__(message)
         self.retryable = retryable
         self.kind = kind
         self.provider = provider
         self.model = model
+        # Charged-attempt metadata (N-002). A 2xx the vendor billed can still carry no usable
+        # answer -- a reply cut off at the token cap, a reasoning model that spent its whole
+        # budget thinking, a 202 with no choices. Those are failures to the caller and invoices
+        # to the vendor, and the usage has to survive the raise or the spend record understates
+        # what was actually bought.
+        #
+        # `None` means the response reported no usage at all, and is deliberately distinct from
+        # `0`, which means the vendor reported zero. A metering row that cannot tell "unknown"
+        # from "free" cannot be reconciled against a bill.
+        self.prompt_tokens = prompt_tokens
+        self.completion_tokens = completion_tokens
+
+    @property
+    def charged_tokens(self) -> int | None:
+        """Total tokens this attempt was charged for, or ``None`` when the vendor reported none."""
+        if self.prompt_tokens is None and self.completion_tokens is None:
+            return None
+        return (self.prompt_tokens or 0) + (self.completion_tokens or 0)
 
 
 class QdrantOperationError(CognifyError):

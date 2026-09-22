@@ -9,6 +9,7 @@ only in the migration and raw queries, keeping the ORM model simple.
 
 import uuid
 from datetime import datetime
+from decimal import Decimal
 from enum import Enum
 
 from sqlalchemy import (
@@ -20,6 +21,7 @@ from sqlalchemy import (
     Identity,
     Index,
     Integer,
+    Numeric,
     Text,
     UniqueConstraint,
     Uuid,
@@ -158,6 +160,10 @@ class QueryRun(Base):
     # 5.3): which provider/model actually answered, distinct from the
     # `answer_model` tier the user picked. NULL on rows recorded before this
     # column existed, or when fake mode answered -- never fabricated.
+    # The named routing profile this run was created with (C-16, SDD 10.3). NULL on rows
+    # written before profiles existed; `_routing_profile` resolves those through the
+    # `answer_model` alias, so a legacy row keeps behaving exactly as it did.
+    routing_profile: Mapped[str | None] = mapped_column(Text(), default=None)
     resolved_provider: Mapped[str | None] = mapped_column(Text(), default=None)
     resolved_model_name: Mapped[str | None] = mapped_column(Text(), default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
@@ -176,6 +182,18 @@ class AgentRun(Base):
     input_json: Mapped[dict[str, object]] = mapped_column(JSONB(), default=dict)
     output_json: Mapped[dict[str, object] | None] = mapped_column(JSONB(), default=None)
     error_message: Mapped[str | None] = mapped_column(Text(), default=None)
+    # How many logical completions the step spent: 1 when the first response validated, up to 3
+    # when it climbed the whole repair ladder. Without it a cheap step and an expensive one are
+    # the same row.
+    attempt_count: Mapped[int] = mapped_column(Integer(), default=1)
+    # The offending payload, bounded and redacted at the application boundary before it gets
+    # here (`app.core.logging.bounded_excerpt`). NULL when the step succeeded, and NULL on rows
+    # written before this column existed -- a historical failure has no excerpt to recover.
+    failure_excerpt: Mapped[str | None] = mapped_column(Text(), default=None)
+    # The exception type or failure kind that ended the step, so failures can be grouped without
+    # parsing `error_message`. `Text` and not an enum: this records what actually happened,
+    # including exception types the taxonomy has no category for, which is the case worth seeing.
+    error_classification: Mapped[str | None] = mapped_column(Text(), default=None)
     # Provider/model that produced this step's validated output (SDD 5.3).
     # NULL for a failed step -- it may never have reached a model -- and
     # for rows recorded before this column existed.
@@ -246,6 +264,12 @@ class EvaluationResult(Base):
     context_sufficiency: Mapped[float] = mapped_column(Float())
     hallucination_risk: Mapped[float] = mapped_column(Float())
     explanation: Mapped[str] = mapped_column(Text(), default="")
+    # Why this row is excluded from quality analytics, or NULL when it is eligible (N-006).
+    # Written by the 0009 backfill for rows that predate the corrected write ordering. The
+    # eligibility predicate in `evaluation_repository` already excludes them; this says *why*
+    # without re-deriving the join, and marks rather than deletes -- the row is a real
+    # measurement of a real, abandoned run.
+    analytics_exclusion_reason: Mapped[str | None] = mapped_column(Text(), default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
@@ -259,6 +283,49 @@ class Report(Base):
     )
     title: Mapped[str] = mapped_column(Text())
     markdown_content: Mapped[str] = mapped_column(Text())
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class LLMCall(Base):
+    """One provider HTTP attempt -- the billed unit (M-7, L-12, C-12).
+
+    Not one row per agent and not one per logical completion. An agent invocation may spend three
+    repair rungs and each rung up to three retries, so one step can write nine of these; `rung`
+    and `attempt` together say which one a row is.
+
+    Written on **every** terminal path. `token_usage_estimate` on `query_runs` had a single
+    writer on the success path, so failed, cancelled and deadline-stopped runs recorded NULL and
+    read as free.
+    """
+
+    __tablename__ = "llm_calls"
+    __table_args__ = (Index("ix_llm_calls_query_run_id_created_at", "query_run_id", "created_at"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(), primary_key=True)
+    query_run_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(), ForeignKey("query_runs.id", ondelete="CASCADE")
+    )
+    # The component that caused the attempt. Text, not `AgentName`: the reranker and the provider
+    # adapter are call sites and are not members of that enum (ADR-001).
+    component: Mapped[str] = mapped_column(Text())
+    provider: Mapped[str] = mapped_column(Text())
+    model: Mapped[str] = mapped_column(Text())
+    rung: Mapped[int] = mapped_column(Integer())
+    attempt: Mapped[int] = mapped_column(Integer())
+    # "success" | "failure" | "charged_failure". The third is a 2xx the vendor billed whose body
+    # carried no usable answer; collapsing it into "failure" is how that usage was discarded.
+    outcome: Mapped[str] = mapped_column(Text())
+    failure_kind: Mapped[str | None] = mapped_column(Text(), default=None)
+    # NULL = the vendor reported no usage. 0 = it reported zero. A metering row that cannot tell
+    # those apart cannot be reconciled against an invoice.
+    prompt_tokens: Mapped[int | None] = mapped_column(Integer(), default=None)
+    completion_tokens: Mapped[int | None] = mapped_column(Integer(), default=None)
+    latency_ms: Mapped[int] = mapped_column(Integer(), default=0)
+    backoff_ms: Mapped[int] = mapped_column(Integer(), default=0)
+    # NULL = unpriced. Never 0.0 for a missing rate -- a free-looking attempt never trips a
+    # budget, which is the one error ADR-004 exists to prevent.
+    cost_usd: Mapped[Decimal | None] = mapped_column(Numeric(12, 6), default=None)
+    pricing_status: Mapped[str] = mapped_column(Text(), default="unpriced")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
@@ -277,6 +344,11 @@ class AgentEvent(Base):
     agent_name: Mapped[AgentName | None] = mapped_column(
         _enum_column(AgentName, "agent_name"), default=None
     )
+    # Producer identity for the events that have no agent (SDD 8.3.1). `Text` and not an enum,
+    # and deliberately NOT a member of `AgentName`: the client parses `agent_name` against a
+    # strict Zod enum, so a non-member value there fails the parse and the frame is dropped.
+    # NULL on rows emitted before this column existed -- never inferred from `event_type`.
+    component: Mapped[str | None] = mapped_column(Text(), default=None)
     message: Mapped[str] = mapped_column(Text(), default="")
     payload: Mapped[dict[str, object]] = mapped_column(JSONB(), default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

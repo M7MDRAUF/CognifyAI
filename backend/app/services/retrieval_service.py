@@ -5,16 +5,20 @@ weights semantic 0.65 / lexical 0.35. Score normalization, merge, and
 deduplication are pure functions so they can be unit-tested exhaustively.
 """
 
+import logging
 import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from app.core.errors import RetrievalFailedError
 from app.domain.enums import RetrievalMode
 from app.integrations.qdrant.client import QdrantService
 from app.repositories.chunk_repository import ChunkRepository
 from app.services.embedding_service import EmbeddingService
 from app.services.lexical_search_service import LexicalSearchService
 from app.services.retrieval_types import EvidenceSource, RetrievedChunk, ScoredChunk
+
+logger = logging.getLogger(__name__)
 
 __all__ = [
     "RetrievalConfig",
@@ -29,6 +33,37 @@ DEFAULT_LEXICAL_TOP_K = 30
 DEFAULT_MERGED_LIMIT = 30
 SEMANTIC_WEIGHT = 0.65
 LEXICAL_WEIGHT = 0.35
+
+
+# Past this fraction of candidates lost, the stage fails rather than answering from what is
+# left. Chosen as "most of the evidence is gone": below it a few stale vectors degrade an answer,
+# above it the answer is being built from a different corpus than the one that was retrieved.
+_HYDRATION_FAILURE_THRESHOLD = 0.5
+
+# Enough ids to diagnose which document went missing, bounded so a wholesale loss does not put a
+# thousand identifiers on one log line.
+_MAX_LOGGED_DROPPED_IDS = 10
+
+
+@dataclass(frozen=True)
+class HydrationReport:
+    """What the hydration step asked for, got, and lost.
+
+    Carried on the service rather than returned, for the same reason the reranker's usage is:
+    every caller of ``retrieve`` wants chunks, and widening the return type would ripple through
+    the retriever and the orchestrator to serve one observer.
+    """
+
+    requested: int = 0
+    hydrated: int = 0
+    dropped: int = 0
+
+    @property
+    def drop_rate(self) -> float:
+        return 0.0 if self.requested == 0 else self.dropped / self.requested
+
+    def exceeds_failure_threshold(self, threshold: float) -> bool:
+        return self.requested > 0 and self.drop_rate > threshold
 
 
 @dataclass(frozen=True)
@@ -111,6 +146,10 @@ class RetrievalService:
         self._embeddings = embeddings
         self._lexical = lexical
         self._chunks = chunks
+        # Counts from the most recent `retrieve`, reset per call by `_hydrate`.
+        self.last_hydration = HydrationReport()
+        # Counts from the most recent `retrieve`, reset per call by `_hydrate`.
+        self.last_hydration = HydrationReport()
         self._config = config or RetrievalConfig()
 
     async def retrieve(
@@ -141,14 +180,28 @@ class RetrievalService:
         return await self._lexical.search(project_id, query, self._config.lexical_top_k)
 
     async def _hydrate(self, merged: Sequence[ScoredChunk]) -> list[RetrievedChunk]:
+        """Turn scored ids into full chunks, and **count what did not survive** (N-009).
+
+        A chunk present in Qdrant but absent from PostgreSQL was skipped with a bare ``continue``
+        and the ranks renumbered densely over the survivors, so the gap was erased twice: the row
+        vanished and the rank sequence closed over it, leaving nothing to notice. That happens
+        for real -- a deleted document whose vectors outlive its rows, a partially-failed
+        ingestion -- and it silently shrinks the evidence an answer is built from.
+
+        A drop is a *data integrity* signal, not a retrieval preference, so past a threshold the
+        stage fails rather than quietly answering from whatever is left.
+        """
+        requested = len(merged)
         rows = await self._chunks.get_many_with_filename(
             [candidate.chunk_id for candidate in merged]
         )
         hydrated: list[RetrievedChunk] = []
+        dropped: list[uuid.UUID] = []
         rank = 0
         for candidate in merged:
             row = rows.get(candidate.chunk_id)
             if row is None:
+                dropped.append(candidate.chunk_id)
                 continue
             chunk, filename = row
             hydrated.append(
@@ -168,4 +221,25 @@ class RetrievalService:
                 )
             )
             rank += 1
+        self.last_hydration = HydrationReport(
+            requested=requested, hydrated=len(hydrated), dropped=len(dropped)
+        )
+        if dropped:
+            # The ids are logged, not the text: a chunk id is not a credential (the log
+            # formatter's UUID exemption is explicit about that) and it is the only thing that
+            # makes the loss diagnosable against the corpus.
+            logger.warning(
+                "Hydration dropped %d of %d candidates absent from PostgreSQL: %s",
+                len(dropped),
+                requested,
+                ", ".join(str(chunk_id) for chunk_id in dropped[:_MAX_LOGGED_DROPPED_IDS]),
+                extra={"event_type": "hydration_drop"},
+            )
+        if self.last_hydration.exceeds_failure_threshold(_HYDRATION_FAILURE_THRESHOLD):
+            msg = (
+                f"Retrieval hydration lost {len(dropped)} of {requested} candidates, past the "
+                f"{_HYDRATION_FAILURE_THRESHOLD:.0%} threshold. Answering from the remainder "
+                "would silently narrow the evidence."
+            )
+            raise RetrievalFailedError(msg)
         return hydrated

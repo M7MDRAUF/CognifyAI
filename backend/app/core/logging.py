@@ -13,7 +13,9 @@ import json
 import logging
 import re
 import sys
-from contextvars import ContextVar
+from collections.abc import Generator
+from contextlib import contextmanager
+from contextvars import ContextVar, Token
 from datetime import UTC, datetime
 from typing import Final
 
@@ -109,6 +111,88 @@ def redact_secrets(text: str) -> str:
     without_urls = _URL.sub("[redacted-url]", text)
     without_userinfo = redact_url_credentials(without_urls)
     return _SECRET_LIKE_TOKEN.sub(_mask_secret_like, without_userinfo)
+
+
+# Ceiling for any free-text excerpt that leaves this process -- a trace record, a persisted
+# `agent_runs.error_message`, a report field. It exists because the two places that most want to
+# quote a model's offending output are also the two least able to bound it: a provider body and an
+# agent payload are both attacker-influenced and both arbitrarily long. 2,000 characters is enough
+# to diagnose a schema mismatch and far short of a document.
+EXCERPT_CHAR_LIMIT: Final = 2000
+
+_TRUNCATION_MARKER: Final = "... [truncated]"
+
+
+def bounded_excerpt(text: str, limit: int = EXCERPT_CHAR_LIMIT) -> str:
+    """A redacted, length-bounded excerpt of free text, safe to persist or to put in a trace.
+
+    **Redaction runs before truncation, not after.** The other order can cut a credential in half
+    and leave the first half in clear: ``_OPAQUE_TOKEN`` needs 20 characters to fire, so a
+    40-character key truncated to its first 19 stops matching and survives. Redacting first means
+    the key is already ``[redacted]`` by the time any cut is made.
+
+    Truncation is marked. An excerpt that was silently cut reads as a complete short value, and a
+    reader diagnosing malformed output would conclude the model returned exactly that.
+    """
+    redacted = redact_secrets(text)
+    if len(redacted) <= limit:
+        return redacted
+    return redacted[: limit - len(_TRUNCATION_MARKER)] + _TRUNCATION_MARKER
+
+
+@contextmanager
+def bound_context(
+    *,
+    correlation_id: object = None,
+    project_id: object = None,
+    query_run_id: object = None,
+    agent_name: object = None,
+) -> Generator[None]:
+    """Bind log context for the duration of the block and reset it on **every** exit path.
+
+    SDD 14 names six fields every backend record must carry. Four are the contextvars above; two
+    are per-record extras. Until this existed, exactly one of the four -- ``correlation_id``,
+    bound by ``main.py``'s middleware -- was ever written. The other three were declared, read by
+    the formatter below, and set by nothing.
+
+    The four parameters are named rather than ``**kwargs`` so a misspelled field is a type error
+    at the call site instead of a runtime surprise, and so this signature is the one place that
+    states which fields exist. They are ``object`` rather than ``str`` because every caller has a
+    ``UUID`` or an enum in hand; each is stringified here, once.
+
+    ``try/finally`` rather than a plain set, because the paths that most need the reset are the
+    ones least likely to reach a tidy end: an agent raising, a run hitting its deadline, a worker
+    task cancelled mid-step. ``CancelledError`` is a ``BaseException`` and would skip an
+    ``except``-based cleanup entirely; ``finally`` still runs.
+
+    **Reset, not set-to-None.** A contextvar token restores whatever was bound *before* this
+    block, so nesting works: binding the agent name inside a block that already bound the query
+    run leaves the query run intact on the way out. Setting ``None`` would erase the outer binding
+    and make the next sibling step log without a run id.
+
+    A value of ``None`` is skipped rather than bound, so a caller can pass an optional id
+    unconditionally without blanking an outer binding with it.
+
+    Cross-run isolation comes free from ``contextvars``: each asyncio task copies the context at
+    creation, so two runs on one event loop cannot observe each other's values.
+    """
+    pairs: tuple[tuple[ContextVar[str | None], object], ...] = (
+        (correlation_id_var, correlation_id),
+        (project_id_var, project_id),
+        (query_run_id_var, query_run_id),
+        (agent_name_var, agent_name),
+    )
+    tokens: list[tuple[ContextVar[str | None], Token[str | None]]] = []
+    try:
+        for var, value in pairs:
+            if value is None:
+                continue
+            tokens.append((var, var.set(str(value))))
+        yield
+    finally:
+        # Reversed so nested binds unwind in the order they were made.
+        for var, token in reversed(tokens):
+            var.reset(token)
 
 
 class JsonLogFormatter(logging.Formatter):
