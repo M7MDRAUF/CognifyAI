@@ -1,7 +1,24 @@
 [project]
 name = "cognify-backend"
 version = "0.1.0"
-description = "CognifyAI backend - local-first Agentic RAG decision intelligence platform"
+# "self-hosted", not "local-first", which is the word this line carried before. The difference is
+# about defaults, not capability, and it is worth stating because both halves are true:
+#
+#   - As shipped, embedding is remote. `.env.example` sets LLM_EMBEDDING_PROVIDER=openai and
+#     `app/core/config.py:107` defaults to the same, with no base URL override, so the example
+#     configuration sends document text off the machine during ingestion. "local-first" overstates
+#     that configuration.
+#   - But `openai` names a wire dialect, not a host. `app/integrations/llm/embeddings.py:59`
+#     passes the resolved base URL straight into the embedding client, so LLM_OPENAI_BASE_URL (or
+#     the legacy LLM_BASE_URL hatch that `.env.example` documents for exactly this) can point it
+#     at a local embedder. `embedding_destination` (`embeddings.py:74`) exists to report that
+#     case, returning endpoint_is_default=False -- "the API dialect is still OpenAI's, but the
+#     operator, not OpenAI, chose the host".
+#
+# So "local-first" is true of some deployments and false of the shipped defaults, while
+# "self-hosted" is accurate for both. A package description should claim the one that always
+# holds.
+description = "CognifyAI backend - self-hosted Agentic RAG decision intelligence platform"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",
