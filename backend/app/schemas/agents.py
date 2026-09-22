@@ -37,6 +37,15 @@ MAX_NORMALIZED_QUESTION_LENGTH = 2 * MAX_QUESTION_LENGTH
 # Ceiling on the model-produced lists whose length decides how much work an accepted run does.
 MAX_AGENT_LIST_ITEMS = 8
 
+# The report body. Derived from the request cap like its siblings rather than invented: sixteen
+# times the longest question the API will accept is far outside any decision report a
+# well-behaved model writes, while still bounding the one agent output field that had no ceiling
+# at all. It is the field the report renderer scans line by line, and an unbounded value there
+# is an unbounded amount of scanning on the request thread -- which is how a quadratic in that
+# scanner became a 90-second stall reachable from an anonymous endpoint. The quadratic is fixed;
+# this is the bound that keeps the next one from mattering as much.
+MAX_ANSWER_MARKDOWN_LENGTH = 16 * MAX_QUESTION_LENGTH
+
 
 def _clamp_text(value: object, limit: int, field: str) -> object:
     """Truncate an over-long model string rather than rejecting it.
@@ -179,6 +188,13 @@ class CitationDraft(BaseModel):
 class FinalDecisionOutput(BaseModel):
     recommendation: str
     answer_markdown: str
+
+    @field_validator("answer_markdown", mode="before")
+    @classmethod
+    def _clamp_answer_markdown(cls, value: object) -> object:
+        """The one free-text agent output field that had no ceiling; its five siblings do."""
+        return _clamp_text(value, MAX_ANSWER_MARKDOWN_LENGTH, "answer_markdown")
+
     citations: list[CitationDraft] = Field(default_factory=list["CitationDraft"])
     contradictory_evidence: list[str] = Field(default_factory=list[str])
     uncertainty: str = ""

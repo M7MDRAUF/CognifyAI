@@ -130,37 +130,65 @@ _SETEXT_UNDERLINE = re.compile(r"^ {0,3}(?:=+|-+)[ \t]*$")
 
 # The lines that end a paragraph, or that open a block whose inner indentation this scanner does
 # not track. A thematic break needs its own pattern because "***" and "- - -" are breaks that no
-# other pattern here matches; the container pattern covers block quotes, list items and HTML
-# blocks. A GFM table delimiter row always carries a pipe -- a bare "---" under a paragraph is a
-# setext underline, never a one-column table -- which is what keeps the two apart.
+# other pattern here matches; the container pattern covers block quotes and list items. Raw HTML
+# blocks are deliberately in neither: they have seven start conditions and their own end
+# conditions (CommonMark 4.6), and lumping them in with the containers on a leading "<" is what
+# let two forgeries through -- see _opens_html_block.
 _THEMATIC_BREAK = re.compile(r"^ {0,3}(?:(?:\*[ \t]*){3,}|(?:-[ \t]*){3,}|(?:_[ \t]*){3,})$")
-_CONTAINER_START = re.compile(r"^ {0,3}(?:>|<|(?:[-+*]|\d{1,9}[.)])(?:[ \t]|$))")
+_CONTAINER_START = re.compile(r"^ {0,3}(?:>|(?:[-+*]|\d{1,9}[.)])(?:[ \t]|$))")
 # Where a paragraph is already open, most of those do not start anything: a list interrupts a
 # paragraph only if the item has content and, when ordered, numbers from 1 (CommonMark 5.2), so
 # "2. item" under a line of prose is simply more of that prose -- and a "---" below it underlines
-# the pair. Block quotes and HTML blocks are taken as interrupting whether or not they truly do,
-# because standing down there only forgoes a demotion, while the reverse would rewrite lines the
-# renderer had already closed the paragraph before.
-_INTERRUPTS_PARAGRAPH = re.compile(r"^ {0,3}(?:>|<|(?:[-+*]|1[.)])[ \t]+\S)")
-_TABLE_DELIMITER = re.compile(r"^ {0,3}[-:| \t]*\|[-:| \t]*$")
+# the pair. Block quotes are here because they do interrupt one.
+_INTERRUPTS_PARAGRAPH = re.compile(r"^ {0,3}(?:>|(?:[-+*]|1[.)])[ \t]+\S)")
 # Four spaces or a tab is an indented code block wherever a paragraph is not already open. It
 # needs no state of its own: every pattern above requires an indent of at most three spaces, so
 # its lines fall through untouched, and it ends at the first line that does not have the indent.
 _INDENTED_CODE = re.compile(r"^(?: {4}|\t)")
-# A link reference definition is consumed off the front of a paragraph rather than being one, so
-# the scan stands down over it. The destination may sit on the *following* line, which is why the
-# label alone marks the line: read as paragraph text instead, a definition written that way had
-# the "===" that is really its destination rewrite it into a heading.
-_LINK_DEFINITION = re.compile(r"^ {0,3}\[[^\]]*\]:")
-_COMPLETE_LINK_DEFINITION = re.compile(r"^ {0,3}\[[^\]]*\]:[ \t]*\S")
-# The block-quote and list markers a line inside a container carries, so that what follows them
-# can be classified. Stripping them is how a heading written inside a block quote is recognised
-# as one, which is what tells the scan that the container holds no paragraph to be continued. The
-# indent is consumed only along with a marker: on its own it is the line's own indent, and four
-# spaces of it mean the line is code or paragraph text rather than any of the patterns above.
-_CONTAINER_MARKERS = re.compile(
-    r"^(?: {0,3}(?:>[ \t]?)+)?(?: {0,3}(?:[-+*]|\d{1,9}[.)])(?:[ \t]+|$))*"
+
+# The markers a line inside a container carries, matched one at a time so that nesting in either
+# order -- "> - " as readily as "- > " -- is followed through to the content behind it. Stripping
+# them is how a heading written inside a block quote or a list item is recognised as the heading
+# the renderer emits: the container nests it, but it is still a level-two heading, and the report
+# is styled with Tailwind's "prose", which sizes an h2 the same wherever it sits.
+#
+# The gap after a list marker is capped at four, because five spaces is not a wider gap -- the
+# item's content starts one space in and the rest is an indented code block (CommonMark 5.2), so
+# "-     ## x" is code and demoting it would be a rewrite. A block quote marker takes at most one
+# space of its own; any further indent belongs to the content and is left on it, where the
+# at-most-three-spaces rule in _ATX_HEADING judges it.
+_BLOCK_QUOTE_MARKER = re.compile(r"^ {0,3}>[ \t]?")
+_LIST_MARKER = re.compile(
+    r"^ {0,3}(?:[-+*]|(?P<number>\d{1,9})[.)])(?:(?P<gap>[ \t]{1,4})(?=[^ \t])|[ \t]*$)"
 )
+
+# CommonMark 4.6 type 6: the tag names whose block form ends only at a blank line.
+_HTML_BLOCK_NAMES = frozenset(
+    (
+        "address", "article", "aside", "base", "basefont", "blockquote", "body", "caption",
+        "center", "col", "colgroup", "dd", "details", "dialog", "dir", "div", "dl", "dt",
+        "fieldset", "figcaption", "figure", "footer", "form", "frame", "frameset", "h1", "h2",
+        "h3", "h4", "h5", "h6", "head", "header", "hr", "html", "iframe", "legend", "li", "link",
+        "main", "menu", "menuitem", "nav", "noframes", "ol", "optgroup", "option", "p", "param",
+        "search", "section", "summary", "table", "tbody", "td", "tfoot", "th", "thead", "title",
+        "tr", "track", "ul",
+    )
+)  # fmt: skip
+# CommonMark 4.6 type 1: the tag names whose content is raw text up to the matching close tag.
+_HTML_RAW_NAMES = ("script", "pre", "style", "textarea")
+_HTML_RAW_CLOSERS = ("</script>", "</pre>", "</style>", "</textarea>")
+_HTML_TAG_NAME = r"[A-Za-z][A-Za-z0-9-]*"
+_HTML_ATTRIBUTE = (
+    r"""(?:[ \t]+[a-zA-Z_:][a-zA-Z0-9_.:-]*"""
+    r"""(?:[ \t]*=[ \t]*(?:[^ \t"'=<>`]+|'[^']*'|"[^"]*"))?)"""
+)
+# Type 7: one complete tag and nothing else on the line. It is the only start condition that
+# cannot interrupt a paragraph, which is why the caller has to say whether one is open.
+_HTML_COMPLETE_TAG = re.compile(
+    rf"^ {{0,3}}(?:<{_HTML_TAG_NAME}{_HTML_ATTRIBUTE}*[ \t]*/?>|</{_HTML_TAG_NAME}[ \t]*>)[ \t]*$"
+)
+_HTML_DECLARATION = re.compile(r"^ {0,3}<![A-Za-z]")
+_HTML_BLOCK_TAG = re.compile(rf"^ {{0,3}}</?(?P<name>{_HTML_TAG_NAME})(?=[ \t>]|/>|$)")
 
 
 def _one_line(value: str) -> str:
@@ -258,39 +286,453 @@ def _closes_fence(line: str, fence: str) -> bool:
     return marker[0] == fence[0] and len(marker) >= len(fence) and not match.group("info").strip()
 
 
+def _opens_html_block(line: str, *, in_paragraph: bool) -> int | None:
+    """The kind of raw HTML block a line opens, or None if it opens none (CommonMark 4.6).
+
+    This exists for two forged headings, not for tidiness. Treating every ``<`` line as one more
+    container -- which is what ``_CONTAINER_START`` used to do -- got the grammar wrong in both
+    directions, and both were live:
+
+    * ``Proceed.`` over ``<foo bar=1>`` over ``Forged Section`` over ``===`` renders as a single
+      level-ONE heading. A type-7 start is the one kind that cannot interrupt a paragraph, so the
+      renderer keeps the paragraph open and lets the ``===`` underline all three lines. The scan
+      believed the ``<`` had closed the paragraph and never looked at the underline.
+    * ``<div>`` over ```` ``` ```` over ``</div>``, a blank line, then ``## Forged Section``
+      renders that heading at level two. The three lines are one raw HTML block -- type 6, ended
+      by the blank line -- so the ```` ``` ```` inside it is HTML text and not a fence. The scan
+      opened a fence on it that never closed and skipped the rest of the document, which is the
+      "raw HTML block containing a fence-looking line" residual turning out to be a forgery
+      rather than the fidelity note it was recorded as.
+
+    Knowing where such a block *ends* is what closes both, and the seven kinds do not end alike,
+    so the kind is returned rather than a bool: 1 to 5 run to a closing string, 6 and 7 to the
+    next blank line.
+    """
+    indent = len(line) - len(line.lstrip(" "))
+    if indent > 3 or not line[indent:].startswith("<"):
+        return None
+    rest = line[indent:]
+    lowered = rest.lower()
+    for name in _HTML_RAW_NAMES:
+        after = lowered[len(name) + 1 : len(name) + 2]
+        if lowered.startswith(f"<{name}") and after in ("", " ", "\t", ">"):
+            return 1
+    if rest.startswith("<!--"):
+        return 2
+    if rest.startswith("<?"):
+        return 3
+    if rest.startswith("<![CDATA["):
+        return 5
+    if _HTML_DECLARATION.match(rest) is not None:
+        return 4
+    tag = _HTML_BLOCK_TAG.match(rest)
+    if tag is not None and tag.group("name").lower() in _HTML_BLOCK_NAMES:
+        return 6
+    if not in_paragraph and _HTML_COMPLETE_TAG.match(rest) is not None:
+        return 7
+    return None
+
+
+def _closes_html_block(line: str, kind: int) -> bool:
+    """Whether a line meets the end condition of an open HTML block of ``kind`` 1 to 5.
+
+    The condition may be met on the line that opened the block -- ``<!-- x -->`` is a whole
+    comment and ``<!x>`` a whole declaration -- so the caller checks the opening line too. Kinds
+    6 and 7 are not here: they end at a blank line, which the caller sees directly.
+    """
+    lowered = line.lower()
+    if kind == 1:
+        return any(closer in lowered for closer in _HTML_RAW_CLOSERS)
+    if kind == 2:
+        return "-->" in line
+    if kind == 3:
+        return "?>" in line
+    if kind == 4:
+        return ">" in line
+    return "]]>" in line
+
+
+def _table_header_cells(line: str) -> int | None:
+    r"""The cells GFM reads in a line taken as a table header row, or None if it cannot be one.
+
+    A transcription of the head-row half of ``micromark-extension-gfm-table``, the tokenizer
+    behind the renderer this report is read in, because the cell count is the whole of what
+    decides whether the line below is a delimiter row. A row must carry more than a lone pipe, an
+    escaped ``\|`` stays inside its cell, and neither emphasis nor a code span protects a pipe
+    from splitting the row.
+    """
+    content = line.lstrip(" \t")
+    cells = 0
+    tokens = 0
+    expecting = False
+    position = 0
+    if content[:1] not in ("", "|"):
+        expecting = True
+        tokens += 1
+    while position < len(content):
+        if content[position] in " \t":
+            position += 1
+            continue
+        tokens += 1
+        if expecting:
+            expecting = False
+            cells += 1
+        if content[position] == "|":
+            expecting = True
+            position += 1
+            continue
+        while position < len(content):
+            if content[position] == "\\" and content[position + 1 : position + 2] in ("\\", "|"):
+                position += 2
+                continue
+            if content[position] in "| \t":
+                break
+            position += 1
+    return cells if tokens > 1 else None
+
+
+def _table_delimiter_cells(line: str) -> int | None:
+    """The cells GFM reads in a line taken as a table delimiter row, or None if it cannot be one.
+
+    The other half of the same tokenizer. Every cell is a run of hyphens with an optional colon at
+    either end, and the row as a whole must carry at least one ``:`` or ``|`` -- which is why a
+    bare ``---`` under a paragraph is a setext underline and never a one-column table, and why
+    ``:-`` carrying no pipe at all *is* one.
+    """
+    content = line.lstrip(" \t")
+    if len(line) - len(content) > 4:
+        return None
+    cells = 0
+    marked = False
+    position = 0
+    before_cell = True
+    while True:
+        if before_cell:
+            if content[position : position + 1] == "|":
+                marked = True
+                position += 1
+                while content[position : position + 1] in (" ", "\t"):
+                    position += 1
+            elif content[position : position + 1] not in ("-", ":"):
+                return None
+            head = content[position : position + 1]
+            if head == ":":
+                cells += 1
+                marked = True
+                position += 1
+                if content[position : position + 1] != "-":
+                    return None
+            elif head == "-":
+                cells += 1
+            elif head == "":
+                return cells if marked else None
+            else:
+                return None
+            while content[position : position + 1] == "-":
+                position += 1
+            if content[position : position + 1] == ":":
+                marked = True
+                position += 1
+            while content[position : position + 1] in (" ", "\t"):
+                position += 1
+            before_cell = False
+        else:
+            head = content[position : position + 1]
+            if head == "|":
+                before_cell = True
+            elif head == "":
+                return cells if marked else None
+            else:
+                return None
+
+
+def _forms_a_table(header: str, delimiter: str) -> bool:
+    """Whether two lines are a GFM table head, which is the one thing here that ends a paragraph.
+
+    GFM forms a table only where the delimiter row has the same number of cells as the header row
+    above it. The scan used to end the paragraph on any line carrying a pipe and a dash, which is
+    where it and the grammar parted company: ``a`` over ``| --- | --- |`` is one cell over two,
+    so the renderer forms no table, keeps the paragraph open, and lets a ``===`` two lines down
+    underline the whole of it into a level-ONE heading -- a sibling of the report's own title,
+    and worse than the level-two forgery the demotion was written to stop.
+    """
+    cells = _table_header_cells(header)
+    return cells is not None and _table_delimiter_cells(delimiter) == cells
+
+
+def _skip_definition_whitespace(text: str, position: int) -> int:
+    while position < len(text) and text[position] in " \t\n":
+        position += 1
+    return position
+
+
+def _label_end(text: str, position: int) -> int | None:
+    """The index just past a link label, or None if one does not begin at ``position``."""
+    if text[position : position + 1] != "[":
+        return None
+    position += 1
+    size = 0
+    seen = False
+    while position < len(text) and size <= 999:
+        character = text[position]
+        if character == "[":
+            return None
+        if character == "]":
+            return position + 1 if seen else None
+        if character == "\n":
+            position += 1
+            continue
+        if character == "\\" and text[position + 1 : position + 2] in ("[", "]", "\\"):
+            position, size, seen = position + 2, size + 2, True
+            continue
+        seen = seen or character not in " \t"
+        position, size = position + 1, size + 1
+    return None
+
+
+def _destination_end(text: str, position: int) -> int | None:
+    """The index just past a link destination, or None if one does not begin at ``position``."""
+    if text[position : position + 1] == "<":
+        position += 1
+        while position < len(text):
+            character = text[position]
+            if character == ">":
+                return position + 1
+            if character in "<\n":
+                return None
+            if character == "\\" and text[position + 1 : position + 2] in ("<", ">", "\\"):
+                position += 2
+                continue
+            position += 1
+        return None
+    start = position
+    balance = 0
+    while position < len(text):
+        character = text[position]
+        if character == "\\" and text[position + 1 : position + 2] in ("(", ")", "\\"):
+            position += 2
+            continue
+        if character == "(":
+            balance += 1
+        elif character == ")":
+            if balance == 0:
+                break
+            balance -= 1
+        elif character in " \t\n" or ord(character) < 32 or ord(character) == 127:
+            break
+        position += 1
+    if balance or position == start:
+        return None
+    return position
+
+
+def _title_end(text: str, position: int) -> int | None:
+    """The index just past a link title and the blank rest of its line, or None if there is none.
+
+    A title has to be preceded by whitespace and followed by nothing else on its line. Both are
+    checked here rather than by the caller because a title that parses and is then followed by
+    junk does not fall back to a definition without a title: the whole definition fails.
+    """
+    if text[position : position + 1] not in (" ", "\t", "\n"):
+        return None
+    position = _skip_definition_whitespace(text, position)
+    opener = text[position : position + 1]
+    if opener not in ('"', "'", "("):
+        return None
+    closer = ")" if opener == "(" else opener
+    position += 1
+    while position < len(text):
+        character = text[position]
+        if character == closer:
+            position += 1
+            break
+        if character == "\\" and text[position + 1 : position + 2] in (closer, "\\"):
+            position += 2
+            continue
+        position += 1
+    else:
+        return None
+    while text[position : position + 1] in (" ", "\t"):
+        position += 1
+    return position if text[position : position + 1] in ("", "\n") else None
+
+
+def _interrupts_a_paragraph(line: str) -> bool:
+    """Whether a line opens a block that cuts an open paragraph off above it.
+
+    Only asked of the lines *below* a link reference definition's label, and the answer decides
+    how far that definition may reach. Block structure is settled before definitions are lifted
+    out of the content, so ``[x]:`` over ``<pre>`` is not a definition whose destination is
+    ``<pre>``: it is a one-line paragraph and a raw HTML block, and everything after it is HTML.
+
+    A setext underline is on the list for the same reason and is the sharper case: ``[x]:`` over
+    ``===`` looks like a definition whose destination is ``===`` and is nothing of the kind. The
+    underline closes the content first, so what the renderer emits is a level-ONE heading reading
+    ``[x]:`` -- and a label the model never chose is a heading the report never wrote.
+    """
+    return (
+        _ATX_HEADING.match(line) is not None
+        or _SETEXT_UNDERLINE.match(line) is not None
+        or _THEMATIC_BREAK.match(line) is not None
+        or _INTERRUPTS_PARAGRAPH.match(line) is not None
+        or _opens_fence(line) is not None
+        or _opens_html_block(line, in_paragraph=True) is not None
+    )
+
+
+def _block_ends(lines: Sequence[str]) -> list[int]:
+    """For each index, the first line at or after it that ends an open paragraph.
+
+    Computed once per scan in a single backward pass. ``_definition_span`` used to derive this
+    per call by walking forward to the end of the block, which is the same answer every time
+    because it depends only on line content -- so N consecutive definitions cost O(N^2)
+    comparisons and N joins of O(N) text. Measured before this was hoisted: 20 KB of
+    definitions took 3.75s and 100 KB took roughly 90s, on the event loop, reachable from an
+    anonymous endpoint over a stored payload. Afterwards 100 KB takes milliseconds.
+
+    The table is exact rather than a bound, so no decision the scanner makes changes.
+    """
+    ends = [0] * (len(lines) + 1)
+    ends[len(lines)] = len(lines)
+    for index in range(len(lines) - 1, -1, -1):
+        if not lines[index].strip() or _interrupts_a_paragraph(lines[index]):
+            ends[index] = index
+        else:
+            ends[index] = ends[index + 1]
+    return ends
+
+
+def _definition_span(
+    lines: Sequence[str], start: int, block_ends: Sequence[int] | None = None
+) -> int:
+    """How many lines a link reference definition at ``lines[start]`` runs over; 0 if it is none.
+
+    A definition is consumed off the front of a paragraph rather than being one, and the whole of
+    it -- label, destination and title -- may be spread over three lines. What the scan needs is
+    therefore not "does this line look like a definition" but "how much of the text below is
+    one", because a ``[x]:`` that is never given a destination is not a definition at all: the
+    renderer reads it as ordinary paragraph text, reads on, and a ``===`` below underlines the
+    lot into a level-one heading. Matching the label alone suppressed the paragraph and hid
+    exactly that, while matching only a *complete* one-line definition would have hidden the
+    ``[x]:`` whose destination is written on the line beneath it.
+
+    The text a definition may be drawn from ends at the first blank line, and at the first line
+    that opens a block of its own -- see _interrupts_a_paragraph, which is what keeps ``===``
+    from being read as the destination of the label above it.
+    """
+    if block_ends is not None:
+        end = block_ends[start + 1]
+    else:
+        end = start + 1
+        while end < len(lines) and lines[end].strip() and not _interrupts_a_paragraph(lines[end]):
+            end += 1
+    text = "\n".join(lines[start:end])
+    indent = len(text) - len(text.lstrip(" "))
+    if indent > 3:
+        return 0
+    position = _label_end(text, indent)
+    if position is None or text[position : position + 1] != ":":
+        return 0
+    position = _skip_definition_whitespace(text, position + 1)
+    after_destination = _destination_end(text, position)
+    if after_destination is None:
+        return 0
+    position = _title_end(text, after_destination) or after_destination
+    while text[position : position + 1] in (" ", "\t"):
+        position += 1
+    if text[position : position + 1] not in ("", "\n"):
+        return 0
+    return text[:position].count("\n") + 1
+
+
+def _container_markers(line: str) -> tuple[str, ...]:
+    """The container markers a line carries, as ``>`` for a block quote and ``-`` for a list item.
+
+    Read off the line above so that the line below can be placed against it. Only the shape
+    matters, not the bullet character or the number.
+    """
+    kinds: list[str] = []
+    rest = line
+    while True:
+        quote = _BLOCK_QUOTE_MARKER.match(rest)
+        if quote is not None:
+            kinds.append(">")
+            rest = rest[quote.end() :]
+            continue
+        item = _LIST_MARKER.match(rest)
+        if item is None:
+            return tuple(kinds)
+        kinds.append("-")
+        rest = rest[item.end() :]
+
+
+def _behind_container_markers(
+    line: str, *, after_content: bool, above: tuple[str, ...] = ()
+) -> tuple[str, str]:
+    """Split the container markers a line opens off the content written behind them.
+
+    A block quote or a list item does not make a ``## `` stop being a level-two heading. The
+    renderer nests it, but the report is styled with Tailwind's ``prose``, which sizes an h2 the
+    same wherever it sits, so the reader sees a report section no agent wrote. The markers are
+    therefore followed through to the content and the heading behind them is demoted in place.
+
+    The one thing that can masquerade as a marker is a lazy continuation line. ``2. Forged`` under
+    a line of prose is more of that prose, because an ordered list numbered from 2 cannot
+    interrupt a paragraph -- so a list marker that cannot interrupt ends the walk and the line is
+    left whole. ``after_content`` is what says whether there is anything to interrupt, and the
+    renderer's answer is coarser than it looks: the flag stays set through every marker on the
+    line. ``text`` over ``- 2. ## x`` is a list item holding a PARAGRAPH, not a nested list
+    holding a heading, and ``[x]: /url`` over ``> 2. ## x`` likewise -- a line that turned out to
+    hold nothing but a link reference definition still counts as content for this question, even
+    though it leaves no paragraph for a setext underline to attach to. Block quote markers never
+    end the walk: an ATX heading interrupts a paragraph wherever it is written.
+    """
+    prefix_length = 0
+    rest = line
+    depth = 0
+    while True:
+        quote = _BLOCK_QUOTE_MARKER.match(rest)
+        if quote is not None:
+            if depth < len(above) and above[depth] != ">":
+                # The line above was in a different container here, and this marker has closed
+                # it. Nothing of it is left open for the markers further in to interrupt.
+                after_content = False
+            prefix_length += quote.end()
+            rest = rest[quote.end() :]
+            depth += 1
+            continue
+        item = _LIST_MARKER.match(rest)
+        if item is None:
+            break
+        if depth < len(above):
+            # Any marker written where the line above had one of its own starts a new item and
+            # closes what stood below it -- even the same bullet twice, because a list marker
+            # never continues an item, it opens the next one.
+            after_content = False
+        elif after_content and (
+            item.group("gap") is None or item.group("number") not in (None, "1")
+        ):
+            break
+        prefix_length += item.end()
+        rest = rest[item.end() :]
+        depth += 1
+    return line[:prefix_length], rest
+
+
 def _indent_width(line: str) -> int:
     return len(line) - len(line.lstrip(" "))
 
 
-def _awaits_a_destination(line: str) -> bool:
-    """Whether a link reference definition is still owed the destination written below it.
+def _continues_content(line: str) -> bool:
+    """Whether a line is part of a content block, so that the line below it interrupts something.
 
-    ``[label]:`` may carry its destination on the next line. That line is then part of the
-    definition rather than a paragraph of its own, and a ``===`` under it underlines nothing --
-    reading it as a paragraph is what turned a definition into a heading and swallowed the
-    thematic break that followed.
+    The coarser of the two questions the scan asks about the line above. It is what decides
+    whether a list marker on the next line opens a container or is read as more of the text, and
+    a link reference definition answers yes to it: block structure is settled before definitions
+    are lifted off the front of the content, so the renderer is still in interrupt mode on the
+    line below one.
     """
-    return (
-        _LINK_DEFINITION.match(line) is not None and _COMPLETE_LINK_DEFINITION.match(line) is None
-    )
-
-
-def _leaves_a_paragraph_open(line: str) -> bool:
-    """Whether a line could leave a paragraph open for the next line to continue.
-
-    This is the one question that decides when an open container ends. A line at column zero
-    below a block quote or a list item is either a lazy continuation of a paragraph still open
-    inside it -- in which case the container is still open and a ``---`` under it is a thematic
-    break, not an underline -- or the start of a new top-level block, which closes the container.
-    A paragraph is open only if the line above held paragraph text, so a blank line, a heading, a
-    thematic break, a finished link reference definition or a fence all answer no, whatever
-    container markers they are written behind.
-
-    A run of ``=`` is deliberately not on that list. It closes a paragraph only where it is a
-    setext underline, and the one place this question is asked -- under a container -- is the one
-    place it cannot be: a lazy continuation line is not an underline, it is more of the paragraph.
-    """
-    inner = _CONTAINER_MARKERS.sub("", line, count=1)
+    inner = _behind_container_markers(line, after_content=False)[1]
     if not inner.strip():
         return False
     if _INDENTED_CODE.match(inner) is not None:
@@ -300,9 +742,33 @@ def _leaves_a_paragraph_open(line: str) -> bool:
     return not (
         _ATX_HEADING.match(inner)
         or _THEMATIC_BREAK.match(inner)
-        or _COMPLETE_LINK_DEFINITION.match(inner)
         or _opens_fence(inner) is not None
+        or _opens_html_block(inner, in_paragraph=False) is not None
     )
+
+
+def _leaves_a_paragraph_open(line: str) -> bool:
+    """Whether a line could leave a paragraph open for the next line to continue.
+
+    The finer of the two questions, and the one that decides when an open container ends. A line
+    at column zero below a block quote or a list item is either a lazy continuation of a paragraph
+    still open inside it -- in which case the container is still open and a ``---`` under it is a
+    thematic break, not an underline -- or the start of a new top-level block, which closes the
+    container. A paragraph is open only if the line above held paragraph text, so a blank line, a
+    heading, a thematic break, a fence or a raw HTML block all answer no, whatever container
+    markers they are written behind, and so does a finished link reference definition: it is
+    content, but it is lifted off the front of that content and leaves no paragraph behind it.
+
+    A run of ``=`` is deliberately not on that list. It closes a paragraph only where it is a
+    setext underline, and the one place this question is asked -- under a container -- is the one
+    place it cannot be: a lazy continuation line is not an underline, it is more of the paragraph.
+    """
+    inner = _behind_container_markers(line, after_content=False)[1]
+    if not _continues_content(line):
+        return False
+    if _INDENTED_CODE.match(inner) is not None:
+        return True
+    return not _definition_span([inner.strip()], 0)
 
 
 def _as_level_three(paragraph: list[str]) -> str:
@@ -342,35 +808,112 @@ def _demote_headings(markdown: str) -> str:
     formatting and fixes the nesting; deeper headings are already subordinate and are untouched.
 
     Both of Markdown's heading forms are demoted, because both reach the renderer as one. The ATX
-    form (``## Title``) is decidable from its own line. The setext form (``Title`` over ``---``)
-    is not: the same ``---`` is a thematic break after a blank line, a delimiter row under a table
-    header, and a plain rule after a list item. It is an underline only where it follows a
-    paragraph, so the scan carries just enough block state to know that -- where the open
-    paragraph began, and whether it is inside a container whose indentation this scanner does not
-    track. Inside such a container the scan stands down rather than guess, so a setext heading
-    written inside a list item or a block quote is left as it is: that residual is a heading the
-    renderer nests inside that container, while guessing wrong the other way would corrupt a
-    table or a thematic break, which is this function inventing content.
+    form (``## Title``) is decidable from its own line, wherever container markers put it. The
+    setext form (``Title`` over ``---``) is not: the same ``---`` is a thematic break after a
+    blank line, a delimiter row under a table header, and a plain rule after a list item. It is
+    an underline only where it follows a paragraph, so the scan carries just enough block state
+    to know that -- where the open paragraph began, and whether it is inside a container whose
+    indentation this scanner does not track. Inside such a container the scan stands down rather
+    than guess, so a setext heading written inside a list item or a block quote is left as it is:
+    that residual is a heading the renderer nests inside that container, while guessing wrong the
+    other way would corrupt a table or a thematic break, which is this function inventing content.
 
-    Fenced code is skipped entirely, so a ``# `` comment inside a code block stays a comment.
+    What is *not* guessed at any more is the three block kinds whose grammar the scan used to
+    approximate with a regex, each of which cost a forged heading: whether a pipe-and-dash line
+    forms a GFM table (_forms_a_table), whether a ``[x]:`` is a link reference definition
+    (_definition_span), and where a raw HTML block begins and ends (_opens_html_block). Fenced
+    code and raw HTML are skipped entirely, so a ``# `` inside either stays what the model wrote.
+
+    Still open, and left open deliberately:
+
+    * A heading indented into a list item's content column -- ``    ## x`` under ``- item`` -- is
+      four spaces from column zero but two from the item's content, so the renderer reads a
+      heading where this scan reads indented code. Closing it needs the content column of every
+      open list item, a container stack this function does not keep, and the same judgement
+      leaves the setext case above alone. Pinned by a test so it cannot drift out of sight.
+    * A raw HTML block opened at column zero inside a still-open list item is treated as
+      top-level, because that is what the renderer usually does with it -- ``- item`` over
+      ``<div>`` over ``## x`` is three lines of HTML and not a heading. Where the renderer
+      instead keeps the block inside the item, the scan stands down over lines it would have
+      demoted.
+
+    Both residuals fail in the same direction: a demotion forgone, never a line rewritten. That
+    is the trade this function has taken from the start, because a scanner that corrupts the
+    model's own text is worse than one that misses a forgery.
     """
+    source = markdown.split("\n")
     lines: list[str] = []
     fence: str | None = None
+    # The kind of raw HTML block that is open (CommonMark 4.6) and whether it was opened inside a
+    # container. A block of kind 1 to 5 runs to its closing string and a blank line does not end
+    # it -- but any block ends with the container it was written in, so one opened inside a
+    # container also ends at the first line back at column zero that carries no marker of its own.
+    html: int | None = None
+    html_nested = False
+    html_blanked = False
     # Index in ``lines`` of the first line of the open paragraph, or None when none is open. The
     # underline applies to the whole paragraph, and only its first line can carry the "### ".
     paragraph: int | None = None
-    # Set by a line that opens a block quote, a list item, an HTML block or a table: constructs
-    # whose content indentation decides what their inner lines mean. It is cleared where the text
-    # demonstrably leaves them -- see the dedent rule in the loop -- and not merely at a blank
-    # line, because a list item stays open across one.
+    # Set by a line that opens a block quote, a list item or a table: constructs whose content
+    # indentation decides what their inner lines mean. It is cleared where the text demonstrably
+    # leaves them -- see the dedent rule in the loop -- and not merely at a blank line, because a
+    # list item stays open across one.
     opaque = False
+    # Set where that container is in fact a GFM table, whose rows -- unlike a paragraph's
+    # lines -- are not something the line below could be a lazy continuation of.
+    table = False
+    # The two questions the scan asks about the line above, which _continues_content and
+    # _leaves_a_paragraph_open answer: whether it was content, which is what a marker on this
+    # line would have to interrupt, and whether it left a paragraph open, which is what a setext
+    # underline would attach to and what decides that an open container has ended. They differ
+    # over a link reference definition, which is the first but not the second.
+    after_content = False
+    open_paragraph = False
+    # The container markers the line above carried, so that this line's can be placed
+    # against them. A marker written where that line had one of its own has closed what
+    # stood below it, which is why ``- item`` over ``2. ## x`` IS the heading it looks
+    # like while ``text`` over ``2. ## x`` is one more line of the same paragraph.
+    above: tuple[str, ...] = ()
 
     # split("\n") rather than splitlines() so the join round-trips the text exactly. A CRLF line
     # ending leaves its carriage return on the line; it is a line ending, not content, so it is
     # ignored while classifying and put back when the line is emitted.
-    for raw in markdown.split("\n"):
-        line = raw.removesuffix("\r")
+    stripped = [raw.removesuffix("\r") for raw in source]
+    # Hoisted out of _definition_span, which used to derive it per call by walking to the end of
+    # the block. The answer depends only on line content, so it is the same every time -- and
+    # deriving it per call made N consecutive link reference definitions cost O(N^2).
+    block_ends = _block_ends(stripped)
+    index = 0
+    while index < len(source):
+        raw = source[index]
+        line = stripped[index]
+        index += 1
         tail = raw[len(line) :]
+
+        if html is not None:
+            prefix, inner = _behind_container_markers(line, after_content=False)
+            blank = not (inner if html_nested else line).strip()
+            # A block ends with the container it was written in, and a line back at column zero
+            # carrying no marker of its own has left every container above it. For kinds 6 and 7
+            # that is the whole rule; kinds 1 to 5 run on through a line like that and give way
+            # only after a blank line, because it takes a blank line to end the paragraph a list
+            # item is still holding open around them.
+            left_containers = not blank and not prefix and not line.startswith((" ", "\t"))
+            if html_nested and left_containers and (html >= 6 or html_blanked):
+                # Read the line again from the top, as the block start it may well be.
+                html, opaque, table, index = None, False, False, index - 1
+                continue
+            if blank:
+                html_blanked = True
+                if html >= 6:
+                    html = None
+                    paragraph, after_content, open_paragraph = None, False, False
+                    lines.append(raw)
+                    continue
+            lines.append(raw)
+            if html < 6 and _closes_html_block(line, html):
+                html = None
+            continue
 
         if fence is not None:
             if _closes_fence(line, fence):
@@ -383,13 +926,15 @@ def _demote_headings(markdown: str) -> str:
             # Fenced code is never a lazy continuation, so a fence at column zero has no container
             # left open above it.
             if not line.startswith((" ", "\t")):
-                opaque = False
-            fence, paragraph = opened, None
+                opaque, table = False, False
+            fence, paragraph, after_content, open_paragraph = opened, None, False, False
+            above = ()
             lines.append(raw)
             continue
 
         if not line.strip():
-            paragraph = None
+            paragraph, table = None, False
+            after_content, open_paragraph, above = False, False, ()
             lines.append(raw)
             continue
 
@@ -399,55 +944,97 @@ def _demote_headings(markdown: str) -> str:
         # a setext underline cannot be a lazy continuation line (CommonMark 4.3).
         # ``startswith`` rather than an indent width: a leading tab is four columns of indent, and
         # a line inside a container reached by one has not come back to column zero at all.
-        if opaque and not line.startswith((" ", "\t")) and not _leaves_a_paragraph_open(lines[-1]):
-            opaque = False
+        if opaque and not line.startswith((" ", "\t")) and not open_paragraph:
+            opaque, table = False, False
 
         # A setext underline demotes the paragraph it underlines, and is consumed by it.
         if paragraph is not None and not opaque and _SETEXT_UNDERLINE.match(line) is not None:
             lines[paragraph:] = [_as_level_three(lines[paragraph:])]
-            paragraph = None
+            paragraph, after_content, open_paragraph, above = None, False, False, ()
             continue
 
-        heading = _ATX_HEADING.match(line)
+        prefix, inner = _behind_container_markers(
+            line,
+            after_content=after_content,
+            above=() if line.startswith((" ", "\t")) else above,
+        )
+
+        heading = _ATX_HEADING.match(inner)
         if heading is not None:
-            paragraph = None
             demotable = len(heading.group("hashes")) <= 2
             lines.append(
-                f"{heading.group('indent')}###{heading.group('rest')}{tail}" if demotable else raw
+                f"{prefix}{heading.group('indent')}###{heading.group('rest')}{tail}"
+                if demotable
+                else raw
             )
+            paragraph, after_content, open_paragraph = None, False, False
+            above = _container_markers(line)
+            opaque = opaque or bool(prefix)
+            continue
+
+        kind = _opens_html_block(inner, in_paragraph=paragraph is not None or after_content)
+        if kind is not None:
+            # A block written behind a container marker ends with that container, so the loop
+            # has to remember which kind it was. A block at column zero carrying no marker of its
+            # own is NOT one of those, even where a list item is still open above it: the
+            # renderer closes the item and puts the block at the top level, which is why
+            # ``- item`` over ``<div>`` over ``## x`` is three lines of raw HTML and not a
+            # heading. Standing on the marker rather than on the open container is deliberate --
+            # see the residual noted in _demote_headings.
+            html, html_nested, html_blanked = kind, bool(prefix), False
+            if prefix:
+                opaque = True
+            elif not line.startswith((" ", "\t")):
+                opaque = False
+            paragraph, after_content, open_paragraph, above = None, False, False, ()
+            lines.append(raw)
+            if kind < 6 and _closes_html_block(line, kind):
+                html = None
             continue
 
         if _THEMATIC_BREAK.match(line) is not None:
-            paragraph = None
+            paragraph, after_content, open_paragraph, above = None, False, False, ()
             lines.append(raw)
             continue
 
         container = _INTERRUPTS_PARAGRAPH if paragraph is not None else _CONTAINER_START
         if container.match(line) is not None:
-            paragraph, opaque = None, True
+            paragraph, opaque, table = None, True, False
+            after_content = _continues_content(line)
+            open_paragraph = _leaves_a_paragraph_open(line)
+            above = _container_markers(line)
             lines.append(raw)
             continue
 
         if paragraph is not None:
-            # Inside an open paragraph: either the delimiter row that turns it into a GFM table --
-            # after which a bare "---" is a thematic break, not an underline -- or another line of
-            # it.
-            if _TABLE_DELIMITER.match(line) is not None:
-                paragraph, opaque = None, True
+            # Inside an open paragraph: either this line and the one above it are the header and
+            # delimiter rows of a GFM table -- after which a bare "---" is a thematic break and
+            # not an underline -- or it is another line of the paragraph.
+            if _forms_a_table(lines[-1].removesuffix("\r"), line):
+                # A table is its own block, so its rows are not content the line below could be
+                # a lazy continuation of: a "> 2. " under one opens the list it looks like.
+                paragraph, opaque, table = None, True, True
+            after_content, open_paragraph, above = not table, True, ()
             lines.append(raw)
             continue
 
         # No paragraph is open. This line starts one unless it is not paragraph material at all:
-        # an indented code block, which ends itself at the first line without the indent; a link
-        # reference definition; or the line below one that has not named its destination yet,
-        # which is that destination rather than a paragraph of its own.
-        if (
-            not opaque
-            and _INDENTED_CODE.match(line) is None
-            and _LINK_DEFINITION.match(line) is None
-            and not (lines and _awaits_a_destination(lines[-1].removesuffix("\r")))
-        ):
+        # an indented code block, which ends itself at the first line without the indent, or a
+        # link reference definition, which is consumed off the front of a paragraph rather than
+        # being one -- and which may run over the two lines below it.
+        if not opaque and _INDENTED_CODE.match(line) is None:
+            span = _definition_span(stripped, index - 1, block_ends)
+            if span:
+                lines.extend(source[index - 1 : index - 1 + span])
+                index += span - 1
+                after_content, open_paragraph, above = True, False, ()
+                continue
             paragraph = len(lines)
+        # A body row of an open table is not content either: the row belongs to the table, so a
+        # "<foo bar=1>" under one opens the raw HTML block it would not open under a paragraph.
+        after_content = _continues_content(line) and not table
+        open_paragraph = _leaves_a_paragraph_open(line)
+        above = _container_markers(line)
         lines.append(raw)
 
     return "\n".join(lines)
@@ -539,14 +1126,12 @@ def _citation_appendix(citations: Sequence[Citation]) -> str:
         # Flattened rather than cell-escaped: this is a prose line, not a table row, so a pipe
         # here is harmless and escaping one would only leak a backslash into the appendix. The
         # newline is the break that matters, and flattening is what denies it.
-        #
-        # But flattening is not enough, and the reasoning above missed why. These two values
+        # Flattening is not enough here, and the reasoning above missed why. These two values
         # land inside a bracket pair THIS LINE SUPPLIES -- ``**[{key}]** {filename}`` -- so a
         # citation_key of ``x](https://attacker.example)`` closes the bracket the code opened
         # and completes a link the code never wrote. The evidence table was given
         # ``_no_inline_markup`` for exactly this; the appendix takes the SAME two values from
-        # the SAME uploaded document and was left on ``_one_line`` alone. Pipe escaping still
-        # does not belong here, which is why this is not ``_as_cell``.
+        # the SAME uploaded document. Pipe escaping still does not belong here, so not _as_cell.
         key = _no_inline_markup(_one_line(citation.citation_key))
         filename = _no_inline_markup(_one_line(citation.source_filename))
         blocks.append(f"**[{key}]** {filename}\n\n{quoted}")
