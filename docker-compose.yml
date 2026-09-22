@@ -42,7 +42,12 @@ services:
       QDRANT_URL: http://qdrant:6333
       UPLOAD_DIR: /data/uploads
     ports:
-      - "8000:8000"
+      # Loopback only, for the same reason as the datastores and a stronger one:
+      # every endpoint here is anonymous by design, and one of them spends real
+      # vendor credits. CORS restrains a browser, not `curl` from the LAN. The
+      # frontend container reaches this over the compose network by service
+      # name, so binding loopback costs nothing the deployment actually uses.
+      - "127.0.0.1:8000:8000"
     volumes:
       - ./data/uploads:/data/uploads
     depends_on:
@@ -65,7 +70,11 @@ services:
     build: ./frontend
     env_file: ./frontend/.env
     ports:
-      - "3000:3000"
+      # Loopback only, to match the rest of the stack. A single-operator,
+      # local-first deployment is served from the operator's own browser; if you
+      # deliberately want the UI on the LAN, change this line and the backend's
+      # together, because the browser talks to the backend directly.
+      - "127.0.0.1:3000:3000"
     depends_on:
       backend:
         condition: service_healthy
