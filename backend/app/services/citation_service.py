@@ -3,13 +3,16 @@
 A citation is kept only if it references a chunk that was actually retrieved
 for this query. Snippets are repaired against the true chunk text so the
 displayed quote always matches the source. Hallucinated citations are dropped.
+No raw chunk identifier reaches the reader (L-2): see `conceal_raw_identifiers`.
 """
 
 import logging
-from collections.abc import Sequence
+import re
+import uuid
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
-from app.schemas.agents import CitationDraft
+from app.schemas.agents import CitationDraft, FinalDecisionOutput
 from app.services.retrieval_types import RetrievedChunk
 
 logger = logging.getLogger(__name__)
@@ -61,9 +64,8 @@ def validate_citations(
     ``answer_markdown=None`` skips the anchoring rule rather than dropping everything -- a caller
     that has no answer yet is not making the claim that nothing is cited.
 
-    L-2 follows from the same rule without a separate mechanism: a raw chunk UUID used as a
-    citation key is only rendered if the answer contains it, and an answer that quotes a UUID is
-    a different (visible) defect rather than a silent one.
+    L-2 needs its own mechanism, `conceal_raw_identifiers` below: anchoring keeps a citation the
+    answer references, and a model that cites *by* chunk id references it by writing the id.
     """
     by_chunk = {item.chunk_id: item for item in evidence}
     valid: list[CitationDraft] = []
@@ -124,3 +126,101 @@ def _is_anchored(citation_key: str, normalized_answer: str) -> bool:
     if not key:
         return False
     return key in normalized_answer or f"[{key}]" in normalized_answer
+
+
+# --- L-2: no raw chunk identifier reaches the reader ------------------------------------------
+
+# A raw identifier, bare or in the brackets a model usually wraps a citation in, so "[<id>]"
+# becomes "[C1]" rather than "[[C1]]". Whitespace is absorbed only *inside* brackets: absorbing it
+# around a bare id would weld the label onto the word before it.
+_ID = r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
+_RAW_IDENTIFIER = re.compile(rf"\[\s*(?P<bracketed>{_ID})\s*\]|(?P<bare>{_ID})")
+# What an identifier becomes when no retained citation names it: the reader still sees that a
+# source was referred to, and nothing that exposes the system's internal keys.
+UNLABELLED_SOURCE = "[source]"
+
+
+def _identifier(match: re.Match[str]) -> str:
+    return (match.group("bracketed") or match.group("bare")).lower()
+
+
+def conceal_identifiers(text: str, labels: Mapping[str, str]) -> str:
+    """Replace every raw identifier in reader-facing text with the citation that names it (L-2).
+
+    ``labels`` maps a lower-case identifier -- a chunk id, or a citation key that was one -- to
+    the key a reader sees. An identifier no citation names becomes ``UNLABELLED_SOURCE``.
+    """
+
+    def label(match: re.Match[str]) -> str:
+        key = labels.get(_identifier(match))
+        return f"[{key}]" if key else UNLABELLED_SOURCE
+
+    return _RAW_IDENTIFIER.sub(label, text)
+
+
+def citation_labels(citations: Iterable[tuple[uuid.UUID, str]]) -> dict[str, str]:
+    """``chunk id -> citation key`` for the citations a reader sees; the first citation wins.
+
+    A key that is itself a raw identifier is never used as a label -- it would re-expose the very
+    thing being concealed. Historical rows can hold one; new rows cannot, see below.
+    """
+    labels: dict[str, str] = {}
+    for chunk_id, key in citations:
+        if not _RAW_IDENTIFIER.fullmatch(key.strip()):
+            labels.setdefault(str(chunk_id).lower(), key)
+    return labels
+
+
+def conceal_raw_identifiers(decision: FinalDecisionOutput) -> FinalDecisionOutput:
+    """The decision as the reader will see it: no raw chunk identifier anywhere in it (L-2).
+
+    Anchoring (L-1) was relied on to cover this and cannot: a model that cites *by* chunk id --
+    as the decision agent did on a live run, forty times in thirty-three report lines -- writes
+    the id into the answer, so the citation is anchored and the id is rendered. Here a citation
+    keyed by a raw id is given a positional key, and every raw id in the decision's prose becomes
+    the key of the citation that names that chunk, or ``UNLABELLED_SOURCE``.
+
+    Run before the answer is persisted and before citations are validated, so anchoring then
+    checks the text the reader will actually get.
+    """
+    taken = {citation.citation_key for citation in decision.citations}
+    renamed: dict[str, str] = {}
+    counter = 0
+    citations: list[CitationDraft] = []
+    for citation in decision.citations:
+        key = citation.citation_key
+        raw = _RAW_IDENTIFIER.fullmatch(key.strip())
+        if raw is not None:
+            identifier = _identifier(raw)
+            if identifier not in renamed:
+                counter += 1
+                while f"C{counter}" in taken:
+                    counter += 1
+                renamed[identifier] = f"C{counter}"
+                taken.add(f"C{counter}")
+            key = renamed[identifier]
+        citations.append(citation.model_copy(update={"citation_key": key}))
+    labels = {**citation_labels((c.chunk_id, c.citation_key) for c in citations), **renamed}
+    if not renamed and not any(
+        _RAW_IDENTIFIER.search(text)
+        for text in (
+            decision.answer_markdown,
+            decision.recommendation,
+            decision.uncertainty,
+            *decision.contradictory_evidence,
+            *decision.next_steps,
+        )
+    ):
+        return decision
+    return decision.model_copy(
+        update={
+            "citations": citations,
+            "answer_markdown": conceal_identifiers(decision.answer_markdown, labels),
+            "recommendation": conceal_identifiers(decision.recommendation, labels),
+            "contradictory_evidence": [
+                conceal_identifiers(item, labels) for item in decision.contradictory_evidence
+            ],
+            "uncertainty": conceal_identifiers(decision.uncertainty, labels),
+            "next_steps": [conceal_identifiers(step, labels) for step in decision.next_steps],
+        }
+    )

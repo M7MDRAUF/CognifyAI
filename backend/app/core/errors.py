@@ -150,8 +150,40 @@ class RetrievalFailedError(CognifyError):
 
 
 class AgentOutputValidationError(CognifyError):
+    """Raised when an agent's repair ladder is exhausted without a usable output.
+
+    Every rung was a billed call, so the error carries what they were billed for (M-7, L-12).
+    Without it the costliest failure in the ladder -- three paid rungs and no answer -- was the
+    one failure that recorded no spend at all, because only ``LLMProviderError`` carried usage.
+    """
+
     code = "agent_output_invalid"
     status_code = 500
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        provider: str | None = None,
+        model: str | None = None,
+        prompt_tokens: int | None = None,
+        completion_tokens: int | None = None,
+        rungs: int = 0,
+    ) -> None:
+        super().__init__(message)
+        self.provider = provider
+        self.model = model
+        # `None` when no rung reported usage -- "unknown", not "free", as on `LLMProviderError`.
+        self.prompt_tokens = prompt_tokens
+        self.completion_tokens = completion_tokens
+        self.rungs = rungs
+
+    @property
+    def charged_tokens(self) -> int | None:
+        """Total tokens the exhausted ladder was charged for, or ``None`` when none reported."""
+        if self.prompt_tokens is None and self.completion_tokens is None:
+            return None
+        return (self.prompt_tokens or 0) + (self.completion_tokens or 0)
 
 
 class LLMProviderError(CognifyError):

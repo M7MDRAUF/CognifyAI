@@ -8,7 +8,7 @@ a single Markdown document with all ten required sections.
 import logging
 import re
 import uuid
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -20,6 +20,7 @@ from app.domain.models import AgentRun, Citation, EvaluationResult, QueryRun, Re
 from app.repositories.query_repository import QueryRepository
 from app.repositories.report_repository import ReportRepository
 from app.schemas.agents import FinalDecisionOutput, RiskOutput
+from app.services.citation_service import citation_labels, conceal_identifiers
 from app.services.interfaces import SupportsCommit
 from app.utils.ids import new_uuid
 from app.utils.time import utc_now
@@ -77,16 +78,23 @@ def render_report_markdown(
     agent_runs: Sequence[AgentRun],
     evaluation: EvaluationResult | None,
 ) -> str:
+    # L-2: the answer is concealed before it is persisted, but the two sections below read the
+    # decision agent's own output from its trace row, and a report generated for a run persisted
+    # before concealment existed reads a raw answer too. Concealed here as well, where it renders.
+    labels = citation_labels((citation.chunk_id, citation.citation_key) for citation in citations)
+    answer = query_run.answer_markdown
     sections: list[str] = [
         f"# {_title(query_run)}",
         "## User Question\n\n" + query_run.question,
         "## Executive Summary\n\n" + _executive_summary(query_run, evaluation),
         "## Final Recommendation\n\n"
-        + _demote_headings(query_run.answer_markdown or "_No answer was produced._"),
+        + _demote_headings(
+            conceal_identifiers(answer, labels) if answer else "_No answer was produced._"
+        ),
         "## Evidence Table\n\n" + _evidence_table(citations),
-        "## Contradictory Evidence\n\n" + _contradictions(agent_runs),
+        "## Contradictory Evidence\n\n" + _contradictions(agent_runs, labels),
         "## Risk Matrix\n\n" + _risk_matrix(agent_runs),
-        "## Uncertainty and Next Steps\n\n" + _uncertainty(agent_runs),
+        "## Uncertainty and Next Steps\n\n" + _uncertainty(agent_runs, labels),
         "## Evaluation Metrics\n\n" + _evaluation_metrics(evaluation),
         "## Agent Trace Summary\n\n" + _agent_trace(agent_runs),
         "## Appendix: Citations\n\n" + _citation_appendix(citations),
@@ -1107,7 +1115,7 @@ def _evidence_table(citations: Sequence[Citation]) -> str:
     return "\n".join(rows)
 
 
-def _contradictions(agent_runs: Sequence[AgentRun]) -> str:
+def _contradictions(agent_runs: Sequence[AgentRun], labels: Mapping[str, str]) -> str:
     rendered = _render_state(agent_runs, AgentName.FINAL_DECISION, FinalDecisionOutput)
     decision = rendered.value
     if decision is None or not decision.contradictory_evidence:
@@ -1116,10 +1124,13 @@ def _contradictions(agent_runs: Sequence[AgentRun]) -> str:
             subject="final decision",
             empty="_No contradictory evidence was identified._",
         )
-    return "\n".join(f"- {_one_line(item)}" for item in decision.contradictory_evidence)
+    return "\n".join(
+        f"- {_one_line(conceal_identifiers(item, labels))}"
+        for item in decision.contradictory_evidence
+    )
 
 
-def _uncertainty(agent_runs: Sequence[AgentRun]) -> str:
+def _uncertainty(agent_runs: Sequence[AgentRun], labels: Mapping[str, str]) -> str:
     """Surface `uncertainty` and `next_steps` (C-15).
 
     Both fields exist on `FinalDecisionOutput`, both are explicitly requested by the prompt, and
@@ -1140,7 +1151,7 @@ def _uncertainty(agent_runs: Sequence[AgentRun]) -> str:
         )
 
     blocks: list[str] = []
-    uncertainty = _one_line(decision.uncertainty).strip()
+    uncertainty = _one_line(conceal_identifiers(decision.uncertainty, labels)).strip()
     blocks.append(
         f"**Stated uncertainty.** {uncertainty}"
         if uncertainty
@@ -1148,7 +1159,9 @@ def _uncertainty(agent_runs: Sequence[AgentRun]) -> str:
     )
     if decision.next_steps:
         blocks.append("**Suggested next steps.**")
-        blocks.extend(f"- {_one_line(step)}" for step in decision.next_steps)
+        blocks.extend(
+            f"- {_one_line(conceal_identifiers(step, labels))}" for step in decision.next_steps
+        )
     else:
         blocks.append("_No next steps were suggested._")
     return "\n".join(blocks)

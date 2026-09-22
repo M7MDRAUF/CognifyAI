@@ -122,3 +122,9 @@ class QueryRunDetail(QueryRunRead):
     citations: list[CitationRead] = []
     agent_runs: list[AgentRunRead] = []
     evaluation: EvaluationRead | None = None
+    # C-15: requested by the decision prompt, produced by the agent, and read by no consumer
+    # until the report surfaced them -- the detail response is the other reader. `None` means the
+    # decision step produced no readable output, which is not the same as an agent that stated
+    # no uncertainty (""). Additive; the frontend's non-strict `z.object` strips unknown fields.
+    uncertainty: str | None = None
+    next_steps: list[str] = []

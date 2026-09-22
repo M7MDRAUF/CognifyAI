@@ -22,7 +22,7 @@ from app.agents.planner import PlannerAgent
 from app.agents.researcher import ResearchAgent
 from app.agents.retriever import RetrieverAgent
 from app.agents.risk import RiskAgent
-from app.core.errors import CognifyError, LLMProviderError
+from app.core.errors import AgentOutputValidationError, CognifyError, LLMProviderError
 from app.core.logging import bound_context, bounded_excerpt
 from app.domain.enums import (
     AgentName,
@@ -51,7 +51,11 @@ from app.schemas.agents import (
     FinalDecisionOutput,
     PlannerOutput,
 )
-from app.services.citation_service import CitationReport, validate_citations
+from app.services.citation_service import (
+    CitationReport,
+    conceal_raw_identifiers,
+    validate_citations,
+)
 from app.services.event_bus import TERMINAL_QUERY_RUN_STATUSES
 from app.services.event_emitter import EventEmitter
 from app.services.interfaces import SupportsCommit
@@ -136,6 +140,7 @@ class Orchestrator:
         evidence = await self._retrieve(query_run, plan)
 
         await self._emitter.emit(EventType.RESEARCH_STARTED, "Synthesizing evidence.")
+        await self._supply(query_run.id, evidence)
         research = await self._step(
             AgentName.RESEARCHER,
             {"normalized_question": query_run.normalized_question},
@@ -175,6 +180,9 @@ class Orchestrator:
 
         await self._emitter.emit(EventType.ANSWER_STARTED, "Composing the decision.")
         response_style = ResponseStyle(query_run.response_style)
+        # After an expansion this is a different context from the one the researcher was handed,
+        # and it has not been supplied to anyone yet; without an expansion it is the same rows.
+        await self._supply(query_run.id, evidence)
         decision = await self._step(
             AgentName.FINAL_DECISION,
             {"response_style": response_style.value, "answer_model": query_run.answer_model.value},
@@ -193,6 +201,10 @@ class Orchestrator:
         # go through `_step`, so `self._last_provider`/`self._last_model` still hold the
         # final-decision agent's values here.
         decision_provider, decision_model = self._last_provider, self._last_model
+        # L-2: the decision as the reader will see it, before anything is persisted or
+        # validated -- anchoring then checks the answer the reader actually gets. The agent's
+        # own output stays on its `agent_runs` row, which is the trace, not the answer.
+        decision = conceal_raw_identifiers(decision)
 
         # N-006 / P2-T14: the answer is persisted **before** the artefacts derived from it.
         #
@@ -247,13 +259,13 @@ class Orchestrator:
             self._retrieval_envelope(round_index=0, selected=evidence),
             started,
         )
-        # Both writes, in order: every candidate the round gathered, then the subset that
-        # survived the cut. The upsert means the second write updates the first rather than
-        # duplicating it, which is what makes the selection state meaningful.
-        await self._persist_evidence(query_run.id, self._candidates)
-        await self._persist_evidence(query_run.id, evidence, state=SelectionState.SELECTED)
+        await self._persist_ranking(query_run.id, evidence)
+        # C-6: the same shape as the expansion round's completion, round index included --
+        # without it a client could not tell which round a completion closed.
         await self._emitter.emit(
-            EventType.RETRIEVAL_COMPLETED, "Evidence selected.", payload={"count": len(evidence)}
+            EventType.RETRIEVAL_COMPLETED,
+            "Evidence selected.",
+            payload={"round": 0, "count": len(evidence)},
         )
         return evidence
 
@@ -294,8 +306,9 @@ class Orchestrator:
         # The expansion round is a second billed reranker call. Counting only the first round is
         # how "seven agent rows for eight billed completions" happened (L-3).
         await self._meter_reranker(started)
-        await self._persist_evidence(query_run.id, extra_candidates)
-        await self._persist_evidence(query_run.id, reranked, state=SelectionState.SELECTED)
+        # The whole union, not just the rows this round happened to touch: round one's cut is
+        # re-cut here, and a chunk it drops must stop claiming the final context.
+        await self._persist_ranking(query_run.id, reranked)
         # L-3: the expansion round records its own agent run. Seven rows were written for eight
         # billed completions, because this round produced none -- so the trace showed one
         # retrieval where two had happened and one reranker call where two were paid for.
@@ -607,41 +620,90 @@ class Orchestrator:
     ) -> None:
         """Meter a failure that the vendor still billed (L-12, N-002).
 
-        Only an ``LLMProviderError`` can carry charged-attempt usage, and only when the response
-        actually reported some -- ``charged_tokens is None`` means the vendor reported nothing,
-        which is not the same as reporting zero and must not be recorded as a billed attempt.
+        Two errors carry charged-attempt usage: an ``LLMProviderError`` whose response reported
+        some, and an ``AgentOutputValidationError`` from an exhausted repair ladder, every rung of
+        which was billed. ``charged_tokens is None`` means nothing was reported, which is not the
+        same as reporting zero and must not be recorded as a billed attempt.
+
+        The tokens are added to the run's total as well as written as a row. Writing only the row
+        left `token_usage_estimate` -- which `_fail` writes from that total -- disagreeing with
+        the very rows it is supposed to summarise.
         """
-        if not isinstance(exc, LLMProviderError) or exc.charged_tokens is None:
+        if isinstance(exc, LLMProviderError):
+            failure_kind, rung = exc.kind.value, 1
+        elif isinstance(exc, AgentOutputValidationError):
+            failure_kind, rung = exc.code, max(exc.rungs, 1)
+        else:
             return
+        if exc.charged_tokens is None:
+            return
+        usage = TokenUsage(
+            prompt_tokens=exc.prompt_tokens or 0,
+            completion_tokens=exc.completion_tokens or 0,
+        )
+        self._usage = _add_usage(self._usage, usage)
         await self._record_llm_call(
             component,
-            TokenUsage(
-                prompt_tokens=exc.prompt_tokens or 0,
-                completion_tokens=exc.completion_tokens or 0,
-            ),
+            usage,
             started,
             provider=exc.provider or "",
             model=exc.model or "",
             outcome="charged_failure",
-            failure_kind=exc.kind.value,
+            failure_kind=failure_kind,
+            rung=rung,
+        )
+
+    async def _persist_ranking(
+        self, query_run_id: uuid.UUID, selected: Sequence[RetrievedChunk]
+    ) -> None:
+        """Persist the round's **whole** union in its one final order (M-8, N-004).
+
+        Writing the gathered candidates and then the cut updated only the rows a round happened
+        to touch. After an expansion, a round-one chunk the union rerank cut kept `selected` and
+        its round-one rank, so the persisted final context could exceed `K` and two rows could
+        share a rank. Every row is rewritten here, from the reranker's full ordering: the cut as
+        `selected`, a chunk the rerank scored and cut as `reranked`, one it never scored as a
+        `candidate`.
+        """
+        chosen = {item.chunk_id for item in selected}
+        await self._persist_evidence(
+            query_run_id,
+            [
+                (
+                    item,
+                    SelectionState.SELECTED
+                    if item.chunk_id in chosen
+                    else SelectionState.RERANKED
+                    if item.rerank_score is not None
+                    else SelectionState.CANDIDATE,
+                )
+                for item in self._reranking.last_ranking
+            ],
+        )
+
+    async def _supply(self, query_run_id: uuid.UUID, evidence: Sequence[RetrievedChunk]) -> None:
+        """Record the context as `supplied`, immediately before an agent is handed it (M-8).
+
+        `selected` and `supplied` are distinct on purpose: a run that fails or is cancelled
+        between the cut and the next agent call has a context nobody received, and recording it
+        as supplied would claim an agent saw evidence it never did.
+        """
+        await self._persist_evidence(
+            query_run_id, [(item, SelectionState.SUPPLIED) for item in evidence]
         )
 
     async def _persist_evidence(
         self,
         query_run_id: uuid.UUID,
-        evidence: Sequence[RetrievedChunk],
-        *,
-        state: SelectionState = SelectionState.CANDIDATE,
+        evidence: Sequence[tuple[RetrievedChunk, SelectionState]],
     ) -> None:
         """Upsert one row per chunk, recording how far it actually got (M-8, N-003).
 
         Every row used to be written `selected_for_context=True`, so the column recorded nothing
-        and "what evidence did this answer see" was unanswerable from the database. `state` is
-        the caller's honest claim: candidates as `candidate`, the reranked cut as `selected`,
-        and `supplied` once the synthesis agents have actually been handed it.
+        and "what evidence did this answer see" was unanswerable from the database. Each state is
+        the caller's honest claim about that chunk.
         """
         now = utc_now()
-        selected = state in {SelectionState.SELECTED, SelectionState.SUPPLIED}
         rows = [
             RetrievedEvidence(
                 id=new_uuid(),
@@ -654,13 +716,13 @@ class Orchestrator:
                 rerank_score=item.rerank_score,
                 rank=item.rank,
                 # Derived, so the legacy boolean can never disagree with the state beside it.
-                selected_for_context=selected,
+                selected_for_context=state in {SelectionState.SELECTED, SelectionState.SUPPLIED},
                 selection_state=state,
                 round_index=item.round_index,
                 round_rank=item.round_rank,
                 created_at=now,
             )
-            for item in evidence
+            for item, state in evidence
         ]
         await self._queries.upsert_evidence(rows)
         await self._session.commit()

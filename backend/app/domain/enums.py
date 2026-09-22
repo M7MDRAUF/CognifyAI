@@ -98,6 +98,11 @@ class SelectionState(StrEnum):
     `SELECTED` and `SUPPLIED` differ deliberately. A run cancelled between the top-K cut and the
     next agent call has rows that were selected and never supplied; collapsing them would claim
     an agent saw evidence it never received.
+
+    The state describes the run's **final** context. An expansion reranks the whole union and cuts
+    it once (ADR-006), so a chunk the second cut drops returns to `RERANKED` -- or `CANDIDATE`, if
+    the union rerank returned no score for it -- even though round one supplied it to the
+    researcher. Which round first found a chunk is `round_index`, not the state.
     """
 
     CANDIDATE = "candidate"

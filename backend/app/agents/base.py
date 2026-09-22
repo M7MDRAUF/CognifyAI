@@ -129,8 +129,15 @@ class JsonAgentRunner:
             )
 
         logger.error("Agent %s produced invalid output after repair", self._agent_label)
+        # All three rungs were billed; the error carries the accumulated usage so the failure is
+        # metered like any other charged attempt (M-7, L-12).
         raise AgentOutputValidationError(
-            f"The {self._agent_label} step returned malformed output and could not be repaired."
+            f"The {self._agent_label} step returned malformed output and could not be repaired.",
+            provider=strict.provider or None,
+            model=strict.model or None,
+            prompt_tokens=total.prompt_tokens,
+            completion_tokens=total.completion_tokens,
+            rungs=3,
         )
 
     @staticmethod

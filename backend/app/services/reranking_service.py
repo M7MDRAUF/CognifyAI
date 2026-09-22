@@ -74,6 +74,11 @@ class RerankingService:
         self.last_usage = TokenUsage()
         self.last_provider = ""
         self.last_model = ""
+        # The whole candidate set of the most recent call, in the one final order and densely
+        # ranked `0..N-1`; what `rerank` returns is its first `K`. The cut alone cannot say what
+        # happened to everything else, and the persisted record has to (M-8): a chunk the union
+        # rerank scored and cut is `reranked`, one it never scored is still a `candidate`.
+        self.last_ranking: list[RetrievedChunk] = []
 
     async def rerank(
         self, question: str, candidates: Sequence[RetrievedChunk]
@@ -88,6 +93,7 @@ class RerankingService:
         self.last_usage = TokenUsage()
         self.last_provider = ""
         self.last_model = ""
+        self.last_ranking = []
         if not candidates:
             return []
         try:
@@ -208,8 +214,11 @@ class RerankingService:
         left the survivors carrying their pre-cut positions, and numbering per round -- which is
         what happened before the union existed -- gave two chunks rank 0 (N-004).
         """
-        ordered = _sorted_by_policy(scored)[: self._final_context_size]
-        return [replace(chunk, rank=rank) for rank, chunk in enumerate(ordered)]
+        ordered = _sorted_by_policy(scored)
+        # One numbering over the whole set, so the final context is `0..K-1` and every chunk it
+        # cut ranks after it -- no persisted row can share a rank with another (N-004).
+        self.last_ranking = [replace(chunk, rank=rank) for rank, chunk in enumerate(ordered)]
+        return self.last_ranking[: self._final_context_size]
 
     def _fallback(self, candidates: Sequence[RetrievedChunk]) -> list[RetrievedChunk]:
         """Hybrid order, same single cut, same dense numbering.

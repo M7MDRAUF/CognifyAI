@@ -6,7 +6,10 @@ has no indexed content to retrieve from.
 """
 
 import uuid
+from collections.abc import Sequence
 from datetime import timedelta
+
+from pydantic import ValidationError
 
 from app.core.config import Settings
 from app.core.errors import (
@@ -18,12 +21,13 @@ from app.core.errors import (
     QueryRunNotCancellableError,
     QueryRunNotFoundError,
 )
-from app.domain.enums import QueryRunStatus
-from app.domain.models import QueryRun
+from app.domain.enums import AgentName, QueryRunStatus
+from app.domain.models import AgentRun, QueryRun
 from app.integrations.llm.profiles import PROFILES, resolve
 from app.integrations.llm.router import LLMRouter
 from app.repositories.project_repository import ProjectRepository
 from app.repositories.query_repository import QueryRepository
+from app.schemas.agents import FinalDecisionOutput
 from app.schemas.queries import (
     AgentRunRead,
     CitationRead,
@@ -33,6 +37,7 @@ from app.schemas.queries import (
     QueryRunRead,
 )
 from app.services import event_bus
+from app.services.citation_service import citation_labels, conceal_identifiers
 from app.services.interfaces import SupportsCommit
 from app.services.run_registry import RunRegistry
 from app.utils.ids import new_uuid
@@ -269,12 +274,24 @@ class QueryService:
         citations = await self._queries.list_citations(query_run_id)
         agent_runs = await self._queries.list_agent_runs(query_run_id)
         evaluation = await self._queries.get_evaluation(query_run_id)
+        decision = _decision_of(agent_runs)
+        labels = citation_labels((c.chunk_id, c.citation_key) for c in citations)
         return QueryRunDetail(
             **QueryRunRead.model_validate(query_run).model_dump(),
             citations=[CitationRead.model_validate(citation) for citation in citations],
             agent_runs=[AgentRunRead.model_validate(run) for run in agent_runs],
             evaluation=(
                 EvaluationRead.model_validate(evaluation) if evaluation is not None else None
+            ),
+            # C-15, concealed like the answer they accompany (L-2): these are read from the
+            # decision agent's trace row, which holds its output exactly as the model wrote it.
+            uncertainty=(
+                conceal_identifiers(decision.uncertainty, labels) if decision is not None else None
+            ),
+            next_steps=(
+                [conceal_identifiers(step, labels) for step in decision.next_steps]
+                if decision is not None
+                else []
             ),
         )
 
@@ -284,3 +301,18 @@ class QueryService:
         if evaluation is None:
             raise QueryRunNotFoundError(f"No evaluation is available for query run {query_run_id}.")
         return EvaluationRead.model_validate(evaluation)
+
+
+def _decision_of(agent_runs: Sequence[AgentRun]) -> FinalDecisionOutput | None:
+    """The decision agent's output, or ``None`` when the step never produced a readable one.
+
+    ``None`` covers not-run, failed and unparseable alike: the detail response has one field to
+    say "there is no statement", and an unreadable output is not a statement.
+    """
+    for run in agent_runs:
+        if run.agent_name is AgentName.FINAL_DECISION and run.output_json is not None:
+            try:
+                return FinalDecisionOutput.model_validate(run.output_json)
+            except ValidationError:
+                return None
+    return None

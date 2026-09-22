@@ -148,8 +148,6 @@ class RetrievalService:
         self._chunks = chunks
         # Counts from the most recent `retrieve`, reset per call by `_hydrate`.
         self.last_hydration = HydrationReport()
-        # Counts from the most recent `retrieve`, reset per call by `_hydrate`.
-        self.last_hydration = HydrationReport()
         self._config = config or RetrievalConfig()
 
     async def retrieve(
