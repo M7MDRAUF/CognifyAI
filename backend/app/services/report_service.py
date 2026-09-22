@@ -837,9 +837,30 @@ def _demote_headings(markdown: str) -> str:
       instead keeps the block inside the item, the scan stands down over lines it would have
       demoted.
 
-    Both residuals fail in the same direction: a demotion forgone, never a line rewritten. That
-    is the trade this function has taken from the start, because a scanner that corrupts the
-    model's own text is worse than one that misses a forgery.
+    Both residuals above fail in the same direction: a demotion forgone, never a line rewritten.
+
+    That is true of *those two* and was for a while written here as though it were true of the
+    whole function. It is not, and the differential corpus says so: of 23,895 cases, 17 rewrite
+    an ordinary body -- one the renderer shows no level-1 or level-2 heading in, which this
+    function therefore had no reason to touch at all -- and 21 change the word set.
+
+    The cause is not a bug to be fixed in passing; it is inherent to converting setext to ATX.
+    A setext heading is two lines, and an ATX heading is one, so demoting one *must* delete the
+    underline and may join what sat above it. Where the scan reads a setext heading the renderer
+    does not, both edits land on text that was never a heading::
+
+        in   '    indented code\n<foo>\n---\n[x]: /url\n<foo bar=1>\n- \n==='
+        out  '    indented code\n### <foo>\n[x]: /url\n### <foo bar=1>\n==='
+
+    -- ``---`` and ``-`` are gone and ``<foo>`` has become a heading. In the worst measured case
+    the join runs through a code payload, collapsing two fence lines into one.
+
+    So the honest statement of the trade is narrower than the one that stood here. This function
+    prefers forgoing a demotion to rewriting a line, and every *deliberate* stand-down above
+    takes that side. But the setext path cannot take it: it edits two lines by construction, and
+    when it is wrong about which two, it corrupts. 17 of 23,895 is the measured size of that,
+    and it is recorded rather than described away -- the alternative is the reverse trade, where
+    a missed forgery is a report section the model did not write.
     """
     source = markdown.split("\n")
     lines: list[str] = []
