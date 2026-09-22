@@ -58,7 +58,7 @@ class TextRequest:
 class TextResult:
     text: str
     usage: TokenUsage = field(default_factory=TokenUsage)
-    # Which provider/model actually answered (SDD phase 3.5). Left as "" by
+    # Which provider/model actually answered (SDD 5.3). Left as "" by
     # FakeProvider and the dry-run path: no external model answered, and ""
     # must persist as SQL NULL rather than as an empty string pretending to
     # be a provider name.

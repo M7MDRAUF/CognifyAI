@@ -155,7 +155,7 @@ class QueryRun(Base):
     latency_ms: Mapped[int] = mapped_column(Integer(), default=0)
     token_usage_estimate: Mapped[int | None] = mapped_column(Integer(), default=None)
     # Denormalised headline copied from the final-decision agent's AgentRun (SDD
-    # phase 3.5): which provider/model actually answered, distinct from the
+    # 5.3): which provider/model actually answered, distinct from the
     # `answer_model` tier the user picked. NULL on rows recorded before this
     # column existed, or when fake mode answered -- never fabricated.
     resolved_provider: Mapped[str | None] = mapped_column(Text(), default=None)
@@ -176,8 +176,8 @@ class AgentRun(Base):
     input_json: Mapped[dict[str, object]] = mapped_column(JSONB(), default=dict)
     output_json: Mapped[dict[str, object] | None] = mapped_column(JSONB(), default=None)
     error_message: Mapped[str | None] = mapped_column(Text(), default=None)
-    # Provider/model that produced this step's validated output (SDD phase
-    # 3.5). NULL for a failed step -- it may never have reached a model -- and
+    # Provider/model that produced this step's validated output (SDD 5.3).
+    # NULL for a failed step -- it may never have reached a model -- and
     # for rows recorded before this column existed.
     llm_provider: Mapped[str | None] = mapped_column(Text(), default=None)
     llm_model: Mapped[str | None] = mapped_column(Text(), default=None)

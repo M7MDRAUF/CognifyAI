@@ -409,7 +409,7 @@ class Orchestrator:
         query_run.status = QueryRunStatus.COMPLETED
         query_run.latency_ms = _elapsed_ms(started)
         query_run.token_usage_estimate = self._usage.total_tokens
-        # Denormalised headline for the dashboard/report service (SDD phase 3.5); the
+        # Denormalised headline for the dashboard/report service (SDD 5.3); the
         # per-agent rows on `agent_runs` remain the source of truth. "" -> NULL, same
         # rule as `_record_agent_run`.
         query_run.resolved_provider = provider or None
