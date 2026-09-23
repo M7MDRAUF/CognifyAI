@@ -93,9 +93,9 @@ def render_report_markdown(
         ),
         "## Evidence Table\n\n" + _evidence_table(citations),
         "## Contradictory Evidence\n\n" + _contradictions(agent_runs, labels),
-        "## Risk Matrix\n\n" + _risk_matrix(agent_runs),
+        "## Risk Matrix\n\n" + _risk_matrix(agent_runs, labels),
         "## Uncertainty and Next Steps\n\n" + _uncertainty(agent_runs, labels),
-        "## Evaluation Metrics\n\n" + _evaluation_metrics(evaluation),
+        "## Evaluation Metrics\n\n" + _evaluation_metrics(evaluation, labels),
         "## Agent Trace Summary\n\n" + _agent_trace(agent_runs),
         "## Appendix: Citations\n\n" + _citation_appendix(citations),
     ]
@@ -1167,7 +1167,7 @@ def _uncertainty(agent_runs: Sequence[AgentRun], labels: Mapping[str, str]) -> s
     return "\n".join(blocks)
 
 
-def _risk_matrix(agent_runs: Sequence[AgentRun]) -> str:
+def _risk_matrix(agent_runs: Sequence[AgentRun], labels: Mapping[str, str]) -> str:
     rendered = _render_state(agent_runs, AgentName.RISK, RiskOutput)
     risk_output = rendered.value
     if risk_output is None or not risk_output.risks:
@@ -1178,14 +1178,15 @@ def _risk_matrix(agent_runs: Sequence[AgentRun]) -> str:
         )
     rows = ["| Category | Severity | Likelihood | Mitigation |", "| --- | --- | --- | --- |"]
     for risk in risk_output.risks:
+        mitigation = _as_cell(conceal_identifiers(risk.mitigation, labels))
         rows.append(
             f"| {risk.category.value} | {risk.severity.value} "
-            f"| {risk.likelihood.value} | {_as_cell(risk.mitigation)} |"
+            f"| {risk.likelihood.value} | {mitigation} |"
         )
     return "\n".join(rows)
 
 
-def _evaluation_metrics(evaluation: EvaluationResult | None) -> str:
+def _evaluation_metrics(evaluation: EvaluationResult | None, labels: Mapping[str, str]) -> str:
     if evaluation is None:
         return "_Evaluation was not available for this query._"
     return "\n".join(
@@ -1196,8 +1197,10 @@ def _evaluation_metrics(evaluation: EvaluationResult | None) -> str:
             f"- Context sufficiency: {evaluation.context_sufficiency:.2f}",
             f"- Hallucination risk: {evaluation.hallucination_risk:.2f}",
             "",
-            # Free model prose, contained the way a cited snippet already is.
-            _as_blockquote(evaluation.explanation),
+            # Free model prose, contained the way a cited snippet already is -- and, like every
+            # other section that renders a model's prose, with no raw identifier left in it (L-2).
+            # The evaluator names chunks by id on live runs, where no scripted fixture did.
+            _as_blockquote(conceal_identifiers(evaluation.explanation, labels)),
         ]
     )
 
