@@ -16,7 +16,7 @@ from openai import AsyncOpenAI
 
 from app.core.config import LLMProviderName, Settings
 from app.core.errors import LLMFailureKind, LLMProviderError
-from app.integrations.llm.openai_provider import OpenAIProvider, timeout_seconds_for
+from app.integrations.llm.openai_provider import OpenAIProvider, request_timeout_for
 from app.integrations.llm.providers import DIALECTS
 from app.integrations.llm.registry import (
     ProviderCredentials,
@@ -57,7 +57,10 @@ class OpenAICompatibleEmbeddingProvider:
             self._client = AsyncOpenAI(
                 api_key=credentials.api_key.get_secret_value(),
                 base_url=credentials.base_url,
-                timeout=timeout_seconds_for(credentials.provider),
+                # L-9: an explicit `httpx.Timeout`, as the chat clients have had since P2-T10. A
+                # bare float made the connect leg the whole budget, and ingestion has no run
+                # deadline above this client.
+                timeout=request_timeout_for(credentials.provider),
                 max_retries=0,  # retries are handled inside OpenAIProvider
             )
         self._delegate = OpenAIProvider(
