@@ -97,7 +97,7 @@ class QueryService:
         # `balanced` would be handed an answer written by a model they did not choose, on a run
         # whose recorded provenance contradicts its own request.
         try:
-            profile = resolve(data.routing_profile, data.answer_model)
+            resolve(data.routing_profile, data.answer_model)
         except KeyError as exc:
             msg = (
                 f"Routing profile {data.routing_profile!r} is not recognised. "
@@ -144,6 +144,14 @@ class QueryService:
                 "has no provider configured, or every configured provider is disabled."
             )
 
+        # F-004: the profile is resolved from the *option's* tier, once the option is known. It
+        # was resolved above, from the request's `answer_model` -- which defaults to `powerful` --
+        # before the option's tier was written back, so a caller who selected the fast model was
+        # answered by the strong one at every synthesis site, under `balanced`, while the run
+        # recorded the model it had been asked for. The option wins outright (PRD FR-CHAT-001);
+        # a named profile still wins over both (SDD 10.3.3), and the check above has already
+        # refused an unknown one before anything was created.
+        profile = resolve(data.routing_profile, answer_model)
         query_run = QueryRun(
             id=new_uuid(),
             project_id=project_id,

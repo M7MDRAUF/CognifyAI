@@ -218,7 +218,12 @@ class JsonLogFormatter(logging.Formatter):
                 payload[key] = value
         for key in _EXTRA_FIELDS:
             if key in record.__dict__:
-                payload[key] = record.__dict__[key]
+                value = record.__dict__[key]
+                # F-006: copied into the line, so redacted like the message. A number is kept as a
+                # number; anything else is text by the time it is serialised, and is redacted as
+                # the text it will become.
+                numeric = isinstance(value, int | float) and not isinstance(value, bool)
+                payload[key] = value if numeric or value is None else redact_secrets(str(value))
         if record.exc_info is not None:
             payload["exception"] = redact_secrets(self.formatException(record.exc_info))
         return json.dumps(payload, default=str)
