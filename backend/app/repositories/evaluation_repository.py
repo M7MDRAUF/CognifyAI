@@ -138,11 +138,19 @@ class EvaluationRepository:
     async def _latency_token_averages(
         self, project_id: uuid.UUID
     ) -> tuple[float | None, float | None]:
+        # N-006: the evaluation clause is applied here too (SDD 13.0.2 applies the predicate to
+        # every aggregate, latency and token averages included). `_eligible` enforces it only
+        # through the inner join the quality aggregates make; this aggregate reads `query_runs`
+        # alone, so an evaluator-failed run's latency and spend were being averaged in. An
+        # `EXISTS` rather than a join, so the averages stay one row per run.
+        evaluated = (
+            select(EvaluationResult.id).where(EvaluationResult.query_run_id == QueryRun.id).exists()
+        )
         row = (
             await self._session.execute(
                 select(
                     func.avg(QueryRun.latency_ms), func.avg(QueryRun.token_usage_estimate)
-                ).where(*self._eligible(project_id))
+                ).where(*self._eligible(project_id), evaluated)
             )
         ).one()
         return (_f(row[0]), _f(row[1]))

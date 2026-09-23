@@ -456,5 +456,6 @@ def _to_message_param(role: str, content: str) -> ChatCompletionMessageParam:
 
 def _usage(usage: CompletionUsage | None) -> TokenUsage:
     if usage is None:
-        return TokenUsage()
+        # F-003: a response without a usage block is unknown usage, not zero usage.
+        return TokenUsage(reported=False)
     return TokenUsage(prompt_tokens=usage.prompt_tokens, completion_tokens=usage.completion_tokens)

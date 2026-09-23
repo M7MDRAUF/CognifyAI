@@ -31,6 +31,10 @@ class ChatMessage:
 class TokenUsage:
     prompt_tokens: int = 0
     completion_tokens: int = 0
+    # False when the vendor's response carried no usage block at all (F-003). The counts are then
+    # zero only as a placeholder: a metering row records NULL -- unknown -- never a zero that
+    # the rate table would price as free (ADR-004).
+    reported: bool = True
 
     @property
     def total_tokens(self) -> int:

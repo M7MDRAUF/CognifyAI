@@ -29,6 +29,10 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_FINAL_CONTEXT_SIZE = 8
 
+# The failure kind of a reply the reranker was billed for and could not use -- the reranker's
+# counterpart of an agent's `agent_output_invalid`.
+RERANK_OUTPUT_INVALID = "rerank_output_invalid"
+
 _MAX_PASSAGE_CHARS = 600
 _MAX_QUESTION_CHARS = 2000
 
@@ -74,6 +78,10 @@ class RerankingService:
         self.last_usage = TokenUsage()
         self.last_provider = ""
         self.last_model = ""
+        # Why the most recent call fell back, or `None` when it did not. A fallback whose reply
+        # was billed is metered as a charged failure with this kind, never as a success (C-12):
+        # a `success` row beside an envelope that says the rerank fell back contradicts itself.
+        self.last_failure_kind: str | None = None
         # The whole candidate set of the most recent call, in the one final order and densely
         # ranked `0..N-1`; what `rerank` returns is its first `K`. The cut alone cannot say what
         # happened to everything else, and the persisted record has to (M-8): a chunk the union
@@ -93,6 +101,7 @@ class RerankingService:
         self.last_usage = TokenUsage()
         self.last_provider = ""
         self.last_model = ""
+        self.last_failure_kind = None
         self.last_ranking = []
         if not candidates:
             return []
@@ -106,6 +115,9 @@ class RerankingService:
                 provider,
                 model,
                 extra={"event_type": "reranker_fallback"},
+            )
+            self.last_failure_kind = (
+                exc.kind.value if isinstance(exc, LLMProviderError) else RERANK_OUTPUT_INVALID
             )
             # A failed rerank can still have been charged -- `LLMProviderError` carries the
             # charged-attempt usage from N-002. Falling back must not also mean forgetting the

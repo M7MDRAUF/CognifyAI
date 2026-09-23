@@ -20,6 +20,7 @@ from app.domain.enums import QueryRunStatus
 from app.domain.models import QueryRun
 from app.schemas.events import AgentEventRead
 from app.services.event_bus import TERMINAL_EVENTS, terminal_event_for_status
+from app.services.event_emitter import EVENT_IDENTITY
 from app.utils.time import utc_now
 
 router = APIRouter(tags=["events"])
@@ -126,11 +127,16 @@ def _reconstruct_terminal_event(query_run: QueryRun) -> AgentEventRead:
     message = _RECONSTRUCTED_MESSAGES[status]
     if status is QueryRunStatus.FAILED and query_run.error_message:
         message = query_run.error_message
+    # C-13: the same identity a persisted frame of this type carries. The reconstruction used to
+    # set none, so the one frame a client is most likely to act on was the one that named no
+    # producer -- `component` defaulted to NULL.
+    identity = EVENT_IDENTITY[event_type]
     return AgentEventRead(
         id=uuid.uuid5(query_run.id, status.value),
         query_run_id=query_run.id,
         event_type=event_type,
-        agent_name=None,
+        agent_name=identity.agent_name,
+        component=identity.component,
         message=message,
         payload={"reconstructed_from_status": True},
         created_at=utc_now(),

@@ -211,4 +211,7 @@ def _add(total: TokenUsage, usage: TokenUsage) -> TokenUsage:
     return TokenUsage(
         prompt_tokens=total.prompt_tokens + usage.prompt_tokens,
         completion_tokens=total.completion_tokens + usage.completion_tokens,
+        # F-003: one rung whose usage went unreported makes the step's sum a lower bound, and the
+        # step's metering row records it as unknown rather than as that partial count.
+        reported=total.reported and usage.reported,
     )

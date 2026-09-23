@@ -5,6 +5,7 @@ through ``QdrantService`` so failures surface as ``QdrantOperationError``
 and every search is forced to carry a project filter.
 """
 
+import logging
 import uuid
 from collections.abc import Sequence
 from typing import Protocol, cast
@@ -27,6 +28,7 @@ from qdrant_client.models import (
 )
 
 from app.core.errors import QdrantOperationError
+from app.core.logging import bounded_excerpt
 from app.integrations.qdrant.collections import (
     PAYLOAD_INDEXES,
     VECTOR_NAME,
@@ -49,6 +51,8 @@ UPSERT_BATCH_SIZE = 64
 # The body still does not grow with the document: a bigger document costs more pages, not a
 # bigger page.
 SCROLL_PAGE_SIZE = 1024
+
+logger = logging.getLogger(__name__)
 
 
 class QdrantClientLike(Protocol):
@@ -125,6 +129,24 @@ def _project_filter(project_id: uuid.UUID, document_id: uuid.UUID | None = None)
     return Filter(must=list(conditions))
 
 
+def _operation_failed(operation: str, exc: Exception) -> QdrantOperationError:
+    """The error a caller sees names the operation, never the client's own text (F-002).
+
+    ``QdrantOperationError.message`` is user-facing: the orchestrator writes it to
+    ``query_runs.error_message`` and the ``workflow_failed`` event, and the API returns it as a
+    503 body. The client's exception text is whatever the transport or the server put there -- a
+    URL, an echoed header, a response body -- and it used to be interpolated into that message
+    verbatim. The detail is for the operator, so it goes to the log, redacted and bounded.
+    """
+    logger.warning(
+        "Qdrant %s failed: %s",
+        operation,
+        bounded_excerpt(f"{type(exc).__name__}: {exc}"),
+        extra={"event_type": "qdrant_operation_failed"},
+    )
+    return QdrantOperationError(f"Qdrant {operation} failed.")
+
+
 class QdrantService:
     def __init__(self, client: QdrantClientLike, collection_name: str) -> None:
         self._client = client
@@ -157,7 +179,7 @@ class QdrantService:
         except QdrantOperationError:
             raise
         except Exception as exc:
-            raise QdrantOperationError(f"Qdrant collection setup failed: {exc}") from exc
+            raise _operation_failed("collection setup", exc) from exc
         if existing != dimension:
             raise QdrantOperationError(
                 f"Qdrant collection '{self.collection_name}' has vector dimension "
@@ -184,7 +206,7 @@ class QdrantService:
             try:
                 await self._client.upsert(self.collection_name, structs)
             except Exception as exc:
-                raise QdrantOperationError(f"Qdrant upsert failed: {exc}") from exc
+                raise _operation_failed("upsert", exc) from exc
 
     async def search(
         self,
@@ -203,7 +225,7 @@ class QdrantService:
                 with_payload=True,
             )
         except Exception as exc:
-            raise QdrantOperationError(f"Qdrant search failed: {exc}") from exc
+            raise _operation_failed("search", exc) from exc
         return [_to_hit(point) for point in response.points]
 
     async def point_ids_for_document(
@@ -239,7 +261,7 @@ class QdrantService:
                     with_vectors=False,
                 )
             except Exception as exc:
-                raise QdrantOperationError(f"Qdrant scroll failed: {exc}") from exc
+                raise _operation_failed("scroll", exc) from exc
             for record in records:
                 point_id = _as_uuid(record.id)
                 if point_id is not None:
@@ -274,13 +296,13 @@ class QdrantService:
             try:
                 await self._client.delete(self.collection_name, selector)
             except Exception as exc:
-                raise QdrantOperationError(f"Qdrant delete failed: {exc}") from exc
+                raise _operation_failed("delete", exc) from exc
 
     async def _delete(self, points_selector: Filter) -> None:
         try:
             await self._client.delete(self.collection_name, points_selector)
         except Exception as exc:
-            raise QdrantOperationError(f"Qdrant delete failed: {exc}") from exc
+            raise _operation_failed("delete", exc) from exc
 
     async def _existing_dimension(self) -> int:
         info = await self._client.get_collection(self.collection_name)

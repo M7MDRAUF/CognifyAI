@@ -238,28 +238,40 @@ class Orchestrator:
             EventType.RETRIEVAL_STARTED, "Retrieving evidence.", payload={"round": 0}
         )
         started = time.monotonic()
+        # M-6, M-9: the row is opened before the work, as `_step` opens an agent's. It used to be
+        # written in one go after the round, so a failed retrieval left no row at all and a
+        # successful one recorded a start time taken after the reranker had already answered.
+        agent_run_id = await self._open_agent_run(
+            AgentName.RETRIEVER, {"queries": list(plan.retrieval_plan.queries)}
+        )
         mode = RetrievalMode(query_run.retrieval_mode)
-        # The round-one *candidate pool* is kept, not just the reranked result: an expansion
-        # unions this pool with round two's and reranks the union once (C-10, ADR-006).
-        self._candidates = await self._retriever.gather(
-            query_run.project_id, plan.retrieval_plan.queries, mode, round_index=0
-        )
-        await self._emitter.emit(
-            EventType.RERANKING_STARTED,
-            "Reranking candidates.",
-            payload={"round": 0, "candidates": len(self._candidates)},
-        )
-        evidence = await self._retriever.rerank(query_run.normalized_question, self._candidates)
-        # M-7: the reranker's call is made inside this step and its usage was discarded outright,
-        # so a run's token estimate omitted one billed call per retrieval round.
-        await self._meter_reranker(started)
-        await self._record_agent_run(
-            AgentName.RETRIEVER,
-            {"queries": list(plan.retrieval_plan.queries)},
-            self._retrieval_envelope(round_index=0, selected=evidence),
+        try:
+            # The round-one *candidate pool* is kept, not just the reranked result: an expansion
+            # unions this pool with round two's and reranks the union once (C-10, ADR-006).
+            self._candidates = await self._retriever.gather(
+                query_run.project_id, plan.retrieval_plan.queries, mode, round_index=0
+            )
+            await self._emitter.emit(
+                EventType.RERANKING_STARTED,
+                "Reranking candidates.",
+                payload={"round": 0, "candidates": len(self._candidates)},
+            )
+            evidence = await self._retriever.rerank(query_run.normalized_question, self._candidates)
+            # M-7: the reranker's call is made inside this step and its usage was discarded
+            # outright, so a run's token estimate omitted one billed call per retrieval round.
+            await self._meter_reranker(started)
+            await self._persist_ranking(query_run.id, evidence)
+        except Exception as exc:
+            # `CancelledError` is not an `Exception` and passes straight through, leaving the
+            # RUNNING row behind -- the same record `_step` leaves for a step that was stopped.
+            await self._close_failed(AgentName.RETRIEVER, agent_run_id, started, exc)
+            raise
+        await self._close_agent_run(
+            agent_run_id,
             started,
+            status=AgentRunStatus.COMPLETED,
+            output_json=self._retrieval_envelope(round_index=0, selected=evidence),
         )
-        await self._persist_ranking(query_run.id, evidence)
         # C-6: the same shape as the expansion round's completion, round index included --
         # without it a client could not tell which round a completion closed.
         await self._emitter.emit(
@@ -282,41 +294,51 @@ class Orchestrator:
         )
         mode = RetrievalMode(query_run.retrieval_mode)
         started = time.monotonic()
-        # C-10: gather round two's *candidates*, union them with round one's candidate pool, and
-        # rerank the union **once**. The previous code reranked each round separately -- each cut
-        # to K -- and then pooled the two results without cutting again, so an expanded run
-        # handed up to 2K chunks downstream and a round-two chunk had never been scored on the
-        # same scale as a round-one chunk.
-        extra_candidates = await self._retriever.gather(
-            query_run.project_id, expansion_queries, mode, round_index=1
-        )
-        union: dict[uuid.UUID, RetrievedChunk] = {item.chunk_id: item for item in self._candidates}
-        for item in extra_candidates:
-            # `setdefault`: a chunk found in both rounds keeps its round-one identity, so
-            # `round_index` records where it was *first* discovered.
-            union.setdefault(item.chunk_id, item)
-        self._candidates = list(union.values())
-
-        await self._emitter.emit(
-            EventType.RERANKING_STARTED,
-            "Reranking the expanded union.",
-            payload={"round": 1, "candidates": len(self._candidates)},
-        )
-        reranked = await self._retriever.rerank(query_run.normalized_question, self._candidates)
-        # The expansion round is a second billed reranker call. Counting only the first round is
-        # how "seven agent rows for eight billed completions" happened (L-3).
-        await self._meter_reranker(started)
-        # The whole union, not just the rows this round happened to touch: round one's cut is
-        # re-cut here, and a chunk it drops must stop claiming the final context.
-        await self._persist_ranking(query_run.id, reranked)
         # L-3: the expansion round records its own agent run. Seven rows were written for eight
         # billed completions, because this round produced none -- so the trace showed one
-        # retrieval where two had happened and one reranker call where two were paid for.
-        await self._record_agent_run(
-            AgentName.RETRIEVER,
-            {"queries": list(expansion_queries), "round": 1},
-            self._retrieval_envelope(round_index=1, selected=reranked),
+        # retrieval where two had happened and one reranker call where two were paid for. It is
+        # opened before the work, for the reason `_retrieve` gives.
+        agent_run_id = await self._open_agent_run(
+            AgentName.RETRIEVER, {"queries": list(expansion_queries), "round": 1}
+        )
+        try:
+            # C-10: gather round two's *candidates*, union them with round one's candidate pool,
+            # and rerank the union **once**. The previous code reranked each round separately --
+            # each cut to K -- and then pooled the two results without cutting again, so an
+            # expanded run handed up to 2K chunks downstream and a round-two chunk had never been
+            # scored on the same scale as a round-one chunk.
+            extra_candidates = await self._retriever.gather(
+                query_run.project_id, expansion_queries, mode, round_index=1
+            )
+            union: dict[uuid.UUID, RetrievedChunk] = {
+                item.chunk_id: item for item in self._candidates
+            }
+            for item in extra_candidates:
+                # `setdefault`: a chunk found in both rounds keeps its round-one identity, so
+                # `round_index` records where it was *first* discovered.
+                union.setdefault(item.chunk_id, item)
+            self._candidates = list(union.values())
+
+            await self._emitter.emit(
+                EventType.RERANKING_STARTED,
+                "Reranking the expanded union.",
+                payload={"round": 1, "candidates": len(self._candidates)},
+            )
+            reranked = await self._retriever.rerank(query_run.normalized_question, self._candidates)
+            # The expansion round is a second billed reranker call. Counting only the first round
+            # is how "seven agent rows for eight billed completions" happened (L-3).
+            await self._meter_reranker(started)
+            # The whole union, not just the rows this round happened to touch: round one's cut
+            # is re-cut here, and a chunk it drops must stop claiming the final context.
+            await self._persist_ranking(query_run.id, reranked)
+        except Exception as exc:
+            await self._close_failed(AgentName.RETRIEVER, agent_run_id, started, exc)
+            raise
+        await self._close_agent_run(
+            agent_run_id,
             started,
+            status=AgentRunStatus.COMPLETED,
+            output_json=self._retrieval_envelope(round_index=1, selected=reranked),
         )
         # C-6: the expansion round emitted only RETRIEVAL_STARTED, so a client watching the
         # stream saw a round begin and never end.
@@ -349,17 +371,13 @@ class Orchestrator:
                     evidence,
                     role=role,
                 )
-        except CognifyError as exc:
+        except Exception as exc:
+            # M-9: `CognifyError` alone was caught here, so any other exception left this row
+            # RUNNING and failed a run whose answer was already persisted. PRD FR-AGENT-006 makes
+            # no exception-type distinction: a run whose evaluator failed is `completed` with no
+            # evaluation row. `CancelledError` is not an `Exception`, and still stops the run.
             logger.warning("Evaluator failed; persisting answer without evaluation scores")
-            await self._record_charged_failure(AgentName.EVALUATOR.value, exc, started)
-            await self._close_agent_run(
-                agent_run_id,
-                started,
-                status=AgentRunStatus.FAILED,
-                error_message=exc.message,
-                failure_excerpt=_failure_excerpt(exc),
-                error_classification=type(exc).__name__,
-            )
+            await self._close_failed(AgentName.EVALUATOR, agent_run_id, started, exc)
             return
         self._usage = _add_usage(self._usage, result.usage)
         # `_evaluate` records its own agent run rather than going through `_step`, so it has to
@@ -408,31 +426,12 @@ class Orchestrator:
                 # unwinding. The RUNNING row committed above survives, which is the honest
                 # record of a step that started and was stopped.
                 raise
-            except CognifyError as exc:
-                await self._record_charged_failure(agent_name.value, exc, started)
-                await self._close_agent_run(
-                    agent_run_id,
-                    started,
-                    status=AgentRunStatus.FAILED,
-                    error_message=exc.message,
-                    failure_excerpt=_failure_excerpt(exc),
-                    error_classification=type(exc).__name__,
-                )
-                raise
             except Exception as exc:
                 # M-9: the handler used to catch `CognifyError` alone, so any other exception --
                 # a `TypeError` from a vendor SDK, an `asyncpg` error, a bug in an agent --
                 # left no row at all. The step is recorded, then the exception continues to
-                # `run`'s catch-all, which is what decides the run's outcome.
-                logger.exception("Agent step %s raised", agent_name.value)
-                await self._close_agent_run(
-                    agent_run_id,
-                    started,
-                    status=AgentRunStatus.FAILED,
-                    error_message=UNEXPECTED_FAILURE_MESSAGE,
-                    failure_excerpt=_failure_excerpt(exc),
-                    error_classification=type(exc).__name__,
-                )
+                # `run`, which is what decides the run's outcome.
+                await self._close_failed(agent_name, agent_run_id, started, exc)
                 raise
         self._usage = _add_usage(self._usage, result.usage)
         self._last_provider, self._last_model = result.provider, result.model
@@ -515,25 +514,33 @@ class Orchestrator:
         agent_run.latency_ms = _elapsed_ms(started)
         await self._session.commit()
 
-    async def _record_agent_run(
-        self,
-        agent_name: AgentName,
-        input_json: dict[str, object],
-        output_json: dict[str, object],
-        started: float,
-        *,
-        provider: str = "",
-        model: str = "",
+    async def _close_failed(
+        self, agent_name: AgentName, agent_run_id: uuid.UUID, started: float, exc: Exception
     ) -> None:
-        """Open-and-close in one call, for the steps that do not go through `_step`."""
-        agent_run_id = await self._open_agent_run(agent_name, input_json)
+        """Resolve an open row as FAILED, whatever the exception type (M-9, L-6).
+
+        A domain error carries a user-safe message and may carry usage the vendor billed, which
+        is metered first. Anything else is logged with its traceback and recorded under the
+        generic message; its own text reaches only the redacted, bounded excerpt.
+
+        The attempt count is the rungs the step actually spent. An exhausted repair ladder paid
+        for three, and the row recorded one -- understating both the step's retries and its bill.
+        """
+        if isinstance(exc, CognifyError):
+            await self._record_charged_failure(agent_name.value, exc, started)
+            message = exc.message
+        else:
+            logger.exception("Step %s raised", agent_name.value)
+            message = UNEXPECTED_FAILURE_MESSAGE
+        rungs = exc.rungs if isinstance(exc, AgentOutputValidationError) else 1
         await self._close_agent_run(
             agent_run_id,
             started,
-            status=AgentRunStatus.COMPLETED,
-            output_json=output_json,
-            provider=provider,
-            model=model,
+            status=AgentRunStatus.FAILED,
+            attempt_count=max(rungs, 1),
+            error_message=message,
+            failure_excerpt=_failure_excerpt(exc),
+            error_classification=type(exc).__name__,
         )
 
     async def _record_llm_call(
@@ -568,8 +575,10 @@ class Orchestrator:
                 attempt=attempt,
                 outcome=outcome,
                 failure_kind=failure_kind,
-                prompt_tokens=usage.prompt_tokens,
-                completion_tokens=usage.completion_tokens,
+                # F-003: NULL is "the vendor reported no usage", 0 is "it reported zero". A
+                # missing usage block recorded as 0 is a billed attempt that prices as free.
+                prompt_tokens=usage.prompt_tokens if usage.reported else None,
+                completion_tokens=usage.completion_tokens if usage.reported else None,
                 latency_ms=_elapsed_ms(started),
                 created_at=utc_now(),
             )
@@ -587,6 +596,7 @@ class Orchestrator:
         the expansion round recording nothing at all, it could not even say how many rounds ran.
         """
         hydration = self._retrieval_report()
+        usage = self._reranking.last_usage
         return {
             "schema_version": 1,
             "round_index": round_index,
@@ -599,8 +609,9 @@ class Orchestrator:
             "hydration_dropped": hydration.dropped,
             "reranker_provider": self._reranking.last_provider or None,
             "reranker_model": self._reranking.last_model or None,
-            "reranker_prompt_tokens": self._reranking.last_usage.prompt_tokens,
-            "reranker_completion_tokens": self._reranking.last_usage.completion_tokens,
+            # F-003: unknown when the vendor reported no usage, as on the metering row.
+            "reranker_prompt_tokens": usage.prompt_tokens if usage.reported else None,
+            "reranker_completion_tokens": usage.completion_tokens if usage.reported else None,
         }
 
     def _retrieval_report(self) -> HydrationReport:
@@ -608,8 +619,13 @@ class Orchestrator:
         return self._retrieval.last_hydration
 
     async def _meter_reranker(self, started: float) -> None:
-        """Accumulate and record the reranker's own call for the round just completed."""
+        """Accumulate and record the reranker's own call for the round just completed.
+
+        A reply that was billed and could not be used is a charged failure, not a success (C-12,
+        N-002): the reranker falls back, and the row must agree with the envelope that says so.
+        """
         usage = self._reranking.last_usage
+        failure_kind = self._reranking.last_failure_kind
         self._usage = _add_usage(self._usage, usage)
         await self._record_llm_call(
             "reranker",
@@ -617,6 +633,8 @@ class Orchestrator:
             started,
             provider=self._reranking.last_provider,
             model=self._reranking.last_model,
+            outcome="success" if failure_kind is None else "charged_failure",
+            failure_kind=failure_kind,
         )
 
     async def _record_charged_failure(
@@ -796,7 +814,7 @@ class Orchestrator:
         query_run.answer_markdown = decision.answer_markdown
         # Denormalised headline for the dashboard/report service (SDD 5.3); the
         # per-agent rows on `agent_runs` remain the source of truth. "" -> NULL, same
-        # rule as `_record_agent_run`.
+        # rule as `_close_agent_run`.
         query_run.resolved_provider = provider or None
         query_run.resolved_model_name = model or None
         await self._session.commit()
@@ -810,9 +828,18 @@ class Orchestrator:
         await self._emitter.emit(EventType.ANSWER_COMPLETED, "Analysis complete.")
 
     async def _fail(self, query_run: QueryRun, message: str, started: float) -> None:
+        # F-001: the id is read **before** the rollback. A rollback with a transaction open
+        # expires every instance the session holds, `query_run` included, and reading an expired
+        # attribute lazy-loads outside the greenlet -- so `query_run.id` after the rollback raised
+        # `MissingGreenlet`, the failure writer itself failed, and the run's own message was lost
+        # to the job's generic one. Nothing but this rollback expires it (`expire_on_commit` is
+        # off), so the attribute is still loaded here.
+        run_id = query_run.id
         await self._session.rollback()
-        refreshed = await self._queries.get(query_run.id)
-        target = refreshed if refreshed is not None else query_run
+        target = await self._queries.get(run_id)
+        if target is None:
+            logger.warning("Not marking query run %s failed: it no longer exists", run_id)
+            return
         if target.status in TERMINAL_QUERY_RUN_STATUSES:
             # A committed terminal status is final, for every writer -- not just for
             # `jobs._mark_cancelled`, which is where this guard first landed. `_finish` commits
