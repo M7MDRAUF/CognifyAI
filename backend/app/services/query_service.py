@@ -20,6 +20,7 @@ from app.core.errors import (
     ProjectNotFoundError,
     QueryRunNotCancellableError,
     QueryRunNotFoundError,
+    RoutingProfileUnavailableError,
 )
 from app.domain.enums import AgentName, QueryRunStatus
 from app.domain.models import AgentRun, QueryRun
@@ -160,6 +161,20 @@ class QueryService:
             raise ModelOptionUnavailableError(
                 "No language model is currently available to answer this question. The server "
                 "has no provider configured, or every configured provider is disabled."
+            )
+        elif not self._llm.default_available():
+            # F-008: other providers are available, but the one this option-less request would
+            # run on is not. It used to be accepted and then fail in the worker. Refused here,
+            # before anything is created: SDD 10.3.3 (4)'s 409 when a profile was named, and
+            # otherwise the same 409 as the empty-catalogue branch above.
+            if data.routing_profile is not None:
+                raise RoutingProfileUnavailableError(
+                    f"Routing profile {data.routing_profile!r} cannot run: the provider it would "
+                    "use is not available on this deployment. Select an available model option."
+                )
+            raise ModelOptionUnavailableError(
+                "The default model is not available on this deployment. Select an available "
+                "model option."
             )
 
         # F-004: the profile is resolved from the *option's* tier, once the option is known. It

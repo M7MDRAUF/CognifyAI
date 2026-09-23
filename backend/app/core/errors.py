@@ -124,6 +124,17 @@ class InvalidRoutingProfileError(CognifyError):
     status_code = 400
 
 
+class RoutingProfileUnavailableError(CognifyError):
+    """A request named a known routing profile whose provider is unavailable (SDD 10.3.3 (4)).
+
+    409, like ``model_option_unavailable``: the name is right and the condition is the
+    deployment's, so it can clear. Refused before anything is created, never routed elsewhere.
+    """
+
+    code = "routing_profile_unavailable"
+    status_code = 409
+
+
 class QueryRunNotCancellableError(CognifyError):
     """Raised when a cancel request targets a query run that cannot be cancelled: it is
     already in a terminal state, or it is not registered as running in this process (never

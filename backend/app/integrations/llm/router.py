@@ -266,6 +266,24 @@ class LLMRouter:
                 return self._client_for(entry.provider)
         return self._client_for(self._settings.llm_provider)
 
+    def default_available(self) -> bool:
+        """Whether the option-less path, ``_default_client``, would find its provider available.
+
+        The same resolution, asked without building a client: ``LLM_DEFAULT_MODEL``'s entry when it
+        names one the catalogue offers (``find_model`` returns only available entries), otherwise
+        ``LLM_PROVIDER``'s availability. ``FAKE`` is always available, as ``_client_for`` treats it.
+        """
+        configured_default = self._settings.llm_default_model
+        if configured_default is not None and registry.find_model(
+            self._settings, configured_default
+        ):
+            return True
+        provider = self._settings.llm_provider
+        if provider is LLMProviderName.FAKE:
+            return True
+        availability = registry.availability_for(self._settings, provider)
+        return availability is not None and availability.available
+
     def _client_for(self, provider: LLMProviderName) -> LLMProvider:
         cached = self._clients.get(provider)
         if cached is not None:

@@ -12,7 +12,7 @@ from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoin
 from app.api.deps import AppResources
 from app.api.routes import api_router
 from app.core.config import Settings, get_settings
-from app.core.errors import register_exception_handlers
+from app.core.errors import build_unexpected_error_handler, register_exception_handlers
 from app.core.logging import configure_logging, correlation_id_var, redact_url_credentials
 from app.integrations.llm.router import LLMRouter
 from app.integrations.postgres.database import build_engine, build_session_factory, check_postgres
@@ -140,7 +140,15 @@ async def add_correlation_id(request: Request, call_next: RequestResponseEndpoin
     correlation_id = normalize_correlation_id(request.headers.get("X-Correlation-ID"))
     token = correlation_id_var.set(correlation_id)
     try:
-        response = await call_next(request)
+        try:
+            response = await call_next(request)
+        except Exception as exc:
+            # F-007: an unhandled exception used to escape to Starlette's ServerErrorMiddleware,
+            # which runs outside this middleware and after the identifier has been reset, so a
+            # 500 carried no header, a `null` envelope `correlation_id` and an uncorrelated log
+            # record. Answered here, while the identifier is still bound, it carries all three.
+            settings: Settings = request.app.state.settings
+            response = await build_unexpected_error_handler(settings.app_env)(request, exc)
     finally:
         correlation_id_var.reset(token)
     response.headers["X-Correlation-ID"] = correlation_id
