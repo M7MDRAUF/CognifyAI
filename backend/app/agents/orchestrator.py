@@ -82,8 +82,12 @@ class Orchestrator:
         provider: ChatProvider,
         retrieval: RetrievalService,
         reranking: RerankingService,
+        *,
+        rerank_expanded_union: bool = True,
     ) -> None:
         self._session = session
+        # F-010: the union path's rollout gate (`Settings.rerank_expanded_union`, plan section 26).
+        self._rerank_expanded_union = rerank_expanded_union
         self._queries = queries
         self._emitter = emitter
         self._planner = PlannerAgent(JsonAgentRunner(provider, "planner"))
@@ -310,27 +314,19 @@ class Orchestrator:
             extra_candidates = await self._retriever.gather(
                 query_run.project_id, expansion_queries, mode, round_index=1
             )
-            union: dict[uuid.UUID, RetrievedChunk] = {
-                item.chunk_id: item for item in self._candidates
-            }
-            for item in extra_candidates:
-                # `setdefault`: a chunk found in both rounds keeps its round-one identity, so
-                # `round_index` records where it was *first* discovered.
-                union.setdefault(item.chunk_id, item)
-            self._candidates = list(union.values())
-
-            await self._emitter.emit(
-                EventType.RERANKING_STARTED,
-                "Reranking the expanded union.",
-                payload={"round": 1, "candidates": len(self._candidates)},
-            )
-            reranked = await self._retriever.rerank(query_run.normalized_question, self._candidates)
-            # The expansion round is a second billed reranker call. Counting only the first round
-            # is how "seven agent rows for eight billed completions" happened (L-3).
-            await self._meter_reranker(started)
-            # The whole union, not just the rows this round happened to touch: round one's cut
-            # is re-cut here, and a chunk it drops must stop claiming the final context.
-            await self._persist_ranking(query_run.id, reranked)
+            if self._rerank_expanded_union:
+                reranked = await self._rerank_union(query_run, extra_candidates, started)
+                context = reranked
+            else:
+                reranked = await self._rerank_round_alone(
+                    query_run, extra_candidates, evidence, started
+                )
+                # Pooled with round one's context and not cut again. A chunk both rounds chose
+                # keeps its round-one place, as `setdefault` keeps it in the union.
+                pooled = {item.chunk_id: item for item in evidence}
+                for item in reranked:
+                    pooled.setdefault(item.chunk_id, item)
+                context = list(pooled.values())
         except Exception as exc:
             await self._close_failed(AgentName.RETRIEVER, agent_run_id, started, exc)
             raise
@@ -345,7 +341,74 @@ class Orchestrator:
         await self._emitter.emit(
             EventType.RETRIEVAL_COMPLETED,
             "Expanded evidence selected.",
-            payload={"round": 1, "count": len(reranked)},
+            payload={"round": 1, "count": len(context)},
+        )
+        return context
+
+    async def _rerank_union(
+        self,
+        query_run: QueryRun,
+        extra_candidates: Sequence[RetrievedChunk],
+        started: float,
+    ) -> list[RetrievedChunk]:
+        """C-10: union round two's *candidates* with round one's pool and rerank the union once.
+
+        The previous code reranked each round separately -- each cut to K -- and then pooled the
+        two results without cutting again, so an expanded run handed up to 2K chunks downstream and
+        a round-two chunk had never been scored on the same scale as a round-one chunk.
+        """
+        union: dict[uuid.UUID, RetrievedChunk] = {item.chunk_id: item for item in self._candidates}
+        for item in extra_candidates:
+            # `setdefault`: a chunk found in both rounds keeps its round-one identity, so
+            # `round_index` records where it was *first* discovered.
+            union.setdefault(item.chunk_id, item)
+        self._candidates = list(union.values())
+
+        await self._emitter.emit(
+            EventType.RERANKING_STARTED,
+            "Reranking the expanded union.",
+            payload={"round": 1, "candidates": len(self._candidates)},
+        )
+        reranked = await self._retriever.rerank(query_run.normalized_question, self._candidates)
+        # The expansion round is a second billed reranker call. Counting only the first round
+        # is how "seven agent rows for eight billed completions" happened (L-3).
+        await self._meter_reranker(started)
+        # The whole union, not just the rows this round happened to touch: round one's cut
+        # is re-cut here, and a chunk it drops must stop claiming the final context.
+        await self._persist_ranking(query_run.id, reranked)
+        return reranked
+
+    async def _rerank_round_alone(
+        self,
+        query_run: QueryRun,
+        extra_candidates: Sequence[RetrievedChunk],
+        evidence: Sequence[RetrievedChunk],
+        started: float,
+    ) -> list[RetrievedChunk]:
+        """F-010: the rollout gate is off, so this is the per-round path that C-10 replaced.
+
+        Round two's own candidates are reranked and cut to K. The caller pools the cut with round
+        one's context without cutting again, so an expanded run can hand up to 2K chunks on. Round
+        one's context rows are left as they were, and round two's cut is written as selected. That
+        is C-10's registered behaviour. Restoring it is what switching the union off means (plan
+        section 26), and it is never the default.
+        """
+        round_one = {item.chunk_id for item in evidence}
+        self._candidates = list(extra_candidates)
+        await self._emitter.emit(
+            EventType.RERANKING_STARTED,
+            "Reranking the expansion round.",
+            payload={"round": 1, "candidates": len(self._candidates)},
+        )
+        reranked = await self._retriever.rerank(query_run.normalized_question, self._candidates)
+        await self._meter_reranker(started)
+        await self._persist_evidence(
+            query_run.id,
+            [
+                (item, SelectionState.SELECTED)
+                for item in reranked
+                if item.chunk_id not in round_one
+            ],
         )
         return reranked
 

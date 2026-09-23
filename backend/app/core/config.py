@@ -76,6 +76,15 @@ class Settings(BaseModel):
     # a baseline measured at one K is not comparable with one measured at another, so the number
     # has to be visible rather than compiled in.
     final_context_size: int = Field(default=8, gt=0, le=64)
+    # Rollout gates (plan section 26; P8-T09). Each switches one high-risk change off without a
+    # revert, and both default on: the behaviour every baseline was measured under.
+    #
+    # Off, `rerank_expanded_union` restores per-round reranking (C-10's prior behaviour: round two
+    # is reranked on its own and pooled uncut, so an expanded run can hand up to 2K chunks on).
+    # Off, `routing_profile_requests_enabled` refuses a request that names a routing profile; a
+    # request that names none runs on its `answer_model`, the path that predates the field.
+    rerank_expanded_union: bool = True
+    routing_profile_requests_enabled: bool = True
     upload_dir: str = "./data/uploads"
     cors_allowed_origin: str = "http://localhost:3000"
     llm_base_url: str | None = None

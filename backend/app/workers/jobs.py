@@ -154,6 +154,7 @@ def build_orchestrator(
         provider=chat_provider,
         retrieval=retrieval,
         reranking=RerankingService(chat_provider, settings.final_context_size),
+        rerank_expanded_union=settings.rerank_expanded_union,
     )
 
 

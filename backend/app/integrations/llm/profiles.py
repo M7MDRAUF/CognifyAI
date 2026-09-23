@@ -78,6 +78,18 @@ class RoutingProfile:
             raise KeyError(msg)
         return role
 
+    @property
+    def tier(self) -> AnswerModel:
+        """The ``answer_model`` tier this profile stands for (SDD 10.3.4, F-011, F-012).
+
+        ``fast`` only when every call site is on the small model, as in ``flash-all``;
+        ``powerful`` otherwise. It is what a stored row's ``answer_model`` says about a run that
+        named this profile, and what an ``answer_model`` sent beside the profile must agree with.
+        """
+        if all(role is ModelRole.SMALL for role in self.sites.values()):
+            return AnswerModel.FAST
+        return AnswerModel.POWERFUL
+
 
 def _profile(name: str, **sites: ModelRole) -> RoutingProfile:
     return RoutingProfile(name=name, sites={CallSite(key): role for key, role in sites.items()})

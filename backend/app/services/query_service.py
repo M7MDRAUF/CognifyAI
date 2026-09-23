@@ -92,6 +92,14 @@ class QueryService:
         # (set here, from `model_option_id`) and the *actual* model from completion (set by
         # the orchestrator's `_finish`); for a completed run the two agree. A legacy request
         # with no `model_option_id` leaves both `None` here, exactly as before this feature.
+        # F-009: the routing-profile field's rollout gate (plan section 26). Switched off, a
+        # request that names a profile is refused -- never quietly run on other routing, for the
+        # reason the check below gives -- and one that names none runs on its `answer_model`.
+        if data.routing_profile is not None and not self._settings.routing_profile_requests_enabled:
+            raise InvalidRoutingProfileError(
+                "Routing profiles are switched off on this deployment. Omit `routing_profile`; "
+                "the answer model then chooses the routing."
+            )
         # Reject an unknown profile before anything is created or billed (SDD 10.3.3). Not
         # coerced to the default: a caller who asked for `powerful-synthesis` and silently got
         # `balanced` would be handed an answer written by a model they did not choose, on a run
@@ -104,6 +112,16 @@ class QueryService:
                 f"Known profiles: {', '.join(sorted(PROFILES))}."
             )
             raise InvalidRoutingProfileError(msg) from exc
+        # F-011: SDD 10.3.4. Sending `answer_model` and `routing_profile` where they disagree "is
+        # a caller bug, not something to resolve by precedence". Only an `answer_model` the caller
+        # actually sent counts: the field's default is not a request.
+        if data.routing_profile is not None and "answer_model" in data.model_fields_set:
+            named = PROFILES[data.routing_profile]
+            if named.tier is not data.answer_model:
+                raise InvalidRoutingProfileError(
+                    f"answer_model {data.answer_model.value!r} disagrees with routing_profile "
+                    f"{named.name!r}, a {named.tier.value!r} profile. Send one or the other."
+                )
 
         answer_model = data.answer_model
         resolved_provider: str | None = None
@@ -152,6 +170,10 @@ class QueryService:
         # a named profile still wins over both (SDD 10.3.3), and the check above has already
         # refused an unknown one before anything was created.
         profile = resolve(data.routing_profile, answer_model)
+        if data.routing_profile is not None:
+            # F-012: SDD 10.3.4 -- the stored tier is written from the resolved profile, so a row
+            # never says `powerful` about a run that ran `flash-all` because the field defaulted.
+            answer_model = profile.tier
         query_run = QueryRun(
             id=new_uuid(),
             project_id=project_id,
