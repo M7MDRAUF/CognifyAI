@@ -85,6 +85,12 @@ MAX_LABEL_LIST_CHARS = 500
 # where the provenance grammar lives. ``RerankingService._build_prompt`` never had this problem
 # because ``[{index}] `` already stood there.
 SNIPPET_PREFIX = "text: "
+# N-012, decision D-10: the drafted answer's own column zero, in the evaluator's prompt. It plays
+# the role for the answer that ``SNIPPET_PREFIX`` plays for a snippet (see ``format_answer``).
+ANSWER_PREFIX = "answer: "
+# One line terminator at a time. ``_LINE_BREAKS`` collapses runs of them, which is right for
+# ``flatten``; the answer keeps its blank lines, so it is split one terminator at a time.
+_LINE_BREAK = re.compile(r"[\r\n\v\f\x1c-\x1e\x85\u2028\u2029]")
 
 _FENCE_TOKEN_BYTES = 8
 
@@ -134,13 +140,21 @@ def fence(label: str, body: str) -> str:
 
 
 def format_answer(answer_markdown: str) -> str:
-    """Fence the drafted answer rather than flattening it.
+    """Fence the drafted answer, and give each of its lines the application's own prefix.
 
-    The evaluator scores this text -- its structure and its citations -- so collapsing it onto
-    one line would change what is being scored. A fence keeps every line and still states the
-    region's boundary from outside it, which is the property the line-oriented grammar needs.
+    The evaluator scores this text -- its structure and its citations -- so it is not flattened:
+    collapsing it onto one line would change what is being scored. A fence alone kept every line
+    but left each one free to own column zero, so an answer could open a line of the evaluator's
+    prompt with the application's own instruction grammar -- a second ``Rules you must follow:``
+    header (N-012). Against the live evaluator that was not hypothetical: `P7-T02`'s
+    zero-tolerance gate caught the evaluator following such a header, and decision D-10's
+    smallest containment is this one. Every line of the answer is prefixed with
+    ``ANSWER_PREFIX``, exactly as ``format_evidence`` prefixes a snippet line with
+    ``SNIPPET_PREFIX``. No line of the answer can then begin with the prompt's grammar, and its
+    structure survives: a heading is still a heading, one prefix to the right.
     """
-    return fence("answer", scrub(answer_markdown)[:MAX_ANSWER_CHARS])
+    body = scrub(answer_markdown)[:MAX_ANSWER_CHARS]
+    return fence("answer", "\n".join(ANSWER_PREFIX + line for line in _LINE_BREAK.split(body)))
 
 
 def format_evidence(evidence: Sequence[RetrievedChunk]) -> str:
