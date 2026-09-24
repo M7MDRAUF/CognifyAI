@@ -8,10 +8,11 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.api.deps import AppResources
 from app.api.routes import api_router
-from app.core.config import Settings, get_settings
+from app.core.config import AppEnv, Settings, get_settings
 from app.core.errors import build_unexpected_error_handler, register_exception_handlers
 from app.core.logging import configure_logging, correlation_id_var, redact_url_credentials
 from app.integrations.llm.router import LLMRouter
@@ -155,17 +156,60 @@ async def add_correlation_id(request: Request, call_next: RequestResponseEndpoin
     return response
 
 
+class UnexpectedErrorMiddleware:
+    """Answers an unhandled exception from *inside* `CORSMiddleware` (SE-002).
+
+    `add_correlation_id` is outermost, so the 500 it builds (F-007) never passed back through
+    CORS: the browser reported a network failure and could not read the error or its reference.
+    Answered here instead, the 500 is decorated by CORS on its way out, and the correlation layer
+    still binds the id first and sets the header last. `add_correlation_id` keeps its own catch as
+    the backstop for anything raised outside this layer.
+
+    It answers only while nothing has been sent. Once `http.response.start` has gone out (a
+    streaming response such as SSE failing mid-body), a second start would be a protocol error, so
+    the exception is re-raised exactly as before. Lifespan and websocket scopes pass through.
+    """
+
+    def __init__(self, app: ASGIApp, *, app_env: AppEnv) -> None:
+        self.app = app
+        self.app_env = app_env
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        started = False
+
+        async def send_noting_start(message: Message) -> None:
+            nonlocal started
+            if message["type"] == "http.response.start":
+                started = True
+            await send(message)
+
+        try:
+            await self.app(scope, receive, send_noting_start)
+        except Exception as exc:
+            if started:
+                raise
+            response = await build_unexpected_error_handler(self.app_env)(Request(scope), exc)
+            await response(scope, receive, send)
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     resolved = settings if settings is not None else get_settings()
     configure_logging(resolved.app_log_level)
     app = FastAPI(title="CognifyAI", version="0.1.0", lifespan=lifespan)
     app.state.settings = resolved
+    # Starlette makes the last-added middleware outermost, so the order is: `add_correlation_id`,
+    # then CORS, then the error layer, innermost. See `UnexpectedErrorMiddleware`.
+    app.add_middleware(UnexpectedErrorMiddleware, app_env=resolved.app_env)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[resolved.cors_allowed_origin],
         allow_methods=["GET", "POST", "DELETE"],
         allow_headers=["*"],
         allow_credentials=False,
+        expose_headers=["X-Correlation-ID"],
     )
     app.add_middleware(BaseHTTPMiddleware, dispatch=add_correlation_id)
     register_exception_handlers(app, app_env=resolved.app_env)
