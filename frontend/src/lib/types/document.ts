@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 export const documentStatusSchema = z.enum(["uploaded", "processing", "indexed", "failed"]);
 

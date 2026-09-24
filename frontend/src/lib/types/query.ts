@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 export const retrievalModeSchema = z.enum(["hybrid", "semantic", "lexical"]);
 export type RetrievalMode = z.infer<typeof retrievalModeSchema>;

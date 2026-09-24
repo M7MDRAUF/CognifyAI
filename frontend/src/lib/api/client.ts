@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import { z as zod } from "zod";
+import { z as zod } from "@/lib/zod";
 
 import {
   type ApiErrorKind,

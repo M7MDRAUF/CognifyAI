@@ -1,5 +1,5 @@
 import type { ComponentPropsWithoutRef } from "react";
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import { cn } from "@/lib/utils";
@@ -93,6 +93,61 @@ function linkCitationMarkers(keys: ReadonlySet<string>) {
  * styling the scroll container itself; the table inside is styled explicitly, so the two do not
  * fight over borders.
  */
+/**
+ * FE-020 (N-012): model output is untrusted, so a destination survives only as an in-page
+ * fragment or an absolute http(s) or mailto URL. react-markdown's own transform already blanks
+ * unsafe protocols such as `javascript:`; protocol-relative (`//host`) and relative paths are
+ * blanked here too, and a blank destination renders as plain text.
+ */
+function safeUrl(url: string): string {
+  if (url.startsWith("#")) {
+    return url;
+  }
+  if (url.startsWith("//")) {
+    return "";
+  }
+  const transformed = defaultUrlTransform(url);
+  return /^(https?:|mailto:)/i.test(transformed) ? transformed : "";
+}
+
+function hostOf(href: string): string {
+  try {
+    const url = new URL(href);
+    return url.host === "" ? url.pathname : url.host;
+  } catch {
+    return href;
+  }
+}
+
+/**
+ * No image is ever loaded: a remote image in an answer is a request the reader never chose (an
+ * exfiltration channel), so only its alt text is shown. Every outbound link opens in a new tab
+ * with `rel` set, and says where it goes.
+ */
+const SAFE_COMPONENTS = {
+  img: ({ alt }: ComponentPropsWithoutRef<"img">) => (
+    <span className="rounded border border-dashed px-1 text-xs text-muted-foreground">
+      Image not shown: {alt !== undefined && alt !== "" ? alt : "no description"}
+    </span>
+  ),
+  a: ({ href, children: content }: ComponentPropsWithoutRef<"a">) => {
+    if (href === undefined || href === "") {
+      return <>{content}</>;
+    }
+    if (href.startsWith("#")) {
+      return <a href={href}>{content}</a>;
+    }
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer nofollow">
+        {content}
+        <span className="ml-1 text-xs text-muted-foreground">({hostOf(href)})</span>
+        <span aria-hidden> ↗</span>
+        <span className="sr-only"> (opens in a new tab)</span>
+      </a>
+    );
+  },
+};
+
 const HEADING_TAGS = ["h1", "h2", "h3", "h4", "h5", "h6"] as const;
 
 /**
@@ -129,7 +184,9 @@ export function Markdown({ children, className, citationKeys, headingOffset = 0 
     <div className={cn("prose prose-sm dark:prose-invert max-w-none", className)}>
       <ReactMarkdown
         remarkPlugins={remarkPlugins}
+        urlTransform={safeUrl}
         components={{
+          ...SAFE_COMPONENTS,
           ...(headingOffset > 0 ? shiftedHeadings(headingOffset) : {}),
           table: ({ children: rows }: ComponentPropsWithoutRef<"table">) => (
             <div className="not-prose my-4 w-full overflow-x-auto rounded-lg border border-border">
