@@ -61,6 +61,11 @@ export const agentRunSchema = z.object({
   status: z.enum(["pending", "running", "completed", "failed"]),
   latency_ms: z.number().nullable(),
   error_message: z.string().nullable(),
+  // AgentRunRead v2 (M-6, M-9, L-6). Optional so a backend that predates them still parses.
+  llm_provider: z.string().nullish(),
+  llm_model: z.string().nullish(),
+  attempt_count: z.number().default(1),
+  error_classification: z.string().nullish(),
 });
 export type AgentRun = z.infer<typeof agentRunSchema>;
 
@@ -78,6 +83,10 @@ export const queryRunDetailSchema = queryRunSchema.extend({
   citations: z.array(citationSchema),
   agent_runs: z.array(agentRunSchema),
   evaluation: evaluationSchema.nullable(),
+  // C-15 / D-7. `null` means the decision step produced no readable output, which is not the
+  // same as an agent that stated no uncertainty (""); keep the two apart.
+  uncertainty: z.string().nullish(),
+  next_steps: z.array(z.string()).default([]),
 });
 export type QueryRunDetail = z.infer<typeof queryRunDetailSchema>;
 

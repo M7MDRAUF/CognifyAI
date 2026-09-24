@@ -29,6 +29,9 @@ export const agentEventSchema = z.object({
   query_run_id: z.uuid(),
   event_type: eventTypeSchema,
   agent_name: agentNameSchema.nullable(),
+  // SSE payload v2 (C-13, ADR-007): the producer of events that have no agent. A closed set on
+  // the backend, but kept a plain string here so a new producer is additive, never a parse error.
+  component: z.string().nullish(),
   message: z.string(),
   payload: z.record(z.string(), z.unknown()),
   created_at: z.string(),

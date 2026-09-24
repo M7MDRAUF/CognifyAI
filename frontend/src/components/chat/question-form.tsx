@@ -21,6 +21,12 @@ import type {
   RetrievalMode,
 } from "@/lib/types/query";
 
+/**
+ * The backend's `MAX_QUESTION_LENGTH` (`backend/app/schemas/queries.py`). Enforced here too, so
+ * the limit is met while typing instead of coming back as a validation error after a round trip.
+ */
+const MAX_QUESTION_LENGTH = 4000;
+
 const RETRIEVAL_MODES: RetrievalMode[] = ["hybrid", "semantic", "lexical"];
 const RESPONSE_STYLES: ResponseStyle[] = ["detailed", "concise"];
 // Used only while llmConfig has not resolved at all (still loading, or the capability lookup
@@ -293,14 +299,20 @@ export function QuestionForm({
     <form onSubmit={handleSubmit} className="space-y-3">
       <Textarea
         aria-label="Question"
+        aria-describedby="question-length"
         placeholder="Ask a decision question grounded in this project's documents…"
         value={question}
         rows={3}
+        maxLength={MAX_QUESTION_LENGTH}
         onChange={(event) => {
           setQuestion(event.target.value);
         }}
         onKeyDown={handleKeyDown}
       />
+      <p id="question-length" className="text-right text-xs text-muted-foreground">
+        {question.length.toLocaleString("en-US")} / {MAX_QUESTION_LENGTH.toLocaleString("en-US")}{" "}
+        characters
+      </p>
       <div className="flex flex-wrap items-start gap-4">
         <div className="flex flex-col gap-1">
           <label className="flex items-center gap-2 text-sm">
