@@ -54,6 +54,30 @@ function dotClass(eventType: EventType): string {
   return "mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary";
 }
 
+/** The latest event as one sentence for assistive technology: stage, round, or outcome. */
+function announcement(event: AgentEvent): string {
+  const label = LABELS[event.event_type];
+  if (event.event_type === "workflow_failed") {
+    return `${label}: ${event.message}`;
+  }
+  const round = roundText(event);
+  return round === null ? `${label}.` : `${label}, ${round}.`;
+}
+
+/**
+ * FE-018: one polite status line, present before the first event so the first change is heard,
+ * holding only the latest event. A re-render with no new event leaves its text unchanged, so
+ * nothing is announced twice.
+ */
+function LiveProgress({ events }: { events: readonly AgentEvent[] }) {
+  const latest = events.at(-1);
+  return (
+    <p role="status" aria-live="polite" className="sr-only">
+      {latest === undefined ? "" : announcement(latest)}
+    </p>
+  );
+}
+
 interface AgentTimelineProps {
   events: readonly AgentEvent[];
   /**
@@ -79,6 +103,7 @@ export function AgentTimeline({ events, invalidFrameCount = 0 }: AgentTimelinePr
   if (events.length === 0) {
     return (
       <div className="space-y-1">
+        <LiveProgress events={events} />
         <p className="text-sm text-muted-foreground">Waiting for the workflow to start…</p>
         <InvalidFrameNote count={invalidFrameCount} />
       </div>
@@ -86,6 +111,7 @@ export function AgentTimeline({ events, invalidFrameCount = 0 }: AgentTimelinePr
   }
   return (
     <div className="space-y-2">
+      <LiveProgress events={events} />
       <ol className="space-y-2" aria-label="Agent timeline">
         {events.map((event) => {
           const round = roundText(event);

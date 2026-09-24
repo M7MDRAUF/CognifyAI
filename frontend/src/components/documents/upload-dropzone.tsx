@@ -230,7 +230,7 @@ export function UploadDropzone({ projectId, disabled = false }: UploadDropzonePr
       <p className="text-sm text-muted-foreground">
         {isDragging && !disabled
           ? "Drop your files here"
-          : `Drag and drop files here, or click to browse. PDF, TXT, Markdown, DOCX, CSV, or XLSX (max ${String(MAX_FILE_SIZE_MB)} MB each, ${String(MAX_PROJECT_SIZE_MB)} MB per project).`}
+          : `Drag and drop files here, or use Choose files. PDF, TXT, Markdown, DOCX, CSV, or XLSX (max ${String(MAX_FILE_SIZE_MB)} MB each, ${String(MAX_PROJECT_SIZE_MB)} MB per project).`}
       </p>
       <input
         ref={inputRef}
@@ -238,6 +238,10 @@ export function UploadDropzone({ projectId, disabled = false }: UploadDropzonePr
         multiple
         accept={accept}
         className="sr-only"
+        // One control per action (FE-017): the visible button opens this picker, so the input
+        // is neither a tab stop nor announced; drops reach it through the region.
+        tabIndex={-1}
+        aria-hidden="true"
         aria-label="Upload document"
         disabled={disabled}
         onChange={(event) => {

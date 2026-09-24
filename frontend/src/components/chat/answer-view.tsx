@@ -57,7 +57,10 @@ export function AnswerView({
         <CardTitle>Recommendation</CardTitle>
       </CardHeader>
       <CardContent className="space-y-6">
-        <Markdown citationKeys={citationKeys}>{markdown}</Markdown>
+        {/* The answer's own "#" headings sit below the card title, an h3 (FE-033). */}
+        <Markdown citationKeys={citationKeys} headingOffset={3}>
+          {markdown}
+        </Markdown>
         {/* Model output, rendered as text rather than Markdown: these two fields are never
             formatted by the agent, and text keeps them inert. */}
         {uncertainty !== undefined && (

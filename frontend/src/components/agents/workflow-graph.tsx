@@ -200,9 +200,20 @@ export function WorkflowGraph({ events, run }: WorkflowGraphProps) {
   }, [events, run]);
 
   // OD-06: the React Flow attribution is shown (hiding it logs a warning on every render).
+  // OD-13 (FE-018): the graph is decorative; the timeline is the accessible source of progress.
+  // `inert` takes the nodes and the attribution link out of the tab order and the accessibility
+  // tree together (`aria-hidden` alone would leave that link focusable inside a hidden region).
   return (
-    <div className="h-32 rounded-lg border" aria-label="Workflow graph">
-      <ReactFlow nodes={nodes} edges={edges} fitView>
+    <div className="h-32 rounded-lg border" inert>
+      <ReactFlow
+        nodes={nodes}
+        edges={edges}
+        fitView
+        nodesFocusable={false}
+        edgesFocusable={false}
+        nodesDraggable={false}
+        elementsSelectable={false}
+      >
         <Background />
       </ReactFlow>
     </div>

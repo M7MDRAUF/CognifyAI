@@ -1,4 +1,8 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+// FE-034: a not-found file's metadata is applied (checked in the browser: one <title>).
+export const metadata: Metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (

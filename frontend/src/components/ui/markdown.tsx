@@ -93,14 +93,34 @@ function linkCitationMarkers(keys: ReadonlySet<string>) {
  * styling the scroll container itself; the table inside is styled explicitly, so the two do not
  * fight over borders.
  */
+const HEADING_TAGS = ["h1", "h2", "h3", "h4", "h5", "h6"] as const;
+
+/**
+ * Heading overrides that shift every level down by `offset` (h1 + 3 = h4), capped at h6, so a
+ * document's own "#" does not become a page's second h1 (FE-033).
+ */
+function shiftedHeadings(offset: number) {
+  return Object.fromEntries(
+    HEADING_TAGS.map((tag, index) => {
+      const Shifted = HEADING_TAGS[Math.min(index + offset, HEADING_TAGS.length - 1)] ?? "h6";
+      return [
+        tag,
+        ({ children: content }: ComponentPropsWithoutRef<"h1">) => <Shifted>{content}</Shifted>,
+      ];
+    }),
+  );
+}
+
 interface MarkdownProps {
   children: string;
   className?: string;
+  /** Levels to shift the document's headings down by, when it renders under a heading. */
+  headingOffset?: number;
   /** Citation keys whose `[key]` markers link to their entries on the same page. */
   citationKeys?: readonly string[];
 }
 
-export function Markdown({ children, className, citationKeys }: MarkdownProps) {
+export function Markdown({ children, className, citationKeys, headingOffset = 0 }: MarkdownProps) {
   const remarkPlugins =
     citationKeys === undefined || citationKeys.length === 0
       ? [remarkGfm]
@@ -110,6 +130,7 @@ export function Markdown({ children, className, citationKeys }: MarkdownProps) {
       <ReactMarkdown
         remarkPlugins={remarkPlugins}
         components={{
+          ...(headingOffset > 0 ? shiftedHeadings(headingOffset) : {}),
           table: ({ children: rows }: ComponentPropsWithoutRef<"table">) => (
             <div className="not-prose my-4 w-full overflow-x-auto rounded-lg border border-border">
               <table className="w-full border-collapse text-sm">{rows}</table>

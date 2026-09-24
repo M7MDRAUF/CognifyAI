@@ -115,6 +115,7 @@ export function ProjectOverview({ projectId }: { projectId: string }) {
           <p className="text-muted-foreground">Objective: {data.objective}</p>
         )}
       </div>
+      <h2 className="sr-only">Project summary</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {metrics.map((metric) => (
           <Card key={metric.label}>

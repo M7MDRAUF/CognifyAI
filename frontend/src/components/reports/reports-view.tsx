@@ -111,7 +111,7 @@ export function ReportsView({ projectId }: { projectId: string }) {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-semibold tracking-tight">Reports</h2>
+        <h1 className="text-2xl font-semibold tracking-tight">Reports</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Generate a Markdown decision report for any completed query. Reports include an executive
           summary, recommendation, evidence table, risk matrix, evaluation scores, and a citation
@@ -128,6 +128,7 @@ export function ReportsView({ projectId }: { projectId: string }) {
           {error}
         </p>
       )}
+      <h2 className="sr-only">Generate a report</h2>
       <Card>
         <CardHeader>
           <CardTitle>Completed queries</CardTitle>
@@ -148,7 +149,8 @@ export function ReportsView({ projectId }: { projectId: string }) {
             >
               Download Markdown
             </a>
-            <Markdown>{report.markdown_content}</Markdown>
+            {/* The report's own "#" headings sit below this card's title (FE-033). */}
+            <Markdown headingOffset={3}>{report.markdown_content}</Markdown>
           </CardContent>
         </Card>
       )}

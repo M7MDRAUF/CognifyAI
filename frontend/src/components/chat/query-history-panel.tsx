@@ -23,7 +23,7 @@ export function QueryHistoryPanel({
     queryFn: () => listQueries(projectId),
   });
 
-  const heading = <h3 className="text-sm font-medium text-muted-foreground">Previous queries</h3>;
+  const heading = <h2 className="text-sm font-medium text-muted-foreground">Previous queries</h2>;
 
   // Loading, failure and an empty history are each told apart; a failure never hides the panel
   // (FE-028, Probe P-30 (b)).

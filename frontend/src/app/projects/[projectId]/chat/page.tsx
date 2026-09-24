@@ -1,4 +1,8 @@
+import type { Metadata } from "next";
+
 import { ChatView } from "@/components/chat/chat-view";
+
+export const metadata: Metadata = { title: "Chat" };
 
 /**
  * The viewed run lives in the URL (`?run=<uuid>`, FE-011), so a refresh, back/forward or a shared

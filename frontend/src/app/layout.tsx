@@ -16,8 +16,9 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// FE-034: every page names itself; the template adds the product (WCAG 2.4.2).
 export const metadata: Metadata = {
-  title: "CognifyAI",
+  title: { default: "CognifyAI", template: "%s · CognifyAI" },
   description:
     "Agentic RAG decision intelligence platform: source-grounded answers with citations, risk analysis, and evaluation metrics.",
 };

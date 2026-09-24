@@ -29,7 +29,7 @@ export function DashboardView({ projectId }: { projectId: string }) {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-semibold tracking-tight">Evaluation dashboard</h2>
+      <h1 className="text-2xl font-semibold tracking-tight">Evaluation dashboard</h1>
       {data.completed_count === 0 && (
         <div className="rounded-md border border-dashed p-6 text-center">
           <p className="text-sm text-muted-foreground">
@@ -44,6 +44,7 @@ export function DashboardView({ projectId }: { projectId: string }) {
           </p>
         </div>
       )}
+      <h2 className="sr-only">Summary figures</h2>
       <MetricCards summary={data} />
       <div className="grid gap-4 lg:grid-cols-2">
         <QualityLineChart points={data.quality_over_time} />

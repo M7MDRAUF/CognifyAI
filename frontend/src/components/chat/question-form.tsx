@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -208,6 +208,7 @@ export function QuestionForm({
   // Mode B only (no model_options): the user's explicit tier choice, if any.
   const [selectedTier, setSelectedTier] = useState<AnswerModel | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
   // Mode A when the backend sends concrete provider+model entries; Mode B (the v1 shape) when
   // it doesn't — both must keep working, see task-6-lane-b.md "Two rendering modes".
@@ -298,6 +299,11 @@ export function QuestionForm({
     }
     if (question.trim() === "") {
       setError("Enter a question to analyze.");
+      // FE-035: the empty field takes focus, so the error is read where it can be fixed.
+      const field = formRef.current?.elements.namedItem("question");
+      if (field instanceof HTMLTextAreaElement) {
+        field.focus();
+      }
       return;
     }
     setError(null);
@@ -323,10 +329,13 @@ export function QuestionForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3">
+    <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-3">
       <Textarea
+        name="question"
+        required
         aria-label="Question"
-        aria-describedby="question-length"
+        aria-invalid={error !== null ? true : undefined}
+        aria-describedby={error !== null ? "question-length question-error" : "question-length"}
         placeholder="Ask a decision question grounded in this project's documents…"
         value={question}
         rows={3}
@@ -381,14 +390,15 @@ export function QuestionForm({
           </label>
           <p className="text-xs text-muted-foreground">{STYLE_DESCRIPTIONS[responseStyle]}</p>
         </div>
-        <div className="flex flex-col gap-1">
-          <label className="flex items-center gap-2 text-sm">
+        {/* FE-016: at 320 px the model block wraps, its select shrinks and the badge drops below. */}
+        <div className="flex min-w-0 max-w-full flex-col gap-1">
+          <label className="flex flex-wrap items-center gap-2 text-sm">
             Model
             {hasModelOptions ? (
               <select
                 aria-label="Model"
                 aria-describedby="answer-model-description routing-profile-description"
-                className="rounded-md border bg-transparent px-2 py-1 disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-w-0 max-w-full rounded-md border bg-transparent px-2 py-1 disabled:cursor-not-allowed disabled:opacity-50"
                 value={selectedOptionId ?? lockedOptionId ?? ""}
                 disabled={!modelSelectable}
                 onChange={(event) => {
@@ -414,7 +424,7 @@ export function QuestionForm({
               <select
                 aria-label="Model"
                 aria-describedby="answer-model-description routing-profile-description"
-                className="rounded-md border bg-transparent px-2 py-1 disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-w-0 max-w-full rounded-md border bg-transparent px-2 py-1 disabled:cursor-not-allowed disabled:opacity-50"
                 value={effectiveAnswerModel}
                 disabled={!modelSelectable}
                 onChange={(event) => {
@@ -464,7 +474,7 @@ export function QuestionForm({
               <>
                 Ask{" "}
                 <kbd
-                  className="ml-1 rounded border bg-muted px-1 text-[10px] font-sans opacity-60"
+                  className="ml-1 rounded border border-primary-foreground/40 px-1 text-[10px] font-sans"
                   aria-hidden
                 >
                   Ctrl+↵
@@ -475,7 +485,7 @@ export function QuestionForm({
         </div>
       </div>
       {error !== null && (
-        <p role="alert" className="text-sm text-destructive">
+        <p id="question-error" role="alert" className="text-sm text-destructive">
           {error}
         </p>
       )}

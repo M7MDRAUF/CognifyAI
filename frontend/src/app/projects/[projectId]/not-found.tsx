@@ -3,6 +3,8 @@ import Link from "next/link";
 export default function ProjectNotFound() {
   return (
     <div className="flex flex-col items-center justify-center gap-6 py-24 text-center">
+      {/* Rendered by the not-found boundary and by the client guard alike (FE-034). */}
+      <title>Project not found · CognifyAI</title>
       <h1 className="text-3xl font-bold tracking-tight">Project not found</h1>
       <p className="text-muted-foreground">This project does not exist or may have been deleted.</p>
       <Link

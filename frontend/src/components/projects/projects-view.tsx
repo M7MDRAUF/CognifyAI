@@ -13,7 +13,7 @@ export function ProjectsView() {
   });
 
   return (
-    <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-12">
+    <div className="mx-auto w-full max-w-5xl flex-1 px-6 py-12">
       <div className="mb-8 flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Projects</h1>
@@ -43,6 +43,6 @@ export function ProjectsView() {
           ))}
         </div>
       )}
-    </main>
+    </div>
   );
 }

@@ -217,7 +217,7 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-semibold tracking-tight">Ask a question</h2>
+      <h1 className="text-2xl font-semibold tracking-tight">Ask a question</h1>
       <ChatPrivacyNotice llmConfig={capability.config} capabilityStatus={capability.status} />
       <QuestionForm
         disabled={mutation.isPending || running}
@@ -260,14 +260,14 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
 
       {streamRunId !== null && (
         <section className="space-y-4" aria-labelledby="selected-analysis-heading">
-          <h3
+          <h2
             id="selected-analysis-heading"
             ref={runHeadingRef}
             tabIndex={-1}
             className="text-lg font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             Selected analysis
-          </h3>
+          </h2>
           {runSummary !== undefined && (
             <div className="space-y-1">
               <p className="font-medium">{runSummary.question}</p>

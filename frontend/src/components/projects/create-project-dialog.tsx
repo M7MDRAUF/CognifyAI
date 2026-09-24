@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -27,6 +27,9 @@ export function CreateProjectDialog() {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [error, setError] = useState<string | null>(null);
+  // FE-035: the name field itself is marked invalid, not only the form.
+  const [nameInvalid, setNameInvalid] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
   const submitLock = useSubmitLock();
 
   const mutation = useMutation({
@@ -47,6 +50,11 @@ export function CreateProjectDialog() {
     event.preventDefault();
     if (form.name.trim() === "") {
       setError("Project name is required.");
+      setNameInvalid(true);
+      const field = formRef.current?.elements.namedItem("name");
+      if (field instanceof HTMLInputElement) {
+        field.focus();
+      }
       return;
     }
     if (!submitLock.acquire()) {
@@ -62,6 +70,7 @@ export function CreateProjectDialog() {
         // Every opening starts clean; a failure from an earlier attempt is not this one's (FE-027).
         if (next) {
           setError(null);
+          setNameInvalid(false);
         }
         setOpen(next);
       }}
@@ -70,7 +79,7 @@ export function CreateProjectDialog() {
         <Button>New project</Button>
       </DialogTrigger>
       <DialogContent>
-        <form onSubmit={handleSubmit} className="grid gap-4">
+        <form ref={formRef} onSubmit={handleSubmit} noValidate className="grid gap-4">
           <DialogHeader>
             <DialogTitle>Create project</DialogTitle>
             <DialogDescription>
@@ -81,10 +90,15 @@ export function CreateProjectDialog() {
             <Label htmlFor="project-name">Name</Label>
             <Input
               id="project-name"
+              name="name"
+              required
+              aria-invalid={nameInvalid ? true : undefined}
+              aria-describedby={nameInvalid ? "create-project-error" : undefined}
               value={form.name}
               onChange={(event) => {
                 setForm((current) => ({ ...current, name: event.target.value }));
                 if (error !== null) setError(null);
+                setNameInvalid(false);
               }}
             />
           </div>
@@ -119,7 +133,7 @@ export function CreateProjectDialog() {
             />
           </div>
           {error !== null && (
-            <p role="alert" className="text-sm text-destructive">
+            <p id="create-project-error" role="alert" className="text-sm text-destructive">
               {error}
             </p>
           )}

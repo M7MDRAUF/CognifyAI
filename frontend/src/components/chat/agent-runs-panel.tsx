@@ -69,44 +69,49 @@ export function AgentRunsPanel({ runStatus, agentRuns }: AgentRunsPanelProps) {
             No agent steps were recorded for this analysis.
           </p>
         ) : (
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b text-left text-muted-foreground">
-                <th scope="col" className="py-2 pr-4 font-medium">
-                  Step
-                </th>
-                <th scope="col" className="py-2 pr-4 font-medium">
-                  Status
-                </th>
-                <th scope="col" className="py-2 pr-4 font-medium">
-                  Attempts
-                </th>
-                <th scope="col" className="py-2 pr-4 font-medium">
-                  Model
-                </th>
-                <th scope="col" className="py-2 font-medium">
-                  Latency
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {agentRuns.map((run, index) => (
-                <tr key={`${run.agent_name}-${String(index)}`} className="border-b">
-                  <th scope="row" className="py-2 pr-4 text-left font-normal">
-                    {AGENT_LABELS[run.agent_name]}
+          // FE-016: five columns do not fit 320 px; the table scrolls inside its card instead.
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b text-left text-muted-foreground">
+                  <th scope="col" className="py-2 pr-4 font-medium">
+                    Step
                   </th>
-                  <td
-                    className={run.status === "failed" ? "py-2 pr-4 text-destructive" : "py-2 pr-4"}
-                  >
-                    {statusText(run.status, runStatus)}
-                  </td>
-                  <td className="py-2 pr-4">{String(run.attempt_count)}</td>
-                  <td className="py-2 pr-4">{modelText(run)}</td>
-                  <td className="py-2">{latencyText(run)}</td>
+                  <th scope="col" className="py-2 pr-4 font-medium">
+                    Status
+                  </th>
+                  <th scope="col" className="py-2 pr-4 font-medium">
+                    Attempts
+                  </th>
+                  <th scope="col" className="py-2 pr-4 font-medium">
+                    Model
+                  </th>
+                  <th scope="col" className="py-2 font-medium">
+                    Latency
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {agentRuns.map((run, index) => (
+                  <tr key={`${run.agent_name}-${String(index)}`} className="border-b">
+                    <th scope="row" className="py-2 pr-4 text-left font-normal">
+                      {AGENT_LABELS[run.agent_name]}
+                    </th>
+                    <td
+                      className={
+                        run.status === "failed" ? "py-2 pr-4 text-destructive" : "py-2 pr-4"
+                      }
+                    >
+                      {statusText(run.status, runStatus)}
+                    </td>
+                    <td className="py-2 pr-4">{String(run.attempt_count)}</td>
+                    <td className="py-2 pr-4">{modelText(run)}</td>
+                    <td className="py-2">{latencyText(run)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </CardContent>
     </Card>
