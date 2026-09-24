@@ -451,7 +451,7 @@ export function QuestionForm({
             className={
               modelSelectable || capabilityPending
                 ? "text-xs text-muted-foreground"
-                : "max-w-xs text-xs text-amber-700 dark:text-amber-300"
+                : "max-w-xs text-xs text-amber-700"
             }
           >
             {modelSelectable

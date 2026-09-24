@@ -11,17 +11,32 @@ import { ApiError } from "@/lib/api/client";
 import { listQueries } from "@/lib/api/queries";
 import { generateReport, reportDownloadUrl } from "@/lib/api/reports";
 import { useSubmitLock } from "@/lib/hooks/use-submit-lock";
+import type { QueryRun } from "@/lib/types/query";
 import type { Report } from "@/lib/types/report";
 import { LocalTime } from "@/components/ui/local-time";
+
+// The list endpoint has no paging and returns every run with its full answer (FE-042). The view
+// keeps only the completed runs' question and time, and renders a window of the newest.
+const COMPLETED_PAGE_SIZE = 20;
+
+type CompletedRun = Pick<QueryRun, "id" | "question" | "created_at">;
+
+function completedRuns(runs: QueryRun[]): CompletedRun[] {
+  return runs
+    .filter((run) => run.status === "completed")
+    .map((run) => ({ id: run.id, question: run.question, created_at: run.created_at }));
+}
 
 export function ReportsView({ projectId }: { projectId: string }) {
   const [report, setReport] = useState<Report | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [shown, setShown] = useState(COMPLETED_PAGE_SIZE);
   const submitLock = useSubmitLock();
 
   const queries = useQuery({
     queryKey: ["queries", projectId],
     queryFn: () => listQueries(projectId),
+    select: completedRuns,
   });
 
   const mutation = useMutation({
@@ -36,7 +51,7 @@ export function ReportsView({ projectId }: { projectId: string }) {
     onSettled: submitLock.release,
   });
 
-  const completed = (queries.data ?? []).filter((run) => run.status === "completed");
+  const completed = queries.data ?? [];
 
   // Loading, failure and "nothing completed yet" are three different facts (FE-010, Probe P-19).
   function completedQueries() {
@@ -81,30 +96,49 @@ export function ReportsView({ projectId }: { projectId: string }) {
       );
     }
     return (
-      <ul className="space-y-2">
-        {completed.map((run) => (
-          <li key={run.id} className="flex items-center justify-between gap-4 text-sm">
-            <span>
-              {run.question}{" "}
-              <span className="text-muted-foreground">
-                (<LocalTime iso={run.created_at} />)
+      <>
+        <ul className="space-y-2">
+          {completed.slice(0, shown).map((run) => (
+            <li key={run.id} className="flex items-center justify-between gap-4 text-sm">
+              <span>
+                {run.question}{" "}
+                <span className="text-muted-foreground">
+                  (<LocalTime iso={run.created_at} />)
+                </span>
               </span>
-            </span>
+              <Button
+                size="sm"
+                disabled={mutation.isPending}
+                onClick={() => {
+                  if (!submitLock.acquire()) {
+                    return;
+                  }
+                  mutation.mutate(run.id);
+                }}
+              >
+                Generate report
+              </Button>
+            </li>
+          ))}
+        </ul>
+        {completed.length > shown && (
+          <div className="mt-3 flex items-center justify-between gap-2 text-xs text-muted-foreground">
+            <p>
+              Showing {shown} of {completed.length} completed queries.
+            </p>
             <Button
+              type="button"
+              variant="outline"
               size="sm"
-              disabled={mutation.isPending}
               onClick={() => {
-                if (!submitLock.acquire()) {
-                  return;
-                }
-                mutation.mutate(run.id);
+                setShown((count) => count + COMPLETED_PAGE_SIZE);
               }}
             >
-              Generate report
+              Show more
             </Button>
-          </li>
-        ))}
-      </ul>
+          </div>
+        )}
+      </>
     );
   }
 

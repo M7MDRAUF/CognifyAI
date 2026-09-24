@@ -181,7 +181,7 @@ export function Markdown({ children, className, citationKeys, headingOffset = 0 
       ? [remarkGfm]
       : [remarkGfm, linkCitationMarkers(new Set(citationKeys))];
   return (
-    <div className={cn("prose prose-sm dark:prose-invert max-w-none", className)}>
+    <div className={cn("prose prose-sm max-w-none", className)}>
       <ReactMarkdown
         remarkPlugins={remarkPlugins}
         urlTransform={safeUrl}

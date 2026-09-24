@@ -24,8 +24,6 @@ export const projectStatsSchema = z.object({
   average_latency_ms: z.number().nullable(),
 });
 
-export type ProjectStats = z.infer<typeof projectStatsSchema>;
-
 export const projectDetailSchema = projectSchema.extend({
   stats: projectStatsSchema,
 });

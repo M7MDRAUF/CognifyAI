@@ -7,10 +7,6 @@ export function generateReport(queryRunId: string): Promise<Report> {
   return requestJson(`/queries/${queryRunId}/reports`, reportSchema, { method: "POST" });
 }
 
-export function getReport(reportId: string): Promise<Report> {
-  return requestJson(`/reports/${reportId}`, reportSchema);
-}
-
 export function reportDownloadUrl(reportId: string): string {
   return `${API_BASE_URL}/reports/${reportId}/download.md`;
 }

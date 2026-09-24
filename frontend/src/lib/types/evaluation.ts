@@ -55,5 +55,4 @@ export type EvaluationSummary = z.infer<typeof evaluationSummarySchema>;
 export type QualityPoint = z.infer<typeof qualityPointSchema>;
 export type StageLatency = z.infer<typeof stageLatencySchema>;
 export type RiskCategoryCount = z.infer<typeof riskCategoryCountSchema>;
-export type HallucinationBucket = z.infer<typeof hallucinationBucketSchema>;
 export type RecentQuery = z.infer<typeof recentQuerySchema>;

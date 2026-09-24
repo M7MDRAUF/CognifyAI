@@ -3,7 +3,6 @@ import { z } from "@/lib/zod";
 import { answerModelSchema } from "@/lib/types/query";
 
 export const llmProviderSchema = z.string().min(1);
-export type LlmProvider = z.infer<typeof llmProviderSchema>;
 
 const PROVIDER_LABELS: Record<string, string> = {
   openai: "OpenAI",
@@ -38,7 +37,6 @@ export const llmModelOptionSchema = z.object({
   model_name: z.string(),
   description: z.string(),
 });
-export type LlmModelOption = z.infer<typeof llmModelOptionSchema>;
 
 /** One concrete, selectable provider+model pair. `id` is "<provider>:<model_id>". */
 export const llmModelOptionEntrySchema = z.object({

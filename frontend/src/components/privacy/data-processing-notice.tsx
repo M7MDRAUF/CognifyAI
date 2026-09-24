@@ -169,7 +169,7 @@ function getStorageServerSnapshot() {
 
 function NoticeBadge({ label }: { label: string }) {
   return (
-    <span className="inline-flex items-center rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-xs text-amber-700 dark:text-amber-300">
+    <span className="inline-flex items-center rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-xs text-amber-700">
       {label}
     </span>
   );
@@ -179,7 +179,7 @@ function NoticeBox({ text, onDismiss }: { text: string; onDismiss?: () => void }
   return (
     <div
       role="note"
-      className="flex items-start justify-between gap-4 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300"
+      className="flex items-start justify-between gap-4 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-700"
     >
       <p>{text}</p>
       {onDismiss !== undefined && (

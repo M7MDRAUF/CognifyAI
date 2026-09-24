@@ -12,7 +12,7 @@ const badgeVariants = cva(
         destructive: "border-transparent bg-destructive text-destructive-foreground",
         // emerald-700, not 600: white on emerald-600 is 3.65:1 at this size (FE-015).
         success: "border-transparent bg-emerald-700 text-white",
-        warning: "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+        warning: "border-amber-500/40 bg-amber-500/10 text-amber-700",
         outline: "text-foreground",
       },
     },
