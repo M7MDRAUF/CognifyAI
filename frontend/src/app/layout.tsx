@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
 import { AppHeader } from "@/components/layout/app-header";
+import { MAIN_CONTENT_ID, SkipLink } from "@/components/layout/skip-link";
 import { Providers } from "@/components/providers";
 
 import "./globals.css";
@@ -42,9 +43,17 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
+        <SkipLink />
         <AppHeader />
         <Providers>
-          <main className="flex flex-1 flex-col">{children}</main>
+          {/* The skip link's target: focusable by script only, and not a control, so no ring. */}
+          <main
+            id={MAIN_CONTENT_ID}
+            tabIndex={-1}
+            className="flex flex-1 flex-col focus:outline-none"
+          >
+            {children}
+          </main>
         </Providers>
       </body>
     </html>
