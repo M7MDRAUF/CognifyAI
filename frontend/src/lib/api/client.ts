@@ -127,7 +127,11 @@ export async function requestJson<T>(
   schema: z.ZodType<T>,
   init?: RequestInit,
 ): Promise<T> {
-  const response = await send(path, init);
+  return readJson(await send(path, init), schema);
+}
+
+/** A response read against `schema`: the error envelope on failure, `invalid_response` on drift. */
+async function readJson<T>(response: Response, schema: z.ZodType<T>): Promise<T> {
   if (!response.ok) {
     throw await toApiError(response);
   }
@@ -151,6 +155,92 @@ export async function requestVoid(path: string, init?: RequestInit): Promise<voi
   if (!response.ok) {
     throw await toApiError(response);
   }
+}
+
+export interface UploadOptions {
+  /** The fraction of the request body sent so far, 0 to 1. */
+  onProgress?: (fraction: number) => void;
+  /** Aborts the request; the promise then rejects with the DOM `AbortError`. */
+  signal?: AbortSignal;
+}
+
+/**
+ * A response header, read only if CORS exposes it. `getResponseHeader` logs a console error for a
+ * header the response does not expose, and the backend exposes `X-Correlation-ID` to no origin
+ * today (the OD-05 handoff); the full header list holds only the exposed ones and never logs.
+ */
+function exposedHeader(xhr: XMLHttpRequest, name: string): string | null {
+  const prefix = `${name.toLowerCase()}:`;
+  const line = xhr
+    .getAllResponseHeaders()
+    .split("\r\n")
+    .find((entry) => entry.toLowerCase().startsWith(prefix));
+  return line === undefined ? null : line.slice(prefix.length).trim();
+}
+
+function abortError(): DOMException {
+  return new DOMException("The upload was cancelled.", "AbortError");
+}
+
+/**
+ * A multipart POST that reports upload progress, which `fetch` cannot (FE-049). It fails exactly
+ * as `requestJson` does: an abort rejects with the `AbortError`, no readable response is a
+ * `network_error`, an error status is read as the backend's envelope, and a body that does not
+ * match `schema` is `invalid_response`.
+ */
+export function postFormWithProgress<T>(
+  path: string,
+  schema: z.ZodType<T>,
+  body: FormData,
+  { onProgress, signal }: UploadOptions = {},
+): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    if (signal?.aborted === true) {
+      reject(abortError());
+      return;
+    }
+    const xhr = new XMLHttpRequest();
+    const onAbort = () => {
+      xhr.abort();
+    };
+    const settle = () => {
+      signal?.removeEventListener("abort", onAbort);
+    };
+    xhr.open("POST", `${API_BASE_URL}${path}`);
+    xhr.upload.onprogress = (event: ProgressEvent) => {
+      if (event.lengthComputable && event.total > 0) {
+        onProgress?.(event.loaded / event.total);
+      }
+    };
+    xhr.onabort = () => {
+      settle();
+      reject(abortError());
+    };
+    xhr.onerror = () => {
+      settle();
+      reject(
+        ApiError.fromFacts({
+          status: 0,
+          code: "network_error",
+          kind: "network",
+          serverMessage: null,
+          correlationId: null,
+          validation: null,
+        }),
+      );
+    };
+    xhr.onload = () => {
+      settle();
+      const correlationId = exposedHeader(xhr, "X-Correlation-ID");
+      const response = new Response(xhr.responseText, {
+        status: xhr.status,
+        headers: correlationId === null ? {} : { "X-Correlation-ID": correlationId },
+      });
+      readJson(response, schema).then(resolve, reject);
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
+    xhr.send(body);
+  });
 }
 
 export function jsonInit(method: "POST" | "PUT" | "PATCH", payload: unknown): RequestInit {

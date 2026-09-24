@@ -20,18 +20,21 @@ function plainLine(line: string): string {
       .filter((cell) => cell !== "")
       .join(" · ");
   }
-  return text
-    .replace(/^\s{0,3}#{1,6}\s+/, "")
-    .replace(/^\s{0,3}>\s?/, "")
-    .replace(/^\s*[-*+]\s+/, "• ")
-    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-    .replace(/`+/g, "")
-    .replace(/(\*\*|__)(?=\S)(.+?)(?<=\S)\1/g, "$2")
-    .replace(/(^|[^\w*])\*(?=\S)(.+?)(?<=\S)\*(?![\w*])/g, "$1$2")
-    .replace(/(^|\W)_(?=\S)(.+?)(?<=\S)_(?!\w)/g, "$1$2")
-    .replace(/~~(.+?)~~/g, "$1")
-    .replace(/\*\*|__/g, "");
+  return (
+    text
+      .replace(/^\s{0,3}#{1,6}\s+/, "")
+      .replace(/^\s{0,3}>\s?/, "")
+      .replace(/^\s*[-*+]\s+/, "• ")
+      // A link destination may hold one level of parentheses, as `javascript:alert(1)` does.
+      .replace(/!\[([^\]]*)\]\((?:[^()]|\([^()]*\))*\)/g, "$1")
+      .replace(/\[([^\]]+)\]\((?:[^()]|\([^()]*\))*\)/g, "$1")
+      .replace(/`+/g, "")
+      .replace(/(\*\*|__)(?=\S)(.+?)(?<=\S)\1/g, "$2")
+      .replace(/(^|[^\w*])\*(?=\S)(.+?)(?<=\S)\*(?![\w*])/g, "$1$2")
+      .replace(/(^|\W)_(?=\S)(.+?)(?<=\S)_(?!\w)/g, "$1$2")
+      .replace(/~~(.+?)~~/g, "$1")
+      .replace(/\*\*|__/g, "")
+  );
 }
 
 /**

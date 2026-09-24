@@ -1,4 +1,9 @@
-import { requestJson, requestVoid } from "@/lib/api/client";
+import {
+  type UploadOptions,
+  postFormWithProgress,
+  requestJson,
+  requestVoid,
+} from "@/lib/api/client";
 import {
   type ProjectDocument,
   type ProjectDocumentDetail,
@@ -11,13 +16,18 @@ export function listDocuments(projectId: string): Promise<ProjectDocument[]> {
   return requestJson(`/projects/${projectId}/documents`, documentListSchema);
 }
 
-export function uploadDocument(projectId: string, file: File): Promise<ProjectDocument> {
+/**
+ * One file per request, as the endpoint accepts (FE-024 queues the rest). Sent with
+ * XMLHttpRequest so the caller can show progress and cancel (FE-049).
+ */
+export function uploadDocument(
+  projectId: string,
+  file: File,
+  options: UploadOptions = {},
+): Promise<ProjectDocument> {
   const form = new FormData();
   form.append("file", file);
-  return requestJson(`/projects/${projectId}/documents`, documentSchema, {
-    method: "POST",
-    body: form,
-  });
+  return postFormWithProgress(`/projects/${projectId}/documents`, documentSchema, form, options);
 }
 
 export function getDocument(documentId: string): Promise<ProjectDocumentDetail> {
