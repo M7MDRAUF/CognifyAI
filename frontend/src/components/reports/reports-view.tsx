@@ -10,12 +10,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ApiError } from "@/lib/api/client";
 import { listQueries } from "@/lib/api/queries";
 import { generateReport, reportDownloadUrl } from "@/lib/api/reports";
+import { useSubmitLock } from "@/lib/hooks/use-submit-lock";
 import type { Report } from "@/lib/types/report";
 import { formatDateTime } from "@/lib/utils/dates";
 
 export function ReportsView({ projectId }: { projectId: string }) {
   const [report, setReport] = useState<Report | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const submitLock = useSubmitLock();
 
   const queries = useQuery({
     queryKey: ["queries", projectId],
@@ -31,6 +33,7 @@ export function ReportsView({ projectId }: { projectId: string }) {
     onError: (cause: unknown) => {
       setError(cause instanceof ApiError ? cause.message : "Could not generate the report.");
     },
+    onSettled: submitLock.release,
   });
 
   const completed = (queries.data ?? []).filter((run) => run.status === "completed");
@@ -80,6 +83,9 @@ export function ReportsView({ projectId }: { projectId: string }) {
                     size="sm"
                     disabled={mutation.isPending}
                     onClick={() => {
+                      if (!submitLock.acquire()) {
+                        return;
+                      }
                       mutation.mutate(run.id);
                     }}
                   >

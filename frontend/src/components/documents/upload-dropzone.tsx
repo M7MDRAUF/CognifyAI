@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/client";
 import { uploadDocument } from "@/lib/api/documents";
+import { useSubmitLock } from "@/lib/hooks/use-submit-lock";
 import { ALLOWED_EXTENSIONS, validateFileForUpload } from "@/lib/utils/validation";
 import { cn } from "@/lib/utils";
 
@@ -24,6 +25,7 @@ export function UploadDropzone({ projectId, disabled = false }: UploadDropzonePr
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const submitLock = useSubmitLock();
 
   const mutation = useMutation({
     mutationFn: (file: File) => uploadDocument(projectId, file),
@@ -34,6 +36,7 @@ export function UploadDropzone({ projectId, disabled = false }: UploadDropzonePr
     onError: (cause: unknown) => {
       setError(cause instanceof ApiError ? cause.message : "Upload failed.");
     },
+    onSettled: submitLock.release,
   });
 
   const handleFiles = (files: FileList | null) => {
@@ -54,6 +57,13 @@ export function UploadDropzone({ projectId, disabled = false }: UploadDropzonePr
       setError(validation.error);
       return;
     }
+    // A drop lands on the region whatever the button's state, so the lock is what refuses a
+    // second upload while one is in flight (FE-021).
+    if (!submitLock.acquire()) {
+      setError("An upload is already in progress. Wait for it to finish, then add the next file.");
+      return;
+    }
+    setError(null);
     mutation.mutate(file);
   };
 

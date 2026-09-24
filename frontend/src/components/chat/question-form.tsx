@@ -14,11 +14,13 @@ import {
   type UnavailableReason,
   providerLabel,
 } from "@/lib/types/llm";
-import type {
-  AnswerModel,
-  QueryCreateInput,
-  ResponseStyle,
-  RetrievalMode,
+import {
+  type AnswerModel,
+  type QueryCreateInput,
+  ROUTING_PROFILE_FOR_TIER,
+  type ResponseStyle,
+  type RetrievalMode,
+  type RoutingProfile,
 } from "@/lib/types/query";
 
 /**
@@ -73,6 +75,18 @@ const RETRIEVAL_DESCRIPTIONS: Record<RetrievalMode, string> = {
   hybrid: "Combines vector similarity and keyword search (recommended)",
   semantic: "Vector similarity only — best for conceptual questions",
   lexical: "Keyword search only — best for exact terms",
+};
+
+/**
+ * What each certified profile means for cost and quality (SDD 10.3.2). OD-01 option B: the profile
+ * is derived from the chosen model's tier and shown, not chosen separately.
+ */
+const ROUTING_PROFILE_DESCRIPTIONS: Record<RoutingProfile, string> = {
+  "flash-all": "every step uses the fast model, the cheapest and quickest routing",
+  balanced:
+    "evidence synthesis, critique, risk and the decision use the stronger model; planning, reranking and scoring use the fast one",
+  "powerful-synthesis":
+    "as balanced, but the answer is also scored by the stronger model; the highest cost",
 };
 
 const STYLE_DESCRIPTIONS: Record<ResponseStyle, string> = {
@@ -245,6 +259,8 @@ export function QuestionForm({
       ? (selectedTier ?? fallbackTier)
       : fallbackTier;
 
+  const effectiveProfile = ROUTING_PROFILE_FOR_TIER[effectiveAnswerModel];
+
   const modelDescriptions = new Map(
     (llmConfig?.models ?? []).map((option) => [
       option.tier,
@@ -360,7 +376,7 @@ export function QuestionForm({
             {hasModelOptions ? (
               <select
                 aria-label="Model"
-                aria-describedby="answer-model-description"
+                aria-describedby="answer-model-description routing-profile-description"
                 className="rounded-md border bg-transparent px-2 py-1 disabled:cursor-not-allowed disabled:opacity-50"
                 value={selectedOptionId ?? ""}
                 disabled={!modelSelectable}
@@ -386,7 +402,7 @@ export function QuestionForm({
             ) : (
               <select
                 aria-label="Model"
-                aria-describedby="answer-model-description"
+                aria-describedby="answer-model-description routing-profile-description"
                 className="rounded-md border bg-transparent px-2 py-1 disabled:cursor-not-allowed disabled:opacity-50"
                 value={effectiveAnswerModel}
                 disabled={!modelSelectable}
@@ -420,6 +436,9 @@ export function QuestionForm({
             {modelSelectable
               ? (selectedDescription ?? "Chooses which configured model writes the answer")
               : lockedModelMessage(llmConfig, capabilityStatus, noAvailableModels)}
+          </p>
+          <p id="routing-profile-description" className="max-w-xs text-xs text-muted-foreground">
+            Routing profile: {effectiveProfile} — {ROUTING_PROFILE_DESCRIPTIONS[effectiveProfile]}.
           </p>
         </div>
         <div className="ml-auto">

@@ -15,25 +15,54 @@ const LABELS: Record<EventType, string> = {
   workflow_cancelled: "Analysis cancelled",
 };
 
-export function AgentTimeline({ events }: { events: AgentEvent[] }) {
-  if (events.length === 0) {
-    return <p className="text-sm text-muted-foreground">Waiting for the workflow to start…</p>;
+interface AgentTimelineProps {
+  events: AgentEvent[];
+  /**
+   * Stream frames the client could not read (FE-013). Shown as a non-blocking note, so a contract
+   * drift is visible instead of silently missing from the timeline.
+   */
+  invalidFrameCount?: number;
+}
+
+function InvalidFrameNote({ count }: { count: number }) {
+  if (count === 0) {
+    return null;
   }
   return (
-    <ol className="space-y-2" aria-label="Agent timeline">
-      {events.map((event) => (
-        <li key={event.id} className="flex items-center gap-2 text-sm">
-          <span
-            className={
-              event.event_type === "workflow_failed"
-                ? "h-2 w-2 rounded-full bg-destructive"
-                : "h-2 w-2 rounded-full bg-primary"
-            }
-            aria-hidden
-          />
-          <span>{LABELS[event.event_type]}</span>
-        </li>
-      ))}
-    </ol>
+    <p role="status" className="text-xs text-muted-foreground">
+      Some progress updates could not be read ({count}). The final result is still loaded from the
+      server.
+    </p>
+  );
+}
+
+export function AgentTimeline({ events, invalidFrameCount = 0 }: AgentTimelineProps) {
+  if (events.length === 0) {
+    return (
+      <div className="space-y-1">
+        <p className="text-sm text-muted-foreground">Waiting for the workflow to start…</p>
+        <InvalidFrameNote count={invalidFrameCount} />
+      </div>
+    );
+  }
+  return (
+    <div className="space-y-2">
+      <ol className="space-y-2" aria-label="Agent timeline">
+        {events.map((event) => (
+          <li key={event.id} className="flex items-center gap-2 text-sm">
+            <span
+              className={
+                event.event_type === "workflow_failed"
+                  ? "h-2 w-2 rounded-full bg-destructive"
+                  : "h-2 w-2 rounded-full bg-primary"
+              }
+              aria-hidden
+            />
+            <span>{LABELS[event.event_type]}</span>
+          </li>
+        ))}
+      </ol>
+      <InvalidFrameNote count={invalidFrameCount} />
+    </div>
   );
 }

@@ -10,6 +10,23 @@ export type ResponseStyle = z.infer<typeof responseStyleSchema>;
 export const answerModelSchema = z.enum(["fast", "powerful"]);
 export type AnswerModel = z.infer<typeof answerModelSchema>;
 
+/**
+ * The certified routing profiles (C-16, SDD 10.3.2, `backend/app/integrations/llm/profiles.py`).
+ * Each maps all seven model call sites to one tier.
+ */
+export const routingProfileSchema = z.enum(["flash-all", "balanced", "powerful-synthesis"]);
+export type RoutingProfile = z.infer<typeof routingProfileSchema>;
+
+/**
+ * SDD 10.3.4: with no profile named, the server routes by the `answer_model` alias, and a model
+ * option's tier is written back into `answer_model` first. So the profile a request that names
+ * none will run on is this function of the effective tier.
+ */
+export const ROUTING_PROFILE_FOR_TIER: Readonly<Record<AnswerModel, RoutingProfile>> = {
+  fast: "flash-all",
+  powerful: "balanced",
+};
+
 export const queryRunStatusSchema = z.enum(["running", "completed", "failed", "cancelled"]);
 export type QueryRunStatus = z.infer<typeof queryRunStatusSchema>;
 
@@ -97,4 +114,11 @@ export interface QueryCreateInput {
   answer_model: AnswerModel;
   /** Explicit "<provider>:<model_id>" selection. Omitted entirely when the caller has no preference. */
   model_option_id?: string;
+  /**
+   * A named routing profile. When sent, `answer_model` must be omitted or equal the profile's tier
+   * (400 `invalid_routing_profile` otherwise, F-011), and a deployment with the rollout gate off
+   * refuses it (F-009). Under OD-01 option B the form never sends it: the server derives the
+   * profile from the model's tier (`ROUTING_PROFILE_FOR_TIER`) and the form shows that profile.
+   */
+  routing_profile?: RoutingProfile;
 }

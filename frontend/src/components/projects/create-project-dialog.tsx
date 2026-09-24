@@ -18,6 +18,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { createProject } from "@/lib/api/projects";
 import { ApiError } from "@/lib/api/client";
+import { useSubmitLock } from "@/lib/hooks/use-submit-lock";
 
 const EMPTY_FORM = { name: "", description: "", domain: "", objective: "" };
 
@@ -26,6 +27,7 @@ export function CreateProjectDialog() {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [error, setError] = useState<string | null>(null);
+  const submitLock = useSubmitLock();
 
   const mutation = useMutation({
     mutationFn: createProject,
@@ -38,12 +40,16 @@ export function CreateProjectDialog() {
     onError: (cause: unknown) => {
       setError(cause instanceof ApiError ? cause.message : "Could not create the project.");
     },
+    onSettled: submitLock.release,
   });
 
   const handleSubmit = (event: React.SyntheticEvent) => {
     event.preventDefault();
     if (form.name.trim() === "") {
       setError("Project name is required.");
+      return;
+    }
+    if (!submitLock.acquire()) {
       return;
     }
     mutation.mutate(form);
