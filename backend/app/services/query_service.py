@@ -36,10 +36,13 @@ from app.schemas.queries import (
     QueryCreate,
     QueryRunDetail,
     QueryRunRead,
+    QueryRunSummary,
+    QueryRunSummaryPage,
 )
 from app.services import event_bus
 from app.services.citation_service import citation_labels, conceal_identifiers
 from app.services.interfaces import SupportsCommit
+from app.services.pagination import decode_cursor, encode_cursor
 from app.services.run_registry import RunRegistry
 from app.utils.ids import new_uuid
 from app.utils.time import utc_now
@@ -285,6 +288,35 @@ class QueryService:
         if await self._projects.get(project_id) is None:
             raise ProjectNotFoundError(f"Project {project_id} does not exist.")
         return await self._queries.list_by_project(project_id)
+
+    async def list_summaries_for_project(
+        self,
+        project_id: uuid.UUID,
+        *,
+        limit: int,
+        cursor: str | None = None,
+        status: QueryRunStatus | None = None,
+    ) -> QueryRunSummaryPage:
+        """One page of the project's runs as summaries (CT-02): three statements at most -- the
+        project check, the page and the count.
+
+        The page is fetched one row long; that extra row is how the next page is detected, and it
+        is never returned. The next cursor names the last row returned.
+        """
+        if await self._projects.get(project_id) is None:
+            raise ProjectNotFoundError(f"Project {project_id} does not exist.")
+        before = None if cursor is None else decode_cursor(cursor)
+        rows = await self._queries.list_summaries_by_project(
+            project_id, limit=limit, status=status, before=before
+        )
+        page = rows[:limit]
+        next_cursor = encode_cursor(page[-1].created_at, page[-1].id) if len(rows) > limit else None
+        total = await self._queries.count_by_project(project_id, status=status)
+        return QueryRunSummaryPage(
+            items=[QueryRunSummary.model_validate(row) for row in page],
+            next_cursor=next_cursor,
+            total=total,
+        )
 
     async def get_query_run(self, query_run_id: uuid.UUID) -> QueryRun:
         query_run = await self._queries.get(query_run_id)

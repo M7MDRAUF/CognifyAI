@@ -26,6 +26,18 @@ _RETRIEVED = func.coalesce(
     cast(AgentRun.output_json["retrieved"].astext, Integer),
 )
 
+# The order the stages run in, which is the order the dashboard lists them in (CT-04). A retriever
+# expansion round is a second row of the same stage, not a stage of its own.
+STAGE_ORDER: tuple[AgentName, ...] = (
+    AgentName.PLANNER,
+    AgentName.RETRIEVER,
+    AgentName.RESEARCHER,
+    AgentName.CRITIC,
+    AgentName.RISK,
+    AgentName.FINAL_DECISION,
+    AgentName.EVALUATOR,
+)
+
 _HALLUCINATION_BUCKETS: tuple[tuple[str, float, float], ...] = (
     ("0.0-0.2", 0.0, 0.2),
     ("0.2-0.4", 0.2, 0.4),
@@ -187,14 +199,34 @@ class EvaluationRepository:
         return [(created_at, float(score)) for created_at, score in rows]
 
     async def _stage_latencies(self, project_id: uuid.UUID) -> list[tuple[str, float]]:
+        """The mean ``latency_ms`` per stage over COMPLETED steps of eligible runs (SD-01 A).
+
+        Eligible is the one SDD 13.0.2 predicate every quality figure uses: a completed run with
+        an answer and an evaluation (``_eligible`` plus the same ``EXISTS`` as
+        ``_latency_token_averages``). Only COMPLETED steps count, because ``_open_agent_run``
+        writes every step RUNNING with ``latency_ms = 0`` and a cancelled or deadline-stopped run
+        leaves it that way for good (the harness keeps it as the honest record), while a FAILED
+        attempt's latency is the cost of a failure, not of the stage. A plain mean over rows, so a
+        retriever expansion round weighs as much as a first round. Stages come in pipeline order
+        (``STAGE_ORDER``); a stage with no such step is omitted rather than reported as zero.
+        """
+        evaluated = (
+            select(EvaluationResult.id).where(EvaluationResult.query_run_id == QueryRun.id).exists()
+        )
         rows = await self._session.execute(
             select(AgentRun.agent_name, func.avg(AgentRun.latency_ms))
             .select_from(AgentRun)
             .join(QueryRun, AgentRun.query_run_id == QueryRun.id)
-            .where(QueryRun.project_id == project_id, AgentRun.latency_ms.is_not(None))
+            .where(
+                *self._eligible(project_id),
+                evaluated,
+                AgentRun.status == AgentRunStatus.COMPLETED,
+                AgentRun.latency_ms.is_not(None),
+            )
             .group_by(AgentRun.agent_name)
         )
-        return [(str(name.value), float(avg)) for name, avg in rows if avg is not None]
+        averages = {name: float(avg) for name, avg in rows if avg is not None}
+        return [(stage.value, averages[stage]) for stage in STAGE_ORDER if stage in averages]
 
     async def _risk_categories(self, project_id: uuid.UUID) -> list[tuple[str, int]]:
         rows = await self._session.scalars(

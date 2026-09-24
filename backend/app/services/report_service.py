@@ -14,14 +14,22 @@ from enum import StrEnum
 
 from pydantic import BaseModel, ValidationError
 
-from app.core.errors import ConflictError, QueryRunNotFoundError, ReportNotFoundError
+from app.core.errors import (
+    ConflictError,
+    ProjectNotFoundError,
+    QueryRunNotFoundError,
+    ReportNotFoundError,
+)
 from app.domain.enums import AgentName, QueryRunStatus
 from app.domain.models import AgentRun, Citation, EvaluationResult, QueryRun, Report
+from app.repositories.project_repository import ProjectRepository
 from app.repositories.query_repository import QueryRepository
 from app.repositories.report_repository import ReportRepository
 from app.schemas.agents import FinalDecisionOutput, RiskOutput
+from app.schemas.reports import ReportPage, ReportSummary
 from app.services.citation_service import citation_labels, conceal_identifiers
 from app.services.interfaces import SupportsCommit
+from app.services.pagination import decode_cursor, encode_cursor
 from app.utils.ids import new_uuid
 from app.utils.time import utc_now
 
@@ -34,10 +42,13 @@ class ReportService:
         session: SupportsCommit,
         queries: QueryRepository,
         reports: ReportRepository,
+        *,
+        projects: ProjectRepository,
     ) -> None:
         self._session = session
         self._queries = queries
         self._reports = reports
+        self._projects = projects
 
     async def generate(self, query_run_id: uuid.UUID) -> Report:
         query_run = await self._queries.get(query_run_id)
@@ -65,6 +76,27 @@ class ReportService:
         if report is None:
             raise ReportNotFoundError(f"Report {report_id} does not exist.")
         return report
+
+    async def list_for_project(
+        self, project_id: uuid.UUID, *, limit: int, cursor: str | None = None
+    ) -> ReportPage:
+        """One page of the project's reports (CT-01): the project check, the page and the count.
+
+        The page is fetched one row long to detect the next page; the next cursor names the last
+        report returned.
+        """
+        if await self._projects.get(project_id) is None:
+            raise ProjectNotFoundError(f"Project {project_id} does not exist.")
+        before = None if cursor is None else decode_cursor(cursor)
+        rows = await self._reports.list_for_project(project_id, limit=limit, before=before)
+        page = rows[:limit]
+        next_cursor = encode_cursor(page[-1].created_at, page[-1].id) if len(rows) > limit else None
+        total = await self._reports.count_for_project(project_id)
+        return ReportPage(
+            items=[ReportSummary.model_validate(row) for row in page],
+            next_cursor=next_cursor,
+            total=total,
+        )
 
 
 def _title(query_run: QueryRun) -> str:

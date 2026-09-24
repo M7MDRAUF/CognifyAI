@@ -1,12 +1,14 @@
 """Report routes (SDD section 7.7). Handlers stay logic-free."""
 
 import uuid
+from typing import Annotated
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 from fastapi.responses import PlainTextResponse
 
 from app.api.deps import ReportServiceDep
-from app.schemas.reports import ReportRead
+from app.schemas.reports import ReportPage, ReportRead
+from app.services.pagination import MAX_CURSOR_LENGTH
 
 router = APIRouter(tags=["reports"])
 
@@ -15,6 +17,16 @@ router = APIRouter(tags=["reports"])
 async def create_report(query_run_id: uuid.UUID, service: ReportServiceDep) -> ReportRead:
     report = await service.generate(query_run_id)
     return ReportRead.model_validate(report)
+
+
+@router.get("/projects/{project_id}/reports", response_model=ReportPage)
+async def list_reports(
+    project_id: uuid.UUID,
+    service: ReportServiceDep,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    cursor: Annotated[str | None, Query(max_length=MAX_CURSOR_LENGTH)] = None,
+) -> ReportPage:
+    return await service.list_for_project(project_id, limit=limit, cursor=cursor)
 
 
 @router.get("/reports/{report_id}", response_model=ReportRead)

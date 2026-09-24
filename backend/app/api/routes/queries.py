@@ -1,11 +1,14 @@
 """Query routes (SDD section 7.4). Handlers stay logic-free."""
 
 import uuid
+from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks
+from fastapi import APIRouter, BackgroundTasks, Query
 
 from app.api.deps import QueryRunnerDep, QueryServiceDep
-from app.schemas.queries import QueryCreate, QueryRunDetail, QueryRunRead
+from app.domain.enums import QueryRunStatus
+from app.schemas.queries import QueryCreate, QueryRunDetail, QueryRunRead, QueryRunSummaryPage
+from app.services.pagination import MAX_CURSOR_LENGTH
 
 router = APIRouter(tags=["queries"])
 
@@ -23,10 +26,23 @@ async def create_query(
     return QueryRunRead.model_validate(query_run)
 
 
-@router.get("/projects/{project_id}/queries", response_model=list[QueryRunRead])
+@router.get("/projects/{project_id}/queries", response_model=list[QueryRunRead], deprecated=True)
 async def list_queries(project_id: uuid.UUID, service: QueryServiceDep) -> list[QueryRunRead]:
     runs = await service.list_for_project(project_id)
     return [QueryRunRead.model_validate(run) for run in runs]
+
+
+@router.get("/projects/{project_id}/queries/summaries", response_model=QueryRunSummaryPage)
+async def list_query_summaries(
+    project_id: uuid.UUID,
+    service: QueryServiceDep,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    cursor: Annotated[str | None, Query(max_length=MAX_CURSOR_LENGTH)] = None,
+    status: QueryRunStatus | None = None,
+) -> QueryRunSummaryPage:
+    return await service.list_summaries_for_project(
+        project_id, limit=limit, cursor=cursor, status=status
+    )
 
 
 @router.get("/queries/{query_run_id}", response_model=QueryRunDetail)

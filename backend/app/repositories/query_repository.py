@@ -4,9 +4,10 @@ import uuid
 from collections.abc import Sequence
 from datetime import datetime
 
-from sqlalchemy import func, select
+from sqlalchemy import func, literal, select, tuple_
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import load_only
 
 from app.domain.enums import QueryRunStatus
 from app.domain.models import (
@@ -112,6 +113,66 @@ class QueryRepository:
             .order_by(QueryRun.created_at.desc())
         )
         return list(result.all())
+
+    async def list_summaries_by_project(
+        self,
+        project_id: uuid.UUID,
+        *,
+        limit: int,
+        status: QueryRunStatus | None = None,
+        before: tuple[datetime, uuid.UUID] | None = None,
+    ) -> list[QueryRun]:
+        """Up to ``limit + 1`` of the project's runs strictly after ``before`` in
+        ``(created_at DESC, id DESC)`` order, loading only the summary columns.
+
+        The extra row tells the caller whether another page exists without a second query. The
+        row-value comparison matches ``ix_query_runs_project_id_created_at_id`` (migration 0011),
+        so a page reads a bounded number of rows at any depth instead of sorting the whole history.
+        The id breaks ties between runs created in the same microsecond.
+        """
+        statement = (
+            select(QueryRun)
+            .options(
+                load_only(
+                    QueryRun.id,
+                    QueryRun.project_id,
+                    QueryRun.question,
+                    QueryRun.status,
+                    QueryRun.answer_model,
+                    QueryRun.resolved_provider,
+                    QueryRun.resolved_model_name,
+                    QueryRun.error_message,
+                    QueryRun.created_at,
+                )
+            )
+            .where(QueryRun.project_id == project_id)
+            .order_by(QueryRun.created_at.desc(), QueryRun.id.desc())
+            .limit(limit + 1)
+        )
+        if status is not None:
+            statement = statement.where(QueryRun.status == status)
+        if before is not None:
+            created_at, row_id = before
+            statement = statement.where(
+                tuple_(QueryRun.created_at, QueryRun.id)
+                < tuple_(
+                    literal(created_at, QueryRun.created_at.type),
+                    literal(row_id, QueryRun.id.type),
+                )
+            )
+        result = await self._session.scalars(statement)
+        return list(result.all())
+
+    async def count_by_project(
+        self, project_id: uuid.UUID, *, status: QueryRunStatus | None = None
+    ) -> int:
+        """How many of the project's runs there are, optionally in one ``status``."""
+        statement = select(func.count()).select_from(QueryRun)
+        statement = statement.where(QueryRun.project_id == project_id)
+        if status is not None:
+            statement = statement.where(QueryRun.status == status)
+        counted = await self._session.scalars(statement)
+        return counted.one()
 
     async def count_by_project_and_status(
         self,

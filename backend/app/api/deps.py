@@ -167,7 +167,10 @@ def get_evaluation_service(session: SessionDep) -> EvaluationService:
 
 def get_report_service(session: SessionDep) -> ReportService:
     return ReportService(
-        session=session, queries=QueryRepository(session), reports=ReportRepository(session)
+        session=session,
+        queries=QueryRepository(session),
+        reports=ReportRepository(session),
+        projects=ProjectRepository(session),
     )
 
 

@@ -87,6 +87,18 @@ class InvalidFileTypeError(CognifyError):
     status_code = 400
 
 
+class InvalidCursorError(CognifyError):
+    """A paged list's ``cursor`` is not one this server issued (``app.services.pagination``).
+
+    400, not 404: the request is malformed, and repeating it unchanged can never succeed. The
+    cursor is refused as a whole and never repaired into a nearby position, so a client that
+    tampered with it, or kept one across a format change, is told to start over from the top.
+    """
+
+    code = "invalid_cursor"
+    status_code = 400
+
+
 class FileTooLargeError(CognifyError):
     code = "file_too_large"
     status_code = 413

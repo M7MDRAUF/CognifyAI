@@ -79,6 +79,35 @@ class QueryRunRead(BaseModel):
     created_at: datetime
 
 
+class QueryRunSummary(BaseModel):
+    """One row of the paged run list (CT-02): what a history row shows, and no answer text.
+
+    ``answer_markdown`` made up 78% of the legacy list's bytes; a list never renders it. The
+    detail route (``GET /queries/{id}``) still serves the whole run.
+    """
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    project_id: uuid.UUID
+    question: str
+    status: QueryRunStatus
+    answer_model: AnswerModel
+    resolved_provider: str | None = None
+    resolved_model_name: str | None = None
+    error_message: str | None
+    created_at: datetime
+
+
+class QueryRunSummaryPage(BaseModel):
+    """A keyset page: its rows newest first, the cursor for the next page (``None`` on the last),
+    and how many of the project's runs match the filter."""
+
+    items: list[QueryRunSummary]
+    next_cursor: str | None
+    total: int
+
+
 class CitationRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

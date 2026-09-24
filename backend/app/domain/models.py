@@ -135,7 +135,11 @@ class Chunk(Base):
 
 class QueryRun(Base):
     __tablename__ = "query_runs"
-    __table_args__ = (Index("ix_query_runs_project_id", "project_id"),)
+    # The composite index serves the keyset-paged run list (migration 0011, SE-003).
+    __table_args__ = (
+        Index("ix_query_runs_project_id", "project_id"),
+        Index("ix_query_runs_project_id_created_at_id", "project_id", "created_at", "id"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(), primary_key=True)
     project_id: Mapped[uuid.UUID] = mapped_column(
