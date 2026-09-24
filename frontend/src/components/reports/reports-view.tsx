@@ -1,49 +1,142 @@
 "use client";
 
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { Markdown } from "@/components/ui/markdown";
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ApiError } from "@/lib/api/client";
-import { listQueries } from "@/lib/api/queries";
-import { generateReport, reportDownloadUrl } from "@/lib/api/reports";
+import { generateReport, getReport, listReports, reportDownloadUrl } from "@/lib/api/reports";
+import { useRunSummaries } from "@/lib/hooks/use-run-summaries";
 import { useSubmitLock } from "@/lib/hooks/use-submit-lock";
-import type { QueryRun } from "@/lib/types/query";
-import type { Report } from "@/lib/types/report";
 import { LocalTime } from "@/components/ui/local-time";
 
-// The list endpoint has no paging and returns every run with its full answer (FE-042). The view
-// keeps only the completed runs' question and time, and renders a window of the newest.
+// Both lists read bounded server pages, newest first (SE-001, SE-003): the completed runs come from
+// the summaries endpoint filtered by the server, the reports from the reports list, which never
+// carries a report's Markdown. "Show more" asks the server for the next page (FE-042).
 const COMPLETED_PAGE_SIZE = 20;
+const REPORTS_PAGE_SIZE = 20;
 
-type CompletedRun = Pick<QueryRun, "id" | "question" | "created_at">;
+/** The paging state both lists share (a `useInfiniteQuery` result). */
+interface PagedList {
+  hasNextPage: boolean;
+  isFetchingNextPage: boolean;
+  isFetchNextPageError: boolean;
+  error: Error | null;
+  fetchNextPage: () => Promise<unknown>;
+}
 
-function completedRuns(runs: QueryRun[]): CompletedRun[] {
-  return runs
-    .filter((run) => run.status === "completed")
-    .map((run) => ({ id: run.id, question: run.question, created_at: run.created_at }));
+/**
+ * "Showing N of M …" with "Show more", or the failed next page with "Try again"; the loaded rows
+ * stay either way. "Show more" is disabled while its page loads, which can move focus away, so
+ * focus is handed back once the page is in.
+ */
+function PagingFooter({
+  list,
+  shown,
+  total,
+  noun,
+  failure,
+}: {
+  list: PagedList;
+  shown: number;
+  total: number;
+  noun: string;
+  failure: string;
+}) {
+  const rowRef = useRef<HTMLDivElement>(null);
+  const refocus = useRef(false);
+  const { isFetchingNextPage } = list;
+  useEffect(() => {
+    if (!isFetchingNextPage && refocus.current) {
+      refocus.current = false;
+      rowRef.current?.querySelector("button")?.focus();
+    }
+  }, [isFetchingNextPage]);
+
+  if (!list.hasNextPage) {
+    return null;
+  }
+  return (
+    <div className="mt-3 space-y-2 text-xs text-muted-foreground">
+      <div ref={rowRef} className="flex items-center justify-between gap-2">
+        <p>
+          Showing {shown} of {total} {noun}.
+        </p>
+        {!list.isFetchNextPageError && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isFetchingNextPage}
+            onClick={() => {
+              refocus.current = true;
+              void list.fetchNextPage();
+            }}
+          >
+            Show more
+          </Button>
+        )}
+      </div>
+      {list.isFetchNextPageError && (
+        <div role="alert" className="space-y-2 text-sm text-destructive">
+          <p>
+            {failure} {list.error?.message}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isFetchingNextPage}
+            onClick={() => {
+              void list.fetchNextPage();
+            }}
+          >
+            {isFetchingNextPage ? "Loading…" : "Try again"}
+          </Button>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function ReportsView({ projectId }: { projectId: string }) {
-  const [report, setReport] = useState<Report | null>(null);
+  const queryClient = useQueryClient();
+  const [selectedReportId, setSelectedReportId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [shown, setShown] = useState(COMPLETED_PAGE_SIZE);
   const submitLock = useSubmitLock();
+  const ids = useId();
+  const reportsTitleId = `${ids}-generated-reports`;
+  const previewTitleId = `${ids}-preview`;
 
-  const queries = useQuery({
-    queryKey: ["queries", projectId],
-    queryFn: () => listQueries(projectId),
-    select: completedRuns,
+  const completed = useRunSummaries(projectId, "completed", COMPLETED_PAGE_SIZE);
+  const reports = useInfiniteQuery({
+    queryKey: ["reports", projectId],
+    queryFn: ({ pageParam }) =>
+      listReports(projectId, { cursor: pageParam, limit: REPORTS_PAGE_SIZE }),
+    initialPageParam: null as string | null,
+    getNextPageParam: (page) => page.next_cursor,
+  });
+  // SD-04: a report's Markdown is read only to preview it, under its own key. A report never
+  // changes once generated, so what was read (or returned by generating it) is never refetched.
+  const preview = useQuery({
+    queryKey: ["report", selectedReportId],
+    queryFn: () => getReport(selectedReportId ?? ""),
+    enabled: selectedReportId !== null,
+    staleTime: Infinity,
   });
 
   const mutation = useMutation({
     mutationFn: generateReport,
     onSuccess: (generated) => {
       setError(null);
-      setReport(generated);
+      // The response is the whole report: it previews without a second request, and the list
+      // refetches so the report is found again after a reload (SE-001).
+      queryClient.setQueryData(["report", generated.id], generated);
+      setSelectedReportId(generated.id);
+      void queryClient.invalidateQueries({ queryKey: ["reports", projectId] });
     },
     onError: (cause: unknown) => {
       setError(cause instanceof ApiError ? cause.message : "Could not generate the report.");
@@ -51,11 +144,9 @@ export function ReportsView({ projectId }: { projectId: string }) {
     onSettled: submitLock.release,
   });
 
-  const completed = queries.data ?? [];
-
   // Loading, failure and "nothing completed yet" are three different facts (FE-010, Probe P-19).
   function completedQueries() {
-    if (queries.isPending) {
+    if (completed.isPending) {
       return (
         <div aria-busy="true" className="space-y-2">
           <p className="text-sm text-muted-foreground">Loading completed queries…</p>
@@ -63,25 +154,27 @@ export function ReportsView({ projectId }: { projectId: string }) {
         </div>
       );
     }
-    if (queries.isError) {
+    if (completed.data === undefined || (completed.isError && !completed.isFetchNextPageError)) {
       return (
         <div role="alert" className="space-y-2 text-sm text-destructive">
-          <p>The completed queries could not be loaded. {queries.error.message}</p>
+          <p>The completed queries could not be loaded. {completed.error.message}</p>
           <Button
             type="button"
             variant="outline"
             size="sm"
-            disabled={queries.isFetching}
+            disabled={completed.isFetching}
             onClick={() => {
-              void queries.refetch();
+              void completed.refetch();
             }}
           >
-            {queries.isFetching ? "Loading…" : "Try again"}
+            {completed.isFetching ? "Loading…" : "Try again"}
           </Button>
         </div>
       );
     }
-    if (completed.length === 0) {
+    const pages = completed.data.pages;
+    const runs = pages.flatMap((page) => page.items);
+    if (runs.length === 0) {
       return (
         <p className="text-sm text-muted-foreground">
           No completed queries yet. Go to the{" "}
@@ -98,7 +191,7 @@ export function ReportsView({ projectId }: { projectId: string }) {
     return (
       <>
         <ul className="space-y-2">
-          {completed.slice(0, shown).map((run) => (
+          {runs.map((run) => (
             <li key={run.id} className="flex items-center justify-between gap-4 text-sm">
               <span>
                 {run.question}{" "}
@@ -121,24 +214,153 @@ export function ReportsView({ projectId }: { projectId: string }) {
             </li>
           ))}
         </ul>
-        {completed.length > shown && (
-          <div className="mt-3 flex items-center justify-between gap-2 text-xs text-muted-foreground">
-            <p>
-              Showing {shown} of {completed.length} completed queries.
-            </p>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setShown((count) => count + COMPLETED_PAGE_SIZE);
-              }}
-            >
-              Show more
-            </Button>
-          </div>
-        )}
+        <PagingFooter
+          list={completed}
+          shown={runs.length}
+          total={pages[pages.length - 1]?.total ?? runs.length}
+          noun="completed queries"
+          failure="More completed queries could not be loaded."
+        />
       </>
+    );
+  }
+
+  function generatedReports() {
+    if (reports.isPending) {
+      return (
+        <p aria-busy="true" className="text-sm text-muted-foreground">
+          Loading generated reports…
+        </p>
+      );
+    }
+    if (reports.data === undefined || (reports.isError && !reports.isFetchNextPageError)) {
+      return (
+        <div role="alert" className="space-y-2 text-sm text-destructive">
+          <p>Generated reports could not be loaded. {reports.error.message}</p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={reports.isFetching}
+            onClick={() => {
+              void reports.refetch();
+            }}
+          >
+            {reports.isFetching ? "Loading…" : "Try again"}
+          </Button>
+        </div>
+      );
+    }
+    const pages = reports.data.pages;
+    const items = pages.flatMap((page) => page.items);
+    if (items.length === 0) {
+      return (
+        <p className="text-sm text-muted-foreground">
+          No reports yet. Generate one from a completed query above.
+        </p>
+      );
+    }
+    return (
+      <>
+        <ul aria-labelledby={reportsTitleId} className="space-y-2">
+          {items.map((item) => {
+            const titleId = `${ids}-report-${item.id}`;
+            return (
+              <li
+                key={item.id}
+                className="flex flex-wrap items-center justify-between gap-2 text-sm"
+              >
+                <span>
+                  <span id={titleId}>{item.title}</span>{" "}
+                  <span className="text-muted-foreground">
+                    (<LocalTime iso={item.created_at} />)
+                  </span>
+                </span>
+                <span className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    aria-describedby={titleId}
+                    onClick={() => {
+                      setSelectedReportId(item.id);
+                    }}
+                  >
+                    Open
+                  </Button>
+                  <a
+                    className="rounded-md text-sm font-medium underline hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2"
+                    href={reportDownloadUrl(item.id)}
+                    download
+                    aria-describedby={titleId}
+                  >
+                    Download Markdown
+                  </a>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+        <PagingFooter
+          list={reports}
+          shown={items.length}
+          total={pages[pages.length - 1]?.total ?? items.length}
+          noun="reports"
+          failure="More reports could not be loaded."
+        />
+      </>
+    );
+  }
+
+  function reportPreview() {
+    if (selectedReportId === null) {
+      return null;
+    }
+    const report = preview.data;
+    if (report === undefined && !preview.isError) {
+      return (
+        <p aria-busy="true" className="text-sm text-muted-foreground">
+          Loading the report…
+        </p>
+      );
+    }
+    if (report === undefined) {
+      return (
+        <div role="alert" className="space-y-2 text-sm text-destructive">
+          <p>The report could not be loaded. {preview.error.message}</p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={preview.isFetching}
+            onClick={() => {
+              void preview.refetch();
+            }}
+          >
+            {preview.isFetching ? "Loading…" : "Try again"}
+          </Button>
+        </div>
+      );
+    }
+    return (
+      <section aria-labelledby={previewTitleId}>
+        <Card>
+          <CardHeader>
+            <CardTitle id={previewTitleId}>{report.title}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <a
+              className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2"
+              href={reportDownloadUrl(report.id)}
+              download
+            >
+              Download Markdown
+            </a>
+            {/* The report's own "#" headings sit below this card's title (FE-033). */}
+            <Markdown headingOffset={3}>{report.markdown_content}</Markdown>
+          </CardContent>
+        </Card>
+      </section>
     );
   }
 
@@ -151,10 +373,10 @@ export function ReportsView({ projectId }: { projectId: string }) {
           summary, recommendation, evidence table, risk matrix, evaluation scores, and a citation
           appendix.
         </p>
-        {/* OD-04 (FE-045): no endpoint lists a project's reports (C-18), so the page says so. */}
+        {/* SD-04 (SE-001): the project's reports are listed below, so a reload loses none. */}
         <p className="mt-1 text-sm text-muted-foreground">
-          This page does not list past reports. A generated report is shown here until you leave or
-          reload the page; download it to keep a copy.
+          Reports you generate are listed under Generated reports, newest first. Open one to preview
+          it, or download its Markdown.
         </p>
       </div>
       {error !== null && (
@@ -170,24 +392,15 @@ export function ReportsView({ projectId }: { projectId: string }) {
         <CardContent>{completedQueries()}</CardContent>
       </Card>
 
-      {report !== null && (
-        <Card>
-          <CardHeader>
-            <CardTitle>{report.title}</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <a
-              className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2"
-              href={reportDownloadUrl(report.id)}
-              download
-            >
-              Download Markdown
-            </a>
-            {/* The report's own "#" headings sit below this card's title (FE-033). */}
-            <Markdown headingOffset={3}>{report.markdown_content}</Markdown>
-          </CardContent>
-        </Card>
-      )}
+      <h2 className="sr-only">Past reports</h2>
+      <Card>
+        <CardHeader>
+          <CardTitle id={reportsTitleId}>Generated reports</CardTitle>
+        </CardHeader>
+        <CardContent>{generatedReports()}</CardContent>
+      </Card>
+
+      {reportPreview()}
     </div>
   );
 }

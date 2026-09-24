@@ -25,7 +25,9 @@ interface ApiErrorDetails {
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
-  /** `network`: no readable response (offline, or a cross-origin 500 without CORS, FE-014). */
+  /**
+   * `network`: no readable response (offline, the server down, or a response a browser refuses).
+   */
   readonly kind: ApiErrorKind;
   readonly correlationId: string | null;
   readonly serverMessage: string | null;
@@ -101,8 +103,9 @@ async function toApiError(response: Response): Promise<ApiError> {
 
 /**
  * `fetch` rejects with a `TypeError` when no response is readable: the server is down, the
- * network is gone, or a cross-origin response lacks CORS headers (the backend's unexpected 500s,
- * FE-014 / OD-05). An abort is the caller's own decision and is rethrown untouched.
+ * network is gone, or the browser refuses a cross-origin response. The backend's unexpected 500s
+ * are readable since SE-002, so they arrive here as responses. An abort is the caller's own
+ * decision and is rethrown untouched.
  */
 async function send(path: string, init?: RequestInit): Promise<Response> {
   try {
@@ -165,9 +168,10 @@ export interface UploadOptions {
 }
 
 /**
- * A response header, read only if CORS exposes it. `getResponseHeader` logs a console error for a
- * header the response does not expose, and the backend exposes `X-Correlation-ID` to no origin
- * today (the OD-05 handoff); the full header list holds only the exposed ones and never logs.
+ * A response header, read only if CORS exposes it. The backend exposes `X-Correlation-ID` since
+ * SE-002, but `getResponseHeader` still logs a console error for any header a response does not
+ * expose (another origin, an older backend); the full header list holds only the exposed ones and
+ * never logs.
  */
 function exposedHeader(xhr: XMLHttpRequest, name: string): string | null {
   const prefix = `${name.toLowerCase()}:`;

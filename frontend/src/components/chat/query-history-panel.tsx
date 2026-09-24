@@ -1,12 +1,10 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
-import { listQueries } from "@/lib/api/queries";
+import { useRunSummaries } from "@/lib/hooks/use-run-summaries";
 import { providerLabel } from "@/lib/types/llm";
-import type { QueryRun } from "@/lib/types/query";
 import { LocalTime } from "@/components/ui/local-time";
 
 interface QueryHistoryPanelProps {
@@ -15,46 +13,27 @@ interface QueryHistoryPanelProps {
   onSelectQuery: (queryRunId: string) => void;
 }
 
-// The list endpoint has no paging and returns every run with its full answer (FE-042). The panel
-// renders a window of the newest runs and keeps only the fields a row shows.
+// The history reads bounded server pages of summary rows, newest first (SE-003, CT-02): each page
+// holds only the fields a row shows, and "Show more" asks the server for the next one (FE-042).
 const HISTORY_PAGE_SIZE = 20;
-
-type HistoryRow = Pick<
-  QueryRun,
-  | "id"
-  | "question"
-  | "status"
-  | "created_at"
-  | "answer_model"
-  | "resolved_provider"
-  | "resolved_model_name"
-  | "error_message"
->;
-
-function historyRows(runs: QueryRun[]): HistoryRow[] {
-  return runs.map((run) => ({
-    id: run.id,
-    question: run.question,
-    status: run.status,
-    created_at: run.created_at,
-    answer_model: run.answer_model,
-    resolved_provider: run.resolved_provider,
-    resolved_model_name: run.resolved_model_name,
-    error_message: run.error_message,
-  }));
-}
 
 export function QueryHistoryPanel({
   projectId,
   currentQueryRunId,
   onSelectQuery,
 }: QueryHistoryPanelProps) {
-  const history = useQuery({
-    queryKey: ["queries", projectId],
-    queryFn: () => listQueries(projectId),
-    select: historyRows,
-  });
-  const [shown, setShown] = useState(HISTORY_PAGE_SIZE);
+  const history = useRunSummaries(projectId, "all", HISTORY_PAGE_SIZE);
+  const pagingRef = useRef<HTMLDivElement>(null);
+  // Set when "Show more" is pressed: the button is disabled while its page loads, which can move
+  // focus away, so it is handed back once the page is in.
+  const refocusShowMore = useRef(false);
+  const { isFetchingNextPage } = history;
+  useEffect(() => {
+    if (!isFetchingNextPage && refocusShowMore.current) {
+      refocusShowMore.current = false;
+      pagingRef.current?.querySelector("button")?.focus();
+    }
+  }, [isFetchingNextPage]);
 
   const heading = <h2 className="text-sm font-medium text-muted-foreground">Previous queries</h2>;
 
@@ -69,7 +48,9 @@ export function QueryHistoryPanel({
     );
   }
 
-  if (history.isError) {
+  // A failed first load, or a failed refresh of the loaded pages (as the single-list query showed
+  // it). A failed next page is told apart: it keeps the loaded rows (below).
+  if (history.data === undefined || (history.isError && !history.isFetchNextPageError)) {
     return (
       <section aria-label="Query history" className="space-y-2">
         {heading}
@@ -93,8 +74,10 @@ export function QueryHistoryPanel({
 
   // The run being viewed stays in the list, marked as the current one, so the history reads as the
   // project's complete record rather than losing an entry whenever it is opened (FE-030).
-  const pastQueries = history.data;
-  const visible = pastQueries.slice(0, shown);
+  const pages = history.data.pages;
+  const pastQueries = pages.flatMap((page) => page.items);
+  // The newest page's count: runs started while paging are counted, never listed twice (keyset).
+  const total = pages[pages.length - 1]?.total ?? pastQueries.length;
 
   if (pastQueries.length === 0) {
     return (
@@ -109,7 +92,7 @@ export function QueryHistoryPanel({
     <section aria-label="Query history" className="space-y-2">
       {heading}
       <ul className="space-y-1">
-        {visible.map((query) => (
+        {pastQueries.map((query) => (
           <li key={query.id}>
             <button
               type="button"
@@ -145,21 +128,43 @@ export function QueryHistoryPanel({
           </li>
         ))}
       </ul>
-      {pastQueries.length > visible.length && (
-        <div className="flex items-center justify-between gap-2 px-3 text-xs text-muted-foreground">
-          <p>
-            Showing {visible.length} of {pastQueries.length}.
-          </p>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              setShown((count) => count + HISTORY_PAGE_SIZE);
-            }}
-          >
-            Show more
-          </Button>
+      {history.hasNextPage && (
+        <div className="space-y-2 px-3 text-xs text-muted-foreground">
+          <div ref={pagingRef} className="flex items-center justify-between gap-2">
+            <p>
+              Showing {pastQueries.length} of {total}.
+            </p>
+            {!history.isFetchNextPageError && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isFetchingNextPage}
+                onClick={() => {
+                  refocusShowMore.current = true;
+                  void history.fetchNextPage();
+                }}
+              >
+                Show more
+              </Button>
+            )}
+          </div>
+          {history.isFetchNextPageError && (
+            <div role="alert" className="space-y-2 text-sm text-destructive">
+              <p>More queries could not be loaded. {history.error.message}</p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isFetchingNextPage}
+                onClick={() => {
+                  void history.fetchNextPage();
+                }}
+              >
+                {isFetchingNextPage ? "Loading…" : "Try again"}
+              </Button>
+            </div>
+          )}
         </div>
       )}
     </section>

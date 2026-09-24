@@ -15,12 +15,18 @@ import { ChatPrivacyNotice } from "@/components/privacy/data-processing-notice";
 import { Button } from "@/components/ui/button";
 import { LocalTime } from "@/components/ui/local-time";
 import { ApiError } from "@/lib/api/client";
-import { cancelQuery, getQueryDetail, listQueries, submitQuery } from "@/lib/api/queries";
+import { cancelQuery, getQueryDetail, submitQuery } from "@/lib/api/queries";
 import { useLlmConfig } from "@/lib/hooks/use-llm-config";
 import { useQueryRunEvents } from "@/lib/hooks/use-query-run-events";
+import { runSummariesKey, useRunSummaries } from "@/lib/hooks/use-run-summaries";
 import { useSubmitLock } from "@/lib/hooks/use-submit-lock";
 import { providerLabel } from "@/lib/types/llm";
-import type { QueryCreateInput, QueryRun, QueryRunDetail } from "@/lib/types/query";
+import type {
+  QueryCreateInput,
+  QueryRun,
+  QueryRunDetail,
+  QueryRunSummary,
+} from "@/lib/types/query";
 import { isUuid } from "@/lib/utils/validation";
 
 /**
@@ -65,7 +71,9 @@ function runOutcome(run: QueryRunDetail): RunOutcome {
   }
 }
 
-function modelLabel(run: QueryRun): string {
+function modelLabel(
+  run: Pick<QueryRun, "resolved_provider" | "resolved_model_name" | "answer_model">,
+): string {
   return run.resolved_provider !== null &&
     run.resolved_provider !== undefined &&
     run.resolved_model_name !== null &&
@@ -151,7 +159,7 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
         void queryClient.invalidateQueries({ queryKey: ["query", queryRunId] });
       }
       // The history lists this run too; without a refetch it stays "running" (FE-029).
-      void queryClient.invalidateQueries({ queryKey: ["queries", projectId] });
+      void queryClient.invalidateQueries({ queryKey: runSummariesKey(projectId) });
     },
   );
 
@@ -169,7 +177,7 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
     onSuccess: (run) => {
       setError(null);
       showRun(run.id, { focus: false });
-      void queryClient.invalidateQueries({ queryKey: ["queries", projectId] });
+      void queryClient.invalidateQueries({ queryKey: runSummariesKey(projectId) });
     },
     onError: (cause: unknown) => {
       // Released at once, so the 409 capacity message renders and the user can ask again.
@@ -198,13 +206,11 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
   const result = runConfirmed ? detail.data : undefined;
   const outcome = result === undefined ? null : runOutcome(result);
   // The run's question and provenance head the result (FE-030): from its detail once loaded, and
-  // before that from this project's own run list (same query key as the history panel).
-  const runs = useQuery({
-    queryKey: ["queries", projectId],
-    queryFn: () => listQueries(projectId),
-  });
-  const runSummary: QueryRun | undefined =
-    result ?? runs.data?.find((run) => run.id === streamRunId);
+  // before that from the pages of this project's run summaries already loaded (the history
+  // panel's infinite query). A URL run older than those pages shows its heading with its detail.
+  const runs = useRunSummaries(projectId, "all");
+  const runSummary: QueryRunDetail | QueryRunSummary | undefined =
+    result ?? runs.data?.pages.flatMap((page) => page.items).find((run) => run.id === streamRunId);
 
   // Held from the click until the run it started stops running; released here rather than in
   // `onSettled`, which fires before the re-render that disables the form.

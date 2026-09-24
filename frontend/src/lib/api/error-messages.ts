@@ -45,6 +45,8 @@ const COPY: Readonly<Record<string, Copy>> = {
   query_run_not_found: "This analysis could not be found.",
   report_not_found: "This report could not be found.",
   invalid_file_type: keepServerMessage("This file type is not supported."),
+  invalid_cursor:
+    "This list changed while it was loading. Reload the page to start from the newest entries.",
   file_too_large: keepServerMessage("This file is larger than the server accepts."),
   conflicting_state: keepServerMessage(
     "That action conflicts with the current state. Refresh and try again.",

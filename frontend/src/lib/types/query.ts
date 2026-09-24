@@ -60,7 +60,30 @@ export const queryRunSchema = z.object({
 });
 export type QueryRun = z.infer<typeof queryRunSchema>;
 
-export const queryRunListSchema = z.array(queryRunSchema);
+/**
+ * One row of `GET /projects/{id}/queries/summaries` (CT-02): what a run list shows, without the
+ * answer or the other detail fields the legacy list carried.
+ */
+export const queryRunSummarySchema = z.object({
+  id: z.uuid(),
+  project_id: z.uuid(),
+  question: z.string(),
+  status: queryRunStatusSchema,
+  answer_model: answerModelSchema,
+  resolved_provider: z.string().nullish(),
+  resolved_model_name: z.string().nullish(),
+  error_message: z.string().nullable(),
+  created_at: z.string(),
+});
+export type QueryRunSummary = z.infer<typeof queryRunSummarySchema>;
+
+/** A page of run summaries, newest first; `next_cursor` is null on the last page. */
+export const queryRunSummaryPageSchema = z.object({
+  items: z.array(queryRunSummarySchema),
+  next_cursor: z.string().nullable(),
+  total: z.number(),
+});
+export type QueryRunSummaryPage = z.infer<typeof queryRunSummaryPageSchema>;
 
 export const citationSchema = z.object({
   citation_key: z.string(),
