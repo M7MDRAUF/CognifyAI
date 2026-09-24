@@ -14,6 +14,7 @@ interface MdNode {
   type: string;
   value?: string;
   url?: string;
+  depth?: number;
   children?: MdNode[];
 }
 
@@ -148,22 +149,40 @@ const SAFE_COMPONENTS = {
   },
 };
 
-const HEADING_TAGS = ["h1", "h2", "h3", "h4", "h5", "h6"] as const;
+function headingDepths(node: MdNode, depths: Set<number>): void {
+  if (node.type === "heading" && node.depth !== undefined) {
+    depths.add(node.depth);
+  }
+  node.children?.forEach((child) => {
+    headingDepths(child, depths);
+  });
+}
+
+function setHeadingDepths(node: MdNode, target: ReadonlyMap<number, number>): void {
+  if (node.type === "heading" && node.depth !== undefined) {
+    node.depth = target.get(node.depth) ?? node.depth;
+  }
+  node.children?.forEach((child) => {
+    setHeadingDepths(child, target);
+  });
+}
 
 /**
- * Heading overrides that shift every level down by `offset` (h1 + 3 = h4), capped at h6, so a
- * document's own "#" does not become a page's second h1 (FE-033).
+ * A remark step placing a document's headings under the card title it renders in (FE-033): the
+ * levels the document uses, ranked, become consecutive levels from `offset + 1`, capped at h6. So
+ * a document's own "#" never becomes a page's second h1, and one that opens at "##" or skips a
+ * level still leaves no gap under the card (axe `heading-order`).
  */
-function shiftedHeadings(offset: number) {
-  return Object.fromEntries(
-    HEADING_TAGS.map((tag, index) => {
-      const Shifted = HEADING_TAGS[Math.min(index + offset, HEADING_TAGS.length - 1)] ?? "h6";
-      return [
-        tag,
-        ({ children: content }: ComponentPropsWithoutRef<"h1">) => <Shifted>{content}</Shifted>,
-      ];
-    }),
-  );
+function nestHeadings(offset: number) {
+  return () => (tree: MdNode) => {
+    const depths = new Set<number>();
+    headingDepths(tree, depths);
+    const ranked = [...depths].sort((a, b) => a - b);
+    setHeadingDepths(
+      tree,
+      new Map(ranked.map((depth, rank) => [depth, Math.min(offset + rank + 1, 6)])),
+    );
+  };
 }
 
 interface MarkdownProps {
@@ -176,10 +195,13 @@ interface MarkdownProps {
 }
 
 export function Markdown({ children, className, citationKeys, headingOffset = 0 }: MarkdownProps) {
-  const remarkPlugins =
-    citationKeys === undefined || citationKeys.length === 0
-      ? [remarkGfm]
-      : [remarkGfm, linkCitationMarkers(new Set(citationKeys))];
+  const remarkPlugins = [
+    remarkGfm,
+    ...(citationKeys === undefined || citationKeys.length === 0
+      ? []
+      : [linkCitationMarkers(new Set(citationKeys))]),
+    ...(headingOffset > 0 ? [nestHeadings(headingOffset)] : []),
+  ];
   return (
     <div className={cn("prose prose-sm max-w-none", className)}>
       <ReactMarkdown
@@ -187,9 +209,13 @@ export function Markdown({ children, className, citationKeys, headingOffset = 0 
         urlTransform={safeUrl}
         components={{
           ...SAFE_COMPONENTS,
-          ...(headingOffset > 0 ? shiftedHeadings(headingOffset) : {}),
+          // A wide table scrolls inside its own box; the box takes focus so the keyboard can
+          // scroll it (WCAG 2.1.1). It stays unnamed: an answer may hold several tables.
           table: ({ children: rows }: ComponentPropsWithoutRef<"table">) => (
-            <div className="not-prose my-4 w-full overflow-x-auto rounded-lg border border-border">
+            <div
+              tabIndex={0}
+              className="not-prose my-4 w-full overflow-x-auto rounded-lg border border-border focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
               <table className="w-full border-collapse text-sm">{rows}</table>
             </div>
           ),

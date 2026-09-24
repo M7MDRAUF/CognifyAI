@@ -69,8 +69,14 @@ export function AgentRunsPanel({ runStatus, agentRuns }: AgentRunsPanelProps) {
             No agent steps were recorded for this analysis.
           </p>
         ) : (
-          // FE-016: five columns do not fit 320 px; the table scrolls inside its card instead.
-          <div className="overflow-x-auto">
+          // FE-016: five columns do not fit 320 px; the table scrolls inside its card instead, and
+          // the scroller takes focus so it can be scrolled from the keyboard (WCAG 2.1.1).
+          <div
+            role="region"
+            aria-label="Agent steps"
+            tabIndex={0}
+            className="overflow-x-auto rounded-md focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b text-left text-muted-foreground">
