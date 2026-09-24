@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { RecentQuery } from "@/lib/types/evaluation";
-import { formatDateTime } from "@/lib/utils/dates";
-import { formatScore } from "@/lib/utils/format";
+import { LocalTime } from "@/components/ui/local-time";
+import { EVALUATOR_SCORE_CAPTION, formatScore } from "@/lib/utils/format";
 
 const STATUS_LABEL: Record<RecentQuery["status"], string> = {
   running: "Running",
@@ -48,11 +48,19 @@ export function RecentQueriesTable({ queries }: { queries: RecentQuery[] }) {
                   <td className="py-2 pr-4 hidden sm:table-cell">
                     {formatScore(query.answer_relevance)}
                   </td>
-                  <td className="py-2 hidden sm:table-cell">{formatDateTime(query.created_at)}</td>
+                  <td className="py-2 hidden sm:table-cell">
+                    <LocalTime iso={query.created_at} />
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
+        )}
+        {queries.length > 0 && (
+          // The relevance column is hidden on narrow screens, and its caption with it.
+          <p className="mt-2 hidden text-xs text-muted-foreground sm:block">
+            Relevance: {EVALUATOR_SCORE_CAPTION}
+          </p>
         )}
       </CardContent>
     </Card>

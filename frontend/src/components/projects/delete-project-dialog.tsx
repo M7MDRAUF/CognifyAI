@@ -28,17 +28,27 @@ export function DeleteProjectDialog({ projectId, projectName }: DeleteProjectDia
 
   const mutation = useMutation({
     mutationFn: () => deleteProject(projectId),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["projects"] });
+    onSuccess: () => {
       setOpen(false);
     },
     onError: (cause: unknown) => {
       setError(cause instanceof ApiError ? cause.message : "Could not delete the project.");
     },
+    // A failure may follow a delete that already committed, so the list is re-read either way.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["projects"] }),
   });
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        // Every opening starts clean; a failure from an earlier attempt is not this one's (FE-027).
+        if (next) {
+          setError(null);
+        }
+        setOpen(next);
+      }}
+    >
       <DialogTrigger asChild>
         <Button
           variant="outline"

@@ -33,17 +33,28 @@ export function DeleteDocumentDialog({
 
   const mutation = useMutation({
     mutationFn: () => deleteDocument(documentId),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["documents", projectId] });
+    onSuccess: () => {
       setOpen(false);
     },
     onError: (cause: unknown) => {
       setError(cause instanceof ApiError ? cause.message : "Could not delete the document.");
     },
+    // The delete commits before the vector store is cleaned, so a 503 can follow a delete that
+    // already happened: the list is re-read either way.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["documents", projectId] }),
   });
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        // Every opening starts clean; a failure from an earlier attempt is not this one's (FE-027).
+        if (next) {
+          setError(null);
+        }
+        setOpen(next);
+      }}
+    >
       <DialogTrigger asChild>
         <Button variant="ghost" size="sm" aria-label={`Delete ${documentName}`}>
           Delete

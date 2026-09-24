@@ -12,7 +12,7 @@ import { listQueries } from "@/lib/api/queries";
 import { generateReport, reportDownloadUrl } from "@/lib/api/reports";
 import { useSubmitLock } from "@/lib/hooks/use-submit-lock";
 import type { Report } from "@/lib/types/report";
-import { formatDateTime } from "@/lib/utils/dates";
+import { LocalTime } from "@/components/ui/local-time";
 
 export function ReportsView({ projectId }: { projectId: string }) {
   const [report, setReport] = useState<Report | null>(null);
@@ -38,6 +38,76 @@ export function ReportsView({ projectId }: { projectId: string }) {
 
   const completed = (queries.data ?? []).filter((run) => run.status === "completed");
 
+  // Loading, failure and "nothing completed yet" are three different facts (FE-010, Probe P-19).
+  function completedQueries() {
+    if (queries.isPending) {
+      return (
+        <div aria-busy="true" className="space-y-2">
+          <p className="text-sm text-muted-foreground">Loading completed queries…</p>
+          <div className="h-10 animate-pulse rounded-md bg-muted" />
+        </div>
+      );
+    }
+    if (queries.isError) {
+      return (
+        <div role="alert" className="space-y-2 text-sm text-destructive">
+          <p>The completed queries could not be loaded. {queries.error.message}</p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={queries.isFetching}
+            onClick={() => {
+              void queries.refetch();
+            }}
+          >
+            {queries.isFetching ? "Loading…" : "Try again"}
+          </Button>
+        </div>
+      );
+    }
+    if (completed.length === 0) {
+      return (
+        <p className="text-sm text-muted-foreground">
+          No completed queries yet. Go to the{" "}
+          <Link
+            href={`/projects/${projectId}/chat`}
+            className="font-semibold underline hover:no-underline"
+          >
+            Chat tab
+          </Link>{" "}
+          to run your first analysis, then return here to generate a downloadable report.
+        </p>
+      );
+    }
+    return (
+      <ul className="space-y-2">
+        {completed.map((run) => (
+          <li key={run.id} className="flex items-center justify-between gap-4 text-sm">
+            <span>
+              {run.question}{" "}
+              <span className="text-muted-foreground">
+                (<LocalTime iso={run.created_at} />)
+              </span>
+            </span>
+            <Button
+              size="sm"
+              disabled={mutation.isPending}
+              onClick={() => {
+                if (!submitLock.acquire()) {
+                  return;
+                }
+                mutation.mutate(run.id);
+              }}
+            >
+              Generate report
+            </Button>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div>
@@ -46,6 +116,11 @@ export function ReportsView({ projectId }: { projectId: string }) {
           Generate a Markdown decision report for any completed query. Reports include an executive
           summary, recommendation, evidence table, risk matrix, evaluation scores, and a citation
           appendix.
+        </p>
+        {/* OD-04 (FE-045): no endpoint lists a project's reports (C-18), so the page says so. */}
+        <p className="mt-1 text-sm text-muted-foreground">
+          This page does not list past reports. A generated report is shown here until you leave or
+          reload the page; download it to keep a copy.
         </p>
       </div>
       {error !== null && (
@@ -57,45 +132,7 @@ export function ReportsView({ projectId }: { projectId: string }) {
         <CardHeader>
           <CardTitle>Completed queries</CardTitle>
         </CardHeader>
-        <CardContent>
-          {completed.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No completed queries yet. Go to the{" "}
-              <Link
-                href={`/projects/${projectId}/chat`}
-                className="font-semibold underline hover:no-underline"
-              >
-                Chat tab
-              </Link>{" "}
-              to run your first analysis, then return here to generate a downloadable report.
-            </p>
-          ) : (
-            <ul className="space-y-2">
-              {completed.map((run) => (
-                <li key={run.id} className="flex items-center justify-between gap-4 text-sm">
-                  <span>
-                    {run.question}{" "}
-                    <span className="text-muted-foreground">
-                      ({formatDateTime(run.created_at)})
-                    </span>
-                  </span>
-                  <Button
-                    size="sm"
-                    disabled={mutation.isPending}
-                    onClick={() => {
-                      if (!submitLock.acquire()) {
-                        return;
-                      }
-                      mutation.mutate(run.id);
-                    }}
-                  >
-                    Generate report
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
+        <CardContent>{completedQueries()}</CardContent>
       </Card>
 
       {report !== null && (

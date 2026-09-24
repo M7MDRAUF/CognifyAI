@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { AgentTimeline } from "@/components/agents/agent-timeline";
 import { WorkflowGraph } from "@/components/agents/workflow-graph";
+import { AgentRunsPanel } from "@/components/chat/agent-runs-panel";
 import { AnswerView } from "@/components/chat/answer-view";
 import { CitationsPanel } from "@/components/chat/citations-panel";
 import { EvaluationPanel } from "@/components/chat/evaluation-panel";
@@ -12,14 +13,15 @@ import { QueryHistoryPanel } from "@/components/chat/query-history-panel";
 import { QuestionForm } from "@/components/chat/question-form";
 import { ChatPrivacyNotice } from "@/components/privacy/data-processing-notice";
 import { Button } from "@/components/ui/button";
+import { LocalTime } from "@/components/ui/local-time";
 import { ApiError } from "@/lib/api/client";
-import { cancelQuery, getQueryDetail, submitQuery } from "@/lib/api/queries";
+import { cancelQuery, getQueryDetail, listQueries, submitQuery } from "@/lib/api/queries";
 import { useLlmConfig } from "@/lib/hooks/use-llm-config";
 import { useQueryRunEvents } from "@/lib/hooks/use-query-run-events";
 import { useSubmitLock } from "@/lib/hooks/use-submit-lock";
-import type { QueryCreateInput } from "@/lib/types/query";
-
-const RUN_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { providerLabel } from "@/lib/types/llm";
+import type { QueryCreateInput, QueryRun, QueryRunDetail } from "@/lib/types/query";
+import { isUuid } from "@/lib/utils/validation";
 
 /**
  * The `run` search parameter, validated before it can reach any request: a UUID, nothing (no run
@@ -32,9 +34,44 @@ export function parseRunParam(value: string | null | undefined): {
   if (value === null || value === undefined || value === "") {
     return { runId: null, invalid: false };
   }
-  return RUN_ID_PATTERN.test(value)
+  return isUuid(value)
     ? { runId: value.toLowerCase(), invalid: false }
     : { runId: null, invalid: true };
+}
+
+/**
+ * What happened to a run, from its detail (FE-003). A failed run can still carry the answer it
+ * produced before a later step failed (D-3); that is its own outcome, not "failed", because
+ * hiding a paid-for answer behind an error is the misreport the certified harness forbids.
+ */
+type RunOutcome =
+  | "running"
+  | "completed"
+  | "completed_without_answer"
+  | "completed_with_failure"
+  | "failed"
+  | "cancelled";
+
+function runOutcome(run: QueryRunDetail): RunOutcome {
+  switch (run.status) {
+    case "running":
+      return "running";
+    case "cancelled":
+      return "cancelled";
+    case "completed":
+      return run.answer_markdown === null ? "completed_without_answer" : "completed";
+    case "failed":
+      return run.answer_markdown === null ? "failed" : "completed_with_failure";
+  }
+}
+
+function modelLabel(run: QueryRun): string {
+  return run.resolved_provider !== null &&
+    run.resolved_provider !== undefined &&
+    run.resolved_model_name !== null &&
+    run.resolved_model_name !== undefined
+    ? `${providerLabel(run.resolved_provider)} · ${run.resolved_model_name}`
+    : `${run.answer_model} model tier`;
 }
 
 /** Puts the viewed run in the address bar without a history entry (Next.js native History API). */
@@ -159,6 +196,15 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
   const running = streamRunId !== null && !isComplete && streamStatus !== "failed";
   // Nothing of a run is shown until it is confirmed to belong to this project.
   const result = runConfirmed ? detail.data : undefined;
+  const outcome = result === undefined ? null : runOutcome(result);
+  // The run's question and provenance head the result (FE-030): from its detail once loaded, and
+  // before that from this project's own run list (same query key as the history panel).
+  const runs = useQuery({
+    queryKey: ["queries", projectId],
+    queryFn: () => listQueries(projectId),
+  });
+  const runSummary: QueryRun | undefined =
+    result ?? runs.data?.find((run) => run.id === streamRunId);
 
   // Held from the click until the run it started stops running; released here rather than in
   // `onSettled`, which fires before the re-render that disables the form.
@@ -222,7 +268,15 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
           >
             Selected analysis
           </h3>
-          <WorkflowGraph events={events} />
+          {runSummary !== undefined && (
+            <div className="space-y-1">
+              <p className="font-medium">{runSummary.question}</p>
+              <p className="text-xs text-muted-foreground">
+                Asked <LocalTime iso={runSummary.created_at} /> · {modelLabel(runSummary)}
+              </p>
+            </div>
+          )}
+          <WorkflowGraph events={events} run={result} />
           <AgentTimeline
             events={events}
             invalidFrameCount={
@@ -231,6 +285,9 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
               invalidFrames.invalid_schema
             }
           />
+          {result !== undefined && (
+            <AgentRunsPanel runStatus={result.status} agentRuns={result.agent_runs} />
+          )}
           {streamStatus === "recovering" && !isComplete && (
             <p role="status" className="text-sm text-muted-foreground">
               Live progress was interrupted. Checking the analysis status…
@@ -263,25 +320,73 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
         </section>
       )}
 
-      {result?.status === "failed" && (
+      {/* The detail is the run's result; its own loading and failure are states too (FE-007). */}
+      {runConfirmed && streamIsComplete && detail.isPending && (
+        <div aria-busy="true" className="space-y-2">
+          <p className="text-sm text-muted-foreground">Loading the result…</p>
+          <div className="h-24 animate-pulse rounded-md bg-muted" />
+        </div>
+      )}
+      {detail.isError && !runNotFound && (
+        <div role="alert" className="space-y-2 text-sm text-destructive">
+          <p>The page could not load this analysis&apos;s result. {detail.error.message}</p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={detail.isFetching}
+            onClick={() => {
+              void detail.refetch();
+            }}
+          >
+            {detail.isFetching ? "Loading…" : "Load the result again"}
+          </Button>
+        </div>
+      )}
+
+      {outcome === "failed" && (
         <p role="alert" className="text-sm text-destructive">
-          {result.error_message ?? "The analysis failed."}
+          {result?.error_message ?? "The analysis failed."}
         </p>
       )}
 
-      {result?.status === "cancelled" && (
+      {outcome === "cancelled" && (
         <p className="text-sm text-muted-foreground">Analysis cancelled.</p>
       )}
 
-      {result?.status === "completed" && result.answer_markdown !== null && (
-        <section className="space-y-4">
-          <AnswerView markdown={result.answer_markdown} />
-          <div className="grid gap-4 md:grid-cols-2">
-            <CitationsPanel citations={result.citations} />
-            <EvaluationPanel evaluation={result.evaluation} />
-          </div>
-        </section>
+      {outcome === "completed_without_answer" && (
+        <p className="text-sm text-muted-foreground">
+          The analysis completed but produced no answer.
+        </p>
       )}
+
+      {outcome === "completed_with_failure" && (
+        <div role="alert" className="space-y-1 rounded-md border border-destructive/40 p-3 text-sm">
+          <p className="font-semibold text-destructive">Completed with a failure</p>
+          <p>
+            {result?.error_message ?? "A step after the answer failed."} The answer below was
+            produced before that failure. It is shown as it was stored, and it cannot be exported as
+            a report.
+          </p>
+        </div>
+      )}
+
+      {result !== undefined &&
+        result.answer_markdown !== null &&
+        (outcome === "completed" || outcome === "completed_with_failure") && (
+          <section className="space-y-4">
+            <AnswerView
+              markdown={result.answer_markdown}
+              uncertainty={result.uncertainty}
+              nextSteps={result.next_steps}
+              citationKeys={result.citations.map((citation) => citation.citation_key)}
+            />
+            <div className="grid gap-4 md:grid-cols-2">
+              <CitationsPanel citations={result.citations} />
+              <EvaluationPanel evaluation={result.evaluation} citations={result.citations} />
+            </div>
+          </section>
+        )}
     </div>
   );
 }

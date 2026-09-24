@@ -13,7 +13,7 @@ import {
 import { StatusBadge } from "@/components/documents/status-badge";
 import type { ProjectDocument } from "@/lib/types/document";
 import { formatBytes } from "@/lib/utils/format";
-import { formatDateTime } from "@/lib/utils/dates";
+import { LocalTime } from "@/components/ui/local-time";
 
 interface DocumentDetailsDialogProps {
   document: ProjectDocument;
@@ -53,7 +53,9 @@ export function DocumentDetailsDialog({ document }: DocumentDetailsDialogProps) 
           </div>
           <div className="flex justify-between gap-4">
             <dt className="text-muted-foreground">Uploaded</dt>
-            <dd>{formatDateTime(document.created_at)}</dd>
+            <dd>
+              <LocalTime iso={document.created_at} />
+            </dd>
           </div>
           {document.error_message !== null && (
             <div className="flex flex-col gap-1">

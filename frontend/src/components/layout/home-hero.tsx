@@ -20,13 +20,20 @@ const FEATURES = [
   },
   {
     title: "Citations and evidence",
+    // OD-09: not every answer can be called grounded. A citation that names no retrieved excerpt
+    // is dropped, but retrieval itself is not graded on recall or precision (known limitation 32).
     description:
-      "Every answer is grounded in your documents with traceable citations and source snippets.",
+      "Answers cite the document excerpts they draw on, with source snippets. Retrieval is not " +
+      "independently graded, so check the cited sources before you rely on an answer.",
   },
   {
     title: "Evaluation metrics",
+    // OD-09 and OD-02: the scores come from an agent under test that never gates (D-2); its
+    // agreement with the deterministic graders is not computed (known limitations 14 and 31).
     description:
-      "Each query is automatically scored for relevance, faithfulness, citation accuracy, and hallucination risk.",
+      "An evaluator agent scores each answer for relevance, faithfulness, citation accuracy and " +
+      "hallucination risk. The scores are a model's judgement, not a verified measurement, and " +
+      "they never gate an answer.",
   },
 ] as const;
 
@@ -37,8 +44,8 @@ export function HomeHero() {
         <h1 className="text-5xl font-bold tracking-tight">CognifyAI</h1>
         <p className="max-w-xl text-lg text-muted-foreground">
           Decision intelligence over your own documents. Upload them, ask complex questions, and get
-          source-grounded recommendations with citations, risk analysis, and measurable trust
-          metrics. Document text and questions are processed by the AI providers this deployment is
+          source-grounded recommendations with citations, risk analysis, and evaluator scores.
+          Document text and questions are processed by the AI providers this deployment is
           configured with.
         </p>
         <Link

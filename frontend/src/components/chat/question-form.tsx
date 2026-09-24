@@ -252,6 +252,17 @@ export function QuestionForm({
       )
     : null;
   const selectedEntry = availableEntries.find((entry) => entry.id === selectedOptionId);
+  // In the built-in offline mode the control is locked, and it must still show the model that
+  // will answer: the backend's default, not whichever option happens to be listed first (FE-041).
+  // Display only; the request is unchanged and the backend still decides.
+  const defaultOptionId = llmConfig?.default_model_option_id ?? null;
+  const lockedOptionId =
+    !modelSelectable &&
+    llmConfig?.provider === OFFLINE_PROVIDER_ID &&
+    defaultOptionId !== null &&
+    modelOptions.some((entry) => entry.id === defaultOptionId)
+      ? defaultOptionId
+      : null;
 
   const effectiveAnswerModel: AnswerModel = hasModelOptions
     ? (selectedEntry?.tier ?? fallbackTier)
@@ -378,7 +389,7 @@ export function QuestionForm({
                 aria-label="Model"
                 aria-describedby="answer-model-description routing-profile-description"
                 className="rounded-md border bg-transparent px-2 py-1 disabled:cursor-not-allowed disabled:opacity-50"
-                value={selectedOptionId ?? ""}
+                value={selectedOptionId ?? lockedOptionId ?? ""}
                 disabled={!modelSelectable}
                 onChange={(event) => {
                   setPersistedOptionId(event.target.value);

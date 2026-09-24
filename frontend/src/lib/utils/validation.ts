@@ -24,3 +24,14 @@ export function validateFileForUpload(file: { name: string; size: number }): Upl
   }
   return { ok: true };
 }
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Whether `value` is a well-formed UUID (any version), the only id shape the backend accepts for a
+ * project, run, document or report. Checked before a request is made, so a malformed id in a URL is
+ * a not-found or an error on the page rather than pydantic's 422 text (FE-009, FE-011).
+ */
+export function isUuid(value: string): boolean {
+  return UUID_PATTERN.test(value);
+}

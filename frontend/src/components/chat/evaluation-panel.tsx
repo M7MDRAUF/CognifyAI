@@ -1,6 +1,7 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { Evaluation } from "@/lib/types/query";
-import { formatScore } from "@/lib/utils/format";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import type { Citation, Evaluation } from "@/lib/types/query";
+import { citationLabels, concealIdentifiers } from "@/lib/utils/conceal-identifiers";
+import { EVALUATOR_SCORE_CAPTION, formatScore } from "@/lib/utils/format";
 
 const METRICS: { key: keyof Omit<Evaluation, "explanation">; label: string }[] = [
   { key: "answer_relevance", label: "Answer relevance" },
@@ -10,11 +11,18 @@ const METRICS: { key: keyof Omit<Evaluation, "explanation">; label: string }[] =
   { key: "hallucination_risk", label: "Hallucination risk" },
 ];
 
-export function EvaluationPanel({ evaluation }: { evaluation: Evaluation | null }) {
+interface EvaluationPanelProps {
+  evaluation: Evaluation | null;
+  /** The run's citations: the explanation's raw chunk ids are relabelled with their keys (L-2). */
+  citations: readonly Citation[];
+}
+
+export function EvaluationPanel({ evaluation, citations }: EvaluationPanelProps) {
   return (
     <Card>
       <CardHeader>
         <CardTitle>Evaluation</CardTitle>
+        {evaluation !== null && <CardDescription>{EVALUATOR_SCORE_CAPTION}</CardDescription>}
       </CardHeader>
       <CardContent>
         {evaluation === null ? (
@@ -29,7 +37,9 @@ export function EvaluationPanel({ evaluation }: { evaluation: Evaluation | null 
                 </div>
               ))}
             </dl>
-            <p className="text-sm text-muted-foreground">{evaluation.explanation}</p>
+            <p className="text-sm text-muted-foreground">
+              {concealIdentifiers(evaluation.explanation, citationLabels(citations))}
+            </p>
           </div>
         )}
       </CardContent>

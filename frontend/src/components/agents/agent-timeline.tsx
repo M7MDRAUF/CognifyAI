@@ -1,3 +1,4 @@
+import { AGENT_LABELS } from "@/components/chat/agent-runs-panel";
 import type { AgentEvent, EventType } from "@/lib/types/events";
 
 const LABELS: Record<EventType, string> = {
@@ -15,8 +16,46 @@ const LABELS: Record<EventType, string> = {
   workflow_cancelled: "Analysis cancelled",
 };
 
+/** SSE v2 `component` values (ADR-007) for events no agent produced. */
+const COMPONENT_LABELS: Record<string, string> = {
+  orchestrator: "Orchestrator",
+  retriever: "Retriever",
+  reranker: "Reranker",
+  worker: "Worker",
+};
+
+/** Who produced the event: its agent, else its component (FE-037). */
+function producer(event: AgentEvent): string | null {
+  if (event.agent_name !== null) {
+    return AGENT_LABELS[event.agent_name];
+  }
+  if (event.component === null || event.component === undefined) {
+    return null;
+  }
+  return COMPONENT_LABELS[event.component] ?? event.component;
+}
+
+/** The retrieval round: 0 is the initial retrieval, 1 and up expand it on the critic's feedback. */
+function roundText(event: AgentEvent): string | null {
+  const round = event.payload.round;
+  if (typeof round !== "number") {
+    return null;
+  }
+  return round === 0 ? "initial round" : `expansion round ${String(round)}`;
+}
+
+function dotClass(eventType: EventType): string {
+  if (eventType === "workflow_failed") {
+    return "mt-1.5 h-2 w-2 shrink-0 rounded-full bg-destructive";
+  }
+  if (eventType === "workflow_cancelled") {
+    return "mt-1.5 h-2 w-2 shrink-0 rounded-full bg-muted-foreground";
+  }
+  return "mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary";
+}
+
 interface AgentTimelineProps {
-  events: AgentEvent[];
+  events: readonly AgentEvent[];
   /**
    * Stream frames the client could not read (FE-013). Shown as a non-blocking note, so a contract
    * drift is visible instead of silently missing from the timeline.
@@ -48,19 +87,27 @@ export function AgentTimeline({ events, invalidFrameCount = 0 }: AgentTimelinePr
   return (
     <div className="space-y-2">
       <ol className="space-y-2" aria-label="Agent timeline">
-        {events.map((event) => (
-          <li key={event.id} className="flex items-center gap-2 text-sm">
-            <span
-              className={
-                event.event_type === "workflow_failed"
-                  ? "h-2 w-2 rounded-full bg-destructive"
-                  : "h-2 w-2 rounded-full bg-primary"
-              }
-              aria-hidden
-            />
-            <span>{LABELS[event.event_type]}</span>
-          </li>
-        ))}
+        {events.map((event) => {
+          const round = roundText(event);
+          const source = producer(event);
+          return (
+            <li key={event.id} className="flex items-start gap-2 text-sm">
+              <span className={dotClass(event.event_type)} aria-hidden />
+              <span className="min-w-0">
+                <span>{LABELS[event.event_type]}</span>
+                {round !== null && (
+                  <span className="text-xs text-muted-foreground"> · {round}</span>
+                )}
+                {source !== null && (
+                  <span className="ml-2 text-xs text-muted-foreground">{source}</span>
+                )}
+                {event.event_type === "workflow_failed" && (
+                  <span className="block text-xs text-destructive">{event.message}</span>
+                )}
+              </span>
+            </li>
+          );
+        })}
       </ol>
       <InvalidFrameNote count={invalidFrameCount} />
     </div>

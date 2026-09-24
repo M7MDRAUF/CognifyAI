@@ -56,7 +56,16 @@ export function CreateProjectDialog() {
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        // Every opening starts clean; a failure from an earlier attempt is not this one's (FE-027).
+        if (next) {
+          setError(null);
+        }
+        setOpen(next);
+      }}
+    >
       <DialogTrigger asChild>
         <Button>New project</Button>
       </DialogTrigger>

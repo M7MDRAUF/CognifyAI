@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatDateTime } from "@/lib/utils/dates";
+import { LocalTime } from "@/components/ui/local-time";
 import type { Project } from "@/lib/types/project";
 
 import { DeleteProjectDialog } from "./delete-project-dialog";
@@ -33,7 +33,7 @@ export function ProjectCard({ project }: { project: Project }) {
         </p>
         <div className="flex items-center justify-between">
           <span className="text-xs text-muted-foreground">
-            Created {formatDateTime(project.created_at)}
+            Created <LocalTime iso={project.created_at} />
           </span>
           <span className="relative z-10">
             <DeleteProjectDialog projectId={project.id} projectName={project.name} />
