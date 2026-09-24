@@ -199,8 +199,8 @@ function NoticeBox({ text, onDismiss }: { text: string; onDismiss?: () => void }
 /**
  * Dismissible disclosure for the chat surface (PRD 9.4).
  *
- * Shown exactly when data will leave the machine, derived from `/llm/config` — not from
- * `NEXT_PUBLIC_EVENTS_MODE`, which selects the SSE transport and says nothing about egress.
+ * Shown exactly when data will leave the machine, derived from `/llm/config`: only the backend
+ * knows which provider a question will reach.
  */
 export function ChatPrivacyNotice({ llmConfig, capabilityStatus }: DataProcessingNoticeProps) {
   const storedDismissed = useSyncExternalStore(
