@@ -19,12 +19,41 @@ from contextvars import ContextVar, Token
 from datetime import UTC, datetime
 from typing import Final
 
+from app.domain.enums import EventType
+
 correlation_id_var: ContextVar[str | None] = ContextVar("correlation_id", default=None)
 project_id_var: ContextVar[str | None] = ContextVar("project_id", default=None)
 query_run_id_var: ContextVar[str | None] = ContextVar("query_run_id", default=None)
 agent_name_var: ContextVar[str | None] = ContextVar("agent_name", default=None)
 
 _EXTRA_FIELDS = ("event_type", "latency_ms")
+
+# FR-015: `event_type` names what happened -- the field a log search or an alert filters on -- and
+# every value is a constant written in this codebase, never user data. F-006 redacted it like any
+# other text, so `_OPAQUE_TOKEN`'s 20-character rule below turned most of the vocabulary
+# (`citation_not_anchored`, `qdrant_operation_failed`, `rerank_non_finite_score`, ...) into
+# `[redacted]`. An exact member of this set is written as is; any other value, including one that
+# merely starts with a member, is still redacted, which keeps F-006's guarantee for whatever a
+# future caller passes there. `test_every_emitted_event_type_is_known` holds this set equal to
+# the `extra` literals under `app/` plus the `EventType` values, so it cannot drift either way.
+KNOWN_EVENT_TYPES: Final[frozenset[str]] = frozenset(
+    {
+        *(event.value for event in EventType),
+        "citation_anchor_rate",
+        "citation_key_relabelled",
+        "citation_not_anchored",
+        "document_indexed",
+        "hallucinated_reference",
+        "hydration_drop",
+        "llm_attempt_failed",
+        "planner_premise_guarded",
+        "qdrant_operation_failed",
+        "report_unreadable_output",
+        "rerank_non_finite_score",
+        "reranker_fallback",
+        "startup_completed",
+    }
+)
 
 # `formatException` below walks `__cause__`, and `openai_provider.py` deliberately chains
 # `raise last_error from exc`, where `exc` is an `APIStatusError` whose `__str__` is
@@ -223,7 +252,14 @@ class JsonLogFormatter(logging.Formatter):
                 # number; anything else is text by the time it is serialised, and is redacted as
                 # the text it will become.
                 numeric = isinstance(value, int | float) and not isinstance(value, bool)
-                payload[key] = value if numeric or value is None else redact_secrets(str(value))
+                if numeric or value is None:
+                    payload[key] = value
+                elif key == "event_type" and isinstance(value, str) and value in KNOWN_EVENT_TYPES:
+                    # FR-015: a known constant, kept readable. `str()` so an `EventType` member is
+                    # written as its value.
+                    payload[key] = str(value)
+                else:
+                    payload[key] = redact_secrets(str(value))
         if record.exc_info is not None:
             payload["exception"] = redact_secrets(self.formatException(record.exc_info))
         return json.dumps(payload, default=str)

@@ -86,7 +86,10 @@ class Settings(BaseModel):
     rerank_expanded_union: bool = True
     routing_profile_requests_enabled: bool = True
     upload_dir: str = "./data/uploads"
-    cors_allowed_origin: str = "http://localhost:3000"
+    # FR-012: one origin, or several separated by commas (`cors_allowed_origins`). The default is
+    # both spellings of the loopback frontend: the documented start command prints the 127.0.0.1
+    # one, and an allow-list of `localhost` alone broke every API call made from it.
+    cors_allowed_origin: str = "http://localhost:3000,http://127.0.0.1:3000"
     llm_base_url: str | None = None
 
     # Per-provider configuration (all optional). Each provider gets an API key, base URL and
@@ -151,6 +154,28 @@ class Settings(BaseModel):
             raise ValueError(msg)
         return stripped
 
+    @field_validator(
+        "database_url",
+        "qdrant_url",
+        "qdrant_collection_name",
+        "llm_text_model_small",
+        "llm_text_model_strong",
+        "llm_embedding_model",
+    )
+    @classmethod
+    def refuse_blank(cls, value: str) -> str:
+        """Refuse a required value that is empty after stripping (FR-008).
+
+        Each names a resource the application cannot work without, and a blank one used to boot
+        and fail later and further away: a blank DSN as a driver error on first use, a blank model
+        id sent to the vendor. The message names the reason only; `load_settings` names the field
+        and redacts every value. A real value is kept exactly as written.
+        """
+        if value.strip() == "":
+            msg = "must not be blank"
+            raise ValueError(msg)
+        return value
+
     @field_validator("app_log_level")
     @classmethod
     def validate_log_level(cls, value: str) -> str:
@@ -159,6 +184,13 @@ class Settings(BaseModel):
             msg = f"APP_LOG_LEVEL must be one of {sorted(VALID_LOG_LEVELS)}, got {value!r}"
             raise ValueError(msg)
         return upper
+
+    @property
+    def cors_allowed_origins(self) -> tuple[str, ...]:
+        """The origins `cors_allowed_origin` lists, each stripped, in order, blanks dropped."""
+        return tuple(
+            origin.strip() for origin in self.cors_allowed_origin.split(",") if origin.strip()
+        )
 
     @property
     def max_upload_size_bytes(self) -> int:

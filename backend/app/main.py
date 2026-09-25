@@ -205,7 +205,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(UnexpectedErrorMiddleware, app_env=resolved.app_env)
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=[resolved.cors_allowed_origin],
+        allow_origins=list(resolved.cors_allowed_origins),
         allow_methods=["GET", "POST", "DELETE"],
         allow_headers=["*"],
         allow_credentials=False,

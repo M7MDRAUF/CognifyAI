@@ -37,7 +37,39 @@ _RECONSTRUCTED_MESSAGES = {
 }
 
 
-@router.get("/queries/{query_run_id}/events")
+class _DocumentedEventStream(EventSourceResponse):
+    """The media type FastAPI documents for this route, and nothing else (FR-005).
+
+    FastAPI reads a route's media type from its response class's *class* attribute, which
+    `EventSourceResponse` sets only per instance, so without this the document says
+    `application/json`. The handler builds and returns its own `EventSourceResponse`, so this class
+    is never instantiated and the stream is byte-identical.
+    """
+
+    media_type = "text/event-stream"
+
+
+# FR-005: what the served OpenAPI document says this route returns. With no declaration, FastAPI
+# documents an `application/json` body with an empty schema, which the route never serves. The
+# response class sets the documented media type, and the model makes `AgentEventRead` the frame's
+# component schema.
+_STREAM_RESPONSE = {
+    "model": AgentEventRead,
+    "description": (
+        "A stream of Server-Sent Events (`text/event-stream`). Each frame is a named event: an "
+        "`event:` line with the event type, then a `data:` line holding one `AgentEventRead` as "
+        "JSON. The stream replays the run's stored events, then follows live ones, and closes "
+        "after a terminal event (`answer_completed`, `workflow_failed` or `workflow_cancelled`). "
+        "A comment line is sent as a heartbeat while nothing happens."
+    ),
+}
+
+
+@router.get(
+    "/queries/{query_run_id}/events",
+    response_class=_DocumentedEventStream,
+    responses={200: _STREAM_RESPONSE},
+)
 async def stream_events(
     query_run_id: uuid.UUID,
     service: QueryServiceDep,
