@@ -28,6 +28,8 @@ class EvaluationService:
             query_count=data.query_count,
             completed_count=data.completed_count,
             failed_count=data.failed_count,
+            cancelled_count=data.cancelled_count,
+            running_count=data.running_count,
             average_answer_relevance=data.avg_answer_relevance,
             average_faithfulness=data.avg_faithfulness,
             average_citation_accuracy=data.avg_citation_accuracy,

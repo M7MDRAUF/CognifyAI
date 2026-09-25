@@ -116,9 +116,9 @@ export function QueryHistoryPanel({
                     : query.answer_model}
                 </span>
                 {query.status === "failed" && query.error_message !== null && (
-                  <span className="block text-xs text-destructive truncate">
-                    {query.error_message}
-                  </span>
+                  // FR-014: `text-destructive` measured 4.37:1 on the selected and hover
+                  // background (`bg-muted`); `text-red-700` holds 4.5:1 there and on white.
+                  <span className="block text-xs text-red-700 truncate">{query.error_message}</span>
                 )}
               </span>
               <span className="mt-0.5 shrink-0 text-muted-foreground" aria-hidden>

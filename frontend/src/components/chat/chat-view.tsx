@@ -11,6 +11,7 @@ import { CitationsPanel } from "@/components/chat/citations-panel";
 import { EvaluationPanel } from "@/components/chat/evaluation-panel";
 import { QueryHistoryPanel } from "@/components/chat/query-history-panel";
 import { QuestionForm } from "@/components/chat/question-form";
+import { ContradictionsPanel, RisksPanel } from "@/components/chat/risks-panel";
 import { ChatPrivacyNotice } from "@/components/privacy/data-processing-notice";
 import { Button } from "@/components/ui/button";
 import { LocalTime } from "@/components/ui/local-time";
@@ -385,6 +386,15 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
               markdown={result.answer_markdown}
               uncertainty={result.uncertainty}
               nextSteps={result.next_steps}
+              citationKeys={result.citations.map((citation) => citation.citation_key)}
+            />
+            {/* FR-010: the risks and contradictory evidence the run recorded, beside its answer. */}
+            <RisksPanel
+              risks={result.risks}
+              citationKeys={result.citations.map((citation) => citation.citation_key)}
+            />
+            <ContradictionsPanel
+              items={result.contradictory_evidence}
               citationKeys={result.citations.map((citation) => citation.citation_key)}
             />
             <div className="grid gap-4 md:grid-cols-2">

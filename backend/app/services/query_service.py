@@ -5,6 +5,7 @@ running QueryRun and reads results back. A query is rejected if the project
 has no indexed content to retrieve from.
 """
 
+import re
 import uuid
 from collections.abc import Sequence
 from datetime import timedelta
@@ -22,13 +23,13 @@ from app.core.errors import (
     QueryRunNotFoundError,
     RoutingProfileUnavailableError,
 )
-from app.domain.enums import AgentName, QueryRunStatus
-from app.domain.models import AgentRun, QueryRun
+from app.domain.enums import AgentName, AgentRunStatus, QueryRunStatus
+from app.domain.models import AgentRun, Citation, QueryRun
 from app.integrations.llm.profiles import PROFILES, resolve
 from app.integrations.llm.router import LLMRouter
 from app.repositories.project_repository import ProjectRepository
 from app.repositories.query_repository import QueryRepository
-from app.schemas.agents import FinalDecisionOutput
+from app.schemas.agents import FinalDecisionOutput, RiskItem, RiskOutput
 from app.schemas.queries import (
     AgentRunRead,
     CitationRead,
@@ -38,9 +39,14 @@ from app.schemas.queries import (
     QueryRunRead,
     QueryRunSummary,
     QueryRunSummaryPage,
+    RiskItemRead,
 )
 from app.services import event_bus
-from app.services.citation_service import citation_labels, conceal_identifiers
+from app.services.citation_service import (
+    UNLABELLED_SOURCE,
+    citation_labels,
+    conceal_identifiers,
+)
 from app.services.interfaces import SupportsCommit
 from app.services.pagination import decode_cursor, encode_cursor
 from app.services.run_registry import RunRegistry
@@ -353,6 +359,13 @@ class QueryService:
         evaluation = await self._queries.get_evaluation(query_run_id)
         decision = _decision_of(agent_runs)
         labels = citation_labels((c.chunk_id, c.citation_key) for c in citations)
+        dropped = _dropped_keys(decision, citations)
+
+        def decision_text(text: str) -> str:
+            # DV-RX-06: the trace row is the decision before FR-016's relabelling, which only the
+            # answer went through, so a key whose citation was dropped is relabelled here too.
+            return _relabel_dropped(conceal_identifiers(text, labels), dropped)
+
         return QueryRunDetail(
             **QueryRunRead.model_validate(query_run).model_dump(),
             citations=[CitationRead.model_validate(citation) for citation in citations],
@@ -362,11 +375,26 @@ class QueryService:
             ),
             # C-15, concealed like the answer they accompany (L-2): these are read from the
             # decision agent's trace row, which holds its output exactly as the model wrote it.
-            uncertainty=(
-                conceal_identifiers(decision.uncertainty, labels) if decision is not None else None
-            ),
+            uncertainty=(decision_text(decision.uncertainty) if decision is not None else None),
             next_steps=(
-                [conceal_identifiers(step, labels) for step in decision.next_steps]
+                [decision_text(step) for step in decision.next_steps]
+                if decision is not None
+                else []
+            ),
+            # FRP2-T02: the same trace rows and the same concealment. The Risk agent names chunks
+            # by whole id in its prose on live runs (OBS-RX-07), so both prose fields are concealed.
+            risks=[
+                RiskItemRead(
+                    category=risk.category,
+                    description=conceal_identifiers(risk.description, labels),
+                    severity=risk.severity,
+                    likelihood=risk.likelihood,
+                    mitigation=conceal_identifiers(risk.mitigation, labels),
+                )
+                for risk in _risks_of(agent_runs)
+            ],
+            contradictory_evidence=(
+                [decision_text(item) for item in decision.contradictory_evidence]
                 if decision is not None
                 else []
             ),
@@ -393,3 +421,66 @@ def _decision_of(agent_runs: Sequence[AgentRun]) -> FinalDecisionOutput | None:
             except ValidationError:
                 return None
     return None
+
+
+# A bracket, whose members `_relabel_dropped` reads, as the orchestrator's FR-016 relabelling does.
+_BRACKET = re.compile(r"\[([^\[\]\n]+)\]")
+
+
+def _dropped_keys(
+    decision: FinalDecisionOutput | None, citations: Sequence[Citation]
+) -> frozenset[str]:
+    """The keys the decision drafted that no persisted citation carries, lower-cased (DV-RX-06)."""
+    if decision is None:
+        return frozenset()
+    kept = {citation.citation_key.strip().lower() for citation in citations}
+    drafted = {draft.citation_key.strip().lower() for draft in decision.citations}
+    return frozenset(drafted - kept)
+
+
+def _relabel_dropped(text: str, dropped: frozenset[str]) -> str:
+    """Relabel each bracket member naming a dropped key as ``source`` (FR-016, DV-RX-06).
+
+    A bracket holding only such keys becomes ``UNLABELLED_SOURCE``; in a group, only the dropped
+    members change and the others, with their separators, stay as written -- the rule
+    ``orchestrator.relabel_keys_outside_context`` applies to the answer.
+    """
+    if not dropped:
+        return text
+
+    def bracket(match: re.Match[str]) -> str:
+        parts = re.split(r"([,;])", match.group(1))
+        members = parts[0::2]
+        if not any(member.strip().lower() in dropped for member in members):
+            return match.group(0)
+        if len(members) == 1:
+            return UNLABELLED_SOURCE
+        rebuilt = [
+            part.replace(part.strip(), "source")
+            if index % 2 == 0 and part.strip().lower() in dropped
+            else part
+            for index, part in enumerate(parts)
+        ]
+        return f"[{''.join(rebuilt)}]"
+
+    return _BRACKET.sub(bracket, text)
+
+
+def _risks_of(agent_runs: Sequence[AgentRun]) -> list[RiskItem]:
+    """The Risk agent's items from its completed step, or none when there is no readable output.
+
+    An output that does not validate as ``RiskOutput`` is skipped, as the dashboard's
+    ``_risk_categories`` skips it: an unreadable output states no risk, and it must not turn the
+    whole detail into an error. A run that failed after its risk step still has that step's items.
+    """
+    for run in agent_runs:
+        if (
+            run.agent_name is AgentName.RISK
+            and run.status is AgentRunStatus.COMPLETED
+            and run.output_json is not None
+        ):
+            try:
+                return RiskOutput.model_validate(run.output_json).risks
+            except ValidationError:
+                continue
+    return []

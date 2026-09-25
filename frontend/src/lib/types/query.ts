@@ -119,6 +119,19 @@ export const evaluationSchema = z.object({
 });
 export type Evaluation = z.infer<typeof evaluationSchema>;
 
+/**
+ * One Risk agent item (FR-010, PRD FR-CHAT-003), its prose concealed by the backend. The enums
+ * are read as strings, so a category or level the backend adds later still renders, as words.
+ */
+export const riskItemSchema = z.object({
+  category: z.string(),
+  description: z.string(),
+  severity: z.string(),
+  likelihood: z.string(),
+  mitigation: z.string(),
+});
+export type RiskItem = z.infer<typeof riskItemSchema>;
+
 export const queryRunDetailSchema = queryRunSchema.extend({
   citations: z.array(citationSchema),
   agent_runs: z.array(agentRunSchema),
@@ -127,6 +140,10 @@ export const queryRunDetailSchema = queryRunSchema.extend({
   // same as an agent that stated no uncertainty (""); keep the two apart.
   uncertainty: z.string().nullish(),
   next_steps: z.array(z.string()).default([]),
+  // FR-010: shown beside the answer. A backend that predates them sends neither, and an empty
+  // list is what the answer screen then says it has.
+  risks: z.array(riskItemSchema).default([]),
+  contradictory_evidence: z.array(z.string()).default([]),
 });
 export type QueryRunDetail = z.infer<typeof queryRunDetailSchema>;
 

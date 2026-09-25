@@ -11,6 +11,23 @@ interface Metric {
   evaluator?: true;
 }
 
+/**
+ * FR-004: the detail line accounts for every run in the total. Each status is named only when it
+ * has a run, so a zero never adds noise and a cancelled or running run never goes unexplained.
+ */
+function statusDetail(summary: EvaluationSummary): string | undefined {
+  const statuses: [number, string][] = [
+    [summary.completed_count, "completed"],
+    [summary.failed_count, "failed"],
+    [summary.cancelled_count, "cancelled"],
+    [summary.running_count, "running"],
+  ];
+  const named = statuses
+    .filter(([count]) => count > 0)
+    .map(([count, status]) => `${String(count)} ${status}`);
+  return named.length > 0 ? named.join(" · ") : undefined;
+}
+
 function metricList(summary: EvaluationSummary): Metric[] {
   const tokens =
     summary.average_token_usage === null
@@ -20,7 +37,7 @@ function metricList(summary: EvaluationSummary): Metric[] {
     {
       label: "Queries",
       value: String(summary.query_count),
-      detail: `${String(summary.completed_count)} completed · ${String(summary.failed_count)} failed`,
+      detail: statusDetail(summary),
     },
     {
       label: "Avg. relevance",

@@ -36,6 +36,8 @@ export const evaluationSummarySchema = z.object({
   query_count: z.number(),
   completed_count: z.number(),
   failed_count: z.number(),
+  cancelled_count: z.number(),
+  running_count: z.number(),
   average_answer_relevance: z.number().nullable(),
   average_faithfulness: z.number().nullable(),
   average_citation_accuracy: z.number().nullable(),

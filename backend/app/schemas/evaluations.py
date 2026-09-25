@@ -42,6 +42,8 @@ class EvaluationSummary(BaseModel):
     query_count: int
     completed_count: int
     failed_count: int
+    cancelled_count: int
+    running_count: int
     average_answer_relevance: float | None
     average_faithfulness: float | None
     average_citation_accuracy: float | None

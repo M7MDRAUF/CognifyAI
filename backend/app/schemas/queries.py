@@ -12,6 +12,8 @@ from app.domain.enums import (
     QueryRunStatus,
     ResponseStyle,
     RetrievalMode,
+    RiskCategory,
+    RiskLevel,
 )
 from app.schemas._text import is_visually_blank, reject_control_characters
 
@@ -147,6 +149,16 @@ class EvaluationRead(BaseModel):
     explanation: str
 
 
+class RiskItemRead(BaseModel):
+    """One Risk agent item as a reader sees it: the prose fields concealed (L-2)."""
+
+    category: RiskCategory
+    description: str
+    severity: RiskLevel
+    likelihood: RiskLevel
+    mitigation: str
+
+
 class QueryRunDetail(QueryRunRead):
     citations: list[CitationRead] = []
     agent_runs: list[AgentRunRead] = []
@@ -157,3 +169,9 @@ class QueryRunDetail(QueryRunRead):
     # no uncertainty (""). Additive; the frontend's non-strict `z.object` strips unknown fields.
     uncertainty: str | None = None
     next_steps: list[str] = []
+    # FRP2-T02 (PRD FR-CHAT-003): the answer screen shows the risks and the contradictory evidence
+    # beside the answer, and before this they reached a reader only through a report -- which a
+    # late-failed run cannot have. Both are read from the agents' recorded outputs and concealed
+    # like the two fields above; an empty list when the step produced nothing readable. Additive.
+    risks: list[RiskItemRead] = []
+    contradictory_evidence: list[str] = []

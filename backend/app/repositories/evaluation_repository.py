@@ -52,6 +52,8 @@ class SummaryAggregates:
     query_count: int
     completed_count: int
     failed_count: int
+    cancelled_count: int
+    running_count: int
     avg_answer_relevance: float | None
     avg_faithfulness: float | None
     avg_citation_accuracy: float | None
@@ -81,6 +83,8 @@ class EvaluationRepository:
             query_count=sum(counts.values()),
             completed_count=counts.get(QueryRunStatus.COMPLETED, 0),
             failed_count=counts.get(QueryRunStatus.FAILED, 0),
+            cancelled_count=counts.get(QueryRunStatus.CANCELLED, 0),
+            running_count=counts.get(QueryRunStatus.RUNNING, 0),
             avg_answer_relevance=averages[0],
             avg_faithfulness=averages[1],
             avg_citation_accuracy=averages[2],
@@ -122,6 +126,14 @@ class EvaluationRepository:
         ]
 
     async def _status_counts(self, project_id: uuid.UUID) -> dict[QueryRunStatus, int]:
+        """Every run in the project, by status. **Deliberately not eligibility-filtered.**
+
+        SDD 13.0.2 permits this where the aggregate documents why. This is an activity figure, not
+        a quality figure: the dashboard's query total and its detail line exist to account for
+        every run the project has had, completed, failed, cancelled or still running (FR-004).
+        Filtering it would make failures and cancellations disappear from the one count meant to
+        show them.
+        """
         rows = await self._session.execute(
             select(QueryRun.status, func.count())
             .where(QueryRun.project_id == project_id)
@@ -168,15 +180,33 @@ class EvaluationRepository:
         return (_f(row[0]), _f(row[1]))
 
     async def _retrieval_hit_count(self, project_id: uuid.UUID) -> int:
+        """Chunks the retriever steps of eligible runs put into their final context (FR-003).
+
+        The SDD 13.0.2 predicate applies: a completed run with an answer and an evaluation
+        (``_eligible`` plus the same ``EXISTS`` as ``_latency_token_averages``). A cancelled run's
+        retriever step, or a failed run's, retrieved evidence no answer was judged on.
+        """
+        evaluated = (
+            select(EvaluationResult.id).where(EvaluationResult.query_run_id == QueryRun.id).exists()
+        )
         count = await self._session.scalar(
             select(func.coalesce(func.sum(_RETRIEVED), 0))
             .select_from(AgentRun)
             .join(QueryRun, AgentRun.query_run_id == QueryRun.id)
-            .where(QueryRun.project_id == project_id, AgentRun.agent_name == AgentName.RETRIEVER)
+            .where(
+                *self._eligible(project_id), evaluated, AgentRun.agent_name == AgentName.RETRIEVER
+            )
         )
         return int(count or 0)
 
     async def _agent_failure_count(self, project_id: uuid.UUID) -> int:
+        """Failed agent steps across every run. **Deliberately not eligibility-filtered.**
+
+        SDD 13.0.2 permits this where the aggregate documents why. This is an activity figure, not
+        a quality figure: a failed step belongs, almost by definition, to a run the predicate
+        excludes (a failed evaluator leaves a run unevaluated), so filtering would report zero
+        failures for exactly the runs that had them.
+        """
         count = await self._session.scalar(
             select(func.count())
             .select_from(AgentRun)
@@ -229,10 +259,19 @@ class EvaluationRepository:
         return [(stage.value, averages[stage]) for stage in STAGE_ORDER if stage in averages]
 
     async def _risk_categories(self, project_id: uuid.UUID) -> list[tuple[str, int]]:
+        """Risk items by category over the risk steps of eligible runs (FR-003).
+
+        The SDD 13.0.2 predicate applies (``_eligible`` plus the evaluation ``EXISTS``), so the
+        chart's "after queries complete" is true: a run that failed after its risk step, or was
+        cancelled, contributes no category.
+        """
+        evaluated = (
+            select(EvaluationResult.id).where(EvaluationResult.query_run_id == QueryRun.id).exists()
+        )
         rows = await self._session.scalars(
             select(AgentRun.output_json)
             .join(QueryRun, AgentRun.query_run_id == QueryRun.id)
-            .where(QueryRun.project_id == project_id, AgentRun.agent_name == AgentName.RISK)
+            .where(*self._eligible(project_id), evaluated, AgentRun.agent_name == AgentName.RISK)
         )
         counter: Counter[str] = Counter()
         for output in rows:
