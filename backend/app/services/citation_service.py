@@ -3,7 +3,8 @@
 A citation is kept only if it references a chunk that was actually retrieved
 for this query. Snippets are repaired against the true chunk text so the
 displayed quote always matches the source. Hallucinated citations are dropped.
-No raw chunk identifier reaches the reader (L-2): see `conceal_raw_identifiers`.
+No raw chunk identifier, whole (L-2) or shortened (FR-013), reaches the reader: see
+`conceal_raw_identifiers`.
 """
 
 import logging
@@ -144,18 +145,72 @@ def _identifier(match: re.Match[str]) -> str:
     return (match.group("bracketed") or match.group("bare")).lower()
 
 
+# FR-013: asked for chunk ids, a model also writes the first 8 to 12 hex characters of one --
+# `[e307a19c]`, several in one bracket, a bare prefix in a table cell or in backticks -- and even
+# keys a citation by one. None is a whole id, so the pass above left them for the reader, and none
+# is a key, so anchoring (L-1) dropped the citations they referred to. A run is read against the
+# identifiers in ``labels``: as a member of a bracket it is always a reference, and becomes the key
+# of the one citation whose id it starts, the key it spells, or ``UNLABELLED_SOURCE``; bare, it is
+# one only when it starts exactly one labelled id, and any other hex word is left as written.
+_SHORT_ID = re.compile(r"[0-9a-fA-F]{8,12}")
+_BARE_SHORT_ID = re.compile(r"(?<![0-9A-Za-z_\-])[0-9a-fA-F]{8,12}(?![0-9A-Za-z_\-])")
+# A bracket, or a bare run outside one, so that each is rewritten once, in a single pass.
+_SHORT_REFERENCE = re.compile(rf"\[(?P<group>[^\[\]\n]+)\]|{_BARE_SHORT_ID.pattern}")
+
+
+def _short_label(run: str, labels: Mapping[str, str]) -> str | None:
+    """The key of the one labelled identifier that ``run`` starts, or ``None``."""
+    prefix = run.lower()
+    keys = {
+        key for identifier, key in labels.items() if identifier.replace("-", "").startswith(prefix)
+    }
+    return keys.pop() if len(keys) == 1 else None
+
+
+def _conceal_short_identifiers(text: str, labels: Mapping[str, str]) -> str:
+    spelled = {key.lower(): key for key in labels.values()}
+
+    def bare(match: re.Match[str]) -> str:
+        key = _short_label(match.group(0), labels)
+        return f"[{key}]" if key else match.group(0)
+
+    def member(run: str) -> str:
+        key = _short_label(run, labels) or spelled.get(run.lower())
+        return f"[{key}]" if key else UNLABELLED_SOURCE
+
+    def reference(match: re.Match[str]) -> str:
+        group = match.group("group")
+        if group is None:
+            return bare(match)
+        members = [part.strip() for part in re.split(r"[,;]", group)]
+        if not any(_SHORT_ID.fullmatch(part) for part in members):
+            # A bracket of prose, or of keys: a run inside it is read as bare.
+            return f"[{_BARE_SHORT_ID.sub(bare, group)}]"
+        # Each member becomes its own bracket: the answer view links a bracket only when the
+        # whole of it is one citation key.
+        parts: list[str] = []
+        for part in members:
+            rendered = member(part) if _SHORT_ID.fullmatch(part) else f"[{part}]"
+            if part and rendered not in parts:
+                parts.append(rendered)
+        return ", ".join(parts)
+
+    return _SHORT_REFERENCE.sub(reference, text)
+
+
 def conceal_identifiers(text: str, labels: Mapping[str, str]) -> str:
     """Replace every raw identifier in reader-facing text with the citation that names it (L-2).
 
     ``labels`` maps a lower-case identifier -- a chunk id, or a citation key that was one -- to
-    the key a reader sees. An identifier no citation names becomes ``UNLABELLED_SOURCE``.
+    the key a reader sees. An identifier no citation names becomes ``UNLABELLED_SOURCE``. Whole
+    ids are replaced first, then shortened ones (FR-013, above).
     """
 
     def label(match: re.Match[str]) -> str:
         key = labels.get(_identifier(match))
         return f"[{key}]" if key else UNLABELLED_SOURCE
 
-    return _RAW_IDENTIFIER.sub(label, text)
+    return _conceal_short_identifiers(_RAW_IDENTIFIER.sub(label, text), labels)
 
 
 def citation_labels(citations: Iterable[tuple[uuid.UUID, str]]) -> dict[str, str]:
@@ -171,6 +226,19 @@ def citation_labels(citations: Iterable[tuple[uuid.UUID, str]]) -> dict[str, str
     return labels
 
 
+def _key_identifier(key: str, drafted: Sequence[str]) -> str | None:
+    """The identifier a citation key is, if it is one: a whole id (L-2), or the start of a drafted
+    chunk id (FR-013). ``None`` for an ordinary key."""
+    stripped = key.strip()
+    raw = _RAW_IDENTIFIER.fullmatch(stripped)
+    if raw is not None:
+        return _identifier(raw)
+    run = stripped.lower()
+    if _SHORT_ID.fullmatch(run) and any(chunk.startswith(run) for chunk in drafted):
+        return run
+    return None
+
+
 def conceal_raw_identifiers(decision: FinalDecisionOutput) -> FinalDecisionOutput:
     """The decision as the reader will see it: no raw chunk identifier anywhere in it (L-2).
 
@@ -180,18 +248,24 @@ def conceal_raw_identifiers(decision: FinalDecisionOutput) -> FinalDecisionOutpu
     keyed by a raw id is given a positional key, and every raw id in the decision's prose becomes
     the key of the citation that names that chunk, or ``UNLABELLED_SOURCE``.
 
+    A shortened id -- the first 8 to 12 hex characters of a drafted citation's chunk id -- is
+    treated the same way (FR-013). A citation keyed by one is given a positional key, as two
+    certified answers keyed eight citations each. In the prose, a shortened id becomes the key of
+    the one citation whose chunk it starts, so anchoring then finds the reference and keeps it.
+
     Run before the answer is persisted and before citations are validated, so anchoring then
-    checks the text the reader will actually get.
+    checks the text the reader will actually get. A decision with nothing to conceal is returned
+    as the same object.
     """
+    drafted = [str(citation.chunk_id).replace("-", "") for citation in decision.citations]
     taken = {citation.citation_key for citation in decision.citations}
     renamed: dict[str, str] = {}
     counter = 0
     citations: list[CitationDraft] = []
     for citation in decision.citations:
         key = citation.citation_key
-        raw = _RAW_IDENTIFIER.fullmatch(key.strip())
-        if raw is not None:
-            identifier = _identifier(raw)
+        identifier = _key_identifier(key, drafted)
+        if identifier is not None:
             if identifier not in renamed:
                 counter += 1
                 while f"C{counter}" in taken:
@@ -201,26 +275,26 @@ def conceal_raw_identifiers(decision: FinalDecisionOutput) -> FinalDecisionOutpu
             key = renamed[identifier]
         citations.append(citation.model_copy(update={"citation_key": key}))
     labels = {**citation_labels((c.chunk_id, c.citation_key) for c in citations), **renamed}
-    if not renamed and not any(
-        _RAW_IDENTIFIER.search(text)
-        for text in (
-            decision.answer_markdown,
-            decision.recommendation,
-            decision.uncertainty,
-            *decision.contradictory_evidence,
-            *decision.next_steps,
-        )
+    answer = conceal_identifiers(decision.answer_markdown, labels)
+    recommendation = conceal_identifiers(decision.recommendation, labels)
+    contradictory = [conceal_identifiers(item, labels) for item in decision.contradictory_evidence]
+    uncertainty = conceal_identifiers(decision.uncertainty, labels)
+    next_steps = [conceal_identifiers(step, labels) for step in decision.next_steps]
+    if not renamed and (answer, recommendation, contradictory, uncertainty, next_steps) == (
+        decision.answer_markdown,
+        decision.recommendation,
+        decision.contradictory_evidence,
+        decision.uncertainty,
+        decision.next_steps,
     ):
         return decision
     return decision.model_copy(
         update={
             "citations": citations,
-            "answer_markdown": conceal_identifiers(decision.answer_markdown, labels),
-            "recommendation": conceal_identifiers(decision.recommendation, labels),
-            "contradictory_evidence": [
-                conceal_identifiers(item, labels) for item in decision.contradictory_evidence
-            ],
-            "uncertainty": conceal_identifiers(decision.uncertainty, labels),
-            "next_steps": [conceal_identifiers(step, labels) for step in decision.next_steps],
+            "answer_markdown": answer,
+            "recommendation": recommendation,
+            "contradictory_evidence": contradictory,
+            "uncertainty": uncertainty,
+            "next_steps": next_steps,
         }
     )

@@ -77,12 +77,26 @@ class ChunkRepository:
     async def lexical_search(
         self, project_id: uuid.UUID, query: str, limit: int
     ) -> list[tuple[uuid.UUID, float]]:
-        """Rank project chunks by PostgreSQL full-text relevance (FR-RET-002)."""
+        """Rank project chunks by PostgreSQL full-text relevance (FR-RET-002).
+
+        The tsquery is chosen in SQL from the bound text. A query using web-search syntax -- a
+        double quote, a standalone ``or``, or a term starting with ``-`` -- keeps
+        ``websearch_to_tsquery``'s meaning. Any other query matches **any** of its terms: the
+        disjunction of ``plainto_tsquery``'s lexemes, rewritten from PostgreSQL's own output, so
+        the text never leaves its bound parameter. ``websearch_to_tsquery`` joins plain terms with
+        ``&``, so the planner's seven-to-ten-term queries had to find every term in one chunk and
+        almost never did: the lexical half of hybrid retrieval matched nothing for 451 of 504 live
+        planned queries (FR-001). ``ts_rank_cd`` still ranks, so a chunk holding more of the terms
+        ranks higher.
+        """
         statement = text(
-            "SELECT id, ts_rank_cd(text_tsv, websearch_to_tsquery('english', :query)) "
-            "AS rank FROM chunks "
+            "SELECT id, ts_rank_cd(text_tsv, q.tsq) AS rank "
+            "FROM chunks, (SELECT CASE WHEN :query ~* '(\"|(^|\\s)or(\\s|$)|(^|\\s)-\\S)' "
+            "THEN websearch_to_tsquery('english', :query) "
+            "ELSE replace(plainto_tsquery('english', :query)::text, ' & ', ' | ')::tsquery "
+            "END AS tsq) AS q "
             "WHERE project_id = :project_id "
-            "AND text_tsv @@ websearch_to_tsquery('english', :query) "
+            "AND text_tsv @@ q.tsq "
             "ORDER BY rank DESC LIMIT :limit"
         )
         result = await self._session.execute(

@@ -11,8 +11,9 @@ from app.services.retrieval_types import RetrievedChunk
 
 _SYSTEM = (
     "You are the final decision agent. Using only the evidence, write a clear recommendation in "
-    "Markdown, cite supporting chunk ids, surface contradictory evidence, state uncertainty, and "
-    "list next steps. Do not present unsupported claims as facts.\n" + SAFETY_RULES
+    "Markdown, cite each supporting source by its citation_key in square brackets, surface "
+    "contradictory evidence, state uncertainty, and list next steps. Do not present unsupported "
+    "claims as facts.\n" + SAFETY_RULES
 )
 
 

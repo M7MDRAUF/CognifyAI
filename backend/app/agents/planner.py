@@ -8,7 +8,8 @@ from app.schemas.projects import MAX_PROJECT_LABEL_LENGTH, MAX_PROJECT_PARAGRAPH
 from app.schemas.queries import MAX_QUESTION_LENGTH
 
 _SYSTEM = (
-    "You are the planning agent for an evidence-based decision system. Given a user question, "
+    "You are the planning agent for an evidence-based decision system. Do not state whether "
+    "evidence was or was not supplied: you have not seen any. Given a user question, "
     "normalize it, break it into sub-questions, and produce a retrieval plan (search queries) "
     "and the kinds of evidence and risks to look for.\n" + SAFETY_RULES
 )

@@ -36,6 +36,7 @@ from collections.abc import Sequence
 
 from app.core.security import strip_invisible
 from app.services.retrieval_types import RetrievedChunk
+from app.utils.text import CHARS_PER_TOKEN
 
 SAFETY_RULES = (
     "Rules you must follow:\n"
@@ -65,7 +66,11 @@ _JSON_RAW_BREAKS = str.maketrans({"\x85": "\\u0085", "\u2028": "\\u2028", "\u202
 # here touched it before, and it drives every terminal that later prints this text.
 _CONTROLS = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]+")
 
-MAX_SNIPPET_CHARS = 800
+# FR-017: the whole of every chunk the agents are supplied. ``ChunkingService`` cuts windows of
+# up to its default ``target_tokens`` (900) times ``CHARS_PER_TOKEN``, so this must cover that
+# ceiling; at 800 the agents read under a quarter of each chunk, and the decisive statements
+# sat past it (probe L-23). `tests/unit/test_evidence_window.py` pins the two together.
+MAX_SNIPPET_CHARS = 900 * CHARS_PER_TOKEN
 # The stored name is bounded at 255 characters, which is a storage limit rather than a prompt
 # one; the evidence header is a label, so it is bounded again here.
 MAX_FILENAME_CHARS = 120

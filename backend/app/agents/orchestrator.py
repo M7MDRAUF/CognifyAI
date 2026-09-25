@@ -8,6 +8,7 @@ without voiding the answer (graceful degradation).
 
 import asyncio
 import logging
+import re
 import time
 import uuid
 from collections.abc import Awaitable, Sequence
@@ -19,6 +20,7 @@ from app.agents.critic import CriticAgent
 from app.agents.evaluator import EvaluatorAgent
 from app.agents.final_decision import FinalDecisionAgent
 from app.agents.planner import PlannerAgent
+from app.agents.premise_guard import claims_evidence_supply, claims_unseen_evidence
 from app.agents.researcher import ResearchAgent
 from app.agents.retriever import RetrieverAgent
 from app.agents.risk import RiskAgent
@@ -52,6 +54,7 @@ from app.schemas.agents import (
     PlannerOutput,
 )
 from app.services.citation_service import (
+    UNLABELLED_SOURCE,
     CitationReport,
     conceal_raw_identifiers,
     validate_citations,
@@ -139,7 +142,11 @@ class Orchestrator:
             {"question": query_run.question},
             self._planner.run(query_run.question, domain, objective),
         )
-        query_run.normalized_question = plan.normalized_question or query_run.question
+        query_run.normalized_question = _guarded_question(query_run, plan)
+        # FR-002: a `risk_focus` item that states whether evidence was supplied is a claim the
+        # planner cannot make, since it runs before retrieval; genuine risk topics are kept. The
+        # planner's own row keeps every item, so the claim stays measurable.
+        risk_focus = [item for item in plan.risk_focus if not claims_evidence_supply(item)]
 
         evidence = await self._retrieve(query_run, plan)
 
@@ -147,7 +154,13 @@ class Orchestrator:
         await self._supply(query_run.id, evidence)
         research = await self._step(
             AgentName.RESEARCHER,
-            {"normalized_question": query_run.normalized_question},
+            {
+                "normalized_question": query_run.normalized_question,
+                # FR-016: the chunks the researcher was handed, recorded on its own row, because
+                # an expansion's union rerank can later cut them from the final context and
+                # `_persist_ranking` then marks them `reranked`.
+                "supplied_chunk_ids": [str(item.chunk_id) for item in evidence],
+            },
             self._researcher.run(
                 query_run.normalized_question,
                 evidence,
@@ -173,11 +186,11 @@ class Orchestrator:
         await self._emitter.emit(EventType.RISK_STARTED, "Assessing risks.")
         risk = await self._step(
             AgentName.RISK,
-            {"risk_focus": list(plan.risk_focus)},
+            {"risk_focus": list(risk_focus)},
             self._risk.run(
                 query_run.normalized_question,
                 research.key_findings,
-                plan.risk_focus,
+                risk_focus,
                 role=profile.role_for(CallSite.RISK),
             ),
         )
@@ -209,6 +222,16 @@ class Orchestrator:
         # validated -- anchoring then checks the answer the reader actually gets. The agent's
         # own output stays on its `agent_runs` row, which is the trace, not the answer.
         decision = conceal_raw_identifiers(decision)
+        # FR-016: a key whose chunk the final context no longer holds would reach the reader as
+        # a reference to nothing, since `validate_citations` drops its draft (C-10).
+        decision, relabelled = relabel_keys_outside_context(decision, evidence)
+        for key in relabelled:
+            logger.info(
+                "Relabelling citation key %s in run %s: its chunk is outside the final context",
+                key,
+                query_run.id,
+                extra={"event_type": "citation_key_relabelled"},
+            )
 
         # N-006 / P2-T14: the answer is persisted **before** the artefacts derived from it.
         #
@@ -941,6 +964,92 @@ def relevance_of(chunk: RetrievedChunk) -> float:
     citation showing the hybrid score is one the reranker never scored -- not one it scored zero.
     """
     return chunk.rerank_score if chunk.rerank_score is not None else chunk.hybrid_score
+
+
+def _guarded_question(query_run: QueryRun, plan: PlannerOutput) -> str:
+    """The question every later agent is given, with no claim the planner could not know (FR-002).
+
+    The planner runs before retrieval, so it has seen no evidence; a normalization that says
+    evidence was or was not supplied (the pre-registered L-13 detector) is replaced by the user's
+    own question. The planner's row keeps what it wrote, so the claim stays measurable.
+    """
+    normalized = plan.normalized_question or query_run.question
+    if claims_unseen_evidence(normalized):
+        logger.info(
+            "Planner premise guard fired for run %s: the normalized question claimed something "
+            "about evidence, so the user's question is used instead",
+            query_run.id,
+            extra={"event_type": "planner_premise_guarded"},
+        )
+        return query_run.question
+    return normalized
+
+
+# One bracket on one line; its members are separated by commas or semicolons.
+_BRACKET = re.compile(r"\[([^\[\]\n]+)\]")
+
+
+def relabel_keys_outside_context(
+    decision: FinalDecisionOutput, context: Sequence[RetrievedChunk]
+) -> tuple[FinalDecisionOutput, list[str]]:
+    """No key reaches the reader without a citation that can be kept (FR-016, L-1).
+
+    After an expansion the union rerank can cut a round-one chunk that the researcher was handed
+    and a finding cites; the decision then cites it too. ``validate_citations`` drops that draft,
+    by design, because every citation comes from the final context (C-10), yet the key stayed in
+    the prose as a reference to nothing. Each such key's bracketed references become
+    ``UNLABELLED_SOURCE``, as L-2 does for an unnamed identifier, unless a draft whose chunk is in
+    the final context uses the same key. Keys compare without case, as anchoring does. The drafts
+    themselves are left alone: they are dropped downstream exactly as before.
+
+    A key is a reference wherever it is a member of a bracket, not only when it fills one: a live
+    answer wrote ``[strategy-report-baseline, second-hand]`` (DV-RX-05). There only that member
+    becomes ``source``, and the bracket's other members and separators stay as written.
+
+    Returns the decision and the keys it relabelled.
+    """
+    in_context = {item.chunk_id for item in context}
+    kept = {c.citation_key.lower() for c in decision.citations if c.chunk_id in in_context}
+    outside = sorted(
+        {
+            c.citation_key
+            for c in decision.citations
+            if c.chunk_id not in in_context and c.citation_key.lower() not in kept
+        }
+    )
+    if not outside:
+        return decision, []
+    cut = {key.lower() for key in outside}
+
+    def relabel_bracket(match: re.Match[str]) -> str:
+        # Members alternate with their separators: parts[0], sep, parts[2], sep, ...
+        parts = re.split(r"([,;])", match.group(1))
+        members = parts[0::2]
+        if not any(member.strip().lower() in cut for member in members):
+            return match.group(0)
+        if len(members) == 1:
+            return UNLABELLED_SOURCE
+        rebuilt = [
+            part.replace(part.strip(), "source")
+            if index % 2 == 0 and part.strip().lower() in cut
+            else part
+            for index, part in enumerate(parts)
+        ]
+        return f"[{''.join(rebuilt)}]"
+
+    def relabel(text: str) -> str:
+        return _BRACKET.sub(relabel_bracket, text)
+
+    relabelled = decision.model_copy(
+        update={
+            "answer_markdown": relabel(decision.answer_markdown),
+            "recommendation": relabel(decision.recommendation),
+            "uncertainty": relabel(decision.uncertainty),
+            "contradictory_evidence": [relabel(item) for item in decision.contradictory_evidence],
+            "next_steps": [relabel(step) for step in decision.next_steps],
+        }
+    )
+    return relabelled, outside
 
 
 def _failure_excerpt(exc: BaseException) -> str:

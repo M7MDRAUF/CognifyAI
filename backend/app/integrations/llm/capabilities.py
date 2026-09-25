@@ -21,12 +21,16 @@ DIRECT_ANSWER_OUTPUT_TOKENS = 1_024
 # response arrives with ``finish_reason="length"`` and an empty ``content`` -- see
 # ``openai_provider._read_content`` for the failure this used to become.
 #
-# 16,384 is deliberately conservative: every affected vendor's *own* default for its reasoning
-# models is far larger (DeepSeek documents 64K in thinking mode, Kimi 131,072 for ``kimi-k3``), so
-# this sits well under all of them while being 16x what was sent before. It costs nothing to set
-# generously -- ``max_tokens`` is a ceiling on generation, not a committed spend; only tokens the
-# model actually produces are billed.
-REASONING_OUTPUT_TOKENS = 16_384
+# 49,152 is still conservative: every affected vendor's *own* default for its reasoning models is
+# larger (DeepSeek documents 64K in thinking mode, Kimi 131,072 for ``kimi-k3``), and every
+# dialect's accepted maximum is at least 128,000. It costs nothing to set generously --
+# ``max_tokens`` is a ceiling on generation, not a committed spend; only tokens the model actually
+# produces are billed. It was 16,384 until live runs outgrew it: once the agents read every
+# supplied chunk whole (FR-017), the final decision on ``deepseek-flash`` spent all 16,384 in two
+# of three long-context runs and was refused as truncated (DV-RX-04). The longest decision
+# measured to succeed since then used 21,470 (DV-RX-04b); ``tests/unit/test_reasoning_budget.py``
+# keeps the budget at least twice that, and within every vendor's ceiling.
+REASONING_OUTPUT_TOKENS = 49_152
 
 
 class StructuredOutputMode(StrEnum):
