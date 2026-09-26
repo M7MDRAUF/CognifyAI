@@ -82,17 +82,40 @@ export function useSettleEmphasis(
 
 /**
  * Reveal an element once when `value` first turns non-zero after mount (MOT-11, the attempts
- * badge). A value present from the first render is shown as it is. A change or an unmount cancels
- * the reveal in flight; nothing waits for its end.
+ * badge), in a run this mounted component watched live for at least `MIN_OBSERVED_RUNNING_MS`. A
+ * value present from the first render is shown as it is, and so is one that arrives after a replay
+ * nobody watched: a history pick reads the run's record after its replay (AST-23; UDP6-T02,
+ * RV-01-04). A change or an unmount cancels the reveal in flight; nothing waits for its end.
  */
-export function useRevealOnChange(ref: RefObject<Element | null>, value: number): void {
+export function useRevealOnChange(
+  ref: RefObject<Element | null>,
+  value: number,
+  live: boolean,
+): void {
   // Whether the value has been non-zero: at mount, a badge already there needs no reveal.
   const shown = useRef(value !== 0);
+  // When this component first saw the run live, and whether it has watched it long enough.
+  const liveSince = useRef<number | null>(null);
+  const watched = useRef(false);
+  useLayoutEffect(() => {
+    if (live) {
+      liveSince.current ??= performance.now();
+      return;
+    }
+    if (liveSince.current !== null) {
+      watched.current ||= performance.now() - liveSince.current >= MIN_OBSERVED_RUNNING_MS;
+      liveSince.current = null;
+    }
+  }, [live]);
   useLayoutEffect(() => {
     if (value === 0 || shown.current) {
       return undefined;
     }
     shown.current = true;
+    const liveFor = liveSince.current === null ? 0 : performance.now() - liveSince.current;
+    if (!watched.current && liveFor < MIN_OBSERVED_RUNNING_MS) {
+      return undefined;
+    }
     const element = ref.current;
     if (!canAnimate(element)) {
       return undefined;

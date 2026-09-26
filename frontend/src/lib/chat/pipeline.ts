@@ -11,8 +11,9 @@ import type { AgentName, AgentRun, QueryRunStatus } from "@/lib/types/query";
  * 2. The first terminal event fixes the run phase; later frames are ignored.
  * 3. Records merge: while the run is live the more advanced status wins; once it is terminal the
  *    records are authoritative for every stage that has one.
- * 4. The reranker has no record: its status comes from its events, and a failure closed during
- *    reranking is attributed to it from the retriever row (AST-25).
+ * 4. The reranker has no record: its status comes from its events and, once the run has ended,
+ *    from the retriever's record, which covers a round's gather and its rerank and closes only
+ *    after the rerank (AST-25; UDP6-T02, RV-02-02 and RV-02-05).
  * 5. The stage closed by `answer_completed` is provisional until the detail's rows confirm it
  *    (BH-04, AST-30).
  * 6. After a failure or a cancel, stages that never started are `not_run`.
@@ -179,6 +180,8 @@ interface Draft {
   status: StageStatus;
   activity: EventType | null;
   errorMessage: string | null;
+  /** A failure class the stage takes from another stage's record (the reranker's, RV-02-08). */
+  classification: string | null;
   rounds: Map<number, StageRound>;
   provisional: boolean;
 }
@@ -232,6 +235,7 @@ function reduceEvents(events: readonly AgentEvent[]): Reduced {
     status: "pending",
     activity: null,
     errorMessage: null,
+    classification: null,
     rounds: new Map<number, StageRound>(),
     provisional: false,
   }));
@@ -374,20 +378,56 @@ function mergeRecords(drafts: Drafts, run: PipelineRunInput | undefined): Record
     item.attempts = row.attempts;
     item.status = merged(item.status, row, "retriever");
   });
+  if (live && records.retriever.length > 0) {
+    // A live retriever is where its latest round is: a record of an earlier round, read before an
+    // expansion began, cannot close the round the events show running (UDP6-T02, RV-02-03).
+    const latestRound = [...drafts.retriever.rounds.values()].reduce((last, item) =>
+      item.round > last.round ? item : last,
+    );
+    drafts.retriever.status = latestRound.status;
+  }
   return records;
 }
 
-/** Rule 4: a failure during reranking is the reranker's, recorded on the retriever row. */
-function attributeRerankFailure(reduced: Reduced, records: Records): void {
-  if (reduced.openAtTerminal !== "reranker" || reduced.terminal !== "workflow_failed") return;
+/**
+ * Rule 4, once the run has ended. The retriever's record covers a round's gather and its rerank,
+ * and closes only after the rerank; a cancel leaves it RUNNING (AST-25). So a round whose record
+ * completed was reranked, and a run that ended while the reranker was open ended the rerank, not
+ * the gather: the record's failure, class included, is the reranker's, and a record the end left
+ * running leaves the reranker cancelled or unfinished (UDP6-T02, RV-02-02, RV-02-05, RV-02-08).
+ */
+function attributeRerank(
+  reduced: Reduced,
+  records: Records,
+  run: PipelineRunInput | undefined,
+): void {
+  if (run === undefined || run.status === "running") return;
   const row = records.retriever.at(-1);
-  if (row?.status !== "failed") return;
+  if (row === undefined) return;
   const { reranker, retriever } = reduced.drafts;
-  reranker.status = "failed";
-  reranker.errorMessage = row.errorMessage ?? reduced.terminalMessage;
+  if (row.status === "completed") {
+    records.retriever.forEach((item, index) => {
+      if (item.status === "completed") roundOf(reranker, index).status = "completed";
+    });
+    reranker.status = "completed";
+    return;
+  }
+  if (reduced.openAtTerminal !== "reranker") return;
+  let ended: StageStatus;
+  if (row.status === "failed") ended = "failed";
+  else if (row.status === "running")
+    ended = run.status === "cancelled" ? "cancelled" : "interrupted";
+  else return;
   // The retrieval round itself completed before the reranker ran.
   retriever.status = "completed";
   roundOf(retriever, reduced.rerankRound).status = "completed";
+  reranker.status = ended;
+  if (ended === "failed") {
+    reranker.errorMessage = row.errorMessage ?? reduced.terminalMessage;
+    reranker.classification = row.classification;
+  }
+  const ranking = reranker.rounds.get(reduced.rerankRound);
+  if (ranking !== undefined) ranking.status = ended;
 }
 
 function phaseOf(reduced: Reduced, run: PipelineRunInput | undefined): RunPhase {
@@ -418,7 +458,7 @@ export function derivePipeline(
   const phase = phaseOf(reduced, run);
   const terminal = phase !== "waiting" && phase !== "live";
   const records = mergeRecords(reduced.drafts, run);
-  attributeRerankFailure(reduced, records);
+  attributeRerank(reduced, records, run);
   const confirmed = run !== undefined && run.status !== "running";
 
   const stages: PipelineStage[] = PIPELINE_STAGES.map((id) => {
@@ -439,7 +479,7 @@ export function derivePipeline(
       attempts: latest?.attempts ?? 0,
       latencyMs: latest?.latencyMs ?? null,
       errorMessage: latest?.errorMessage ?? draft.errorMessage,
-      classification: latest?.classification ?? null,
+      classification: latest?.classification ?? draft.classification,
       rounds: [...draft.rounds.values()].sort((a, b) => a.round - b.round),
       records: rows,
       provisional: draft.provisional && !confirmed,
@@ -453,7 +493,9 @@ export function derivePipeline(
     else if (confirmed && run.answer_markdown === null) outcome = "completed_without_answer";
     else outcome = "completed";
   } else if (phase === "failed") {
-    outcome = run?.answer_markdown ? "completed_with_failure" : "failed";
+    // D-3, decided as the page decides it: any stored answer, even an empty one (RV-02-07).
+    outcome =
+      run !== undefined && run.answer_markdown !== null ? "completed_with_failure" : "failed";
   } else if (phase === "cancelled") {
     outcome = "cancelled";
   }

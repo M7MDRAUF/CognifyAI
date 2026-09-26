@@ -231,6 +231,8 @@ function ReconstructedNote() {
 }
 
 interface StageFocusCardProps {
+  /** The run's id, which a failed or interrupted stage offers to copy (UXR-18). */
+  runId: string;
   stage: PipelineStage;
   /** The run's model, for the run-level notes a stage's card carries. */
   model: PipelineModel;
@@ -251,7 +253,14 @@ interface StageFocusCardProps {
  * A failed or interrupted stage adds its failure (UXR-06), a degraded one what stands (UXR-09),
  * and recorded attempts above 1 an amber badge and their history (UXR-05).
  */
-export function StageFocusCard({ stage, model, events, panelId, tabId }: StageFocusCardProps) {
+export function StageFocusCard({
+  runId,
+  stage,
+  model,
+  events,
+  panelId,
+  tabId,
+}: StageFocusCardProps) {
   // One recorded step: its latency and model. The retriever's rounds carry their own instead.
   const record = stage.records.length === 1 ? stage.records[0] : undefined;
   const latency =
@@ -275,8 +284,6 @@ export function StageFocusCard({ stage, model, events, panelId, tabId }: StageFo
   // The badge carries the attempts, so the status line gives the status alone beside it.
   const attempts = stage.attempts > 1 && stage.status !== "running" ? stage.attempts : 0;
   const failed = stage.status === "failed" || stage.status === "interrupted";
-  // Every frame of the stream carries the run's ID.
-  const runId = events[0]?.query_run_id ?? null;
   // The attempt history is a disclosure, open at first (UXR-17).
   const [historyOpen, setHistoryOpen] = useState(true);
   const historyId = `${panelId}-attempts`;

@@ -34,6 +34,8 @@ function followedStage(model: PipelineModel): PipelineStageId {
 }
 
 interface AgentPipelineSectionProps {
+  /** The selected run's id, which a failed stage's card offers to copy (UXR-18). */
+  runId: string;
   /** The stream's events, de-duplicated across subscriptions (UDP1-T02). */
   events: readonly AgentEvent[];
   /** The run's detail, once read. */
@@ -54,11 +56,12 @@ interface AgentPipelineSectionProps {
  * stays the page's one announcer.
  *
  * The selection follows the running stage until the person chooses one, and holds still while
- * focus is inside the tablist, so the tab under focus never changes beneath it; following never
- * moves focus (UXR-16, A11Y-09). The activity log is a disclosure, open at first and never stored
- * (UXR-17).
+ * focus is inside the tablist or the selected stage's card, so neither the tab nor the card under
+ * focus changes beneath it; following never moves focus (UXR-16, A11Y-09; UDP6-T02, RV-02-04).
+ * The activity log is a disclosure, open at first and never stored (UXR-17).
  */
 export function AgentPipelineSection({
+  runId,
   events,
   run,
   stopRequested,
@@ -80,6 +83,11 @@ export function AgentPipelineSection({
   const timelineId = `${panelId}-timeline`;
 
   function handleFocusOut(event: FocusEvent<HTMLDivElement>) {
+    // Switching windows blurs with no related target while focus stays here in the page; the
+    // freeze holds through it (UDP6-T02, RV-01-03).
+    if (event.relatedTarget === null && !document.hasFocus()) {
+      return;
+    }
     if (!(
       event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)
     )) {
@@ -95,6 +103,7 @@ export function AgentPipelineSection({
         onStop={onStop}
       />
       <div
+        className="space-y-4"
         onFocus={() => {
           setFrozen((current) => current ?? selectedId);
         }}
@@ -106,20 +115,21 @@ export function AgentPipelineSection({
           onSelect={setChosen}
           panelId={panelId}
         />
+        {/* The model always holds all eight stages, so exactly one card renders. */}
+        {model.stages
+          .filter((stage) => stage.id === selectedId)
+          .map((stage) => (
+            <StageFocusCard
+              key={stage.id}
+              runId={runId}
+              stage={stage}
+              model={model}
+              events={events}
+              panelId={panelId}
+              tabId={stageTabId(panelId, stage.id)}
+            />
+          ))}
       </div>
-      {/* The model always holds all eight stages, so exactly one card renders. */}
-      {model.stages
-        .filter((stage) => stage.id === selectedId)
-        .map((stage) => (
-          <StageFocusCard
-            key={stage.id}
-            stage={stage}
-            model={model}
-            events={events}
-            panelId={panelId}
-            tabId={stageTabId(panelId, stage.id)}
-          />
-        ))}
       <div className="space-y-2">
         <button
           type="button"

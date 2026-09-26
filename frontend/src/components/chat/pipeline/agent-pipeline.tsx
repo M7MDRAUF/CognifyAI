@@ -62,6 +62,8 @@ interface StageTabProps {
   onSelect: (id: PipelineStageId) => void;
   /** The first stage has no connector before it. */
   first: boolean;
+  /** The run is live: only a run watched live reveals a late attempts badge (RV-01-04). */
+  live: boolean;
 }
 
 /**
@@ -75,7 +77,7 @@ interface StageTabProps {
  * watched happen settles its status icon once (MOT-10), and an attempts badge that appears while
  * it is mounted fades in once (MOT-11).
  */
-function StageTab({ stage, selected, panelId, onSelect, first }: StageTabProps) {
+function StageTab({ stage, selected, panelId, onSelect, first, live }: StageTabProps) {
   const visual = STATUS_VISUALS[stage.status];
   const AgentIcon = STAGE_ICONS[stage.id];
   const label = STAGE_LABELS[stage.id];
@@ -84,7 +86,7 @@ function StageTab({ stage, selected, panelId, onSelect, first }: StageTabProps) 
   const iconRef = useRef<HTMLSpanElement>(null);
   const badgeRef = useRef<HTMLSpanElement>(null);
   useSettleEmphasis(iconRef, stage.status, stage.provisional);
-  useRevealOnChange(badgeRef, attempts);
+  useRevealOnChange(badgeRef, attempts, live);
   // A held stop request is a warning on the stage still running (plan section 7).
   const tone = stage.status === "running" && stage.stopRequested ? "text-amber-700" : visual.tone;
   // In the one-row layout (from 1024 px) a tab is about 115 px wide, so its padding and name are
@@ -219,6 +221,7 @@ export function AgentPipeline({ model, selectedId, onSelect, panelId }: AgentPip
           panelId={panelId}
           onSelect={onSelect}
           first={index === 0}
+          live={model.phase === "live"}
         />
       ))}
     </div>

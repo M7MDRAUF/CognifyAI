@@ -195,9 +195,15 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
 
   const { events, isComplete, streamStatus, invalidFrames, retry } = useQueryRunEvents(
     streamRunId,
-    () => {
+    (terminalDetail) => {
       if (queryRunId !== null) {
-        void queryClient.invalidateQueries({ queryKey: ["query", queryRunId] });
+        if (terminalDetail !== undefined) {
+          // A detail read ended the run: use it as the result, so the page shows the outcome at
+          // once and does not depend on reading it again (UDP6-T02, RV-01-02).
+          queryClient.setQueryData(["query", queryRunId], terminalDetail);
+        } else {
+          void queryClient.invalidateQueries({ queryKey: ["query", queryRunId] });
+        }
       }
       // The history lists this run too; without a refetch it stays "running" (FE-029).
       void queryClient.invalidateQueries({ queryKey: runSummariesKey(projectId) });
@@ -343,6 +349,7 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
           {/* Keyed by run, so no stage selection outlives the run it was made in. */}
           <AgentPipelineSection
             key={streamRunId}
+            runId={streamRunId}
             events={events}
             run={result}
             stopRequested={stopRequested}

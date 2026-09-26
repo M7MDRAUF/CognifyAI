@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { type InvalidFrameKind, subscribeToQueryEvents } from "@/lib/api/events";
 import { getQueryDetail } from "@/lib/api/queries";
 import { type AgentEvent, TERMINAL_EVENT_TYPES } from "@/lib/types/events";
-import type { QueryRunStatus } from "@/lib/types/query";
+import type { QueryRunDetail, QueryRunStatus } from "@/lib/types/query";
 
 /**
  * Fallback polling of `GET /queries/{id}` while the stream is down (FE-002). One request at a time,
@@ -71,7 +71,8 @@ interface UseQueryRunEvents {
 /**
  * Append-only subscription to a query run's event stream (SDD 11.3). State is never mutated in
  * place; a terminal event marks the stream complete and triggers the optional onComplete callback
- * (used to refetch the final result and the history list).
+ * (used to refetch the final result and the history list). When a detail read ended the run, the
+ * callback receives that detail, so the caller need not read it again (UDP6-T02, RV-01-02).
  *
  * The visible state always converges to the truth: when the stream fails, the run's detail is
  * polled within a fixed bound, a terminal status there ends the run exactly as a terminal event
@@ -82,7 +83,7 @@ interface UseQueryRunEvents {
  */
 export function useQueryRunEvents(
   queryRunId: string | null,
-  onComplete?: () => void,
+  onComplete?: (detail?: QueryRunDetail) => void,
   timing?: StreamTiming,
 ): UseQueryRunEvents {
   const [state, setState] = useState<StreamState>({
@@ -121,6 +122,9 @@ export function useQueryRunEvents(
 
   useEffect(() => {
     if (queryRunId === null) {
+      // The page dropped its run, and the reset above emptied the events: forget their ids too,
+      // or a return to the same run would discard its whole replay (UDP6-T02, RV-01-01).
+      seenRef.current = { runId: null, ids: new Set() };
       return;
     }
     let disposed = false;
@@ -154,7 +158,7 @@ export function useQueryRunEvents(
       pollStartedAt = null;
     };
 
-    const complete = () => {
+    const complete = (detail?: QueryRunDetail) => {
       if (finished || disposed) {
         return;
       }
@@ -166,7 +170,7 @@ export function useQueryRunEvents(
           ? { ...current, isComplete: true, streamStatus: "live" }
           : current,
       );
-      completeRef.current?.();
+      completeRef.current?.(detail);
       subscription.close();
     };
 
@@ -175,7 +179,7 @@ export function useQueryRunEvents(
       try {
         const detail = await getQueryDetail(queryRunId);
         if (TERMINAL_STATUSES.has(detail.status)) {
-          complete();
+          complete(detail);
           return true;
         }
       } catch {
