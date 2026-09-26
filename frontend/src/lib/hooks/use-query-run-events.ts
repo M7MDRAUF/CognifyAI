@@ -94,6 +94,13 @@ export function useQueryRunEvents(
   });
   const [attempt, setAttempt] = useState(0);
   const completeRef = useRef(onComplete);
+  // The event ids already delivered for this run, kept across subscriptions: every subscribe
+  // replays the run's history, so a set per subscription let a Reconnect append it again
+  // (UDF-03). It is replaced only when the run changes.
+  const seenRef = useRef<{ runId: string | null; ids: Set<string> }>({
+    runId: null,
+    ids: new Set(),
+  });
   const pollIntervalMs = timing?.pollIntervalMs ?? STREAM_POLL_INTERVAL_MS;
   const pollCeilingMs = timing?.pollCeilingMs ?? STREAM_POLL_CEILING_MS;
   const stallMs = timing?.stallMs ?? STREAM_STALL_MS;
@@ -121,7 +128,10 @@ export function useQueryRunEvents(
     let pollTimer: ReturnType<typeof setTimeout> | null = null;
     let pollStartedAt: number | null = null;
     let stallTimer: ReturnType<typeof setTimeout> | null = null;
-    const seen = new Set<string>();
+    if (seenRef.current.runId !== queryRunId) {
+      seenRef.current = { runId: queryRunId, ids: new Set() };
+    }
+    const seen = seenRef.current.ids;
 
     const setStatus = (streamStatus: StreamStatus) => {
       setState((current) =>

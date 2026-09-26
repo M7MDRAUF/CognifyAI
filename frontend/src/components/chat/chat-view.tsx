@@ -1,17 +1,14 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 
 import { AgentTimeline } from "@/components/agents/agent-timeline";
 import { WorkflowGraph } from "@/components/agents/workflow-graph";
 import { AgentRunsPanel } from "@/components/chat/agent-runs-panel";
-import { AnswerView } from "@/components/chat/answer-view";
-import { CitationsPanel } from "@/components/chat/citations-panel";
-import { EvaluationPanel } from "@/components/chat/evaluation-panel";
 import { QueryHistoryPanel } from "@/components/chat/query-history-panel";
 import { QuestionForm } from "@/components/chat/question-form";
-import { ContradictionsPanel, RisksPanel } from "@/components/chat/risks-panel";
+import { RunResult } from "@/components/chat/run-result";
 import { ChatPrivacyNotice } from "@/components/privacy/data-processing-notice";
 import { Button } from "@/components/ui/button";
 import { LocalTime } from "@/components/ui/local-time";
@@ -88,6 +85,14 @@ function writeRunToUrl(runId: string): void {
   window.history.replaceState(null, "", `?run=${runId}`);
 }
 
+// Render isolation (UDF-01): every stream event re-renders the view, and these children do not
+// depend on the events. With stable props they are skipped, so an event re-renders only what
+// shows the run's progress.
+const StableQuestionForm = memo(QuestionForm);
+const StableHistoryPanel = memo(QueryHistoryPanel);
+const StablePrivacyNotice = memo(ChatPrivacyNotice);
+const StableAgentRunsPanel = memo(AgentRunsPanel);
+
 interface ChatViewProps {
   projectId: string;
   /** The raw `?run=` value of the page URL, if any (FE-011). */
@@ -107,6 +112,10 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
   // A run named only by the URL is confirmed against its detail first (FE-011, isolation).
   const [trustedRunId, setTrustedRunId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // The run a Stop was requested for (UDF-04). The request holds from the click until that run's
+  // terminal event, so the control cannot send a second cancel; it is read only for the viewed run
+  // while that run still runs, so a run change or a terminal event ends it without an effect.
+  const [stopRequestedFor, setStopRequestedFor] = useState<string | null>(null);
   const runHeadingRef = useRef<HTMLHeadingElement>(null);
   // Set when a history pick should move focus to the run it opened (not for a new submission).
   const focusRunRef = useRef(false);
@@ -120,13 +129,21 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
     setInvalidRunParam(parsed.invalid);
   }
 
-  const showRun = (id: string, options: { focus: boolean }) => {
+  const showRun = useCallback((id: string, options: { focus: boolean }) => {
     setQueryRunId(id);
     setTrustedRunId(id);
     setInvalidRunParam(false);
     focusRunRef.current = options.focus;
     writeRunToUrl(id);
-  };
+  }, []);
+
+  const handleSelectQuery = useCallback(
+    (id: string) => {
+      showRun(id, { focus: true });
+      setError(null);
+    },
+    [showRun],
+  );
 
   useEffect(() => {
     if (focusRunRef.current) {
@@ -187,15 +204,29 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
     },
   });
 
+  const { acquire: acquireSubmitLock } = submitLock;
+  const { mutate: submitRun } = mutation;
+  const handleSubmit = useCallback(
+    (input: QueryCreateInput) => {
+      if (!acquireSubmitLock()) {
+        return;
+      }
+      submitRun(input);
+    },
+    [acquireSubmitLock, submitRun],
+  );
+
   const cancelMutation = useMutation({
     mutationFn: (id: string) => cancelQuery(id),
-    onError: (cause: unknown) => {
+    onError: (cause: unknown, id) => {
       // A 409 query_run_not_cancellable means the run finished a moment before the click
       // landed — a normal race, not a failure. The stream's terminal event (already in
-      // flight) drives the UI from here, so there is nothing to surface.
+      // flight) drives the UI from here, so there is nothing to surface and the request holds.
       if (cause instanceof ApiError && cause.code === "query_run_not_cancellable") {
         return;
       }
+      // Any other refusal leaves the run running: the control is given back.
+      setStopRequestedFor((current) => (current === id ? null : current));
       setError(cause instanceof ApiError ? cause.message : "Could not stop the analysis.");
     },
   });
@@ -203,6 +234,7 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
   // A stream that failed past the polling bound no longer counts as running: the form is free
   // again and the failure below says what is known (FE-002).
   const running = streamRunId !== null && !isComplete && streamStatus !== "failed";
+  const stopRequested = running && stopRequestedFor === streamRunId;
   // Nothing of a run is shown until it is confirmed to belong to this project.
   const result = runConfirmed ? detail.data : undefined;
   const outcome = result === undefined ? null : runOutcome(result);
@@ -225,17 +257,12 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold tracking-tight">Ask a question</h1>
-      <ChatPrivacyNotice llmConfig={capability.config} capabilityStatus={capability.status} />
-      <QuestionForm
+      <StablePrivacyNotice llmConfig={capability.config} capabilityStatus={capability.status} />
+      <StableQuestionForm
         disabled={mutation.isPending || running}
         llmConfig={capability.config}
         capabilityStatus={capability.status}
-        onSubmit={(input) => {
-          if (!submitLock.acquire()) {
-            return;
-          }
-          mutation.mutate(input);
-        }}
+        onSubmit={handleSubmit}
       />
       {error !== null && (
         <p role="alert" className="text-sm text-destructive">
@@ -243,13 +270,10 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
         </p>
       )}
 
-      <QueryHistoryPanel
+      <StableHistoryPanel
         projectId={projectId}
         currentQueryRunId={queryRunId}
-        onSelectQuery={(id) => {
-          showRun(id, { focus: true });
-          setError(null);
-        }}
+        onSelectQuery={handleSelectQuery}
       />
 
       {invalidRunParam && (
@@ -293,7 +317,7 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
             }
           />
           {result !== undefined && (
-            <AgentRunsPanel runStatus={result.status} agentRuns={result.agent_runs} />
+            <StableAgentRunsPanel runStatus={result.status} agentRuns={result.agent_runs} />
           )}
           {streamStatus === "recovering" && !isComplete && (
             <p role="status" className="text-sm text-muted-foreground">
@@ -316,12 +340,13 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
               type="button"
               variant="outline"
               size="sm"
-              disabled={cancelMutation.isPending}
+              disabled={stopRequested}
               onClick={() => {
+                setStopRequestedFor(streamRunId);
                 cancelMutation.mutate(streamRunId);
               }}
             >
-              {cancelMutation.isPending ? "Stopping…" : "Stop"}
+              {stopRequested ? "Stopping…" : "Stop"}
             </Button>
           )}
         </section>
@@ -381,27 +406,7 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
       {result !== undefined &&
         result.answer_markdown !== null &&
         (outcome === "completed" || outcome === "completed_with_failure") && (
-          <section className="space-y-4">
-            <AnswerView
-              markdown={result.answer_markdown}
-              uncertainty={result.uncertainty}
-              nextSteps={result.next_steps}
-              citationKeys={result.citations.map((citation) => citation.citation_key)}
-            />
-            {/* FR-010: the risks and contradictory evidence the run recorded, beside its answer. */}
-            <RisksPanel
-              risks={result.risks}
-              citationKeys={result.citations.map((citation) => citation.citation_key)}
-            />
-            <ContradictionsPanel
-              items={result.contradictory_evidence}
-              citationKeys={result.citations.map((citation) => citation.citation_key)}
-            />
-            <div className="grid gap-4 md:grid-cols-2">
-              <CitationsPanel citations={result.citations} />
-              <EvaluationPanel evaluation={result.evaluation} citations={result.citations} />
-            </div>
-          </section>
+          <RunResult result={result} markdown={result.answer_markdown} />
         )}
     </div>
   );
