@@ -390,8 +390,10 @@ export function QuestionForm({
           </label>
           <p className="text-xs text-muted-foreground">{STYLE_DESCRIPTIONS[responseStyle]}</p>
         </div>
-        {/* FE-016: at 320 px the model block wraps, its select shrinks and the badge drops below. */}
-        <div className="flex min-w-0 max-w-full flex-col gap-1">
+        {/* FE-016: at 320 px the model block wraps, its select shrinks and the badge drops below.
+            UDF-11: from 640 px it always starts its own row, so the row does not re-wrap when the
+            capability lookup widens the select and adds the badge. */}
+        <div className="flex min-w-0 max-w-full flex-col gap-1 sm:basis-md">
           <label className="flex flex-wrap items-center gap-2 text-sm">
             Model
             {hasModelOptions ? (
@@ -446,12 +448,14 @@ export function QuestionForm({
           </label>
           {/* Associated with the select via aria-describedby rather than given
               its own landmark role, which the privacy notice already owns. */}
+          {/* UDF-11: four lines, the longest message's height, stay reserved in every state, so
+              nothing below moves when the capability lookup answers. */}
           <p
             id="answer-model-description"
             className={
               modelSelectable || capabilityPending
-                ? "text-xs text-muted-foreground"
-                : "max-w-xs text-xs text-amber-700"
+                ? "min-h-[4lh] text-xs text-muted-foreground"
+                : "min-h-[4lh] max-w-xs text-xs text-amber-700"
             }
           >
             {modelSelectable

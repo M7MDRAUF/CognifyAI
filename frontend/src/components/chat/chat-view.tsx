@@ -3,9 +3,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 
-import { AgentTimeline } from "@/components/agents/agent-timeline";
-import { WorkflowGraph } from "@/components/agents/workflow-graph";
 import { AgentRunsPanel } from "@/components/chat/agent-runs-panel";
+import { AgentPipelineSection } from "@/components/chat/pipeline/agent-pipeline-section";
 import { QueryHistoryPanel } from "@/components/chat/query-history-panel";
 import { QuestionForm } from "@/components/chat/question-form";
 import { RunResult } from "@/components/chat/run-result";
@@ -307,14 +306,23 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
               </p>
             </div>
           )}
-          <WorkflowGraph events={events} run={result} />
-          <AgentTimeline
+          {/* Keyed by run, so no stage selection outlives the run it was made in. */}
+          <AgentPipelineSection
+            key={streamRunId}
             events={events}
+            run={result}
+            stopRequested={stopRequested}
+            streamStatus={streamStatus}
             invalidFrameCount={
               invalidFrames.unknown_event +
               invalidFrames.invalid_json +
               invalidFrames.invalid_schema
             }
+            showStop={running}
+            onStop={() => {
+              setStopRequestedFor(streamRunId);
+              cancelMutation.mutate(streamRunId);
+            }}
           />
           {result !== undefined && (
             <StableAgentRunsPanel runStatus={result.status} agentRuns={result.agent_runs} />
@@ -334,20 +342,6 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
                 Reconnect
               </Button>
             </div>
-          )}
-          {running && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={stopRequested}
-              onClick={() => {
-                setStopRequestedFor(streamRunId);
-                cancelMutation.mutate(streamRunId);
-              }}
-            >
-              {stopRequested ? "Stopping…" : "Stop"}
-            </Button>
           )}
         </section>
       )}

@@ -125,7 +125,11 @@ export function AgentTimeline({ events, invalidFrameCount = 0 }: AgentTimelinePr
                   <span className="text-xs text-muted-foreground"> · {round}</span>
                 )}
                 {source !== null && (
-                  <span className="ml-2 text-xs text-muted-foreground">{source}</span>
+                  <span className="ml-2 text-xs text-muted-foreground">
+                    {/* UDF-07: read apart from the label, not run into it. */}
+                    <span className="sr-only">, </span>
+                    {source}
+                  </span>
                 )}
                 {event.event_type === "workflow_failed" && (
                   <span className="block text-xs text-destructive">{event.message}</span>
