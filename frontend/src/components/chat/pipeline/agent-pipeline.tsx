@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { type KeyboardEvent, useRef } from "react";
 
 import styles from "@/components/chat/pipeline/agent-pipeline.module.css";
 import { StageGlyph } from "@/components/chat/pipeline/stage-glyph";
@@ -148,6 +148,27 @@ function StageTab({ stage, selected, panelId, onSelect, first }: StageTabProps) 
   );
 }
 
+/**
+ * The stage a key moves the selection to (the WAI tabs pattern): Right and Down forward, Left
+ * and Up back, both wrapping; Home and End the first and last. `null` for any other key.
+ */
+function stepFor(key: string, current: number, count: number): number | null {
+  switch (key) {
+    case "ArrowRight":
+    case "ArrowDown":
+      return (current + 1) % count;
+    case "ArrowLeft":
+    case "ArrowUp":
+      return (current - 1 + count) % count;
+    case "Home":
+      return 0;
+    case "End":
+      return count - 1;
+    default:
+      return null;
+  }
+}
+
 interface AgentPipelineProps {
   model: PipelineModel;
   selectedId: PipelineStageId;
@@ -162,13 +183,30 @@ interface AgentPipelineProps {
  * (UXR-20), and only the selected tab is a tab stop. One column below 640 px, a 4x2 grid from
  * 640 px, one row from 1024 px (UXR-24). Outside the viewport it is marked `data-offscreen`, and
  * its running motion pauses (MOT-17).
+ *
+ * The keys select and move focus together (UXR-16): the arrows (both pairs at every width), Home
+ * and End. Focus moves only in answer to a key; a selection from outside never takes it.
  */
 export function AgentPipeline({ model, selectedId, onSelect, panelId }: AgentPipelineProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   useOffscreenPause(rootRef);
+
+  function handlePipelineKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    const order = model.stages.map((stage) => stage.id);
+    const next = stepFor(event.key, Math.max(0, order.indexOf(selectedId)), order.length);
+    const id = next === null ? undefined : order[next];
+    if (id === undefined) {
+      return;
+    }
+    event.preventDefault();
+    onSelect(id);
+    document.getElementById(stageTabId(panelId, id))?.focus();
+  }
+
   return (
     <div
       ref={rootRef}
+      onKeyDown={handlePipelineKeyDown}
       role="tablist"
       aria-label="Agent pipeline"
       className={cn(styles.pipeline, "grid grid-cols-1 gap-2 sm:grid-cols-4 lg:grid-cols-8")}

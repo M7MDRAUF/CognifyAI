@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { type FocusEvent, useId, useMemo, useState } from "react";
 
 import { AgentTimeline } from "@/components/agents/agent-timeline";
 import { AgentPipeline, stageTabId } from "@/components/chat/pipeline/agent-pipeline";
@@ -14,6 +15,7 @@ import {
 } from "@/lib/chat/pipeline";
 import type { StreamStatus } from "@/lib/hooks/use-query-run-events";
 import type { AgentEvent } from "@/lib/types/events";
+import { cn } from "@/lib/utils";
 
 /**
  * The stage the selection follows until the person chooses one: the running stage, then the
@@ -50,6 +52,11 @@ interface AgentPipelineSectionProps {
  * the stage model once per change of its inputs (plan section 17) and renders the status bar, the
  * eight stage tabs, the selected stage's card and the chronological timeline, whose polite line
  * stays the page's one announcer.
+ *
+ * The selection follows the running stage until the person chooses one, and holds still while
+ * focus is inside the tablist, so the tab under focus never changes beneath it; following never
+ * moves focus (UXR-16, A11Y-09). The activity log is a disclosure, open at first and never stored
+ * (UXR-17).
  */
 export function AgentPipelineSection({
   events,
@@ -62,11 +69,23 @@ export function AgentPipelineSection({
 }: AgentPipelineSectionProps) {
   const panelId = useId();
   const [chosen, setChosen] = useState<PipelineStageId | null>(null);
+  // The selection when focus entered the tablist; null while focus is elsewhere.
+  const [frozen, setFrozen] = useState<PipelineStageId | null>(null);
+  const [activityOpen, setActivityOpen] = useState(true);
   const model = useMemo(
     () => derivePipeline(events, run, stopRequested),
     [events, run, stopRequested],
   );
-  const selectedId = chosen ?? followedStage(model);
+  const selectedId = chosen ?? frozen ?? followedStage(model);
+  const timelineId = `${panelId}-timeline`;
+
+  function handleFocusOut(event: FocusEvent<HTMLDivElement>) {
+    if (!(
+      event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)
+    )) {
+      setFrozen(null);
+    }
+  }
   return (
     <div className="space-y-4">
       <RunStatusBar
@@ -75,7 +94,19 @@ export function AgentPipelineSection({
         stopRequested={stopRequested}
         onStop={onStop}
       />
-      <AgentPipeline model={model} selectedId={selectedId} onSelect={setChosen} panelId={panelId} />
+      <div
+        onFocus={() => {
+          setFrozen((current) => current ?? selectedId);
+        }}
+        onBlur={handleFocusOut}
+      >
+        <AgentPipeline
+          model={model}
+          selectedId={selectedId}
+          onSelect={setChosen}
+          panelId={panelId}
+        />
+      </div>
       {/* The model always holds all eight stages, so exactly one card renders. */}
       {model.stages
         .filter((stage) => stage.id === selectedId)
@@ -89,7 +120,29 @@ export function AgentPipelineSection({
             tabId={stageTabId(panelId, stage.id)}
           />
         ))}
-      <AgentTimeline events={events} invalidFrameCount={invalidFrameCount} />
+      <div className="space-y-2">
+        <button
+          type="button"
+          aria-expanded={activityOpen}
+          aria-controls={events.length > 0 ? timelineId : undefined}
+          onClick={() => {
+            setActivityOpen((open) => !open);
+          }}
+          className="inline-flex min-h-6 cursor-pointer items-center gap-1 rounded-sm text-sm font-medium text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          <ChevronDown
+            className={cn("size-4 text-muted-foreground", !activityOpen && "-rotate-90")}
+            aria-hidden
+          />
+          Activity log
+        </button>
+        <AgentTimeline
+          events={events}
+          invalidFrameCount={invalidFrameCount}
+          collapsed={!activityOpen}
+          listId={timelineId}
+        />
+      </div>
     </div>
   );
 }

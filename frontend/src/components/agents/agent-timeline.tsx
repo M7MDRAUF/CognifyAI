@@ -85,6 +85,10 @@ interface AgentTimelineProps {
    * drift is visible instead of silently missing from the timeline.
    */
   invalidFrameCount?: number;
+  /** The activity log's disclosure: the list is hidden, and the polite line stays (UXR-17). */
+  collapsed?: boolean;
+  /** The list's id, which the disclosure's `aria-controls` names. */
+  listId?: string;
 }
 
 function InvalidFrameNote({ count }: { count: number }) {
@@ -99,12 +103,19 @@ function InvalidFrameNote({ count }: { count: number }) {
   );
 }
 
-export function AgentTimeline({ events, invalidFrameCount = 0 }: AgentTimelineProps) {
+export function AgentTimeline({
+  events,
+  invalidFrameCount = 0,
+  collapsed = false,
+  listId,
+}: AgentTimelineProps) {
   if (events.length === 0) {
     return (
       <div className="space-y-1">
         <LiveProgress events={events} />
-        <p className="text-sm text-muted-foreground">Waiting for the workflow to start…</p>
+        {!collapsed && (
+          <p className="text-sm text-muted-foreground">Waiting for the workflow to start…</p>
+        )}
         <InvalidFrameNote count={invalidFrameCount} />
       </div>
     );
@@ -112,7 +123,7 @@ export function AgentTimeline({ events, invalidFrameCount = 0 }: AgentTimelinePr
   return (
     <div className="space-y-2">
       <LiveProgress events={events} />
-      <ol className="space-y-2" aria-label="Agent timeline">
+      <ol id={listId} hidden={collapsed} className="space-y-2" aria-label="Agent timeline">
         {events.map((event) => {
           const round = roundText(event);
           const source = producer(event);

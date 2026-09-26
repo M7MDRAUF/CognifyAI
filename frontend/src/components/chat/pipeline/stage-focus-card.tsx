@@ -1,4 +1,5 @@
-import { RotateCcw } from "lucide-react";
+import { ChevronDown, RotateCcw } from "lucide-react";
+import { useState } from "react";
 
 import { CopyReferenceButton } from "@/components/chat/copy-reference-button";
 import {
@@ -174,9 +175,17 @@ function DegradedDetails({ stage }: { stage: PipelineStage }) {
  * Every recorded attempt, per recorded step (UXR-05): the records are written as each step
  * closes, so this is history, never a live "Retrying" (BH-01).
  */
-function AttemptHistory({ records }: { records: readonly StageRecord[] }) {
+function AttemptHistory({
+  records,
+  id,
+  hidden,
+}: {
+  records: readonly StageRecord[];
+  id: string;
+  hidden: boolean;
+}) {
   return (
-    <ul aria-label="Attempts" className="space-y-0.5 text-xs">
+    <ul id={id} hidden={hidden} aria-label="Attempts" className="space-y-0.5 text-xs">
       {records.map((record, index) => (
         <li key={index}>
           <span className="font-medium">
@@ -191,6 +200,33 @@ function AttemptHistory({ records }: { records: readonly StageRecord[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * The stage a terminal frame closed, as the section follows a finished run: the failed or
+ * interrupted stage, else the last stage reached (`followedStage` in `agent-pipeline-section.tsx`).
+ */
+function closingStage(model: PipelineModel): PipelineStageId | null {
+  const failed = model.stages.find(
+    (stage) => stage.status === "failed" || stage.status === "interrupted",
+  );
+  if (failed !== undefined) return failed.id;
+  const reached = model.stages.filter(
+    (stage) => stage.status !== "pending" && stage.status !== "not_run",
+  );
+  return reached.at(-1)?.id ?? null;
+}
+
+/**
+ * A terminal frame the backend rebuilt from the run's saved status (AST-31), said calmly in the
+ * card of the stage it closed: plain text, not a live region.
+ */
+function ReconstructedNote() {
+  return (
+    <p className="text-xs text-muted-foreground">
+      The final state was read from the saved run record.
+    </p>
   );
 }
 
@@ -215,7 +251,7 @@ interface StageFocusCardProps {
  * A failed or interrupted stage adds its failure (UXR-06), a degraded one what stands (UXR-09),
  * and recorded attempts above 1 an amber badge and their history (UXR-05).
  */
-export function StageFocusCard({ stage, events, panelId, tabId }: StageFocusCardProps) {
+export function StageFocusCard({ stage, model, events, panelId, tabId }: StageFocusCardProps) {
   // One recorded step: its latency and model. The retriever's rounds carry their own instead.
   const record = stage.records.length === 1 ? stage.records[0] : undefined;
   const latency =
@@ -241,6 +277,9 @@ export function StageFocusCard({ stage, events, panelId, tabId }: StageFocusCard
   const failed = stage.status === "failed" || stage.status === "interrupted";
   // Every frame of the stream carries the run's ID.
   const runId = events[0]?.query_run_id ?? null;
+  // The attempt history is a disclosure, open at first (UXR-17).
+  const [historyOpen, setHistoryOpen] = useState(true);
+  const historyId = `${panelId}-attempts`;
   return (
     <div
       role="tabpanel"
@@ -273,6 +312,7 @@ export function StageFocusCard({ stage, events, panelId, tabId }: StageFocusCard
       {stage.id === "evaluator" && (
         <p className="text-xs text-muted-foreground">{EVALUATOR_SCORE_CAPTION}</p>
       )}
+      {model.reconstructed && closingStage(model) === stage.id && <ReconstructedNote />}
       {failed && <FailureDetails stage={stage} runId={runId} />}
       {stage.status === "degraded" && <DegradedDetails stage={stage} />}
       {(latency !== null || modelText !== null) && (
@@ -299,7 +339,24 @@ export function StageFocusCard({ stage, events, panelId, tabId }: StageFocusCard
         </ul>
       )}
       {stage.records.some((record) => record.attempts > 1) && (
-        <AttemptHistory records={stage.records} />
+        <div className="space-y-1">
+          <button
+            type="button"
+            aria-expanded={historyOpen}
+            aria-controls={historyId}
+            onClick={() => {
+              setHistoryOpen((open) => !open);
+            }}
+            className="inline-flex min-h-6 cursor-pointer items-center gap-1 rounded-sm text-xs font-medium text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <ChevronDown
+              className={cn("size-3.5 text-muted-foreground", !historyOpen && "-rotate-90")}
+              aria-hidden
+            />
+            Attempt history
+          </button>
+          <AttemptHistory records={stage.records} id={historyId} hidden={!historyOpen} />
+        </div>
       )}
       {activity.length > 0 && (
         <ul aria-label="Activity" className="space-y-0.5 text-xs text-muted-foreground">
