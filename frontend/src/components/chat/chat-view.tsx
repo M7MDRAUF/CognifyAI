@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 
 import { AgentRunsPanel } from "@/components/chat/agent-runs-panel";
+import { CopyReferenceButton } from "@/components/chat/copy-reference-button";
 import { AgentPipelineSection } from "@/components/chat/pipeline/agent-pipeline-section";
 import { QueryHistoryPanel } from "@/components/chat/query-history-panel";
 import { QuestionForm } from "@/components/chat/question-form";
@@ -98,6 +99,28 @@ interface ChatViewProps {
   initialRunParam?: string | null;
 }
 
+/** A Chat error as shown: its text, and the reference to copy when the text shows one. */
+interface ChatError {
+  message: string;
+  reference: string | null;
+}
+
+/**
+ * The correlation id an error's text shows: at status 500 and above, as the client words it
+ * (`withReference` in `frontend/src/lib/api/error-messages.ts`). Below 500 there is none to copy.
+ */
+function referenceOf(error: ApiError): string | null {
+  return error.status >= 500 && error.correlationId !== null && error.correlationId !== ""
+    ? error.correlationId
+    : null;
+}
+
+function chatError(cause: unknown, fallback: string): ChatError {
+  return cause instanceof ApiError
+    ? { message: cause.message, reference: referenceOf(cause) }
+    : { message: fallback, reference: null };
+}
+
 export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
   const queryClient = useQueryClient();
   const [runParam, setRunParam] = useState(initialRunParam);
@@ -110,7 +133,8 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
   // A run this view started, or picked from this project's own history, is known to belong here.
   // A run named only by the URL is confirmed against its detail first (FE-011, isolation).
   const [trustedRunId, setTrustedRunId] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  // The submit or cancel failure: its text, and the reference it shows at status 500 and above.
+  const [submitError, setSubmitError] = useState<ChatError | null>(null);
   // The run a Stop was requested for (UDF-04). The request holds from the click until that run's
   // terminal event, so the control cannot send a second cancel; it is read only for the viewed run
   // while that run still runs, so a run change or a terminal event ends it without an effect.
@@ -139,7 +163,7 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
   const handleSelectQuery = useCallback(
     (id: string) => {
       showRun(id, { focus: true });
-      setError(null);
+      setSubmitError(null);
     },
     [showRun],
   );
@@ -192,14 +216,14 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
   const mutation = useMutation({
     mutationFn: (input: QueryCreateInput) => submitQuery(projectId, input),
     onSuccess: (run) => {
-      setError(null);
+      setSubmitError(null);
       showRun(run.id, { focus: false });
       void queryClient.invalidateQueries({ queryKey: runSummariesKey(projectId) });
     },
     onError: (cause: unknown) => {
       // Released at once, so the 409 capacity message renders and the user can ask again.
       submitLock.release();
-      setError(cause instanceof ApiError ? cause.message : "Could not start the analysis.");
+      setSubmitError(chatError(cause, "Could not start the analysis."));
     },
   });
 
@@ -226,7 +250,7 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
       }
       // Any other refusal leaves the run running: the control is given back.
       setStopRequestedFor((current) => (current === id ? null : current));
-      setError(cause instanceof ApiError ? cause.message : "Could not stop the analysis.");
+      setSubmitError(chatError(cause, "Could not stop the analysis."));
     },
   });
 
@@ -236,6 +260,7 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
   const stopRequested = running && stopRequestedFor === streamRunId;
   // Nothing of a run is shown until it is confirmed to belong to this project.
   const result = runConfirmed ? detail.data : undefined;
+  const detailReference = detail.error instanceof ApiError ? referenceOf(detail.error) : null;
   const outcome = result === undefined ? null : runOutcome(result);
   // The run's question and provenance head the result (FE-030): from its detail once loaded, and
   // before that from the pages of this project's run summaries already loaded (the history
@@ -263,10 +288,13 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
         capabilityStatus={capability.status}
         onSubmit={handleSubmit}
       />
-      {error !== null && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
+      {submitError !== null && (
+        <div role="alert" className="space-y-2 text-sm text-destructive">
+          <p>{submitError.message}</p>
+          {submitError.reference !== null && (
+            <CopyReferenceButton value={submitError.reference} label="Copy reference" />
+          )}
+        </div>
       )}
 
       <StableHistoryPanel
@@ -289,7 +317,13 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
       )}
 
       {streamRunId !== null && (
-        <section className="space-y-4" aria-labelledby="selected-analysis-heading">
+        // `data-stream` pauses the pipeline's running motion once live progress is unavailable
+        // (AST-33); a Reconnect sets it back to `live`.
+        <section
+          className="space-y-4"
+          aria-labelledby="selected-analysis-heading"
+          data-stream={streamStatus}
+        >
           <h2
             id="selected-analysis-heading"
             ref={runHeadingRef}
@@ -356,17 +390,22 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
       {detail.isError && !runNotFound && (
         <div role="alert" className="space-y-2 text-sm text-destructive">
           <p>The page could not load this analysis&apos;s result. {detail.error.message}</p>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={detail.isFetching}
-            onClick={() => {
-              void detail.refetch();
-            }}
-          >
-            {detail.isFetching ? "Loading…" : "Load the result again"}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={detail.isFetching}
+              onClick={() => {
+                void detail.refetch();
+              }}
+            >
+              {detail.isFetching ? "Loading…" : "Load the result again"}
+            </Button>
+            {detailReference !== null && (
+              <CopyReferenceButton value={detailReference} label="Copy reference" />
+            )}
+          </div>
         </div>
       )}
 

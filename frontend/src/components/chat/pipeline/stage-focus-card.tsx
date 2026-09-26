@@ -1,14 +1,19 @@
+import { RotateCcw } from "lucide-react";
+
+import { CopyReferenceButton } from "@/components/chat/copy-reference-button";
 import {
   STATUS_VISUALS,
   StatusIcon,
   stageStatusText,
 } from "@/components/chat/pipeline/stage-visuals";
+import { Badge } from "@/components/ui/badge";
 import {
   type PipelineModel,
   type PipelineStage,
   type PipelineStageId,
   STAGE_LABELS,
   STAGE_TECHNICAL_LABELS,
+  type StageRecord,
   type StageRound,
 } from "@/lib/chat/pipeline";
 import type { AgentEvent, EventType } from "@/lib/types/events";
@@ -26,6 +31,31 @@ export const STAGE_DESCRIPTIONS: Readonly<Record<PipelineStageId, string>> = {
   risk: "Assesses the risks the findings raise.",
   decision: "Writes the recommendation with its citations.",
   evaluator: "Scores the answer; its scores are a model's judgement.",
+};
+
+/**
+ * A failure class in words (UXR-06, AST-24), keyed by the backend's exception names
+ * (`backend/app/core/errors.py`). The raw class is still shown, as secondary text.
+ */
+export const FAILURE_CLASS_TEXT: Readonly<Record<string, string>> = {
+  AgentOutputValidationError: "Its output could not be validated or repaired",
+  LLMProviderError: "The model provider returned an error",
+  RetrievalFailedError: "Evidence retrieval failed",
+  QdrantOperationError: "The vector store could not be reached",
+  EmbeddingFailedError: "The embedding step failed",
+};
+const UNKNOWN_FAILURE_CLASS = "An unexpected error stopped this step";
+
+function failureClassText(classification: string): string {
+  return FAILURE_CLASS_TEXT[classification] ?? UNKNOWN_FAILURE_CLASS;
+}
+
+/** A recorded step's status, as the attempt history words it. */
+const RECORD_STATUS: Readonly<Record<StageRecord["status"], string>> = {
+  pending: "Waiting",
+  running: "Not closed",
+  completed: "Completed",
+  failed: "Failed",
 };
 
 /** A stage's events, worded as the timeline words them (`agent-timeline.tsx`). */
@@ -85,6 +115,85 @@ function RoundFacts({ round }: { round: StageRound }) {
   );
 }
 
+/** The friendly class, with the raw class beside it as secondary text (AST-24). */
+function FailureClass({ classification }: { classification: string }) {
+  return (
+    <p className="text-muted-foreground">
+      {failureClassText(classification)} ·{" "}
+      <span className="font-mono text-muted-foreground">{classification}</span>
+    </p>
+  );
+}
+
+/**
+ * A failed or interrupted stage (UXR-06): its safe message, its class in words, and the run's ID
+ * with a copy action. A run failure carries no correlation id, so only the run ID is offered, and
+ * it is labelled as such (BH-02).
+ */
+function FailureDetails({ stage, runId }: { stage: PipelineStage; runId: string | null }) {
+  return (
+    <div className="space-y-1 rounded-md border border-destructive/40 p-3 text-xs">
+      {stage.errorMessage !== null && <p className="text-foreground">{stage.errorMessage}</p>}
+      {stage.classification !== null && <FailureClass classification={stage.classification} />}
+      {runId !== null && (
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1">
+          <p className="min-w-0 break-all">
+            <span className="text-muted-foreground">Run ID</span> <code>{runId}</code>
+          </p>
+          <CopyReferenceButton value={runId} label="Copy run ID" />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * A degraded Evaluator (UXR-09, AST-15): what is unavailable and what stands, in amber, beside
+ * the answer the page keeps.
+ */
+function DegradedDetails({ stage }: { stage: PipelineStage }) {
+  return (
+    <div className="space-y-1 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-xs">
+      <p className="font-medium text-amber-700">The evaluator could not score this answer.</p>
+      <p className="text-foreground">
+        The answer, its citations and the other stages are complete; only the scores are
+        unavailable.
+      </p>
+      {stage.errorMessage !== null && <p className="text-foreground">{stage.errorMessage}</p>}
+      {stage.classification !== null && (
+        <p className="text-foreground">
+          {failureClassText(stage.classification)} ·{" "}
+          <span className="font-mono">{stage.classification}</span>
+        </p>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Every recorded attempt, per recorded step (UXR-05): the records are written as each step
+ * closes, so this is history, never a live "Retrying" (BH-01).
+ */
+function AttemptHistory({ records }: { records: readonly StageRecord[] }) {
+  return (
+    <ul aria-label="Attempts" className="space-y-0.5 text-xs">
+      {records.map((record, index) => (
+        <li key={index}>
+          <span className="font-medium">
+            {records.length > 1 ? roundName(index) : "Recorded step"}
+          </span>
+          <span className="text-muted-foreground">
+            {" "}
+            · {record.attempts === 1 ? "1 attempt" : `${String(record.attempts)} attempts`} ·{" "}
+            {RECORD_STATUS[record.status]}
+            {record.classification !== null && ` · ${failureClassText(record.classification)}`}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 interface StageFocusCardProps {
   stage: PipelineStage;
   /** The run's model, for the run-level notes a stage's card carries. */
@@ -102,6 +211,9 @@ interface StageFocusCardProps {
  * shows no prompt, input, output, normalised question or reasoning, which the detail API does not
  * carry either. The title is a paragraph, not a heading, so the page's heading order is kept, and
  * a reserved height keeps the layout still when the selection changes.
+ *
+ * A failed or interrupted stage adds its failure (UXR-06), a degraded one what stands (UXR-09),
+ * and recorded attempts above 1 an amber badge and their history (UXR-05).
  */
 export function StageFocusCard({ stage, events, panelId, tabId }: StageFocusCardProps) {
   // One recorded step: its latency and model. The retriever's rounds carry their own instead.
@@ -124,6 +236,11 @@ export function StageFocusCard({ stage, events, panelId, tabId }: StageFocusCard
   const activity = events.filter(
     (event) => producedBy(event) === stage.id && ACTIVITY_LABELS[event.event_type] !== undefined,
   );
+  // The badge carries the attempts, so the status line gives the status alone beside it.
+  const attempts = stage.attempts > 1 && stage.status !== "running" ? stage.attempts : 0;
+  const failed = stage.status === "failed" || stage.status === "interrupted";
+  // Every frame of the stream carries the run's ID.
+  const runId = events[0]?.query_run_id ?? null;
   return (
     <div
       role="tabpanel"
@@ -139,15 +256,25 @@ export function StageFocusCard({ stage, events, panelId, tabId }: StageFocusCard
             {STAGE_TECHNICAL_LABELS[stage.id]}
           </span>
         </p>
-        <p className={cn("flex items-center gap-1.5 text-xs", tone)}>
-          <StatusIcon stage={stage} />
-          {stageStatusText(stage)}
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className={cn("flex items-center gap-1.5 text-xs", tone)}>
+            <StatusIcon stage={stage} />
+            {attempts > 0 ? STATUS_VISUALS[stage.status].label : stageStatusText(stage)}
+          </p>
+          {attempts > 0 && (
+            <Badge variant="warning" className="gap-1">
+              <RotateCcw className="size-3" aria-hidden />
+              {attempts} attempts
+            </Badge>
+          )}
+        </div>
       </div>
       <p className="text-muted-foreground">{STAGE_DESCRIPTIONS[stage.id]}</p>
       {stage.id === "evaluator" && (
         <p className="text-xs text-muted-foreground">{EVALUATOR_SCORE_CAPTION}</p>
       )}
+      {failed && <FailureDetails stage={stage} runId={runId} />}
+      {stage.status === "degraded" && <DegradedDetails stage={stage} />}
       {(latency !== null || modelText !== null) && (
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
           {latency !== null && (
@@ -170,6 +297,9 @@ export function StageFocusCard({ stage, events, panelId, tabId }: StageFocusCard
             <RoundFacts key={round.round} round={round} />
           ))}
         </ul>
+      )}
+      {stage.records.some((record) => record.attempts > 1) && (
+        <AttemptHistory records={stage.records} />
       )}
       {activity.length > 0 && (
         <ul aria-label="Activity" className="space-y-0.5 text-xs text-muted-foreground">
