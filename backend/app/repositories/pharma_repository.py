@@ -1,4 +1,5 @@
-"""SQL access for the pharmaceutical profile's controlled documents (REQ-DOC-08, REQ-PER-07)."""
+"""SQL access for the pharmaceutical profile: controlled documents (REQ-DOC-08, REQ-PER-07) and
+run records (REQ-PER-01 to REQ-PER-04)."""
 
 import uuid
 from collections.abc import Sequence
@@ -6,8 +7,10 @@ from collections.abc import Sequence
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.errors import CognifyError
 from app.domain.enums import DomainProfile
-from app.domain.models import ControlledDocument, Project
+from app.domain.models import ControlledDocument, PharmaRunRecord, Project
+from app.utils.time import utc_now
 
 
 class PharmaRepository:
@@ -49,3 +52,39 @@ class PharmaRepository:
             .order_by(ControlledDocument.document_number, ControlledDocument.revision)
         )
         return list(rows.all())
+
+    async def create_run_record(self, record: PharmaRunRecord) -> None:
+        """Open a run's record with its input; committed with the run's own row."""
+        self._session.add(record)
+        await self._session.flush()
+
+    async def run_record(self, query_run_id: uuid.UUID) -> PharmaRunRecord | None:
+        return await self._session.get(PharmaRunRecord, query_run_id)
+
+    async def save_outcome(
+        self,
+        query_run_id: uuid.UUID,
+        *,
+        rule_version: str,
+        evidence_snapshot: list[dict[str, object]],
+        sufficiency: dict[str, object],
+        conflicts: list[dict[str, object]],
+        policy: dict[str, object],
+        escalation: dict[str, object],
+        response: dict[str, object],
+    ) -> None:
+        """Write a finished run's results into its record (PDP8-T03). Flushed, not committed:
+        the workflow's next commit stores the record and the answer together."""
+        record = await self.run_record(query_run_id)
+        if record is None:
+            msg = "The pharmaceutical run record is missing; no answer is shown."
+            raise CognifyError(msg)
+        record.rule_version = rule_version
+        record.evidence_snapshot = evidence_snapshot
+        record.sufficiency = sufficiency
+        record.conflicts = conflicts
+        record.policy = policy
+        record.escalation = escalation
+        record.response = response
+        record.updated_at = utc_now()
+        await self._session.flush()

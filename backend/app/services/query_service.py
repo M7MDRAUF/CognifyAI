@@ -9,28 +9,41 @@ import re
 import uuid
 from collections.abc import Sequence
 from datetime import timedelta
+from typing import Protocol
 
 from pydantic import ValidationError
 
 from app.core.config import Settings
 from app.core.errors import (
+    CognifyError,
     ConflictError,
     InvalidModelOptionError,
     InvalidRoutingProfileError,
     ModelOptionUnavailableError,
+    PharmaInputNotAllowedError,
     ProjectNotFoundError,
     QueryRunNotCancellableError,
     QueryRunNotFoundError,
     RoutingProfileUnavailableError,
 )
-from app.domain.enums import AgentName, AgentRunStatus, QueryRunStatus
-from app.domain.models import AgentRun, Citation, QueryRun
+from app.core.logging import correlation_id_var
+from app.domain.enums import AgentName, AgentRunStatus, DomainProfile, QueryRunStatus
+from app.domain.models import (
+    AgentRun,
+    Citation,
+    EvaluationResult,
+    PharmaRunRecord,
+    Project,
+    QueryRun,
+)
 from app.integrations.llm.profiles import PROFILES, resolve
 from app.integrations.llm.router import LLMRouter
 from app.repositories.project_repository import ProjectRepository
 from app.repositories.query_repository import QueryRepository
 from app.schemas.agents import FinalDecisionOutput, RiskItem, RiskOutput
+from app.schemas.pharma_api import PharmaQueryInput, PharmaRunRead
 from app.schemas.queries import (
+    EVALUATION_EXPLANATION_WITHHELD,
     AgentRunRead,
     CitationRead,
     EvaluationRead,
@@ -60,6 +73,16 @@ from app.utils.time import utc_now
 # right up until someone adds a status to one of them, and then the divergence is silent.
 TERMINAL_QUERY_RUN_STATUSES = event_bus.TERMINAL_QUERY_RUN_STATUSES
 
+# REQ-PER-06: the one statement of who initiated a pharmaceutical run. The API takes no
+# credential, so no user identity exists; the request's correlation id is stored beside it.
+UNAUTHENTICATED_INITIATOR = "unauthenticated local client"
+
+
+class PharmaRunRecords(Protocol):
+    async def create_run_record(self, record: PharmaRunRecord) -> None: ...
+
+    async def run_record(self, query_run_id: uuid.UUID) -> PharmaRunRecord | None: ...
+
 
 class QueryService:
     def __init__(
@@ -71,6 +94,7 @@ class QueryService:
         registry: RunRegistry,
         *,
         settings: Settings,
+        pharma: PharmaRunRecords | None = None,
     ) -> None:
         """``settings`` carries the accept path's capacity limits.
 
@@ -85,11 +109,23 @@ class QueryService:
         self._llm = llm
         self._registry = registry
         self._settings = settings
+        # The pharmaceutical run records (PDP8-T02). None where no pharmaceutical project can
+        # be queried; a pharmaceutical query is then refused rather than run unrecorded.
+        self._pharma = pharma
 
     async def create(self, project_id: uuid.UUID, data: QueryCreate) -> QueryRun:
         project = await self._projects.get(project_id)
         if project is None:
             raise ProjectNotFoundError(f"Project {project_id} does not exist.")
+        # REQ-API-03: the pharmaceutical input asks for a workflow a General project does not run.
+        # Refused before anything is counted, locked or created.
+        if (
+            data.pharma is not None
+            and project.domain_profile is not DomainProfile.PHARMA_MANUFACTURING
+        ):
+            raise PharmaInputNotAllowedError(
+                "The `pharma` object is accepted only for a pharmaceutical manufacturing project."
+            )
         stats = await self._projects.stats(project_id)
         if stats.chunk_count == 0:
             raise ConflictError(
@@ -214,8 +250,34 @@ class QueryService:
             created_at=utc_now(),
         )
         await self._queries.add(query_run)
+        if project.domain_profile is DomainProfile.PHARMA_MANUFACTURING:
+            await self._open_pharma_record(project, query_run, data.pharma or PharmaQueryInput())
         await self._session.commit()
         return query_run
+
+    async def _open_pharma_record(
+        self, project: Project, query_run: QueryRun, pharma: PharmaQueryInput
+    ) -> None:
+        """The run's pharmaceutical record with the request's input, its correlation id and the
+        fixed initiator statement (REQ-PER-01, REQ-PER-06), in the transaction that creates the
+        run, so a run never exists without its record."""
+        if self._pharma is None:
+            msg = "Pharmaceutical queries are not available on this deployment."
+            raise CognifyError(msg)
+        incident = pharma.incident.model_dump(mode="json") if pharma.incident is not None else None
+        await self._pharma.create_run_record(
+            PharmaRunRecord(
+                query_run_id=query_run.id,
+                project_id=project.id,
+                intent=pharma.intent,
+                incident=incident,
+                filters=pharma.filters.model_dump(mode="json"),
+                correlation_id=correlation_id_var.get(),
+                initiated_by=UNAUTHENTICATED_INITIATOR,
+                created_at=query_run.created_at,
+                updated_at=query_run.created_at,
+            )
+        )
 
     async def _reject_if_at_capacity(self, project_id: uuid.UUID) -> None:
         """Refuses a query while the project already has its maximum number of runs in flight.
@@ -357,6 +419,12 @@ class QueryService:
         citations = await self._queries.list_citations(query_run_id)
         agent_runs = await self._queries.list_agent_runs(query_run_id)
         evaluation = await self._queries.get_evaluation(query_run_id)
+        # PH-DEF-005: chosen by the project's profile, not by whether a record exists, so a
+        # pharmaceutical run without one never falls through to the agent rows below.
+        project = await self._projects.get(query_run.project_id)
+        if project is not None and project.domain_profile is DomainProfile.PHARMA_MANUFACTURING:
+            record = None if self._pharma is None else await self._pharma.run_record(query_run_id)
+            return _pharma_detail_of(query_run, citations, agent_runs, evaluation, record)
         decision = _decision_of(agent_runs)
         labels = citation_labels((c.chunk_id, c.citation_key) for c in citations)
         dropped = _dropped_keys(decision, citations)
@@ -406,6 +474,82 @@ class QueryService:
         if evaluation is None:
             raise QueryRunNotFoundError(f"No evaluation is available for query run {query_run_id}.")
         return EvaluationRead.model_validate(evaluation)
+
+
+def _pharma_detail_of(
+    query_run: QueryRun,
+    citations: Sequence[Citation],
+    agent_runs: Sequence[AgentRun],
+    evaluation: EvaluationResult | None,
+    record: PharmaRunRecord | None,
+) -> QueryRunDetail:
+    """A pharmaceutical run's detail, read from its policy-checked record (REQ-API-04, REQ-API-05).
+
+    The agent rows hold the model's text before the regulatory-boundary check (PH-DEF-005), so no
+    field is read from them. The four model-text fields take the checked response's values, as
+    the workflow wrote the answer: the limitations joined, the next steps, and the conflicts the
+    model reported. ``risks`` stays empty, because the response's flags have categories of their
+    own and appear in ``pharma``. With no checked result yet, all four are empty and ``pharma`` is
+    None. The evaluator's explanation is unchecked model text too and is withheld (PH-D-030).
+    """
+    checked = _pharma_run_read(record)
+    response = None if checked is None else checked.response
+    return QueryRunDetail(
+        **QueryRunRead.model_validate(query_run).model_dump(),
+        citations=[CitationRead.model_validate(citation) for citation in citations],
+        agent_runs=[AgentRunRead.model_validate(run) for run in agent_runs],
+        evaluation=(
+            EvaluationRead.model_validate(evaluation).model_copy(
+                update={"explanation": EVALUATION_EXPLANATION_WITHHELD}
+            )
+            if evaluation is not None
+            else None
+        ),
+        uncertainty=(
+            " ".join(response.limitations_and_uncertainty) if response is not None else None
+        ),
+        next_steps=(
+            list(response.suggested_investigation_questions_or_next_steps)
+            if response is not None
+            else []
+        ),
+        risks=[],
+        contradictory_evidence=(
+            list(response.conflicts_or_ambiguities.model_reported) if response is not None else []
+        ),
+        pharma=checked,
+    )
+
+
+def _pharma_run_read(record: PharmaRunRecord | None) -> PharmaRunRead | None:
+    """The record's ``pharma`` section, or None until the recorder has written its result.
+
+    A record whose stored result does not validate is treated as having none: an unreadable
+    result is not a checked one.
+    """
+    if record is None or record.response is None or record.sufficiency is None:
+        return None
+    try:
+        return PharmaRunRead.model_validate(
+            {
+                "intent": record.intent,
+                "incident": record.incident,
+                "filters": record.filters,
+                "sufficiency": record.sufficiency.get("sufficiency"),
+                "abstained": record.response.get("abstained"),
+                "rule_version": record.rule_version,
+                "banner": record.response.get("banner"),
+                "response": record.response.get("sections"),
+                "excluded_evidence": [
+                    {"anchor": entry, "reason": entry["exclusion_reason"]}
+                    for entry in record.evidence_snapshot
+                    if entry.get("exclusion_reason") is not None
+                ],
+                "policy_notices": (record.policy or {}).get("notices", []),
+            }
+        )
+    except ValidationError:
+        return None
 
 
 def _decision_of(agent_runs: Sequence[AgentRun]) -> FinalDecisionOutput | None:

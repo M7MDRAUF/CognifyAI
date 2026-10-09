@@ -52,6 +52,7 @@ from app.pharma.enums import (
     DataClassification,
     LifecycleStatus,
     MetadataStatus,
+    PharmaQueryIntent,
     SourceAuthority,
 )
 
@@ -187,6 +188,47 @@ class ControlledDocument(Base):
     )
     metadata_issues: Mapped[list[str]] = mapped_column(JSONB(), default=list)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class PharmaRunRecord(Base):
+    """A pharmaceutical query run's record (migration 0013; REQ-PER-01 to 04, REQ-PER-08).
+
+    Opened with the request's input when the run is created (PDP8-T02) and completed with the
+    run's results when it finishes (PDP8-T03). Keyed by the run's id; both foreign keys
+    cascade. The General code path never reads or writes it.
+    """
+
+    __tablename__ = "pharma_run_records"
+    __table_args__ = (
+        CheckConstraint(
+            "intent IN ('procedure_question', 'operational_incident', 'readiness_review')",
+            name="ck_pharma_run_records_intent",
+        ),
+        Index("ix_pharma_run_records_project_id", "project_id"),
+    )
+
+    query_run_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(), ForeignKey("query_runs.id", ondelete="CASCADE"), primary_key=True
+    )
+    project_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(), ForeignKey("projects.id", ondelete="CASCADE")
+    )
+    intent: Mapped[PharmaQueryIntent] = mapped_column(
+        _enum_column(PharmaQueryIntent, "pharma_query_intent")
+    )
+    incident: Mapped[dict[str, object] | None] = mapped_column(JSONB(), default=None)
+    filters: Mapped[dict[str, object]] = mapped_column(JSONB(), default=dict)
+    correlation_id: Mapped[str | None] = mapped_column(Text(), default=None)
+    initiated_by: Mapped[str] = mapped_column(Text())
+    rule_version: Mapped[str | None] = mapped_column(Text(), default=None)
+    evidence_snapshot: Mapped[list[dict[str, object]]] = mapped_column(JSONB(), default=list)
+    sufficiency: Mapped[dict[str, object] | None] = mapped_column(JSONB(), default=None)
+    conflicts: Mapped[list[dict[str, object]]] = mapped_column(JSONB(), default=list)
+    policy: Mapped[dict[str, object] | None] = mapped_column(JSONB(), default=None)
+    escalation: Mapped[dict[str, object] | None] = mapped_column(JSONB(), default=None)
+    response: Mapped[dict[str, object] | None] = mapped_column(JSONB(), default=None)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 class Chunk(Base):

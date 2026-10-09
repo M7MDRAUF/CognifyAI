@@ -11,6 +11,7 @@ import uuid
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
+from typing import Protocol
 
 from pydantic import BaseModel, ValidationError
 
@@ -20,12 +21,22 @@ from app.core.errors import (
     QueryRunNotFoundError,
     ReportNotFoundError,
 )
-from app.domain.enums import AgentName, QueryRunStatus
-from app.domain.models import AgentRun, Citation, EvaluationResult, QueryRun, Report
+from app.domain.enums import AgentName, DomainProfile, QueryRunStatus
+from app.domain.models import (
+    AgentRun,
+    Citation,
+    EvaluationResult,
+    PharmaRunRecord,
+    QueryRun,
+    Report,
+)
+from app.pharma.response import MODEL_REPORTED_LABEL
 from app.repositories.project_repository import ProjectRepository
 from app.repositories.query_repository import QueryRepository
 from app.repositories.report_repository import ReportRepository
 from app.schemas.agents import FinalDecisionOutput, RiskOutput
+from app.schemas.pharma_api import PharmaResponse
+from app.schemas.queries import EVALUATION_EXPLANATION_WITHHELD
 from app.schemas.reports import ReportPage, ReportSummary
 from app.services.citation_service import citation_labels, conceal_identifiers
 from app.services.interfaces import SupportsCommit
@@ -34,6 +45,17 @@ from app.utils.ids import new_uuid
 from app.utils.time import utc_now
 
 logger = logging.getLogger(__name__)
+
+# T-23: what a pharmaceutical run's report says about itself, in every such report.
+NOT_A_CONTROLLED_RECORD = (
+    "This report is not a controlled record. It is decision support for review by qualified "
+    "personnel: it does not approve a procedure, a deviation or a CAPA, release a batch, "
+    "determine a root cause or establish compliance."
+)
+
+
+class PharmaRunRecords(Protocol):
+    async def run_record(self, query_run_id: uuid.UUID) -> PharmaRunRecord | None: ...
 
 
 class ReportService:
@@ -44,11 +66,15 @@ class ReportService:
         reports: ReportRepository,
         *,
         projects: ProjectRepository,
+        pharma: PharmaRunRecords | None = None,
     ) -> None:
         self._session = session
         self._queries = queries
         self._reports = reports
         self._projects = projects
+        # The pharmaceutical run records (PDP8-T04). None where none are read; a pharmaceutical
+        # run's report then shows nothing from the model rather than its agent rows.
+        self._pharma = pharma
 
     async def generate(self, query_run_id: uuid.UUID) -> Report:
         query_run = await self._queries.get(query_run_id)
@@ -59,7 +85,10 @@ class ReportService:
         citations = await self._queries.list_citations(query_run_id)
         agent_runs = await self._queries.list_agent_runs(query_run_id)
         evaluation = await self._queries.get_evaluation(query_run_id)
-        markdown = render_report_markdown(query_run, citations, agent_runs, evaluation)
+        checked = await self._pharma_sections(query_run)
+        markdown = render_report_markdown(
+            query_run, citations, agent_runs, evaluation, checked=checked
+        )
         report = Report(
             id=new_uuid(),
             query_run_id=query_run_id,
@@ -70,6 +99,16 @@ class ReportService:
         await self._reports.add(report)
         await self._session.commit()
         return report
+
+    async def _pharma_sections(self, query_run: QueryRun) -> "Rendered[PharmaResponse] | None":
+        """None for a General run; for a pharmaceutical one, its checked response or why there is
+        none (PH-DEF-006). Chosen by the project's profile, not by whether a record exists, so a
+        pharmaceutical run without one never falls through to its agent rows."""
+        project = await self._projects.get(query_run.project_id)
+        if project is None or project.domain_profile is not DomainProfile.PHARMA_MANUFACTURING:
+            return None
+        record = None if self._pharma is None else await self._pharma.run_record(query_run.id)
+        return _pharma_sections_of(record)
 
     async def get(self, report_id: uuid.UUID) -> Report:
         report = await self._reports.get(report_id)
@@ -109,7 +148,12 @@ def render_report_markdown(
     citations: Sequence[Citation],
     agent_runs: Sequence[AgentRun],
     evaluation: EvaluationResult | None,
+    *,
+    checked: "Rendered[PharmaResponse] | None" = None,
 ) -> str:
+    """``checked`` is None for a General run. For a pharmaceutical run it is the policy-checked
+    response, or why there is none, and the three model-text sections read it instead of the
+    agent rows (PH-DEF-006); the report also states it is not a controlled record (T-23)."""
     # L-2: the answer is concealed before it is persisted, but the two sections below read the
     # decision agent's own output from its trace row, and a report generated for a run persisted
     # before concealment existed reads a raw answer too. Concealed here as well, where it renders.
@@ -117,6 +161,7 @@ def render_report_markdown(
     answer = query_run.answer_markdown
     sections: list[str] = [
         f"# {_title(query_run)}",
+        *([] if checked is None else [f"> {NOT_A_CONTROLLED_RECORD}"]),
         "## User Question\n\n" + query_run.question,
         "## Executive Summary\n\n" + _executive_summary(query_run, evaluation),
         "## Final Recommendation\n\n"
@@ -124,10 +169,11 @@ def render_report_markdown(
             conceal_identifiers(answer, labels) if answer else "_No answer was produced._"
         ),
         "## Evidence Table\n\n" + _evidence_table(citations),
-        "## Contradictory Evidence\n\n" + _contradictions(agent_runs, labels),
-        "## Risk Matrix\n\n" + _risk_matrix(agent_runs, labels),
-        "## Uncertainty and Next Steps\n\n" + _uncertainty(agent_runs, labels),
-        "## Evaluation Metrics\n\n" + _evaluation_metrics(evaluation, labels),
+        "## Contradictory Evidence\n\n" + _contradictions(agent_runs, labels, checked),
+        "## Risk Matrix\n\n" + _risk_matrix(agent_runs, labels, checked),
+        "## Uncertainty and Next Steps\n\n" + _uncertainty(agent_runs, labels, checked),
+        "## Evaluation Metrics\n\n"
+        + _evaluation_metrics(evaluation, labels, withheld=checked is not None),
         "## Agent Trace Summary\n\n" + _agent_trace(agent_runs),
         "## Appendix: Citations\n\n" + _citation_appendix(citations),
     ]
@@ -1147,7 +1193,13 @@ def _evidence_table(citations: Sequence[Citation]) -> str:
     return "\n".join(rows)
 
 
-def _contradictions(agent_runs: Sequence[AgentRun], labels: Mapping[str, str]) -> str:
+def _contradictions(
+    agent_runs: Sequence[AgentRun],
+    labels: Mapping[str, str],
+    checked: "Rendered[PharmaResponse] | None" = None,
+) -> str:
+    if checked is not None:
+        return _checked_contradictions(checked, labels)
     rendered = _render_state(agent_runs, AgentName.FINAL_DECISION, FinalDecisionOutput)
     decision = rendered.value
     if decision is None or not decision.contradictory_evidence:
@@ -1162,7 +1214,11 @@ def _contradictions(agent_runs: Sequence[AgentRun], labels: Mapping[str, str]) -
     )
 
 
-def _uncertainty(agent_runs: Sequence[AgentRun], labels: Mapping[str, str]) -> str:
+def _uncertainty(
+    agent_runs: Sequence[AgentRun],
+    labels: Mapping[str, str],
+    checked: "Rendered[PharmaResponse] | None" = None,
+) -> str:
     """Surface `uncertainty` and `next_steps` (C-15).
 
     Both fields exist on `FinalDecisionOutput`, both are explicitly requested by the prompt, and
@@ -1173,6 +1229,8 @@ def _uncertainty(agent_runs: Sequence[AgentRun], labels: Mapping[str, str]) -> s
 
     Decision D-7 chose to surface them rather than delete the fields.
     """
+    if checked is not None:
+        return _checked_uncertainty(checked, labels)
     rendered = _render_state(agent_runs, AgentName.FINAL_DECISION, FinalDecisionOutput)
     decision = rendered.value
     if decision is None:
@@ -1199,7 +1257,13 @@ def _uncertainty(agent_runs: Sequence[AgentRun], labels: Mapping[str, str]) -> s
     return "\n".join(blocks)
 
 
-def _risk_matrix(agent_runs: Sequence[AgentRun], labels: Mapping[str, str]) -> str:
+def _risk_matrix(
+    agent_runs: Sequence[AgentRun],
+    labels: Mapping[str, str],
+    checked: "Rendered[PharmaResponse] | None" = None,
+) -> str:
+    if checked is not None:
+        return _checked_risk_matrix(checked, labels)
     rendered = _render_state(agent_runs, AgentName.RISK, RiskOutput)
     risk_output = rendered.value
     if risk_output is None or not risk_output.risks:
@@ -1218,9 +1282,21 @@ def _risk_matrix(agent_runs: Sequence[AgentRun], labels: Mapping[str, str]) -> s
     return "\n".join(rows)
 
 
-def _evaluation_metrics(evaluation: EvaluationResult | None, labels: Mapping[str, str]) -> str:
+def _evaluation_metrics(
+    evaluation: EvaluationResult | None, labels: Mapping[str, str], *, withheld: bool = False
+) -> str:
+    """``withheld``: a pharmaceutical run's report shows the scores without the evaluator's
+    explanation, which is model text the regulatory-boundary check does not cover (PH-D-030)."""
     if evaluation is None:
         return "_Evaluation was not available for this query._"
+    explanation = (
+        f"_{EVALUATION_EXPLANATION_WITHHELD}_"
+        if withheld
+        # Free model prose, contained the way a cited snippet already is -- and, like every
+        # other section that renders a model's prose, with no raw identifier left in it (L-2).
+        # The evaluator names chunks by id on live runs, where no scripted fixture did.
+        else _as_blockquote(conceal_identifiers(evaluation.explanation, labels))
+    )
     return "\n".join(
         [
             f"- Answer relevance: {evaluation.answer_relevance:.2f}",
@@ -1229,10 +1305,7 @@ def _evaluation_metrics(evaluation: EvaluationResult | None, labels: Mapping[str
             f"- Context sufficiency: {evaluation.context_sufficiency:.2f}",
             f"- Hallucination risk: {evaluation.hallucination_risk:.2f}",
             "",
-            # Free model prose, contained the way a cited snippet already is -- and, like every
-            # other section that renders a model's prose, with no raw identifier left in it (L-2).
-            # The evaluator names chunks by id on live runs, where no scripted fixture did.
-            _as_blockquote(conceal_identifiers(evaluation.explanation, labels)),
+            explanation,
         ]
     )
 
@@ -1344,3 +1417,98 @@ def _absent_note(state: RenderState, *, subject: str, empty: str) -> str:
             "statement that there were none._"
         )
     return empty
+
+
+# --- the pharmaceutical branch (PDP8-T04) -----------------------------------------------------
+#
+# A pharmaceutical run's agent rows hold the model's text before the regulatory-boundary check,
+# so its report reads the checked response in the run record instead (PH-DEF-006, threat T-16).
+# Every value is contained exactly as the General sections contain theirs.
+
+
+def _pharma_sections_of(record: PharmaRunRecord | None) -> Rendered[PharmaResponse]:
+    """The record's checked response, or why there is none.
+
+    NOT_RUN covers a run with no record and one whose recorder has not written its result; a
+    stored result that does not validate is UNREADABLE. Neither falls back to the agent rows.
+    """
+    if record is None or record.response is None:
+        return Rendered(RenderState.NOT_RUN)
+    try:
+        sections = PharmaResponse.model_validate(record.response.get("sections"))
+    except ValidationError:
+        logger.warning(
+            "Report could not parse a pharmaceutical run's checked response; rendering it as "
+            "unreadable",
+            extra={"event_type": "report_unreadable_output"},
+        )
+        return Rendered(RenderState.UNREADABLE)
+    return Rendered(RenderState.PRESENT, sections)
+
+
+def _checked_contradictions(checked: Rendered[PharmaResponse], labels: Mapping[str, str]) -> str:
+    response = checked.value
+    if response is None:
+        return _absent_note(checked.state, subject="policy check", empty="")
+    section = response.conflicts_or_ambiguities
+    blocks: list[str] = []
+    if section.deterministic:
+        blocks.append(
+            "\n".join(
+                f"- {conflict.kind.value.replace('_', ' ').capitalize()}: "
+                f"{_one_line(conceal_identifiers(conflict.description, labels))}"
+                for conflict in section.deterministic
+            )
+        )
+    reported = [text for text in section.model_reported if text.strip()]
+    if reported:
+        # REQ-CON-02: labelled and never merged into the deterministic list.
+        blocks.append(
+            "\n".join(
+                [
+                    MODEL_REPORTED_LABEL,
+                    *(f"- {_one_line(conceal_identifiers(text, labels))}" for text in reported),
+                ]
+            )
+        )
+    return "\n\n".join(blocks) or "_No contradictory evidence was identified._"
+
+
+def _checked_risk_matrix(checked: Rendered[PharmaResponse], labels: Mapping[str, str]) -> str:
+    response = checked.value
+    if response is None:
+        return _absent_note(checked.state, subject="policy check", empty="")
+    if not response.quality_and_operational_risks:
+        return "_No risks were identified._"
+    rows = ["| Category | Severity | Description | Evidence |", "| --- | --- | --- | --- |"]
+    for flag in response.quality_and_operational_risks:
+        description = _as_cell(conceal_identifiers(flag.description, labels))
+        evidence = _as_cell(", ".join(flag.citation_keys)) or "—"
+        rows.append(
+            f"| {flag.category.value} | {flag.severity.value} | {description} | {evidence} |"
+        )
+    return "\n".join(rows)
+
+
+def _checked_uncertainty(checked: Rendered[PharmaResponse], labels: Mapping[str, str]) -> str:
+    response = checked.value
+    if response is None:
+        return _absent_note(checked.state, subject="policy check", empty="")
+    blocks: list[str] = []
+    for heading, items, empty in (
+        (
+            "**Limitations and uncertainty.**",
+            response.limitations_and_uncertainty,
+            "_No limitations were recorded._",
+        ),
+        (
+            "**Suggested investigation questions and next steps.**",
+            response.suggested_investigation_questions_or_next_steps,
+            "_No next steps were suggested._",
+        ),
+    ):
+        lines = [
+            f"- {_one_line(conceal_identifiers(item, labels))}" for item in items if item.strip()
+        ]
+        blocks.extend([heading, *lines] if lines else [empty])
+    return "\n".join(blocks)

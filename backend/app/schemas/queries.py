@@ -16,6 +16,7 @@ from app.domain.enums import (
     RiskLevel,
 )
 from app.schemas._text import is_visually_blank, reject_control_characters
+from app.schemas.pharma_api import PharmaQueryInput, PharmaRunRead
 
 # The question is re-sent, in full, as part of the prompt for every one of the 7-20 billed vendor
 # chat completions a single accepted run drives (directly for the planner, and via
@@ -39,6 +40,11 @@ class QueryCreate(BaseModel):
     - present but unrecognised: rejected with ``invalid_model_option`` (400).
     - present, a real option, but its provider is currently unavailable: rejected with
       ``model_option_unavailable`` (409) rather than silently falling back to another model.
+
+    ``pharma`` (optional) is the pharmaceutical workflow's input: the intent, an incident and
+    filters. Absent on a pharmaceutical project, the run is a procedure question; present on a
+    General project, it is rejected with ``pharma_input_not_allowed`` (400) before anything is
+    created.
     """
 
     question: str = Field(max_length=MAX_QUESTION_LENGTH)
@@ -50,6 +56,10 @@ class QueryCreate(BaseModel):
     # `balanced`, or the `answer_model` alias when one was sent. An unknown name is rejected
     # 400 rather than coerced -- see `QueryService.create`.
     routing_profile: str | None = None
+    # The pharmaceutical workflow's input (REQ-API-03). Additive and optional: absent on a
+    # pharmaceutical project means a procedure question; present on a General project it is
+    # refused with `pharma_input_not_allowed` before anything is created.
+    pharma: PharmaQueryInput | None = None
 
     @field_validator("question")
     @classmethod
@@ -138,6 +148,15 @@ class AgentRunRead(BaseModel):
     error_classification: str | None = None
 
 
+# PH-D-030: shown in place of the evaluator's explanation on a pharmaceutical run, in the detail
+# and the report. The explanation is model text the regulatory-boundary check never sees; the
+# five scores are numbers and are shown as they are.
+EVALUATION_EXPLANATION_WITHHELD = (
+    "Not shown for a pharmaceutical run: the evaluator's explanation is model text that the "
+    "regulatory-boundary check does not cover."
+)
+
+
 class EvaluationRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -175,3 +194,8 @@ class QueryRunDetail(QueryRunRead):
     # like the two fields above; an empty list when the step produced nothing readable. Additive.
     risks: list[RiskItemRead] = []
     contradictory_evidence: list[str] = []
+    # REQ-API-04, REQ-API-05: a pharmaceutical run's section, read from its policy-checked record;
+    # `None` for a General run and for a pharmaceutical run with no checked result yet. For a
+    # pharmaceutical run the four fields above come from the same record, never from the model's
+    # agent rows (PH-DEF-005); its risks are the response's, whose categories are its own.
+    pharma: PharmaRunRead | None = None

@@ -27,12 +27,15 @@ from app.integrations.llm.base import ChatProvider, EmbeddingProvider
 from app.integrations.llm.router import LLMRouter
 from app.integrations.qdrant.client import QdrantService
 from app.pharma.ingestion import ControlledIngestion
+from app.pharma.recorder import DatabaseRecorder
+from app.pharma.workflow import PharmaOrchestrator, PharmaRunInput, RepositoryMetadataLoader
 from app.repositories.chunk_repository import ChunkRepository
 from app.repositories.document_repository import DocumentRepository
 from app.repositories.event_repository import EventRepository
 from app.repositories.pharma_repository import PharmaRepository
 from app.repositories.project_repository import ProjectRepository
 from app.repositories.query_repository import QueryRepository
+from app.schemas.pharma import IncidentInput, PharmaFilters
 from app.services.chunking_service import ChunkingService
 from app.services.embedding_service import EmbeddingService
 from app.services.event_bus import TERMINAL_QUERY_RUN_STATUSES, EventBus
@@ -172,6 +175,55 @@ def build_orchestrator(
         provider=chat_provider,
         retrieval=retrieval,
         reranking=RerankingService(chat_provider, settings.final_context_size),
+        rerank_expanded_union=settings.rerank_expanded_union,
+    )
+
+
+async def build_pharma_orchestrator(
+    session: AsyncSession,
+    settings: Settings,
+    qdrant: QdrantService,
+    provider: EmbeddingProvider,
+    bus: EventBus,
+    query_run_id: uuid.UUID,
+    *,
+    chat: ChatProvider,
+) -> PharmaOrchestrator:
+    """``PharmaOrchestrator`` for a pharmaceutical project's run (PDP8-T03, PH-D-012), built from
+    the same services ``build_orchestrator`` builds, with the database recorder and the run's
+    input read from the record ``QueryService.create`` opened. A run with no record still runs
+    as a procedure question, and its recorder then refuses it (fail closed)."""
+    chunks = ChunkRepository(session)
+    records = PharmaRepository(session)
+    record = await records.run_record(query_run_id)
+    pharma_input = (
+        PharmaRunInput(
+            intent=record.intent,
+            incident=(
+                IncidentInput.model_validate(record.incident)
+                if record.incident is not None
+                else None
+            ),
+            filters=PharmaFilters.model_validate(record.filters),
+        )
+        if record is not None
+        else PharmaRunInput()
+    )
+    return PharmaOrchestrator(
+        session,
+        QueryRepository(session),
+        EventEmitter(session, EventRepository(session), bus, query_run_id),
+        chat,
+        RetrievalService(
+            qdrant=qdrant,
+            embeddings=EmbeddingService(provider, settings.llm_embedding_dimensions),
+            lexical=LexicalSearchService(chunks),
+            chunks=chunks,
+        ),
+        RerankingService(chat, settings.final_context_size),
+        pharma_input=pharma_input,
+        recorder=DatabaseRecorder(records),
+        infos_loader=RepositoryMetadataLoader(records, chunks),
         rerank_expanded_union=settings.rerank_expanded_union,
     )
 
@@ -339,9 +391,17 @@ async def _execute_workflow(
             # the router's default provider, so every row -- old or new -- keeps running.
             chat = router.chat_for_provider(query_run.resolved_provider)
             embeddings = router.embeddings()
-            orchestrator = build_orchestrator(
-                session, settings, qdrant, embeddings, bus, query_run_id, chat=chat
-            )
+            # PH-D-012: the project's profile selects the workflow; a General project's run is
+            # built exactly as before.
+            orchestrator: Orchestrator
+            if project is not None and project.domain_profile is DomainProfile.PHARMA_MANUFACTURING:
+                orchestrator = await build_pharma_orchestrator(
+                    session, settings, qdrant, embeddings, bus, query_run_id, chat=chat
+                )
+            else:
+                orchestrator = build_orchestrator(
+                    session, settings, qdrant, embeddings, bus, query_run_id, chat=chat
+                )
             # Bound here rather than at the top of the function: `project_id` is only known once
             # the run row is loaded, and binding a half-populated context would put records on
             # the wire that claim a run id and omit the project. The `finally` inside

@@ -44,6 +44,11 @@ MAX_PROJECT_PARAGRAPH_LENGTH = MAX_QUESTION_LENGTH // 2
 
 
 class ProjectCreate(BaseModel):
+    """``domain_profile`` (optional) is ``general`` when omitted and is fixed at creation.
+    ``pharma_manufacturing`` is rejected with ``domain_profile_disabled`` (400) while the
+    deployment's ``PHARMA_PROFILE_ENABLED`` is off; a General project is unaffected.
+    """
+
     name: str = Field(max_length=MAX_PROJECT_LABEL_LENGTH)
     description: str = Field(default="", max_length=MAX_PROJECT_PARAGRAPH_LENGTH)
     domain: str = Field(default="", max_length=MAX_PROJECT_LABEL_LENGTH)

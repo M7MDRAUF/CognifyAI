@@ -145,6 +145,7 @@ def get_query_service(
         llm=resources.llm,
         registry=resources.run_registry,
         settings=settings,
+        pharma=PharmaRepository(session),
     )
 
 
@@ -174,6 +175,7 @@ def get_report_service(session: SessionDep) -> ReportService:
         queries=QueryRepository(session),
         reports=ReportRepository(session),
         projects=ProjectRepository(session),
+        pharma=PharmaRepository(session),
     )
 
 

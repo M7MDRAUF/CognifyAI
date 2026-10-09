@@ -144,6 +144,14 @@ class DomainProfileDisabledError(CognifyError):
     status_code = 400
 
 
+class PharmaInputNotAllowedError(CognifyError):
+    """A ``pharma`` object was sent with a query on a General project (REQ-API-03). 400: the
+    request asks for a workflow the project does not run; nothing is created."""
+
+    code = "pharma_input_not_allowed"
+    status_code = 400
+
+
 class RoutingProfileUnavailableError(CognifyError):
     """A request named a known routing profile whose provider is unavailable (SDD 10.3.3 (4)).
 
