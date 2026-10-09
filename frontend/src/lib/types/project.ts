@@ -1,3 +1,4 @@
+import { type DomainProfile, domainProfileSchema } from "@/lib/types/pharma";
 import { z } from "@/lib/zod";
 
 export const projectSchema = z.object({
@@ -8,6 +9,8 @@ export const projectSchema = z.object({
   objective: z.string(),
   created_at: z.string(),
   updated_at: z.string(),
+  // Optional: a backend that predates the profile sends none, which reads as General (`profileOf`).
+  domain_profile: domainProfileSchema.optional(),
 });
 
 export type Project = z.infer<typeof projectSchema>;
@@ -35,4 +38,6 @@ export interface ProjectCreateInput {
   description: string;
   domain: string;
   objective: string;
+  /** Fixed at creation. Omitted means General, the server's default. */
+  domain_profile?: DomainProfile;
 }

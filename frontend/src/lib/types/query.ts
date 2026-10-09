@@ -1,3 +1,4 @@
+import { type PharmaQueryInput, pharmaRunSchema } from "@/lib/types/pharma";
 import { z } from "@/lib/zod";
 
 export const retrievalModeSchema = z.enum(["hybrid", "semantic", "lexical"]);
@@ -144,6 +145,9 @@ export const queryRunDetailSchema = queryRunSchema.extend({
   // list is what the answer screen then says it has.
   risks: z.array(riskItemSchema).default([]),
   contradictory_evidence: z.array(z.string()).default([]),
+  // Pharmaceutical runs only (REQ-API-04): the policy-checked nine-section response. General runs
+  // send null, and a backend that predates the profile sends nothing.
+  pharma: pharmaRunSchema.nullish(),
 });
 export type QueryRunDetail = z.infer<typeof queryRunDetailSchema>;
 
@@ -161,4 +165,6 @@ export interface QueryCreateInput {
    * profile from the model's tier (`ROUTING_PROFILE_FOR_TIER`) and the form shows that profile.
    */
   routing_profile?: RoutingProfile;
+  /** Intent, incident and filters of a question on a pharmaceutical project; never sent otherwise. */
+  pharma?: PharmaQueryInput;
 }

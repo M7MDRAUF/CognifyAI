@@ -1,3 +1,4 @@
+import { controlledMetadataSchema } from "@/lib/types/pharma";
 import { z } from "@/lib/zod";
 
 export const documentStatusSchema = z.enum(["uploaded", "processing", "indexed", "failed"]);
@@ -15,6 +16,8 @@ export const documentSchema = z.object({
   error_message: z.string().nullable(),
   created_at: z.string(),
   updated_at: z.string(),
+  // Pharmaceutical projects only (REQ-DOC-08); General documents send null or nothing.
+  controlled_metadata: controlledMetadataSchema.nullish(),
 });
 
 export type ProjectDocument = z.infer<typeof documentSchema>;

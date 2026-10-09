@@ -3,6 +3,18 @@
 from enum import StrEnum
 
 
+class DomainProfile(StrEnum):
+    """A project's domain profile, fixed when the project is created.
+
+    ``GENERAL`` is the default and keeps every baseline behaviour. ``PHARMA_MANUFACTURING`` opts
+    the project into controlled-document metadata, version-aware retrieval and the
+    pharmaceutical workflow (``app.pharma``); nothing in the General path reads it.
+    """
+
+    GENERAL = "general"
+    PHARMA_MANUFACTURING = "pharma_manufacturing"
+
+
 class DocumentStatus(StrEnum):
     UPLOADED = "uploaded"
     PROCESSING = "processing"
