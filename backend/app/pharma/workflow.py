@@ -1,0 +1,764 @@
+"""The pharmaceutical workflow: ``PharmaOrchestrator`` (PDP7-T05; ADR-001, PH-D-010 to PH-D-012).
+
+A subclass of the baseline ``Orchestrator`` that overrides only ``_run_workflow``. Persistence,
+metering, events, deadlines, cancellation and failure handling are the baseline's own helpers
+(``_step``, ``_supply``, ``_persist_evidence``, ``_persist_answer``, ``_persist_citations``,
+``_evaluate``, ``_finish``, and ``_fail`` through ``run``), so a pharmaceutical run is recorded,
+metered and stopped exactly as a General one (REQ-SEC-07). The order:
+
+1. the pharmaceutical planner, which sees no evidence;
+2. retrieval: the incident's deterministic queries and the planner's, gathered by the baseline
+   hybrid pipeline (REQ-RET-01, REQ-AGT-07); version resolution on the candidates (REQ-RET-02 to
+   05); the baseline reranker over the eligible candidates only (REQ-RET-03); authority ordering
+   (REQ-RET-08); then sufficiency and conflicts on the final context;
+3. insufficient evidence: the abstention, with no research, critic, risk, decision or evaluator
+   call (REQ-SUF-02, PH-D-010); otherwise the baseline researcher, on copies of the passages
+   labelled from the document register (PH-D-028), then the pharmaceutical critic, risk and
+   decision agents;
+4. escalation by the rules with the model's reasons appended, the nine-section response, the
+   regulatory-boundary check (fail closed), the recorder, then the answer, its citations and the
+   baseline evaluator.
+
+Only the baseline event types are emitted; ``retrieval_completed`` gains ``eligible``,
+``excluded`` and ``sufficiency`` (REQ-SSE-02). A critic's request for more retrieval stays on its
+agent row and is not executed: a second round would need its own version resolution, and the
+workflow's sequence has none (PH-D-029).
+"""
+
+import re
+import time
+import uuid
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field, replace
+from typing import Protocol
+
+from app.agents.base import JsonAgentRunner
+from app.agents.orchestrator import Orchestrator
+from app.agents.premise_guard import claims_unseen_evidence
+from app.agents.prompts import flatten
+from app.domain.enums import (
+    AgentName,
+    AgentRunStatus,
+    AnswerModel,
+    EventType,
+    RetrievalMode,
+    SelectionState,
+)
+from app.domain.models import Chunk, ControlledDocument, QueryRun
+from app.integrations.llm.base import ChatProvider
+from app.integrations.llm.profiles import CallSite, RoutingProfile, resolve
+from app.pharma.agents import (
+    PharmaCriticAgent,
+    PharmaDecisionAgent,
+    PharmaPlannerAgent,
+    PharmaRiskAgent,
+)
+from app.pharma.anchors import ControlledDocumentInfo, anchor_for, info_from_row
+from app.pharma.catalogue import HUMAN_REVIEW_BANNER
+from app.pharma.conflicts import detect_conflicts
+from app.pharma.enums import (
+    DataClassification,
+    EvidenceSufficiency,
+    ExclusionReason,
+    PharmaQueryIntent,
+    PharmaRiskCategory,
+)
+from app.pharma.escalation import EscalationInputs, decide_escalation, merge_model_reasons
+from app.pharma.metadata import validate_document_number, validate_revision
+from app.pharma.policy import PolicyContext, PolicyFinding, apply_policy
+from app.pharma.prompts import section_number
+from app.pharma.ranking import authority_order
+from app.pharma.response import (
+    ResponseInputs,
+    abstention_response,
+    assemble_response,
+    render_markdown,
+)
+from app.pharma.signals import RiskSignals, extract_signals
+from app.pharma.sufficiency import SufficiencyAssessment, classify_sufficiency
+from app.pharma.versions import ExcludedCandidate, VersionResolution, resolve_versions
+from app.repositories.query_repository import QueryRepository
+from app.schemas.agents import CitationDraft, FinalDecisionOutput
+from app.schemas.pharma import (
+    MAX_EXCERPT_LENGTH,
+    UNKNOWN,
+    ConflictRead,
+    EvidenceAnchor,
+    EvidenceItem,
+    ExcludedEvidenceRead,
+    HumanEscalationRead,
+    IncidentInput,
+    PharmaDecisionOutput,
+    PharmaFilters,
+    PharmaPlannerOutput,
+    PharmaQueryInput,
+    PharmaResponse,
+    PolicyNotice,
+    RiskFlag,
+)
+from app.services.citation_service import UNLABELLED_SOURCE, validate_citations
+from app.services.event_emitter import EventEmitter
+from app.services.interfaces import SupportsCommit
+from app.services.reranking_service import RerankingService
+from app.services.retrieval_service import RetrievalService
+from app.services.retrieval_types import RetrievedChunk
+
+# REQ-AGT-07 and threat T-17: an incident adds at most three bounded queries.
+MAX_INCIDENT_QUERY_CHARS = 200
+MAX_SUMMARY_LINE = 500
+_RAW_ID = re.compile(
+    r"\[?\s*[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\s*\]?"
+)
+
+
+@dataclass(frozen=True)
+class PharmaRunInput:
+    """The pharmaceutical part of a run's request (REQ-API-03)."""
+
+    intent: PharmaQueryIntent = PharmaQueryIntent.PROCEDURE_QUESTION
+    incident: IncidentInput | None = None
+    filters: PharmaFilters = field(default_factory=PharmaFilters)
+
+    @classmethod
+    def from_query(cls, query: PharmaQueryInput) -> "PharmaRunInput":
+        return cls(intent=query.intent, incident=query.incident, filters=query.filters)
+
+
+@dataclass(frozen=True)
+class ConsideredPassage:
+    """One candidate the run considered (REQ-PER-02): the passage as retrieved (scores and its
+    dense rank in the persisted order), its anchor from stored rows, whether it reached the final
+    context, and the reason version resolution excluded it, if it did."""
+
+    chunk: RetrievedChunk
+    anchor: EvidenceAnchor
+    in_context: bool
+    exclusion: ExclusionReason | None = None
+
+
+@dataclass(frozen=True)
+class PharmaRunOutcome:
+    """What the workflow hands its recorder: the checked response and everything it was made from
+    (REQ-SUF-04, REQ-POL-11). Never the model's unchecked text."""
+
+    query_run_id: uuid.UUID
+    run_input: PharmaRunInput
+    assessment: SufficiencyAssessment
+    abstained: bool
+    response: PharmaResponse
+    answer_markdown: str
+    excluded: list[ExcludedEvidenceRead]
+    findings: list[PolicyFinding]
+    notices: list[PolicyNotice]
+    signals: RiskSignals
+    # Every candidate considered, in the persisted order, so the record keeps what the run saw
+    # after its documents change (REQ-PER-02, REQ-PER-03).
+    considered: list[ConsideredPassage] = field(default_factory=list[ConsideredPassage])
+    banner: str = HUMAN_REVIEW_BANNER
+
+    @property
+    def rule_version(self) -> str:
+        return self.assessment.rule_version
+
+
+class PharmaRunRecorder(Protocol):
+    async def record(self, outcome: PharmaRunOutcome) -> None: ...
+
+
+class InMemoryRecorder:
+    """Keeps every outcome in memory; the database recorder is PDP8-T03's."""
+
+    def __init__(self) -> None:
+        self.outcomes: list[PharmaRunOutcome] = []
+
+    async def record(self, outcome: PharmaRunOutcome) -> None:
+        self.outcomes.append(outcome)
+
+
+class PharmaMetadataLoader(Protocol):
+    """The stored rows the workflow reads: a project's controlled documents and chunk rows by id.
+    ``PharmaRepository`` and ``ChunkRepository`` each provide one method."""
+
+    async def controlled_for_project(
+        self, project_id: uuid.UUID
+    ) -> Sequence[ControlledDocument]: ...
+
+    async def get_many(self, chunk_ids: Sequence[uuid.UUID]) -> Mapping[uuid.UUID, Chunk]: ...
+
+
+class _ControlledSource(Protocol):
+    async def controlled_for_project(self, project_id: uuid.UUID) -> list[ControlledDocument]: ...
+
+
+class _ChunkSource(Protocol):
+    async def get_many(self, chunk_ids: Sequence[uuid.UUID]) -> dict[uuid.UUID, Chunk]: ...
+
+
+class RepositoryMetadataLoader:
+    """``PharmaMetadataLoader`` over the two repositories."""
+
+    def __init__(self, controlled: _ControlledSource, chunks: _ChunkSource) -> None:
+        self._controlled = controlled
+        self._chunks = chunks
+
+    async def controlled_for_project(self, project_id: uuid.UUID) -> Sequence[ControlledDocument]:
+        return await self._controlled.controlled_for_project(project_id)
+
+    async def get_many(self, chunk_ids: Sequence[uuid.UUID]) -> Mapping[uuid.UUID, Chunk]:
+        return await self._chunks.get_many(chunk_ids)
+
+
+def incident_queries(run_input: PharmaRunInput) -> list[str]:
+    """REQ-AGT-07: the incident's equipment identifier, process step and summary, each as one
+    bounded query, in that order, without repeats."""
+    incident = run_input.incident
+    if incident is None:
+        return []
+    queries: list[str] = []
+    for value in (incident.equipment_id, incident.process_step, incident.summary):
+        query = flatten(value, MAX_INCIDENT_QUERY_CHARS).strip()
+        if query and query.casefold() not in {known.casefold() for known in queries}:
+            queries.append(query)
+    return queries
+
+
+def retrieval_queries(
+    run_input: PharmaRunInput, plan: PharmaPlannerOutput, question: str
+) -> list[str]:
+    """The incident's queries, then the planner's (bounded by its schema), without repeats."""
+    queries = incident_queries(run_input)
+    for planned in plan.search_queries:
+        query = flatten(planned, MAX_INCIDENT_QUERY_CHARS).strip()
+        if query and query.casefold() not in {known.casefold() for known in queries}:
+            queries.append(query)
+    return queries or [question]
+
+
+def register_label(chunk: RetrievedChunk, info: ControlledDocumentInfo | None) -> str:
+    """A passage's label from validated register values only (PH-D-027, PH-D-028)."""
+    number = revision = status = UNKNOWN
+    if info is not None and info.document_id == chunk.document_id:
+        if info.document_number and validate_document_number(info.document_number):
+            number = info.document_number
+        if info.revision and validate_revision(info.revision):
+            revision = info.revision
+        status = info.lifecycle_status.value
+    section = section_number(chunk.section_title)
+    return f"{number} revision {revision}, {status}, section {section}"
+
+
+def retrieval_counts(
+    resolution: VersionResolution[RetrievedChunk], assessment: SufficiencyAssessment
+) -> dict[str, object]:
+    """REQ-SSE-02, PH-D-011: the keys a pharmaceutical run adds to ``retrieval_completed``."""
+    return {
+        "eligible": len(resolution.eligible),
+        "excluded": len(resolution.excluded),
+        "sufficiency": assessment.sufficiency.value,
+    }
+
+
+type _Entry = tuple[RetrievedChunk, SelectionState, ExclusionReason | None]
+
+
+def considered_order(
+    context: Sequence[RetrievedChunk],
+    ranking: Sequence[RetrievedChunk],
+    excluded: Sequence[ExcludedCandidate[RetrievedChunk]],
+) -> list[_Entry]:
+    """Every gathered chunk once, with one dense rank: the final context in its authority order
+    (``selected``), the rest of the reranker's ordering (``reranked``, or ``candidate`` when it
+    was never scored), then the excluded candidates, which never reached the reranker
+    (``candidate``, with their reason)."""
+    chosen = {chunk.chunk_id for chunk in context}
+    entries: list[_Entry] = [
+        *((chunk, SelectionState.SELECTED, None) for chunk in context),
+        *(
+            (
+                chunk,
+                SelectionState.RERANKED
+                if chunk.rerank_score is not None
+                else SelectionState.CANDIDATE,
+                None,
+            )
+            for chunk in ranking
+            if chunk.chunk_id not in chosen
+        ),
+        *((item.chunk, SelectionState.CANDIDATE, item.reason) for item in excluded),
+    ]
+    return [
+        (replace(chunk, rank=rank), state, reason)
+        for rank, (chunk, state, reason) in enumerate(entries)
+    ]
+
+
+@dataclass(frozen=True)
+class _Retrieved:
+    context: list[RetrievedChunk]
+    resolution: VersionResolution[RetrievedChunk]
+    assessment: SufficiencyAssessment
+    conflicts: list[ConflictRead]
+    considered: list[_Entry]
+
+
+class PharmaOrchestrator(Orchestrator):
+    def __init__(
+        self,
+        session: SupportsCommit,
+        queries: QueryRepository,
+        emitter: EventEmitter,
+        provider: ChatProvider,
+        retrieval: RetrievalService,
+        reranking: RerankingService,
+        *,
+        pharma_input: PharmaRunInput,
+        recorder: PharmaRunRecorder,
+        infos_loader: PharmaMetadataLoader,
+        rerank_expanded_union: bool = True,
+    ) -> None:
+        super().__init__(
+            session,
+            queries,
+            emitter,
+            provider,
+            retrieval,
+            reranking,
+            rerank_expanded_union=rerank_expanded_union,
+        )
+        self._pharma_input = pharma_input
+        self._recorder = recorder
+        self._infos_loader = infos_loader
+        self._pharma_planner = PharmaPlannerAgent(JsonAgentRunner(provider, "planner"))
+        self._pharma_critic = PharmaCriticAgent(JsonAgentRunner(provider, "critic"))
+        self._pharma_risk = PharmaRiskAgent(JsonAgentRunner(provider, "risk"))
+        self._pharma_decision = PharmaDecisionAgent(JsonAgentRunner(provider, "final_decision"))
+
+    async def _run_workflow(
+        self, query_run: QueryRun, domain: str, objective: str, started: float
+    ) -> None:
+        run_input = self._pharma_input
+        profile = resolve(query_run.routing_profile, AnswerModel(query_run.answer_model))
+
+        await self._emitter.emit(EventType.PLANNING_STARTED, "Planning the analysis.")
+        plan = await self._step(
+            AgentName.PLANNER,
+            {"question": query_run.question, "intent": run_input.intent.value},
+            self._pharma_planner.run(
+                query_run.question, run_input.intent, run_input.incident, run_input.filters
+            ),
+        )
+        normalized = plan.normalized_question or query_run.question
+        # FR-002, as the General workflow: the planner has seen no evidence.
+        query_run.normalized_question = (
+            query_run.question if claims_unseen_evidence(normalized) else normalized
+        )
+
+        rows = await self._infos_loader.controlled_for_project(query_run.project_id)
+        infos = {row.document_id: info_from_row(row) for row in rows}
+        classes = {row.document_id: row.data_classification for row in rows}
+        retrieved = await self._pharma_retrieve(
+            query_run, retrieval_queries(run_input, plan, query_run.question), infos
+        )
+        context = retrieved.context
+        excluded = retrieved.resolution.excluded
+        chunk_rows = await self._infos_loader.get_many(
+            [chunk.chunk_id for chunk, _, _ in retrieved.considered]
+        )
+        signals = extract_signals(query_run.question, run_input.incident, context)
+        escalation_inputs = EscalationInputs(
+            intent=run_input.intent,
+            sufficiency=retrieved.assessment.sufficiency,
+            conflict_count=len(retrieved.conflicts),
+            risk_flags=(),
+            policy_removals=0,
+            signals=signals,
+        )
+        excluded_read = _excluded(excluded, chunk_rows, infos)
+        considered = [
+            ConsideredPassage(
+                chunk=chunk,
+                anchor=anchor_for(chunk_rows[chunk.chunk_id], infos.get(chunk.document_id)),
+                in_context=state is SelectionState.SELECTED,
+                exclusion=reason,
+            )
+            for chunk, state, reason in retrieved.considered
+            if chunk.chunk_id in chunk_rows
+        ]
+        used = _classifications(context, classes)
+
+        if retrieved.assessment.sufficiency is EvidenceSufficiency.INSUFFICIENT:
+            escalation = merge_model_reasons(
+                decide_escalation(escalation_inputs), plan.escalation_considerations
+            )
+            inputs = ResponseInputs(
+                question=query_run.question,
+                intent=run_input.intent,
+                incident=run_input.incident,
+                assessment=retrieved.assessment,
+                escalation=escalation,
+                conflicts=retrieved.conflicts,
+                classifications=used,
+            )
+            await self._conclude(
+                query_run,
+                inputs,
+                abstention_response(inputs),
+                escalation_inputs=escalation_inputs,
+                excluded=excluded_read,
+                considered=considered,
+                signals=signals,
+                started=started,
+            )
+            return
+
+        await self._emitter.emit(EventType.RESEARCH_STARTED, "Synthesizing evidence.")
+        await self._supply(query_run.id, context)
+        labelled = [
+            replace(c, source_filename=register_label(c, infos.get(c.document_id))) for c in context
+        ]
+        research = await self._step(
+            AgentName.RESEARCHER,
+            {
+                "normalized_question": query_run.normalized_question,
+                "supplied_chunk_ids": [str(item.chunk_id) for item in context],
+            },
+            self._researcher.run(
+                query_run.normalized_question,
+                labelled,
+                role=profile.role_for(CallSite.RESEARCHER),
+            ),
+        )
+
+        await self._emitter.emit(EventType.CRITIC_STARTED, "Checking claim support.")
+        critic = await self._step(
+            AgentName.CRITIC,
+            {"findings": len(research.key_findings)},
+            self._pharma_critic.run(
+                query_run.normalized_question,
+                research.key_findings,
+                context,
+                infos,
+                role=profile.role_for(CallSite.CRITIC),
+            ),
+        )
+
+        await self._emitter.emit(EventType.RISK_STARTED, "Assessing risks.")
+        risk = await self._step(
+            AgentName.RISK,
+            {"findings": len(research.key_findings)},
+            self._pharma_risk.run(
+                query_run.normalized_question,
+                run_input.incident,
+                research.key_findings,
+                context,
+                infos,
+                role=profile.role_for(CallSite.RISK),
+            ),
+        )
+
+        await self._emitter.emit(EventType.ANSWER_STARTED, "Composing the decision.")
+        await self._supply(query_run.id, context)
+        decision = await self._step(
+            AgentName.FINAL_DECISION,
+            {
+                "sufficiency": retrieved.assessment.sufficiency.value,
+                "answer_model": query_run.answer_model.value,
+            },
+            self._pharma_decision.run(
+                query_run.normalized_question,
+                run_input.intent,
+                run_input.incident,
+                retrieved.assessment.sufficiency,
+                research.key_findings,
+                critic,
+                risk,
+                context,
+                infos,
+                role=profile.role_for(CallSite.FINAL_DECISION),
+            ),
+        )
+        provider, model = self._last_provider, self._last_model
+        decision = _conceal_ids(decision)
+        evidence_items, drafts = self._evidence_items(decision, context, chunk_rows, infos)
+        key_of = {draft.chunk_id: draft.citation_key for draft in drafts}
+        flags = [
+            RiskFlag(
+                category=draft.category,
+                severity=draft.severity,
+                description=_RAW_ID.sub(UNLABELLED_SOURCE, draft.description),
+                citation_keys=[key_of[c] for c in draft.chunk_ids if c in key_of],
+            )
+            for draft in risk.flags
+        ]
+        model_reasons = [
+            *plan.escalation_considerations,
+            *(f.description for f in flags if f.category is PharmaRiskCategory.ESCALATION),
+        ]
+        escalation_inputs = replace(escalation_inputs, risk_flags=flags)
+        escalation = merge_model_reasons(decide_escalation(escalation_inputs), model_reasons)
+        inputs = ResponseInputs(
+            question=query_run.question,
+            intent=run_input.intent,
+            incident=run_input.incident,
+            assessment=retrieved.assessment,
+            escalation=escalation,
+            decision=decision,
+            evidence=evidence_items,
+            conflicts=retrieved.conflicts,
+            model_contradictions=[c.description for c in research.contradictions],
+            risk_flags=flags,
+            classifications=used,
+        )
+        await self._conclude(
+            query_run,
+            inputs,
+            assemble_response(inputs),
+            escalation_inputs=escalation_inputs,
+            excluded=excluded_read,
+            considered=considered,
+            signals=signals,
+            started=started,
+            citations=drafts,
+            context=context,
+            provenance=(provider, model),
+            profile=profile,
+        )
+
+    async def _pharma_retrieve(
+        self,
+        query_run: QueryRun,
+        queries: Sequence[str],
+        infos: Mapping[uuid.UUID, ControlledDocumentInfo],
+    ) -> _Retrieved:
+        """Round 0 only: gather, resolve versions, rerank the eligible, order by authority, then
+        classify sufficiency and detect conflicts. The retriever's row is opened before the work
+        and records failure like any step (M-6, M-9)."""
+        run_input = self._pharma_input
+        await self._emitter.emit(
+            EventType.RETRIEVAL_STARTED, "Retrieving evidence.", payload={"round": 0}
+        )
+        started = time.monotonic()
+        agent_run_id = await self._open_agent_run(AgentName.RETRIEVER, {"queries": list(queries)})
+        mode = RetrievalMode(query_run.retrieval_mode)
+        try:
+            self._candidates = await self._retriever.gather(
+                query_run.project_id, queries, mode, round_index=0
+            )
+            resolution = resolve_versions(self._candidates, infos, run_input.filters)
+            await self._emitter.emit(
+                EventType.RERANKING_STARTED,
+                "Reranking candidates.",
+                payload={"round": 0, "candidates": len(resolution.eligible)},
+            )
+            reranked = await self._retriever.rerank(
+                query_run.normalized_question, resolution.eligible
+            )
+            await self._meter_reranker(started)
+            context = (
+                authority_order(
+                    self._reranking.last_ranking, infos, run_input.intent, len(reranked)
+                )
+                if reranked
+                else []
+            )
+            considered = considered_order(
+                context, self._reranking.last_ranking, resolution.excluded
+            )
+            await self._persist_evidence(
+                query_run.id, [(chunk, state) for chunk, state, _ in considered]
+            )
+            kept = {chunk.chunk_id for chunk in context}
+            in_context = VersionResolution(
+                [chunk for chunk in resolution.eligible if chunk.chunk_id in kept],
+                resolution.excluded,
+                resolution.conflicts,
+            )
+            assessment = classify_sufficiency(
+                query_run.question, run_input.incident, context, infos
+            )
+            conflicts = [
+                ConflictRead(
+                    kind=found.kind,
+                    description=found.description,
+                    document_numbers=list(found.document_numbers),
+                )
+                for found in detect_conflicts(in_context, infos)
+            ]
+        except Exception as exc:
+            await self._close_failed(AgentName.RETRIEVER, agent_run_id, started, exc)
+            raise
+        counts = retrieval_counts(resolution, assessment)
+        await self._close_agent_run(
+            agent_run_id,
+            started,
+            status=AgentRunStatus.COMPLETED,
+            output_json={
+                **self._retrieval_envelope(round_index=0, selected=context),
+                **counts,
+                "rule_version": assessment.rule_version,
+            },
+        )
+        await self._emitter.emit(
+            EventType.RETRIEVAL_COMPLETED,
+            "Evidence selected.",
+            payload={"round": 0, "count": len(context), **counts},
+        )
+        return _Retrieved(context, resolution, assessment, conflicts, considered)
+
+    def _evidence_items(
+        self,
+        decision: PharmaDecisionOutput,
+        context: Sequence[RetrievedChunk],
+        chunk_rows: Mapping[uuid.UUID, Chunk],
+        infos: Mapping[uuid.UUID, ControlledDocumentInfo],
+    ) -> tuple[list[EvidenceItem], list[CitationDraft]]:
+        """The decision's citations kept by the baseline rules (a chunk of the final context, a
+        key the decision's text uses; REQ-SEC-03), each anchored from stored rows."""
+        text = " ".join(
+            [
+                decision.summary,
+                *decision.procedure_points,
+                *decision.missing_information,
+                *decision.investigation_questions,
+                *decision.uncertainty,
+            ]
+        )
+        drafts, self._citation_report = validate_citations(decision.citations, context, text)
+        by_id = {chunk.chunk_id: chunk for chunk in context}
+        items: list[EvidenceItem] = []
+        kept: list[CitationDraft] = []
+        for draft in drafts:
+            row = chunk_rows.get(draft.chunk_id)
+            if row is None:
+                continue
+            chunk = by_id[draft.chunk_id]
+            items.append(
+                EvidenceItem(
+                    citation_key=draft.citation_key,
+                    anchor=anchor_for(row, infos.get(chunk.document_id)),
+                    excerpt=flatten(draft.snippet, MAX_EXCERPT_LENGTH),
+                )
+            )
+            kept.append(draft)
+        return items, kept
+
+    async def _conclude(
+        self,
+        query_run: QueryRun,
+        inputs: ResponseInputs,
+        response: PharmaResponse,
+        *,
+        escalation_inputs: EscalationInputs,
+        excluded: list[ExcludedEvidenceRead],
+        considered: list[ConsideredPassage],
+        signals: RiskSignals,
+        started: float,
+        citations: Sequence[CitationDraft] = (),
+        context: Sequence[RetrievedChunk] = (),
+        provenance: tuple[str, str] = ("", ""),
+        profile: RoutingProfile | None = None,
+    ) -> None:
+        """Check, record, persist and finish. Nothing reaches the recorder or the database before
+        the regulatory-boundary check has passed; a check that raises fails the run (fail
+        closed, REQ-POL-12, REQ-NFR-02)."""
+        abstained = profile is None
+        result = apply_policy(
+            response,
+            PolicyContext(
+                sufficiency=inputs.assessment.sufficiency,
+                abstention=abstention_response(inputs),
+            ),
+        )
+        checked = result.response
+        if result.findings:
+            # REQ-ESC-05: any removal escalates to quality assurance, whatever its code.
+            removal = decide_escalation(
+                replace(escalation_inputs, policy_removals=len(result.findings))
+            )
+            checked.required_human_escalation = _with_rule_reasons(
+                checked.required_human_escalation, removal
+            )
+        markdown = render_markdown(checked)
+        await self._recorder.record(
+            PharmaRunOutcome(
+                query_run_id=query_run.id,
+                run_input=self._pharma_input,
+                assessment=inputs.assessment,
+                abstained=abstained,
+                response=checked,
+                answer_markdown=markdown,
+                excluded=excluded,
+                findings=result.findings,
+                notices=result.notices,
+                signals=signals,
+                considered=considered,
+            )
+        )
+        answer = FinalDecisionOutput(
+            recommendation=flatten(checked.incident_or_question_summary, MAX_SUMMARY_LINE),
+            answer_markdown=markdown,
+            citations=list(citations),
+            contradictory_evidence=list(checked.conflicts_or_ambiguities.model_reported),
+            uncertainty=" ".join(checked.limitations_and_uncertainty),
+            next_steps=list(checked.suggested_investigation_questions_or_next_steps),
+        )
+        provider, model = provenance
+        await self._persist_answer(query_run, answer, provider, model)
+        if profile is not None:
+            kept = await self._persist_citations(query_run, answer, context)
+            await self._emitter.emit(EventType.EVALUATION_STARTED, "Scoring the answer.")
+            await self._evaluate(
+                query_run, answer, kept, context, profile.role_for(CallSite.EVALUATOR)
+            )
+        await self._finish(query_run, started)
+
+
+def _with_rule_reasons(
+    escalation: HumanEscalationRead, decided: HumanEscalationRead
+) -> HumanEscalationRead:
+    """``escalation`` with every rule reason and role of ``decided`` it lacks (never removes)."""
+    merged = escalation.model_copy(deep=True)
+    merged.required = merged.required or decided.required
+    codes = {reason.code for reason in merged.reasons}
+    merged.reasons.extend(r.model_copy() for r in decided.reasons if r.code not in codes)
+    merged.roles.extend(role for role in decided.roles if role not in merged.roles)
+    return merged
+
+
+def _conceal_ids(decision: PharmaDecisionOutput) -> PharmaDecisionOutput:
+    """No raw chunk identifier reaches the reader through prose (L-2); ids live in citations."""
+
+    def conceal(text: str) -> str:
+        return _RAW_ID.sub(UNLABELLED_SOURCE, text)
+
+    return decision.model_copy(
+        update={
+            "summary": conceal(decision.summary),
+            "procedure_points": [conceal(t) for t in decision.procedure_points],
+            "missing_information": [conceal(t) for t in decision.missing_information],
+            "investigation_questions": [conceal(t) for t in decision.investigation_questions],
+            "uncertainty": [conceal(t) for t in decision.uncertainty],
+        }
+    )
+
+
+def _excluded(
+    excluded: Sequence[ExcludedCandidate[RetrievedChunk]],
+    chunk_rows: Mapping[uuid.UUID, Chunk],
+    infos: Mapping[uuid.UUID, ControlledDocumentInfo],
+) -> list[ExcludedEvidenceRead]:
+    return [
+        ExcludedEvidenceRead(
+            anchor=anchor_for(chunk_rows[item.chunk.chunk_id], infos.get(item.chunk.document_id)),
+            reason=item.reason,
+        )
+        for item in excluded
+        if item.chunk.chunk_id in chunk_rows
+    ]
+
+
+def _classifications(
+    context: Sequence[RetrievedChunk], classes: Mapping[uuid.UUID, DataClassification | None]
+) -> list[DataClassification | None]:
+    documents = dict.fromkeys(chunk.document_id for chunk in context)
+    return [classes.get(document_id) for document_id in documents]

@@ -208,7 +208,7 @@ class IngestionService:
         await self._chunks.add_all(plan.rows)
         if self._controlled is not None and header is not None:
             # In the same transaction as the chunk rows: a failed run rolls both back.
-            await self._controlled.store(document, header, now)
+            await self._controlled.persist(document, header, now)
 
         await self._index_chunks(document, plan.fresh, now)
 

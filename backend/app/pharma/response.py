@@ -1,0 +1,354 @@
+"""The nine-section response: assembly, abstention and rendering (PDP7-T04; REQ-RSP-01 to 04).
+
+``assemble_response`` builds the response from the decision agent's structured fields and the
+deterministic results (anchored evidence, conflicts, sufficiency, escalation). When the evidence
+is insufficient, or no decision was made, it returns ``abstention_response`` instead: every
+section is written here from the deterministic results, so no model-written procedure text can
+appear (REQ-SUF-02, PH-D-010). The workflow passes the result through the regulatory-boundary
+check (``app.pharma.policy``) before anything is stored or shown.
+
+``render_markdown`` writes the answer Markdown from a checked response only (REQ-RSP-02): the
+human-review banner, then the nine headings in order, each present, with ``None identified.``
+for an empty section. Every value is flattened onto its line and its Markdown control
+characters are escaped, so model or document text cannot open a heading, a list, a link or an
+HTML tag; the client's sanitizer remains the second layer.
+"""
+
+import re
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+
+from app.agents.prompts import flatten
+from app.pharma.catalogue import (
+    ESCALATION_RULES,
+    HUMAN_REVIEW_BANNER,
+    NONE_IDENTIFIED,
+    PROTOTYPE_LIMITATION,
+    RESPONSE_SECTIONS,
+)
+from app.pharma.enums import DataClassification, EvidenceSufficiency, PharmaQueryIntent
+from app.pharma.sufficiency import SUFFICIENT_COVERAGE, SufficiencyAssessment
+from app.schemas.pharma import (
+    ConflictRead,
+    ConflictsSection,
+    EscalationReason,
+    EvidenceItem,
+    HumanEscalationRead,
+    IncidentInput,
+    PharmaDecisionOutput,
+    PharmaResponse,
+    RelevantProcedure,
+    RiskFlag,
+)
+
+# A value on one rendered line; model text is bounded again here, after the schema's own clamp.
+MAX_RENDERED_TEXT = 2_000
+MAX_RESTATED_INPUT = 500
+
+ABSTENTION_SUMMARY = (
+    "No procedure answer is given: the controlled documents retrieved do not contain enough "
+    "evidence for this question, so the analysis agents were not run."
+)
+ABSTENTION_NEXT_STEPS = (
+    "Ask document control whether an Effective controlled document covers this question, and "
+    "add it to the project if one does.",
+    "Ask quality assurance and a subject-matter expert to answer from the site's own controlled "
+    "records.",
+)
+ABSTENTION_LIMITATION = (
+    "The assistant abstained because the evidence was classified insufficient; nothing in this "
+    "response is a procedure answer."
+)
+MODEL_REPORTED_LABEL = "Reported by the analysis model:"
+
+_KEY_IN_TEXT = re.compile(r"\[([A-Za-z0-9_-]{1,20})\]")
+# CommonMark treats every ASCII punctuation character after a backslash as a literal; these are
+# the ones that open structure inline (emphasis, code, links, images, HTML, entities, tables).
+_INLINE_SPECIALS = re.compile(r"([\\`*_\[\]<>!|~&])")
+# What would open a block at the start of a line: a heading, a list item or a rule marker, and
+# an ordered-list number, whose punctuation (not its digits) takes the backslash.
+_BLOCK_MARKER = re.compile(r"^([#+=-])")
+_ORDERED_MARKER = re.compile(r"^(\d{1,9})([.)])")
+
+
+@dataclass(frozen=True)
+class ResponseInputs:
+    """Everything the response is built from. Only ``decision`` holds model text; the rest is
+    deterministic (anchored evidence, conflicts, risk flags already tied to evidence keys,
+    the rules' escalation merged with model reasons)."""
+
+    question: str
+    intent: PharmaQueryIntent
+    incident: IncidentInput | None
+    assessment: SufficiencyAssessment
+    escalation: HumanEscalationRead
+    decision: PharmaDecisionOutput | None = None
+    evidence: Sequence[EvidenceItem] = ()
+    conflicts: Sequence[ConflictRead] = ()
+    model_contradictions: Sequence[str] = ()
+    risk_flags: Sequence[RiskFlag] = ()
+    classifications: Sequence[DataClassification | None] = ()
+
+
+# --- Assembly -----------------------------------------------------------------------------------
+
+
+def assemble_response(inputs: ResponseInputs) -> PharmaResponse:
+    """The nine sections from the decision and the deterministic results, or the abstention."""
+    sufficiency = inputs.assessment.sufficiency
+    if sufficiency is EvidenceSufficiency.INSUFFICIENT or inputs.decision is None:
+        return abstention_response(inputs)
+    decision = inputs.decision
+    procedures, uncited = _procedures(inputs.evidence, decision.procedure_points)
+    missing = list(decision.missing_information)
+    escalation = inputs.escalation.model_copy(deep=True)
+    if sufficiency is EvidenceSufficiency.PARTIAL:
+        # REQ-SUF-03: a partial answer always says what is missing and always escalates.
+        missing = missing or _missing_from(inputs.assessment)
+        _require(escalation, "REQ-ESC-02")
+    limitations = list(decision.uncertainty)
+    if uncited:
+        limitations.append(
+            f"{uncited} procedure statement(s) without a citation to the evidence were left out."
+        )
+    return PharmaResponse(
+        incident_or_question_summary=decision.summary,
+        relevant_procedures=procedures,
+        evidence_and_citations=list(inputs.evidence),
+        quality_and_operational_risks=list(inputs.risk_flags),
+        conflicts_or_ambiguities=ConflictsSection(
+            deterministic=list(inputs.conflicts),
+            model_reported=list(inputs.model_contradictions),
+        ),
+        missing_information=missing,
+        required_human_escalation=escalation,
+        suggested_investigation_questions_or_next_steps=list(decision.investigation_questions),
+        limitations_and_uncertainty=[*limitations, *_fixed_limitations(inputs)],
+    )
+
+
+def abstention_response(inputs: ResponseInputs) -> PharmaResponse:
+    """The response when the evidence is insufficient: what is missing, who must be involved,
+    and the next steps, all written here. No section holds model text or a document excerpt."""
+    escalation = inputs.escalation.model_copy(deep=True)
+    _require(escalation, "REQ-ESC-02")
+    return PharmaResponse(
+        incident_or_question_summary=" ".join([ABSTENTION_SUMMARY, *_restated(inputs)]),
+        conflicts_or_ambiguities=ConflictsSection(deterministic=list(inputs.conflicts)),
+        missing_information=_missing_from(inputs.assessment),
+        required_human_escalation=escalation,
+        suggested_investigation_questions_or_next_steps=list(ABSTENTION_NEXT_STEPS),
+        limitations_and_uncertainty=[ABSTENTION_LIMITATION, *_fixed_limitations(inputs)],
+    )
+
+
+def _restated(inputs: ResponseInputs) -> list[str]:
+    restated = [f"Question asked: {flatten(inputs.question, MAX_RESTATED_INPUT)}"]
+    if inputs.incident is not None:
+        restated.append(
+            f"Incident reported: {flatten(inputs.incident.summary, MAX_RESTATED_INPUT)}"
+        )
+    return restated
+
+
+def _missing_from(assessment: SufficiencyAssessment) -> list[str]:
+    """What the sufficiency rule found absent, in the rule's terms (requirements, section 15)."""
+    missing = [
+        f"Controlled evidence that mentions {anchor}"
+        for anchor in assessment.anchors
+        if anchor not in assessment.covered_anchors
+    ]
+    if assessment.eligible_count == 0:
+        missing.append("Any eligible document: none remained after version resolution")
+    elif assessment.effective_count == 0:
+        missing.append("An Effective controlled procedure or reference document for this question")
+    if assessment.best_coverage < SUFFICIENT_COVERAGE:
+        missing.append(
+            "A passage that addresses the question's terms "
+            f"(best term coverage {assessment.best_coverage:.2f})"
+        )
+    return missing or [
+        "Confirmation by a subject-matter expert that the cited passages cover the question"
+    ]
+
+
+def _require(escalation: HumanEscalationRead, code: str) -> None:
+    """Make ``code``'s rule part of the escalation if it is not already (never removes one)."""
+    escalation.required = True
+    if any(reason.code == code for reason in escalation.reasons):
+        return
+    rule = ESCALATION_RULES[code]
+    escalation.roles.extend(role for role in rule.roles if role not in escalation.roles)
+    escalation.reasons.append(EscalationReason(code=code, text=rule.text, source="rule"))
+
+
+def _procedures(
+    evidence: Sequence[EvidenceItem], points: Sequence[str]
+) -> tuple[list[RelevantProcedure], int]:
+    """One entry per cited document version, in evidence order, carrying the procedure points
+    that cite one of its keys. A point that cites no evidence key is left out and counted."""
+    groups: dict[tuple[str, str], RelevantProcedure] = {}
+    owner: dict[str, tuple[str, str]] = {}
+    for item in evidence:
+        anchor = item.anchor
+        version = (anchor.document_number, anchor.revision)
+        procedure = groups.setdefault(
+            version,
+            RelevantProcedure(
+                document_number=anchor.document_number,
+                revision=anchor.revision,
+                title=anchor.title,
+                lifecycle_status=anchor.lifecycle_status,
+            ),
+        )
+        if anchor.section not in procedure.sections:
+            procedure.sections.append(anchor.section)
+        procedure.citation_keys.append(item.citation_key)
+        owner[item.citation_key] = version
+    summaries: dict[tuple[str, str], list[str]] = {version: [] for version in groups}
+    uncited = 0
+    for point in points:
+        versions = [owner[key] for key in _KEY_IN_TEXT.findall(point) if key in owner]
+        if not versions:
+            uncited += 1
+            continue
+        summaries[versions[0]].append(point)
+    for version, procedure in groups.items():
+        procedure.summary = " ".join(summaries[version])
+    return list(groups.values()), uncited
+
+
+def _fixed_limitations(inputs: ResponseInputs) -> list[str]:
+    """REQ-RSP-04: the prototype statement and the corpus classification, on every response."""
+    assessment = inputs.assessment
+    classes = sorted({c.value if c is not None else "unclassified" for c in inputs.classifications})
+    corpus = (
+        f"Corpus classification of the documents used: {', '.join(classes)}."
+        if classes
+        else "Corpus classification: no document was used."
+    )
+    return [
+        f"Evidence sufficiency: {assessment.sufficiency.value} "
+        f"(rule version {assessment.rule_version}).",
+        PROTOTYPE_LIMITATION,
+        corpus,
+    ]
+
+
+# --- Rendering ----------------------------------------------------------------------------------
+
+
+def _escape(text: str) -> str:
+    """One line of literal text: flattened, bounded, and every Markdown control character
+    escaped, including a block marker at its start."""
+    line = _INLINE_SPECIALS.sub(r"\\\1", flatten(text, MAX_RENDERED_TEXT).strip())
+    line = _BLOCK_MARKER.sub(r"\\\1", line)
+    return _ORDERED_MARKER.sub(r"\1\\\2", line)
+
+
+def _label(value: str) -> str:
+    return value.replace("_", " ")
+
+
+def _bullets(items: Sequence[str]) -> list[str]:
+    return [f"- {item}" for item in items] or [NONE_IDENTIFIED]
+
+
+def _keys(keys: Sequence[str]) -> str:
+    return f" ({', '.join(_escape(key) for key in keys)})" if keys else ""
+
+
+def _summary(response: PharmaResponse) -> list[str]:
+    text = _escape(response.incident_or_question_summary)
+    return [text] if text else [NONE_IDENTIFIED]
+
+
+def _relevant(response: PharmaResponse) -> list[str]:
+    return _bullets(
+        [
+            f"**{_escape(p.document_number)}** revision {_escape(p.revision)} "
+            f"({_label(p.lifecycle_status.value)}): {_escape(p.title)}. "
+            f"Sections: {', '.join(_escape(s) for s in p.sections) or 'unknown'}."
+            + (f" {_escape(p.summary)}" if p.summary.strip() else "")
+            + _keys(p.citation_keys)
+            for p in response.relevant_procedures
+        ]
+    )
+
+
+def _evidence(response: PharmaResponse) -> list[str]:
+    return _bullets(
+        [
+            f"{_escape('[' + item.citation_key + ']')} {_escape(item.anchor.document_number)} "
+            f"revision {_escape(item.anchor.revision)}, section {_escape(item.anchor.section)}"
+            + (f", page {item.anchor.page}" if item.anchor.page is not None else "")
+            + f" ({_label(item.anchor.lifecycle_status.value)})"
+            + (f": {_escape(item.excerpt)}" if item.excerpt.strip() else "")
+            for item in response.evidence_and_citations
+        ]
+    )
+
+
+def _risks(response: PharmaResponse) -> list[str]:
+    return _bullets(
+        [
+            f"{flag.severity.value.capitalize()} {_label(flag.category.value)}: "
+            f"{_escape(flag.description)}{_keys(flag.citation_keys)}"
+            for flag in response.quality_and_operational_risks
+        ]
+    )
+
+
+def _conflicts(response: PharmaResponse) -> list[str]:
+    section = response.conflicts_or_ambiguities
+    lines = [
+        f"- {_label(conflict.kind.value).capitalize()}: {_escape(conflict.description)}"
+        for conflict in section.deterministic
+    ]
+    reported = [_escape(text) for text in section.model_reported if text.strip()]
+    if reported:
+        # REQ-CON-02: labelled and never merged into the deterministic list.
+        lines += ["", MODEL_REPORTED_LABEL, *(f"- {text}" for text in reported)]
+    return lines or [NONE_IDENTIFIED]
+
+
+def _escalation(response: PharmaResponse) -> list[str]:
+    escalation = response.required_human_escalation
+    roles = ", ".join(_label(role.value) for role in escalation.roles) or "none named"
+    lines = [
+        f"Required: {'yes' if escalation.required else 'no'}.",
+        "",
+        f"Roles: {roles}.",
+    ]
+    reasons = [
+        f"{_escape(reason.code)} "
+        f"({'rule' if reason.source == 'rule' else 'suggested by the analysis model'}): "
+        f"{_escape(reason.text)}"
+        for reason in escalation.reasons
+    ]
+    return [*lines, "", *_bullets(reasons)]
+
+
+def _texts(items: Sequence[str]) -> list[str]:
+    return _bullets([_escape(item) for item in items if item.strip()])
+
+
+def render_markdown(response: PharmaResponse) -> str:
+    """The answer Markdown, from the checked response only."""
+    renderers: dict[str, Callable[[PharmaResponse], list[str]]] = {
+        "incident_or_question_summary": _summary,
+        "relevant_procedures": _relevant,
+        "evidence_and_citations": _evidence,
+        "quality_and_operational_risks": _risks,
+        "conflicts_or_ambiguities": _conflicts,
+        "missing_information": lambda r: _texts(r.missing_information),
+        "required_human_escalation": _escalation,
+        "suggested_investigation_questions_or_next_steps": (
+            lambda r: _texts(r.suggested_investigation_questions_or_next_steps)
+        ),
+        "limitations_and_uncertainty": lambda r: _texts(r.limitations_and_uncertainty),
+    }
+    blocks = [f"> **Human review required.** {HUMAN_REVIEW_BANNER}"]
+    for name, heading in RESPONSE_SECTIONS:
+        blocks.append("\n".join([f"## {heading}", "", *renderers[name](response)]))
+    return "\n\n".join(blocks) + "\n"

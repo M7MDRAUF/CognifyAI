@@ -62,7 +62,7 @@ class ControlledIngestion:
         blocks = extract_blocks(body, extension)
         return PreparedDocument(self._chunker.build_chunks(blocks), header)
 
-    async def store(self, document: Document, header: ParsedHeader, created_at: datetime) -> None:
+    async def persist(self, document: Document, header: ParsedHeader, created_at: datetime) -> None:
         await self._repository.upsert_controlled_document(row_for(document, header, created_at))
 
 
