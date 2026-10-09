@@ -1,7 +1,9 @@
 import Link from "next/link";
 
+import { ProfileBadge } from "@/components/pharma/profile-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LocalTime } from "@/components/ui/local-time";
+import { profileOf } from "@/lib/types/pharma";
 import type { Project } from "@/lib/types/project";
 
 import { DeleteProjectDialog } from "./delete-project-dialog";
@@ -25,6 +27,11 @@ export function ProjectCard({ project }: { project: Project }) {
         </CardDescription>
         {project.objective !== "" && (
           <p className="text-xs text-muted-foreground line-clamp-1">{project.objective}</p>
+        )}
+        {profileOf(project) !== "general" && (
+          <div>
+            <ProfileBadge profile={profileOf(project)} />
+          </div>
         )}
       </CardHeader>
       <CardContent className="flex flex-1 flex-col justify-between gap-4">

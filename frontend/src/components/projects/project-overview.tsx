@@ -4,11 +4,14 @@ import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
 import ProjectNotFound from "@/app/projects/[projectId]/not-found";
+import { HumanReviewBanner } from "@/components/pharma/human-review-banner";
+import { ProfileBadge } from "@/components/pharma/profile-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ApiError } from "@/lib/api/client";
 import { getProject } from "@/lib/api/projects";
 import { LocalTime } from "@/components/ui/local-time";
+import { profileOf } from "@/lib/types/pharma";
 
 /** Retries after the first failure: at most three attempts in all, then the error state (FE-008). */
 const PROJECT_LOOKUP_RETRIES = 2;
@@ -107,6 +110,8 @@ export function ProjectOverview({ projectId }: { projectId: string }) {
     { label: "Last query", value: <LocalTime iso={data.stats.last_query_at} /> },
   ];
 
+  const pharmaceutical = profileOf(data) === "pharma_manufacturing";
+
   return (
     <div className="space-y-6">
       <div>
@@ -114,7 +119,13 @@ export function ProjectOverview({ projectId }: { projectId: string }) {
         {data.objective !== "" && (
           <p className="text-muted-foreground">Objective: {data.objective}</p>
         )}
+        {pharmaceutical && (
+          <div className="mt-2">
+            <ProfileBadge profile="pharma_manufacturing" />
+          </div>
+        )}
       </div>
+      {pharmaceutical && <HumanReviewBanner />}
       <h2 className="sr-only">Project summary</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {metrics.map((metric) => (

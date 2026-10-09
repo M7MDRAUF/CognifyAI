@@ -6,10 +6,13 @@ import { useState } from "react";
 import { DeleteDocumentDialog } from "@/components/documents/delete-document-dialog";
 import { DocumentDetailsDialog } from "@/components/documents/document-details-dialog";
 import { StatusBadge } from "@/components/documents/status-badge";
+import { LifecycleBadge } from "@/components/pharma/lifecycle-badge";
+import { MetadataIssues } from "@/components/pharma/metadata-issues";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/client";
 import { reindexDocument } from "@/lib/api/documents";
 import type { ProjectDocument } from "@/lib/types/document";
+import type { ControlledMetadata } from "@/lib/types/pharma";
 import { formatBytes } from "@/lib/utils/format";
 
 interface DocumentTableProps {
@@ -44,12 +47,23 @@ export function DocumentTable({ projectId, documents }: DocumentTableProps) {
     return <p className="text-muted-foreground">No documents uploaded yet.</p>;
   }
 
+  // REQ-UX-03: the controlled columns appear only when a document carries controlled metadata,
+  // which only a pharmaceutical project's documents do; a General table is the baseline's.
+  const controlledTable = documents.some((document) => document.controlled_metadata != null);
+
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
           <tr className="border-b text-left text-muted-foreground">
             <th className="py-2 pr-4 font-medium">Name</th>
+            {controlledTable && (
+              <>
+                <th className="py-2 pr-4 font-medium">Number</th>
+                <th className="py-2 pr-4 font-medium">Revision</th>
+                <th className="py-2 pr-4 font-medium">Lifecycle</th>
+              </>
+            )}
             <th className="py-2 pr-4 font-medium hidden sm:table-cell">Size</th>
             <th className="py-2 pr-4 font-medium">Status</th>
             <th className="py-2 font-medium">Actions</th>
@@ -63,7 +77,14 @@ export function DocumentTable({ projectId, documents }: DocumentTableProps) {
                 {document.error_message !== null && (
                   <span className="block text-xs text-destructive">{document.error_message}</span>
                 )}
+                {document.controlled_metadata != null && (
+                  <MetadataIssues
+                    status={document.controlled_metadata.metadata_status}
+                    issues={document.controlled_metadata.metadata_issues}
+                  />
+                )}
               </td>
+              {controlledTable && <ControlledCells metadata={document.controlled_metadata} />}
               <td className="py-2 pr-4 hidden sm:table-cell">
                 {formatBytes(document.file_size_bytes)}
               </td>
@@ -102,5 +123,29 @@ export function DocumentTable({ projectId, documents }: DocumentTableProps) {
         </tbody>
       </table>
     </div>
+  );
+}
+
+const NOT_RECORDED = <span className="text-muted-foreground">Not recorded</span>;
+
+/** A document's number, revision and lifecycle; a document without metadata says so in each. */
+function ControlledCells({ metadata }: { metadata: ControlledMetadata | null | undefined }) {
+  if (metadata == null) {
+    return (
+      <>
+        <td className="py-2 pr-4">{NOT_RECORDED}</td>
+        <td className="py-2 pr-4">{NOT_RECORDED}</td>
+        <td className="py-2 pr-4">{NOT_RECORDED}</td>
+      </>
+    );
+  }
+  return (
+    <>
+      <td className="py-2 pr-4 whitespace-nowrap">{metadata.document_number ?? NOT_RECORDED}</td>
+      <td className="py-2 pr-4">{metadata.revision ?? NOT_RECORDED}</td>
+      <td className="py-2 pr-4">
+        <LifecycleBadge status={metadata.lifecycle_status} />
+      </td>
+    </>
   );
 }

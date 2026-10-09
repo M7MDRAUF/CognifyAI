@@ -70,6 +70,12 @@ const COPY: Readonly<Record<string, Copy>> = {
     "The search index could not be updated. The change may still have been saved; refresh to check.",
   internal_error: "The server hit an unexpected error.",
   validation_error: validationMessage,
+  // The pharmaceutical profile (REQ-API-06). The server's sentences name the request field and the
+  // setting; these say what the person can do instead.
+  domain_profile_disabled:
+    "This server does not offer the Pharmaceutical manufacturing profile. Create the project with the General profile, or ask the operator to enable it.",
+  pharma_input_not_allowed:
+    "Pharmaceutical inquiry details can only be sent on a Pharmaceutical manufacturing project.",
 };
 
 /** Every backend error code this module words (the `CognifyError` codes plus FastAPI's 422). */

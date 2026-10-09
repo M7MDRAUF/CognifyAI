@@ -10,6 +10,11 @@ import {
   queryRunSummaryPageSchema,
 } from "@/lib/types/query";
 
+/**
+ * Starts a run. `pharma`, a pharmaceutical project's inquiry details (REQ-API-03), is sent only
+ * when the caller sets it: JSON leaves an undefined key out, so a General question is the request
+ * it always was.
+ */
 export function submitQuery(projectId: string, input: QueryCreateInput): Promise<QueryRun> {
   return requestJson(`/projects/${projectId}/queries`, queryRunSchema, jsonInit("POST", input));
 }

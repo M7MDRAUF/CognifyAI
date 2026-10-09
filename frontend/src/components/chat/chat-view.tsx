@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { AgentRunsPanel } from "@/components/chat/agent-runs-panel";
 import { CopyReferenceButton } from "@/components/chat/copy-reference-button";
@@ -9,16 +9,25 @@ import { AgentPipelineSection } from "@/components/chat/pipeline/agent-pipeline-
 import { QueryHistoryPanel } from "@/components/chat/query-history-panel";
 import { QuestionForm } from "@/components/chat/question-form";
 import { RunResult } from "@/components/chat/run-result";
+import { PharmaInquiryPanel } from "@/components/pharma/pharma-inquiry-panel";
 import { ChatPrivacyNotice } from "@/components/privacy/data-processing-notice";
 import { Button } from "@/components/ui/button";
 import { LocalTime } from "@/components/ui/local-time";
 import { ApiError } from "@/lib/api/client";
+import { getProject } from "@/lib/api/projects";
 import { cancelQuery, getQueryDetail, submitQuery } from "@/lib/api/queries";
 import { useLlmConfig } from "@/lib/hooks/use-llm-config";
 import { useQueryRunEvents } from "@/lib/hooks/use-query-run-events";
 import { runSummariesKey, useRunSummaries } from "@/lib/hooks/use-run-summaries";
 import { useSubmitLock } from "@/lib/hooks/use-submit-lock";
+import {
+  type DraftErrors,
+  EMPTY_PHARMA_DRAFT,
+  type PharmaDraft,
+  buildPharmaInput,
+} from "@/lib/pharma/incident-form";
 import { providerLabel } from "@/lib/types/llm";
+import { profileOf } from "@/lib/types/pharma";
 import type {
   QueryCreateInput,
   QueryRun,
@@ -92,6 +101,9 @@ const StableQuestionForm = memo(QuestionForm);
 const StableHistoryPanel = memo(QueryHistoryPanel);
 const StablePrivacyNotice = memo(ChatPrivacyNotice);
 const StableAgentRunsPanel = memo(AgentRunsPanel);
+
+/** One empty error set, so the panel's errors prop is stable while nothing is shown. */
+const NO_ERRORS: DraftErrors = {};
 
 interface ChatViewProps {
   projectId: string;
@@ -233,16 +245,48 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
     },
   });
 
+  // REQ-UX-04: a pharmaceutical project's inquiry details. The project is read from the query the
+  // project's guard has already loaded (`ProjectGuard`), never fetched here, so a General chat
+  // makes exactly the requests it made before; until it is known, the chat is General.
+  const project = useQuery({
+    queryKey: ["project", projectId],
+    queryFn: () => getProject(projectId),
+    enabled: false,
+  });
+  const pharmaceutical =
+    project.data !== undefined && profileOf(project.data) === "pharma_manufacturing";
+  const [pharmaDraft, setPharmaDraft] = useState<PharmaDraft>(EMPTY_PHARMA_DRAFT);
+  const [showPharmaErrors, setShowPharmaErrors] = useState(false);
+  const [pharmaFocusRequest, setPharmaFocusRequest] = useState(0);
+  // Memoised, so a stream event does not hand the question form a new submit handler (UDF-01).
+  const pharmaInput = useMemo(
+    () => (pharmaceutical ? buildPharmaInput(pharmaDraft) : null),
+    [pharmaceutical, pharmaDraft],
+  );
+  const pharmaErrors =
+    showPharmaErrors && pharmaInput !== null && !pharmaInput.ok ? pharmaInput.errors : NO_ERRORS;
+
   const { acquire: acquireSubmitLock } = submitLock;
   const { mutate: submitRun } = mutation;
   const handleSubmit = useCallback(
     (input: QueryCreateInput) => {
+      let request = input;
+      if (pharmaInput !== null) {
+        if (!pharmaInput.ok) {
+          // Refused before any request; the panel focuses the first field in error.
+          setShowPharmaErrors(true);
+          setPharmaFocusRequest((count) => count + 1);
+          return;
+        }
+        request = { ...input, pharma: pharmaInput.input };
+      }
       if (!acquireSubmitLock()) {
         return;
       }
-      submitRun(input);
+      setShowPharmaErrors(false);
+      submitRun(request);
     },
-    [acquireSubmitLock, submitRun],
+    [acquireSubmitLock, submitRun, pharmaInput],
   );
 
   const cancelMutation = useMutation({
@@ -288,6 +332,15 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold tracking-tight">Ask a question</h1>
       <StablePrivacyNotice llmConfig={capability.config} capabilityStatus={capability.status} />
+      {pharmaceutical && (
+        <PharmaInquiryPanel
+          draft={pharmaDraft}
+          onChange={setPharmaDraft}
+          errors={pharmaErrors}
+          focusRequest={pharmaFocusRequest}
+          disabled={mutation.isPending || running}
+        />
+      )}
       <StableQuestionForm
         disabled={mutation.isPending || running}
         llmConfig={capability.config}

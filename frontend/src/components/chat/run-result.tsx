@@ -4,6 +4,7 @@ import { AnswerView } from "@/components/chat/answer-view";
 import { CitationsPanel } from "@/components/chat/citations-panel";
 import { EvaluationPanel } from "@/components/chat/evaluation-panel";
 import { ContradictionsPanel, RisksPanel } from "@/components/chat/risks-panel";
+import { PharmaResultView } from "@/components/pharma/pharma-result-view";
 import type { QueryRunDetail } from "@/lib/types/query";
 
 interface RunResultProps {
@@ -19,6 +20,12 @@ interface RunResultProps {
  * per result.
  */
 export const RunResult = memo(function RunResult({ result, markdown }: RunResultProps) {
+  // A pharmaceutical run is shown from its policy-checked record (REQ-UX-05); its answer
+  // Markdown is that record rendered, so the structured view replaces it. Every other run is
+  // shown exactly as before.
+  if (result.pharma != null) {
+    return <PharmaResultView result={result} pharma={result.pharma} />;
+  }
   const citationKeys = result.citations.map((citation) => citation.citation_key);
   return (
     <section className="space-y-4">

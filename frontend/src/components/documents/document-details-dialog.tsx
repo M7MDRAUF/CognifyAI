@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, type ReactNode, useState } from "react";
 
+import { LifecycleBadge } from "@/components/pharma/lifecycle-badge";
+import { MetadataIssues } from "@/components/pharma/metadata-issues";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -12,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { StatusBadge } from "@/components/documents/status-badge";
 import type { ProjectDocument } from "@/lib/types/document";
+import type { ControlledMetadata } from "@/lib/types/pharma";
 import { formatBytes } from "@/lib/utils/format";
 import { LocalTime } from "@/components/ui/local-time";
 
@@ -32,7 +35,12 @@ export function DocumentDetailsDialog({ document }: DocumentDetailsDialogProps) 
           {document.original_filename}
         </button>
       </DialogTrigger>
-      <DialogContent>
+      {/* A controlled document's sixteen fields can outgrow a short viewport (320 px wide is held). */}
+      <DialogContent
+        className={
+          document.controlled_metadata != null ? "max-h-[90vh] overflow-y-auto" : undefined
+        }
+      >
         <DialogHeader>
           <DialogTitle>{document.original_filename}</DialogTitle>
         </DialogHeader>
@@ -64,6 +72,9 @@ export function DocumentDetailsDialog({ document }: DocumentDetailsDialogProps) 
             </div>
           )}
         </dl>
+        {document.controlled_metadata != null && (
+          <ControlledMetadataSection metadata={document.controlled_metadata} />
+        )}
         <div className="flex justify-end">
           <Button
             variant="outline"
@@ -76,5 +87,59 @@ export function DocumentDetailsDialog({ document }: DocumentDetailsDialogProps) 
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+const NOT_RECORDED = "Not recorded";
+
+/** `sop` reads as an acronym; every other value reads as words. */
+function words(value: string | null): string {
+  if (value === null) {
+    return NOT_RECORDED;
+  }
+  if (value === "sop") {
+    return "SOP";
+  }
+  const spaced = value.replace(/_/g, " ");
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}
+
+/** Every controlled field the server stored for this document (REQ-UX-03), each as text. */
+function ControlledMetadataSection({ metadata }: { metadata: ControlledMetadata }) {
+  const supersedes =
+    metadata.supersedes_number === null
+      ? NOT_RECORDED
+      : `${metadata.supersedes_number} revision ${metadata.supersedes_revision ?? "unknown"}`;
+  const fields: [string, ReactNode][] = [
+    ["Document number", metadata.document_number ?? NOT_RECORDED],
+    ["Title", metadata.title ?? NOT_RECORDED],
+    ["Document type", words(metadata.document_type)],
+    ["Revision", metadata.revision ?? NOT_RECORDED],
+    ["Effective date", metadata.effective_date ?? NOT_RECORDED],
+    ["Lifecycle", <LifecycleBadge key="lifecycle" status={metadata.lifecycle_status} />],
+    ["Supersedes", supersedes],
+    ["Site", metadata.site ?? NOT_RECORDED],
+    ["Area", metadata.area ?? NOT_RECORDED],
+    ["Equipment", metadata.equipment.length > 0 ? metadata.equipment.join(", ") : NOT_RECORDED],
+    ["Process", metadata.process ?? NOT_RECORDED],
+    ["Product family", metadata.product_family ?? NOT_RECORDED],
+    ["Source authority", words(metadata.source_authority)],
+    ["Control status", words(metadata.control_status)],
+    ["Data classification", words(metadata.data_classification)],
+    ["Metadata status", words(metadata.metadata_status)],
+  ];
+  return (
+    <section aria-label="Controlled metadata" className="space-y-2 border-t pt-3">
+      <h3 className="text-sm font-semibold">Controlled metadata</h3>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+        {fields.map(([term, value]) => (
+          <Fragment key={term}>
+            <dt className="text-muted-foreground">{term}</dt>
+            <dd className="break-words">{value}</dd>
+          </Fragment>
+        ))}
+      </dl>
+      <MetadataIssues status={metadata.metadata_status} issues={metadata.metadata_issues} />
+    </section>
   );
 }
