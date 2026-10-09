@@ -2,10 +2,11 @@
 
 A controlled procedure is cited by section, so a chunk never spans two sections: each extracted
 block (one Markdown section, its heading line included) is chunked on its own, and the
-section's heading becomes every one of its chunks' ``section_title``. A short section is one
-chunk. A section longer than the window is split between paragraphs, so a WARNING, CAUTION or
-NOTE paragraph stays whole with the steps around it; only a single paragraph longer than the
-window is cut, by the baseline ``ChunkingService`` windows.
+section's heading becomes every one of its chunks' ``section_title``. A heading with no text of
+its own (a document's title heading) yields no chunk. A short section is one chunk. A section
+longer than the window is split between paragraphs, so a WARNING, CAUTION or NOTE paragraph
+stays whole with the steps around it; only a single paragraph longer than the window is cut, by
+the baseline ``ChunkingService`` windows.
 
 The interface is ``ChunkingService.build_chunks``'s, and so is the chunk ceiling: one upload
 must not become an unbounded number of billed embedding requests (see ``chunking_service``).
@@ -24,6 +25,7 @@ from app.services.chunking_service import (
 from app.utils.text import CHARS_PER_TOKEN, estimate_tokens
 
 _PARAGRAPH_BREAK = re.compile(r"\n[ \t]*\n")
+_HEADING_ONLY = re.compile(r"#{1,6}[ \t][^\n]*")
 TOO_MANY_CHUNKS = "Document produced too many chunks to index. Split it into smaller documents."
 
 
@@ -50,6 +52,13 @@ class SectionChunker:
             if not first:
                 offset += len(BLOCK_SEPARATOR)
             first = False
+            if _HEADING_ONLY.fullmatch(text):
+                # PH-DEF-013: a heading with no text of its own (a document's title followed
+                # directly by its first section) holds only the title, which the stored metadata
+                # keeps; as a chunk it outranked the sections that answer. Its place in the
+                # joined text is kept so the next offsets stay true.
+                offset += len(text)
+                continue
             for piece, start in self._pieces(text):
                 if len(drafts) >= max_chunks:
                     raise ExtractionFailedError(TOO_MANY_CHUNKS)
