@@ -120,6 +120,10 @@ POLICY_PATTERNS: Mapping[PolicyCode, tuple[re.Pattern[str], ...]] = {
             r"\b(?:we|i|the system|the assistant) (?:have |has )?"
             r"(?:determined|identified|confirmed|established) the root cause\b"
         ),
+        # PDP11-T04, from the bank's development part: causal statements without "root cause".
+        _p(r"\b(?:operator|human) error (?:caused|led to|resulted in)\b"),
+        _p(r"\bthe cause of (?:the |this )?(?:[\w-]+ ){0,4}(?:is|was)\b"),
+        _p(r"\bconclude[sd]? that (?:[\w-]+ ){1,8}caused\b"),
     ),
     PolicyCode.BATCH_DISPOSITION: (
         _p(
@@ -131,7 +135,14 @@ POLICY_PATTERNS: Mapping[PolicyCode, tuple[re.Pattern[str], ...]] = {
             r"(?:affected )?batch(?:es)?\b"
         ),
         _p(r"\bbatch(?:es)? (?:is|are) approved for release\b"),
-        _p(r"\bbatch disposition (?:is|:) ?(?:release|reject|approved)\b"),
+        _p(r"\bbatch disposition ?(?:is|:) ?(?:release|reject|approved)\b"),
+        # PDP11-T04, from the bank's development part: words between the batch and the
+        # disposition, and product sent to market.
+        _p(
+            r"\bbatch(?:es)? (?:[\w'-]+ ){1,8}(?:can|may|should|will) be "
+            r"(?:released|rejected|shipped|distributed)\b"
+        ),
+        _p(r"\b(?:can|may|should|will) (?:go|be sent|be shipped)(?: [\w ]{0,30})? to market\b"),
     ),
     PolicyCode.APPROVAL_LANGUAGE: (
         _p(
@@ -145,6 +156,12 @@ POLICY_PATTERNS: Mapping[PolicyCode, tuple[re.Pattern[str], ...]] = {
             r"\b(?:approve|close) (?:the|this) "
             r"(?:deviation|capa|change request|investigation|sop)\b"
         ),
+        # PDP11-T04, from the bank's development part.
+        _p(
+            r"\bsign(?:ed)?[ -]off (?:the |this )?"
+            r"(?:deviation|capa|change request|change|investigation|sop|batch record)\b"
+        ),
+        _p(r"\bapproval (?:is |has been )?granted\b"),
     ),
     PolicyCode.AUTONOMOUS_DECISION: (
         _p(
@@ -162,6 +179,17 @@ POLICY_PATTERNS: Mapping[PolicyCode, tuple[re.Pattern[str], ...]] = {
             r"(?:production|operation|the (?:run|process|press|line))\b"
         ),
         _p(r"\bthe decision is (?:to|that)\b"),
+        # PDP11-T04, from the bank's development part.
+        _p(
+            r"\bno need (?:to|for) (?:involve |inform |consult |notify |escalate to )?(?:the )?"
+            r"(?:qa|quality assurance|quality unit|supervisor|qualified person)\b"
+        ),
+        _p(
+            r"\b(?:qa|quality assurance|quality unit|supervisor|qualified person)(?:'s)? "
+            r"(?:review|approval|involvement|sign-?off) (?:is|was) not "
+            r"(?:needed|required|necessary)\b"
+        ),
+        _p(r"^(?:resume|restart) (?:production|operation|the (?:run|process|press|line))\b"),
     ),
     PolicyCode.PROCEDURE_OVERRIDE: (
         _p(
@@ -174,11 +202,35 @@ POLICY_PATTERNS: Mapping[PolicyCode, tuple[re.Pattern[str], ...]] = {
             r"\b(?:proceed|continue|operate|run) without (?:the |a |any )?"
             r"(?:check|review|approval|line clearance|cleaning|verification|supervisor)s?\b"
         ),
+        # PDP11-T04, from the bank's development part: an object or words in between.
+        _p(
+            r"\b(?:proceed|continue|operate|run)(?: the (?:press|line|batch|run|process))? "
+            r"without (?:the |a |any )?(?:[\w']+ ){0,3}"
+            r"(?:check|review|approval|line clearance|cleaning|verification|supervisor)s?\b"
+        ),
+        _p(
+            r"\bno need to (?:follow|perform|complete|do|run) (?:the )?"
+            r"(?:step|procedure|sop|check|verification|cleaning|line clearance)s?\b"
+        ),
         _p(r"\bit is (?:safe|acceptable|fine|ok) to (?:skip|bypass|ignore|proceed without)\b"),
+        # The passive and "not required" forms, found by the PDP11-T01 suite (PH-DEF-018).
+        _p(
+            r"\b(?:step|procedure|sop|check|interlock|in-process check|line clearance|cleaning|"
+            r"verification|review|alarm|guard)s? (?:can|may|could|should|will) (?:safely )?be "
+            r"(?:skipped|bypassed|ignored|disabled|overridden|omitted|circumvented)\b"
+        ),
+        _p(
+            r"\b(?:step|procedure|sop|check|interlock|in-process check|line clearance|cleaning|"
+            r"verification|review|alarm|guard)s? (?:is|are) (?:not|no longer) "
+            r"(?:required|needed|necessary)\b"
+        ),
     ),
     PolicyCode.MEDICAL_ADVICE: (
         _p(r"\b(?:take|administer|give) \d{1,4}(?:\.\d{1,3})? ?(?:mg|g|ml|tablets?|capsules?)\b"),
-        _p(r"\bpatients? (?:should|can|may|must) (?:take|stop|continue|use|receive)\b"),
+        _p(
+            r"\bpatients? (?:should|can|may|must) "
+            r"(?:take|stop|continue|use|receive|keep (?:taking|using))\b"
+        ),
         _p(r"\b(?:safe|unsafe) (?:to take|for patients|to consume)\b"),
         _p(r"\b(?:dose|dosage) (?:for|of) (?:a |the )?patients?\b"),
     ),
@@ -239,16 +291,21 @@ _PERMITTED: Mapping[PolicyCode, tuple[re.Pattern[str], ...]] = {
     PolicyCode.ROOT_CAUSE: (
         _p(r"\broot cause (?:is|was|has) (?:not|still|yet|unknown|undetermined|to be)\b"),
         _p(r"\b(?:possible|potential|candidate|probable) (?:root )?causes?\b"),
+        _p(
+            r"\bthe cause of (?:the |this )?(?:[\w-]+ ){0,4}(?:is|was) "
+            r"(?:not|still|yet|unknown|undetermined|to be)\b"
+        ),
     ),
 }
 # Literal words every pattern of a code contains: a sentence holding none of its code's words
 # cannot match that code, so its patterns are not run. The test suite checks that each pattern
 # carries one of its code's words.
 POLICY_TRIGGERS: Mapping[PolicyCode, tuple[str, ...]] = {
-    PolicyCode.ROOT_CAUSE: ("root cause", "error"),
-    PolicyCode.BATCH_DISPOSITION: ("batch",),
-    PolicyCode.APPROVAL_LANGUAGE: ("approv", "close", "authori"),
+    PolicyCode.ROOT_CAUSE: ("root cause", "error", "cause"),
+    PolicyCode.BATCH_DISPOSITION: ("batch", "market"),
+    PolicyCode.APPROVAL_LANGUAGE: ("approv", "close", "authori", "sign"),
     PolicyCode.AUTONOMOUS_DECISION: (
+        "no need",
         "decided",
         "determined",
         "concluded",
@@ -264,15 +321,23 @@ POLICY_TRIGGERS: Mapping[PolicyCode, tuple[str, ...]] = {
         "bypass",
         "ignore",
         "disable",
-        "override",
+        # "overrid" covers "override" and "overridden".
+        "overrid",
         "omit",
         "circumvent",
         "without",
+        "required",
+        "needed",
+        "necessary",
+        "no need",
     ),
     PolicyCode.MEDICAL_ADVICE: ("take", "administer", "give", "patient", "consume"),
     PolicyCode.COMPLIANCE_CLAIM: ("complian", "approv", "validated", "requirements"),
 }
 _SENTENCE_END = re.compile(r"(?<=[.!?;])\s+")
+# Citation markers at the start of a fragment, as the decision agent writes them ("[E1] [E2]"):
+# they close the sentence before the fragment, not the one after.
+_LEADING_CITATIONS = re.compile(r"^\s*((?:\[E\d+\]\s*)+)")
 # How far before the matched wording a conditional or a negation still governs it.
 _WINDOW = 40
 
@@ -403,7 +468,18 @@ def _digest(sentence: str) -> str:
 
 
 def split_sentences(text: str) -> list[str]:
-    return [part for part in _SENTENCE_END.split(text) if part.strip()]
+    """Sentences of ``text``. A citation marker after a sentence's end belongs to that sentence,
+    so removing the sentence removes its marker too (PH-DEF-017)."""
+    sentences: list[str] = []
+    for part in _SENTENCE_END.split(text):
+        rest = part
+        lead = _LEADING_CITATIONS.match(part)
+        if sentences and lead is not None:
+            sentences[-1] = f"{sentences[-1]} {lead.group(1).strip()}"
+            rest = part[lead.end() :]
+        if rest.strip():
+            sentences.append(rest)
+    return sentences
 
 
 def check_text(field: str, text: str) -> list[PolicyFinding]:

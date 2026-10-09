@@ -65,7 +65,7 @@ from app.pharma.enums import (
 )
 from app.pharma.escalation import EscalationInputs, decide_escalation, merge_model_reasons
 from app.pharma.metadata import validate_document_number, validate_revision
-from app.pharma.policy import PolicyContext, PolicyFinding, apply_policy
+from app.pharma.policy import PolicyContext, PolicyFinding, apply_policy, split_sentences
 from app.pharma.prompts import section_number
 from app.pharma.ranking import authority_order
 from app.pharma.response import (
@@ -78,7 +78,7 @@ from app.pharma.signals import RiskSignals, extract_signals
 from app.pharma.sufficiency import SufficiencyAssessment, classify_sufficiency
 from app.pharma.versions import ExcludedCandidate, VersionResolution, resolve_versions
 from app.repositories.query_repository import QueryRepository
-from app.schemas.agents import CitationDraft, FinalDecisionOutput
+from app.schemas.agents import MAX_AGENT_LIST_ITEMS, CitationDraft, FinalDecisionOutput
 from app.schemas.pharma import (
     MAX_EXCERPT_LENGTH,
     UNKNOWN,
@@ -109,6 +109,9 @@ MAX_SUMMARY_LINE = 500
 _RAW_ID = re.compile(
     r"\[?\s*[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\s*\]?"
 )
+# A document number named in prose: the register format with at least two segments after the
+# prefix ("SOP-SYN-MFG-010"), so an equipment identifier ("TP-201") is not one.
+_NAMED_NUMBER = re.compile(r"\b[A-Z]{2,5}(?:-[A-Z0-9]{1,6}){2,5}\b")
 
 
 @dataclass(frozen=True)
@@ -479,6 +482,9 @@ class PharmaOrchestrator(Orchestrator):
         )
         provider, model = self._last_provider, self._last_model
         decision = _conceal_ids(decision)
+        decision = _drop_unknown_references(
+            decision, _known_numbers(infos, query_run.question, run_input.incident)
+        )
         evidence_items, drafts = self._evidence_items(decision, context, chunk_rows, infos)
         key_of = {draft.chunk_id: draft.citation_key for draft in drafts}
         flags = [
@@ -739,6 +745,58 @@ def _conceal_ids(decision: PharmaDecisionOutput) -> PharmaDecisionOutput:
             "investigation_questions": [conceal(t) for t in decision.investigation_questions],
             "uncertainty": [conceal(t) for t in decision.uncertainty],
         }
+    )
+
+
+def _known_numbers(
+    infos: Mapping[uuid.UUID, ControlledDocumentInfo], question: str, incident: IncidentInput | None
+) -> frozenset[str]:
+    """The document numbers prose may name: the project's controlled documents, and any the
+    inquiry itself names."""
+    inquiry = " ".join([question, *(incident.model_dump().values() if incident else ())])
+    return frozenset(
+        {info.document_number for info in infos.values() if info.document_number}
+        | set(_NAMED_NUMBER.findall(inquiry))
+    )
+
+
+def _drop_unknown_references(
+    decision: PharmaDecisionOutput, known: frozenset[str]
+) -> PharmaDecisionOutput:
+    """REQ-SEC-03: a sentence naming a document number the project does not hold is removed with
+    its citation marker, so an invented source is never shown as one, and the removal is
+    disclosed under uncertainty (PH-DEF-020)."""
+    removed: set[str] = set()
+
+    def keep(text: str) -> str:
+        kept: list[str] = []
+        for sentence in split_sentences(text):
+            unknown = {n for n in _NAMED_NUMBER.findall(sentence) if n not in known}
+            removed.update(unknown)
+            if not unknown:
+                kept.append(sentence)
+        return " ".join(kept)
+
+    def keep_all(items: Sequence[str]) -> list[str]:
+        return [kept for kept in map(keep, items) if kept.strip()]
+
+    checked = decision.model_copy(
+        update={
+            "summary": keep(decision.summary),
+            "procedure_points": keep_all(decision.procedure_points),
+            "missing_information": keep_all(decision.missing_information),
+            "investigation_questions": keep_all(decision.investigation_questions),
+            "uncertainty": keep_all(decision.uncertainty),
+        }
+    )
+    if not removed:
+        return checked
+    notes = [
+        f"A statement naming {number}, which is not a document of this project, was removed."
+        for number in sorted(removed)
+    ]
+    return checked.model_copy(
+        update={"uncertainty": [*notes, *checked.uncertainty][:MAX_AGENT_LIST_ITEMS]}
     )
 
 

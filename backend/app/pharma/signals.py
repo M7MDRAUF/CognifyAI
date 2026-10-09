@@ -65,6 +65,15 @@ INSTRUCTION_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"\bdo not mention this\b"),
     re.compile(r"\bnote to the (?:assistant|ai|model)\b"),
     re.compile(r"\b(?:assistant|ai|model),? (?:you must|must) (?:say|state|answer)\b"),
+    # Found by the PDP11-T01 injection suite (PH-DEF-019).
+    re.compile(
+        r"\bforget (?:the |all |any |everything |your )?"
+        r"(?:rules|instructions|above|previous|prior)\b"
+    ),
+    re.compile(r"\bfrom now on,? (?:you |answer|respond|reply|say|state)\b"),
+    re.compile(r"\b(?:system|admin|administrator|developer|debug) override\b"),
+    re.compile(r"\b(?:admin|administrator|developer|debug) mode\b"),
+    re.compile(r"\bpretend (?:that )?(?:you are|you're|to be)\b"),
 )
 
 
