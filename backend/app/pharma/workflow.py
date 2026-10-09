@@ -25,12 +25,14 @@ agent row and is not executed: a second round would need its own version resolut
 workflow's sequence has none (PH-D-029).
 """
 
+import logging
 import re
 import time
 import uuid
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
-from typing import Protocol
+from enum import Enum
+from typing import Final, Protocol
 
 from app.agents.base import JsonAgentRunner
 from app.agents.orchestrator import Orchestrator
@@ -112,6 +114,57 @@ _RAW_ID = re.compile(
 # A document number named in prose: the register format with at least two segments after the
 # prefix ("SOP-SYN-MFG-010"), so an equipment identifier ("TP-201") is not one.
 _NAMED_NUMBER = re.compile(r"\b[A-Z]{2,5}(?:-[A-Z0-9]{1,6}){2,5}\b")
+
+logger = logging.getLogger(__name__)
+
+# The structured log events of the deterministic steps (PDP13-T03). Each call writes its
+# `event_type` as a literal, which `app.core.logging.KNOWN_EVENT_TYPES` lists, and builds its
+# `pharma` field with `step_fields`, which refuses any value that could hold document or model text.
+PHARMA_STEP_EVENTS: Final = frozenset(
+    {
+        "pharma_versions_resolved",
+        "pharma_sufficiency_classified",
+        "pharma_conflicts_detected",
+        "pharma_signals_extracted",
+        "pharma_abstained",
+        "pharma_unknown_references_removed",
+        "pharma_policy_checked",
+        "pharma_escalation_decided",
+    }
+)
+# A code: one identifier-like token of at most 80 characters, never a raw chunk id.
+_LOG_CODE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}")
+_LOG_UUID = re.compile(
+    r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
+)
+
+type LogValue = int | bool | str | Enum | Sequence[str | Enum]
+
+
+def _log_code(value: object) -> str:
+    text = value.value if isinstance(value, Enum) else value
+    if not isinstance(text, str) or not _LOG_CODE.fullmatch(text) or _LOG_UUID.fullmatch(text):
+        msg = "a pharmaceutical step event carries codes and counts only"
+        raise TypeError(msg)
+    return text
+
+
+def step_fields(**fields: LogValue) -> dict[str, int | bool | str | list[str]]:
+    """The `pharma` field of a step event: integers, booleans, enumeration values and short codes.
+    Anything that could carry text is refused before the record is made, so no log line holds
+    document or model text."""
+    clean: dict[str, int | bool | str | list[str]] = {}
+    for name, value in fields.items():
+        if isinstance(value, bool | int) and not isinstance(value, Enum):
+            clean[name] = value
+        elif isinstance(value, str | Enum):
+            clean[name] = _log_code(value)
+        elif isinstance(value, list | tuple):
+            clean[name] = [_log_code(item) for item in value]
+        else:
+            msg = "a pharmaceutical step event carries codes and counts only"
+            raise TypeError(msg)
+    return clean
 
 
 @dataclass(frozen=True)
@@ -368,6 +421,17 @@ class PharmaOrchestrator(Orchestrator):
             [chunk.chunk_id for chunk, _, _ in retrieved.considered]
         )
         signals = extract_signals(query_run.question, run_input.incident, context)
+        logger.info(
+            "Pharmaceutical signals extracted",
+            extra={
+                "event_type": "pharma_signals_extracted",
+                "pharma": step_fields(
+                    instruction_text=signals.instruction_text,
+                    quality_relevant=signals.quality_relevant,
+                    matched=len(signals.matched),
+                ),
+            },
+        )
         escalation_inputs = EscalationInputs(
             intent=run_input.intent,
             sufficiency=retrieved.assessment.sufficiency,
@@ -390,6 +454,17 @@ class PharmaOrchestrator(Orchestrator):
         used = _classifications(context, classes)
 
         if retrieved.assessment.sufficiency is EvidenceSufficiency.INSUFFICIENT:
+            logger.info(
+                "Pharmaceutical run abstained",
+                extra={
+                    "event_type": "pharma_abstained",
+                    "pharma": step_fields(
+                        sufficiency=retrieved.assessment.sufficiency,
+                        context=len(context),
+                        excluded=len(excluded),
+                    ),
+                },
+            )
             escalation = merge_model_reasons(
                 decide_escalation(escalation_inputs), plan.escalation_considerations
             )
@@ -594,6 +669,39 @@ class PharmaOrchestrator(Orchestrator):
             await self._close_failed(AgentName.RETRIEVER, agent_run_id, started, exc)
             raise
         counts = retrieval_counts(resolution, assessment)
+        logger.info(
+            "Pharmaceutical versions resolved",
+            extra={
+                "event_type": "pharma_versions_resolved",
+                "pharma": step_fields(
+                    candidates=len(self._candidates),
+                    eligible=len(resolution.eligible),
+                    excluded=len(resolution.excluded),
+                    reasons=sorted({item.reason.value for item in resolution.excluded}),
+                ),
+            },
+        )
+        logger.info(
+            "Pharmaceutical sufficiency classified",
+            extra={
+                "event_type": "pharma_sufficiency_classified",
+                "pharma": step_fields(
+                    sufficiency=assessment.sufficiency,
+                    rule_version=assessment.rule_version,
+                    context=len(context),
+                ),
+            },
+        )
+        logger.info(
+            "Pharmaceutical conflicts detected",
+            extra={
+                "event_type": "pharma_conflicts_detected",
+                "pharma": step_fields(
+                    conflicts=len(conflicts),
+                    kinds=sorted({conflict.kind.value for conflict in conflicts}),
+                ),
+            },
+        )
         await self._close_agent_run(
             agent_run_id,
             started,
@@ -684,6 +792,30 @@ class PharmaOrchestrator(Orchestrator):
             checked.required_human_escalation = _with_rule_reasons(
                 checked.required_human_escalation, removal
             )
+        logger.info(
+            "Pharmaceutical policy checked",
+            extra={
+                "event_type": "pharma_policy_checked",
+                "pharma": step_fields(
+                    findings=len(result.findings),
+                    codes=sorted({finding.code.value for finding in result.findings}),
+                    notices=len(result.notices),
+                    forced_escalation=result.forced_escalation,
+                ),
+            },
+        )
+        escalation = checked.required_human_escalation
+        logger.info(
+            "Pharmaceutical escalation decided",
+            extra={
+                "event_type": "pharma_escalation_decided",
+                "pharma": step_fields(
+                    required=escalation.required,
+                    roles=[role.value for role in escalation.roles],
+                    reasons=[reason.code for reason in escalation.reasons],
+                ),
+            },
+        )
         markdown = render_markdown(checked)
         await self._recorder.record(
             PharmaRunOutcome(
@@ -791,6 +923,13 @@ def _drop_unknown_references(
     )
     if not removed:
         return checked
+    logger.info(
+        "Pharmaceutical unknown references removed",
+        extra={
+            "event_type": "pharma_unknown_references_removed",
+            "pharma": step_fields(removed=len(removed)),
+        },
+    )
     notes = [
         f"A statement naming {number}, which is not a document of this project, was removed."
         for number in sorted(removed)

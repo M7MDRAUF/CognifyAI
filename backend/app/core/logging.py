@@ -13,13 +13,21 @@ import json
 import logging
 import re
 import sys
-from collections.abc import Generator
+from collections.abc import Generator, Mapping, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar, Token
 from datetime import UTC, datetime
-from typing import Final
+from enum import StrEnum
+from typing import Final, cast
 
 from app.domain.enums import EventType
+from app.pharma.enums import (
+    ConflictKind,
+    EscalationRole,
+    EvidenceSufficiency,
+    ExclusionReason,
+    PolicyCode,
+)
 
 correlation_id_var: ContextVar[str | None] = ContextVar("correlation_id", default=None)
 project_id_var: ContextVar[str | None] = ContextVar("project_id", default=None)
@@ -46,6 +54,14 @@ KNOWN_EVENT_TYPES: Final[frozenset[str]] = frozenset(
         "hallucinated_reference",
         "hydration_drop",
         "llm_attempt_failed",
+        "pharma_abstained",
+        "pharma_conflicts_detected",
+        "pharma_escalation_decided",
+        "pharma_policy_checked",
+        "pharma_signals_extracted",
+        "pharma_sufficiency_classified",
+        "pharma_unknown_references_removed",
+        "pharma_versions_resolved",
         "planner_premise_guarded",
         "qdrant_operation_failed",
         "report_unreadable_output",
@@ -53,6 +69,22 @@ KNOWN_EVENT_TYPES: Final[frozenset[str]] = frozenset(
         "reranker_fallback",
         "startup_completed",
     }
+)
+
+# PDP13-T03: a pharmaceutical step event's `pharma` field (`app/pharma/workflow.py`,
+# `step_fields`) holds counts, booleans and codes. Its codes are enumeration values written in this
+# codebase, as `event_type` is, and six of them have 20 or more word characters
+# (`superseded_by_effective`), which `_OPAQUE_TOKEN` below would turn into `[redacted]`. An exact
+# member is written as is; any other string is redacted like the message (F-006).
+_STEP_CODE_ENUMS: Final[tuple[type[StrEnum], ...]] = (
+    ConflictKind,
+    EscalationRole,
+    EvidenceSufficiency,
+    ExclusionReason,
+    PolicyCode,
+)
+KNOWN_STEP_CODES: Final[frozenset[str]] = frozenset(
+    member.value for enumeration in _STEP_CODE_ENUMS for member in enumeration
 )
 
 # `formatException` below walks `__cause__`, and `openai_provider.py` deliberately chains
@@ -224,6 +256,16 @@ def bound_context(
             var.reset(token)
 
 
+def _step_value(value: object) -> object:
+    """One value of a step event's `pharma` field, as it is written into the line."""
+    if isinstance(value, bool | int):
+        return value
+    if isinstance(value, list | tuple):
+        return [_step_value(item) for item in cast("Sequence[object]", value)]
+    text = str(value)
+    return text if text in KNOWN_STEP_CODES else redact_secrets(text)
+
+
 class JsonLogFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         payload: dict[str, object] = {
@@ -260,6 +302,13 @@ class JsonLogFormatter(logging.Formatter):
                     payload[key] = str(value)
                 else:
                     payload[key] = redact_secrets(str(value))
+        step = record.__dict__.get("pharma")
+        if isinstance(step, dict):
+            # A pharmaceutical step event's counts and codes, written as an object (PDP13-T03).
+            fields = cast("Mapping[object, object]", step)
+            payload["pharma"] = {
+                redact_secrets(str(name)): _step_value(value) for name, value in fields.items()
+            }
         if record.exc_info is not None:
             payload["exception"] = redact_secrets(self.formatException(record.exc_info))
         return json.dumps(payload, default=str)
