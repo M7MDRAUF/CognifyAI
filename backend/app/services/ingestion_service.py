@@ -37,6 +37,8 @@ from app.domain.models import Chunk, Document
 from app.integrations.parsers import extract_blocks
 from app.integrations.qdrant.client import QdrantService
 from app.integrations.qdrant.collections import ChunkPoint
+from app.pharma.ingestion import ControlledIngestion
+from app.pharma.metadata import ParsedHeader
 from app.services.chunking_service import ChunkDraft, ChunkingService
 from app.services.embedding_service import EmbeddingService
 from app.services.interfaces import (
@@ -117,6 +119,7 @@ class IngestionService:
         embeddings: EmbeddingService,
         qdrant: QdrantService,
         embedding_identity: str | None = None,
+        controlled: ControlledIngestion | None = None,
     ) -> None:
         """``embedding_identity`` names the vector space ``embeddings`` produces into.
 
@@ -126,6 +129,10 @@ class IngestionService:
         models can share a dimension -- so the caller that configured the provider states it,
         and every derived point id is bound to it. ``None`` means the caller did not state
         one, and nothing is reused: an unknown vector space is treated as a different one.
+
+        ``controlled`` is set only for a pharmaceutical project's document (``workers.jobs``):
+        it strips and stores the controlled header and chunks the body by section. ``None``,
+        the case for every General document, leaves this pipeline exactly as it was.
         """
         self._session = session
         self._documents = documents
@@ -135,6 +142,7 @@ class IngestionService:
         self._embeddings = embeddings
         self._qdrant = qdrant
         self._embedding_identity = embedding_identity
+        self._controlled = controlled
 
     async def ingest(self, document_id: uuid.UUID) -> None:
         """Process one document; failures are persisted, never raised past here.
@@ -179,7 +187,12 @@ class IngestionService:
             blocks = extract_blocks(content, extension)
             return self._chunking.build_chunks(blocks)
 
-        drafts = await asyncio.to_thread(parse_and_chunk)
+        header: ParsedHeader | None = None
+        if self._controlled is None:
+            drafts = await asyncio.to_thread(parse_and_chunk)
+        else:
+            prepared = await asyncio.to_thread(self._controlled.prepare, content, extension)
+            drafts, header = prepared.drafts, prepared.header
         if not drafts:
             raise ExtractionFailedError("Document produced no usable text chunks.")
 
@@ -193,6 +206,9 @@ class IngestionService:
         # restores still name, leaving rows nothing can hydrate and no error anywhere.
         await self._chunks.delete_by_document(document.id)
         await self._chunks.add_all(plan.rows)
+        if self._controlled is not None and header is not None:
+            # In the same transaction as the chunk rows: a failed run rolls both back.
+            await self._controlled.store(document, header, now)
 
         await self._index_chunks(document, plan.fresh, now)
 

@@ -136,6 +136,14 @@ class InvalidRoutingProfileError(CognifyError):
     status_code = 400
 
 
+class DomainProfileDisabledError(CognifyError):
+    """A pharmaceutical project was requested while ``PHARMA_PROFILE_ENABLED`` is off
+    (REQ-PRF-04). 400: the deployment refuses the profile; a General project is unaffected."""
+
+    code = "domain_profile_disabled"
+    status_code = 400
+
+
 class RoutingProfileUnavailableError(CognifyError):
     """A request named a known routing profile whose provider is unavailable (SDD 10.3.3 (4)).
 

@@ -2,7 +2,8 @@
 
 import uuid
 
-from app.core.errors import ProjectNotFoundError
+from app.core.errors import DomainProfileDisabledError, ProjectNotFoundError
+from app.domain.enums import DomainProfile
 from app.domain.models import Project
 from app.integrations.qdrant.client import QdrantService
 from app.schemas.projects import ProjectCreate, ProjectStats
@@ -19,13 +20,22 @@ class ProjectService:
         projects: ProjectRepositoryLike,
         storage: FileStorage,
         qdrant: QdrantService,
+        pharma_profile_enabled: bool = True,
     ) -> None:
+        """``pharma_profile_enabled`` is the ``PHARMA_PROFILE_ENABLED`` rollout gate; its
+        default is the setting's, so a construction that predates it behaves as deployed."""
         self._session = session
         self._projects = projects
         self._storage = storage
         self._qdrant = qdrant
+        self._pharma_profile_enabled = pharma_profile_enabled
 
     async def create(self, data: ProjectCreate) -> Project:
+        if data.domain_profile is DomainProfile.PHARMA_MANUFACTURING and not (
+            self._pharma_profile_enabled
+        ):
+            msg = "Pharmaceutical manufacturing projects are disabled on this deployment."
+            raise DomainProfileDisabledError(msg)
         now = utc_now()
         project = Project(
             id=new_uuid(),
@@ -33,6 +43,7 @@ class ProjectService:
             description=data.description,
             domain=data.domain,
             objective=data.objective,
+            domain_profile=data.domain_profile,
             created_at=now,
             updated_at=now,
         )

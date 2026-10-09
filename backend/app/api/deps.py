@@ -23,6 +23,7 @@ from app.repositories.chunk_repository import ChunkRepository
 from app.repositories.document_repository import DocumentRepository
 from app.repositories.evaluation_repository import EvaluationRepository
 from app.repositories.event_repository import EventRepository
+from app.repositories.pharma_repository import PharmaRepository
 from app.repositories.project_repository import ProjectRepository
 from app.repositories.query_repository import QueryRepository
 from app.repositories.report_repository import ReportRepository
@@ -95,13 +96,14 @@ FileStorageDep = Annotated[FileStorage, Depends(get_file_storage)]
 
 
 def get_project_service(
-    session: SessionDep, storage: FileStorageDep, resources: ResourcesDep
+    session: SessionDep, storage: FileStorageDep, settings: SettingsDep, resources: ResourcesDep
 ) -> ProjectService:
     return ProjectService(
         session=session,
         projects=ProjectRepository(session),
         storage=storage,
         qdrant=resources.qdrant,
+        pharma_profile_enabled=settings.pharma_profile_enabled,
     )
 
 
@@ -116,6 +118,7 @@ def get_document_service(
         storage=storage,
         settings=settings,
         qdrant=resources.qdrant,
+        controlled=PharmaRepository(session),
     )
 
 

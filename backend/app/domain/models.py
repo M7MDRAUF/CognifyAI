@@ -8,13 +8,14 @@ only in the migration and raw queries, keeping the ORM model simple.
 """
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from enum import Enum
 
 from sqlalchemy import (
     BigInteger,
     CheckConstraint,
+    Date,
     DateTime,
     Float,
     ForeignKey,
@@ -37,12 +38,21 @@ from app.domain.enums import (
     AgentRunStatus,
     AnswerModel,
     DocumentStatus,
+    DomainProfile,
     EventType,
     EvidenceSource,
     QueryRunStatus,
     ResponseStyle,
     RetrievalMode,
     SelectionState,
+)
+from app.pharma.enums import (
+    ControlledDocumentType,
+    ControlStatus,
+    DataClassification,
+    LifecycleStatus,
+    MetadataStatus,
+    SourceAuthority,
 )
 
 
@@ -72,6 +82,10 @@ class Project(Base):
     __tablename__ = "projects"
     __table_args__ = (
         CheckConstraint("length(btrim(name)) > 0", name="ck_projects_name_not_empty"),
+        CheckConstraint(
+            "domain_profile IN ('general', 'pharma_manufacturing')",
+            name="ck_projects_domain_profile",
+        ),
         Index("ix_projects_created_at", "created_at"),
     )
 
@@ -80,6 +94,12 @@ class Project(Base):
     description: Mapped[str] = mapped_column(Text(), default="")
     domain: Mapped[str] = mapped_column(Text(), default="")
     objective: Mapped[str] = mapped_column(Text(), default="")
+    # Migration 0012. Fixed at creation (REQ-PRF-02); rows written before it read `general`.
+    domain_profile: Mapped[DomainProfile] = mapped_column(
+        _enum_column(DomainProfile, "domain_profile"),
+        default=DomainProfile.GENERAL,
+        server_default=DomainProfile.GENERAL.value,
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
@@ -104,6 +124,69 @@ class Document(Base):
     error_message: Mapped[str | None] = mapped_column(Text(), default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class ControlledDocument(Base):
+    """A pharmaceutical project's document's controlled metadata (migration 0012; REQ-DOC-08).
+
+    One row per document, keyed by the document's id; both foreign keys cascade (REQ-PER-07).
+    Values the header did not carry, or carried invalidly, are null; ``metadata_issues`` says
+    why. The General code path never reads this table.
+    """
+
+    __tablename__ = "controlled_documents"
+    __table_args__ = (
+        CheckConstraint(
+            "lifecycle_status IN ('draft', 'effective', 'superseded', 'retired', 'unknown')",
+            name="ck_controlled_documents_lifecycle_status",
+        ),
+        CheckConstraint(
+            "metadata_status IN ('valid', 'missing', 'invalid')",
+            name="ck_controlled_documents_metadata_status",
+        ),
+        Index("ix_controlled_documents_project_id", "project_id"),
+        Index(
+            "ix_controlled_documents_project_id_document_number", "project_id", "document_number"
+        ),
+    )
+
+    document_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(), ForeignKey("documents.id", ondelete="CASCADE"), primary_key=True
+    )
+    project_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(), ForeignKey("projects.id", ondelete="CASCADE")
+    )
+    document_number: Mapped[str | None] = mapped_column(Text(), default=None)
+    title: Mapped[str | None] = mapped_column(Text(), default=None)
+    document_type: Mapped[ControlledDocumentType | None] = mapped_column(
+        _enum_column(ControlledDocumentType, "controlled_document_type"), default=None
+    )
+    revision: Mapped[str | None] = mapped_column(Text(), default=None)
+    effective_date: Mapped[date | None] = mapped_column(Date(), default=None)
+    lifecycle_status: Mapped[LifecycleStatus] = mapped_column(
+        _enum_column(LifecycleStatus, "lifecycle_status")
+    )
+    supersedes_number: Mapped[str | None] = mapped_column(Text(), default=None)
+    supersedes_revision: Mapped[str | None] = mapped_column(Text(), default=None)
+    site: Mapped[str | None] = mapped_column(Text(), default=None)
+    area: Mapped[str | None] = mapped_column(Text(), default=None)
+    equipment: Mapped[list[str]] = mapped_column(JSONB(), default=list)
+    process: Mapped[str | None] = mapped_column(Text(), default=None)
+    product_family: Mapped[str | None] = mapped_column(Text(), default=None)
+    source_authority: Mapped[SourceAuthority | None] = mapped_column(
+        _enum_column(SourceAuthority, "source_authority"), default=None
+    )
+    control_status: Mapped[ControlStatus | None] = mapped_column(
+        _enum_column(ControlStatus, "control_status"), default=None
+    )
+    data_classification: Mapped[DataClassification | None] = mapped_column(
+        _enum_column(DataClassification, "data_classification"), default=None
+    )
+    metadata_status: Mapped[MetadataStatus] = mapped_column(
+        _enum_column(MetadataStatus, "metadata_status")
+    )
+    metadata_issues: Mapped[list[str]] = mapped_column(JSONB(), default=list)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 class Chunk(Base):

@@ -22,13 +22,15 @@ from app.agents.orchestrator import UNEXPECTED_FAILURE_MESSAGE, Orchestrator
 from app.core.config import LLMProviderName, Settings
 from app.core.errors import CognifyError
 from app.core.logging import bound_context
-from app.domain.enums import EventType, QueryRunStatus
+from app.domain.enums import DomainProfile, EventType, QueryRunStatus
 from app.integrations.llm.base import ChatProvider, EmbeddingProvider
 from app.integrations.llm.router import LLMRouter
 from app.integrations.qdrant.client import QdrantService
+from app.pharma.ingestion import ControlledIngestion
 from app.repositories.chunk_repository import ChunkRepository
 from app.repositories.document_repository import DocumentRepository
 from app.repositories.event_repository import EventRepository
+from app.repositories.pharma_repository import PharmaRepository
 from app.repositories.project_repository import ProjectRepository
 from app.repositories.query_repository import QueryRepository
 from app.services.chunking_service import ChunkingService
@@ -91,6 +93,7 @@ def build_ingestion_service(
     settings: Settings,
     qdrant: QdrantService,
     provider: EmbeddingProvider,
+    controlled: ControlledIngestion | None = None,
 ) -> IngestionService:
     return IngestionService(
         session=session,
@@ -101,7 +104,21 @@ def build_ingestion_service(
         embeddings=EmbeddingService(provider, settings.llm_embedding_dimensions),
         qdrant=qdrant,
         embedding_identity=embedding_identity(settings),
+        controlled=controlled,
     )
+
+
+async def _controlled_ingestion(
+    session: AsyncSession, document_id: uuid.UUID
+) -> ControlledIngestion | None:
+    """The pharmaceutical collaborator, for a pharmaceutical project's document only."""
+    document = await DocumentRepository(session).get(document_id)
+    if document is None:
+        return None
+    pharma = PharmaRepository(session)
+    if await pharma.project_profile(document.project_id) is not DomainProfile.PHARMA_MANUFACTURING:
+        return None
+    return ControlledIngestion(pharma)
 
 
 async def run_ingestion_job(
@@ -112,7 +129,8 @@ async def run_ingestion_job(
     document_id: uuid.UUID,
 ) -> None:
     async with session_factory() as session:
-        service = build_ingestion_service(session, settings, qdrant, provider)
+        controlled = await _controlled_ingestion(session, document_id)
+        service = build_ingestion_service(session, settings, qdrant, provider, controlled)
         await service.ingest(document_id)
 
 

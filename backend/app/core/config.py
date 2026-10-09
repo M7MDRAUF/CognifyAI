@@ -85,6 +85,10 @@ class Settings(BaseModel):
     # request that names none runs on its `answer_model`, the path that predates the field.
     rerank_expanded_union: bool = True
     routing_profile_requests_enabled: bool = True
+    # Off (`PHARMA_PROFILE_ENABLED=false`), creating a pharmaceutical manufacturing project is
+    # refused with `domain_profile_disabled` (400; REQ-PRF-04). General creation and every
+    # existing project, pharmaceutical ones included, keep working.
+    pharma_profile_enabled: bool = True
     upload_dir: str = "./data/uploads"
     # FR-012: one origin, or several separated by commas (`cors_allowed_origins`). The default is
     # both spellings of the loopback frontend: the documented start command prints the 127.0.0.1

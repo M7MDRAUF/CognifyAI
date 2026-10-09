@@ -5,6 +5,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.domain.enums import DomainProfile
 from app.schemas._text import is_visually_blank, reject_control_characters
 from app.schemas.queries import MAX_QUESTION_LENGTH
 
@@ -47,6 +48,8 @@ class ProjectCreate(BaseModel):
     description: str = Field(default="", max_length=MAX_PROJECT_PARAGRAPH_LENGTH)
     domain: str = Field(default="", max_length=MAX_PROJECT_LABEL_LENGTH)
     objective: str = Field(default="", max_length=MAX_PROJECT_PARAGRAPH_LENGTH)
+    # REQ-PRF-01: optional, General when omitted; fixed at creation (no route changes it).
+    domain_profile: DomainProfile = DomainProfile.GENERAL
 
     @field_validator("name", "description", "domain", "objective")
     @classmethod
@@ -73,8 +76,16 @@ class ProjectRead(BaseModel):
     description: str
     domain: str
     objective: str
+    domain_profile: DomainProfile = DomainProfile.GENERAL
     created_at: datetime
     updated_at: datetime
+
+    @field_validator("domain_profile", mode="before")
+    @classmethod
+    def unset_profile_is_general(cls, value: object) -> object:
+        """A row read before its first flush (the ORM default applies at insert) is General,
+        as every row written before migration 0012 reads (PH-D-024)."""
+        return DomainProfile.GENERAL if value is None else value
 
 
 class ProjectStats(BaseModel):

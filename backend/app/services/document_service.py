@@ -1,6 +1,8 @@
 """Document use cases: upload, listing, deletion, reindex (FR-DOC-001)."""
 
 import uuid
+from collections.abc import Mapping, Sequence
+from typing import Protocol
 
 from app.core.config import Settings
 from app.core.errors import (
@@ -11,8 +13,9 @@ from app.core.errors import (
 )
 from app.core.security import sanitize_display_filename, validate_upload
 from app.domain.enums import DocumentStatus
-from app.domain.models import Document
+from app.domain.models import ControlledDocument, Document
 from app.integrations.qdrant.client import QdrantService
+from app.schemas.pharma import ControlledDocumentRead
 from app.services.interfaces import (
     ChunkRepositoryLike,
     DocumentRepositoryLike,
@@ -26,6 +29,14 @@ from app.utils.time import utc_now
 _MAX_ORIGINAL_FILENAME_LENGTH = 255
 
 
+class ControlledMetadataReader(Protocol):
+    """Reads stored controlled-document rows (``PharmaRepository`` satisfies it)."""
+
+    async def controlled_for_documents(
+        self, document_ids: Sequence[uuid.UUID]
+    ) -> Mapping[uuid.UUID, ControlledDocument]: ...
+
+
 class DocumentService:
     def __init__(
         self,
@@ -36,7 +47,11 @@ class DocumentService:
         storage: FileStorage,
         settings: Settings,
         qdrant: QdrantService,
+        controlled: ControlledMetadataReader | None = None,
     ) -> None:
+        """``controlled`` reads pharmaceutical documents' controlled metadata; ``None`` (the
+        default, and every construction that predates it) reads none, so every document's
+        ``controlled_metadata`` is null."""
         self._session = session
         self._projects = projects
         self._documents = documents
@@ -44,6 +59,7 @@ class DocumentService:
         self._storage = storage
         self._settings = settings
         self._qdrant = qdrant
+        self._controlled = controlled
 
     async def upload(
         self,
@@ -105,6 +121,16 @@ class DocumentService:
         document = await self.get_document(document_id)
         chunk_count = await self._chunks.count_by_document(document_id)
         return document, chunk_count
+
+    async def controlled_metadata(
+        self, document_ids: Sequence[uuid.UUID]
+    ) -> dict[uuid.UUID, ControlledDocumentRead]:
+        """The controlled metadata of those documents that have it, read-only (REQ-DOC-08);
+        attached by the list and detail reads. A document without a row is absent."""
+        if self._controlled is None or not document_ids:
+            return {}
+        rows = await self._controlled.controlled_for_documents(document_ids)
+        return {key: ControlledDocumentRead.model_validate(row) for key, row in rows.items()}
 
     async def delete(self, document_id: uuid.UUID) -> None:
         """Remove the row (chunks cascade), the Qdrant points, and the stored file."""
