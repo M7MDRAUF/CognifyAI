@@ -6,7 +6,9 @@ import { DocumentTable } from "@/components/documents/document-table";
 import { UploadDropzone } from "@/components/documents/upload-dropzone";
 import { IngestionPrivacyNotice } from "@/components/privacy/data-processing-notice";
 import { listDocuments } from "@/lib/api/documents";
+import { getProject } from "@/lib/api/projects";
 import { useLlmConfig } from "@/lib/hooks/use-llm-config";
+import { profileOf } from "@/lib/types/pharma";
 
 const PROCESSING_STATES = new Set(["uploaded", "processing"]);
 
@@ -26,6 +28,16 @@ export function DocumentsView({ projectId }: { projectId: string }) {
       return documents.some((document) => PROCESSING_STATES.has(document.status)) ? 2000 : false;
     },
   });
+  // REQ-UX-03 (PH-DEF-038): the project's profile decides the table's columns, read from the query
+  // the project's guard has already loaded (`ProjectGuard`), never fetched here. A pharmaceutical
+  // project's table has its controlled columns before any document's metadata is written.
+  const project = useQuery({
+    queryKey: ["project", projectId],
+    queryFn: () => getProject(projectId),
+    enabled: false,
+  });
+  const controlled =
+    project.data !== undefined && profileOf(project.data) === "pharma_manufacturing";
 
   return (
     <section className="space-y-6">
@@ -40,7 +52,9 @@ export function DocumentsView({ projectId }: { projectId: string }) {
           {error instanceof Error ? error.message : "Failed to load documents."}
         </p>
       )}
-      {data !== undefined && <DocumentTable projectId={projectId} documents={data} />}
+      {data !== undefined && (
+        <DocumentTable projectId={projectId} documents={data} controlled={controlled} />
+      )}
     </section>
   );
 }

@@ -9,6 +9,7 @@ import { LifecycleBadge } from "@/components/pharma/lifecycle-badge";
 import { PolicyNotices } from "@/components/pharma/policy-notices";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { INTENT_LABELS } from "@/lib/pharma/incident-form";
+import { excludedVersions } from "@/lib/pharma/versions";
 import type { PharmaRun } from "@/lib/types/pharma";
 import type { QueryRunDetail } from "@/lib/types/query";
 
@@ -66,15 +67,15 @@ export function PharmaResultView({
 }) {
   const response = pharma.response;
   const keys = new Set(response.evidence_and_citations.map((item) => item.citation_key));
+  const excluded = excludedVersions(pharma);
   return (
     <section className="space-y-4">
-      <p
-        role="note"
-        aria-label="Human review"
-        className="rounded-lg border bg-muted/40 p-4 text-sm"
-      >
-        <strong>Human review required.</strong> {pharma.banner}
-      </p>
+      {/* A labelled region, as on the overview, so moving by landmarks reaches it (PH-DEF-040). */}
+      <section aria-label="Human review" className="rounded-lg border bg-muted/40 p-4 text-sm">
+        <p>
+          <strong>Human review required.</strong> {pharma.banner}
+        </p>
+      </section>
       {pharma.abstained && <AbstentionState summary={response.incident_or_question_summary} />}
       <PolicyNotices notices={pharma.policy_notices} />
       <Card>
@@ -133,21 +134,19 @@ export function PharmaResultView({
                 ))}
               </div>
             )}
-            {pharma.excluded_evidence.length > 0 && (
+            {excluded.length > 0 && (
               <div className="space-y-1 text-sm">
-                <p className="font-medium">Versions excluded from this answer</p>
+                <h5 className="font-medium">Versions excluded from this answer</h5>
+                {/* One line per version, its sections merged, at every width (PH-DEF-039). */}
                 <ul aria-label="Excluded versions" className="space-y-1">
-                  {pharma.excluded_evidence.map(({ anchor, reason }) => (
-                    <li
-                      key={anchor.chunk_id}
-                      className="flex flex-wrap items-center gap-x-2 gap-y-1"
-                    >
+                  {excluded.map((version) => (
+                    <li key={version.key} className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span>
-                        {anchor.document_number} revision {anchor.revision}
+                        {version.documentNumber} revision {version.revision}
                       </span>
-                      <LifecycleBadge status={anchor.lifecycle_status} />
+                      <LifecycleBadge status={version.lifecycle} />
                       <span className="text-muted-foreground">
-                        Excluded: {words(reason).toLowerCase()}
+                        {version.use}; sections: {version.sections.join(", ") || "unknown"}
                       </span>
                     </li>
                   ))}

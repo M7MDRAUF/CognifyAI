@@ -12,7 +12,7 @@ import uuid
 from collections.abc import Mapping, Sequence
 
 from app.agents.base import AgentResult, JsonAgentRunner
-from app.agents.prompts import compact_json, flatten, format_label_list, format_question
+from app.agents.prompts import compact_json, fence, flatten, format_label_list, format_question
 from app.integrations.llm.base import ModelRole
 from app.pharma.anchors import ControlledDocumentInfo
 from app.pharma.enums import EvidenceSufficiency, PharmaQueryIntent
@@ -84,10 +84,12 @@ class PharmaPlannerAgent:
         incident: IncidentInput | None,
         filters: PharmaFilters,
     ) -> AgentResult[PharmaPlannerOutput]:
+        # The filter values are free text a person typed, so they are fenced as the incident is
+        # (REQ-SEC-02, PH-DEF-035).
         user = (
             f"Question: {flatten(question, MAX_QUESTION_LENGTH)}\n"
             f"Intent: {intent.value}\n"
-            f"Filters: {_filters_line(filters)}\n\n"
+            f"Filters:\n{fence('filters', _filters_line(filters))}\n\n"
             f"Incident:\n{format_incident(incident)}\n\n"
             f"{_PLANNER_SHAPE}"
         )

@@ -36,8 +36,9 @@ export function EscalationCallout({ escalation }: { escalation: HumanEscalation 
       <p>Roles: {roles === "" ? "none named" : roles}.</p>
       {escalation.reasons.length > 0 && (
         <ul className="list-disc space-y-1 pl-5">
-          {escalation.reasons.map((reason) => (
-            <li key={reason.code}>
+          {/* Keyed by position too: every reason the model suggests carries REQ-ESC-07 (PH-DEF-040). */}
+          {escalation.reasons.map((reason, index) => (
+            <li key={`${String(index)}-${reason.code}`}>
               {reason.code} ({reason.source === "rule" ? "rule" : "suggested by the analysis model"}
               ): {reason.text}
             </li>

@@ -5,7 +5,9 @@ import {
   type PharmaFilters,
   type PharmaQueryInput,
   type PharmaQueryIntent,
+  hasControlCharacter,
   incidentInputSchema,
+  isVisuallyBlank,
 } from "@/lib/types/pharma";
 
 /**
@@ -111,13 +113,18 @@ function splitValues(typed: string): string[] {
     .filter((value) => value !== "");
 }
 
+const CONTROL_CHARACTER_ERROR = "Remove the control character from this field.";
+
 function incidentOf(draft: PharmaDraft, errors: DraftErrors): IncidentInput {
   const built: Partial<Record<IncidentField, string>> = {};
   for (const field of INCIDENT_FIELDS) {
     const value = draft.incident[field.name].trim();
     if (value.length > field.max) {
       errors[field.name] = `At most ${String(field.max)} characters.`;
-    } else if (value !== "") {
+    } else if (hasControlCharacter(value)) {
+      errors[field.name] = CONTROL_CHARACTER_ERROR;
+    } else if (value !== "" && !(field.name === "summary" && isVisuallyBlank(value))) {
+      // A summary that renders as nothing is no summary (the server's `is_visually_blank`).
       built[field.name] = value;
     }
   }
@@ -138,6 +145,8 @@ function filtersOf(draft: PharmaDraft, errors: DraftErrors): PharmaFilters | nul
       errors[name] = `At most ${String(MAX_FILTER_VALUES)} values.`;
     } else if (name === "equipment_ids" && !values.every(isEquipmentId)) {
       errors[name] = "Each identifier must look like TP-201.";
+    } else if (values.some(hasControlCharacter)) {
+      errors[name] = CONTROL_CHARACTER_ERROR;
     } else if (values.some((value) => value.length > MAX_FILTER_VALUE_LENGTH)) {
       errors[name] = `Each value must be at most ${String(MAX_FILTER_VALUE_LENGTH)} characters.`;
     }

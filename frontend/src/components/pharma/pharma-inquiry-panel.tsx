@@ -18,6 +18,11 @@ import {
 } from "@/lib/pharma/incident-form";
 import { type ControlledDocumentType, type PharmaQueryIntent } from "@/lib/types/pharma";
 
+/** Threat T-12: synthetic or public examples only; incident text goes to the configured model. */
+export const REAL_DATA_WARNING =
+  "Enter synthetic or public examples only. Do not enter real batch, product, patient or " +
+  "personal data: with a model provider configured, this text is sent to it.";
+
 const INTENTS = Object.keys(INTENT_LABELS) as PharmaQueryIntent[];
 const DOCUMENT_TYPES = Object.keys(DOCUMENT_TYPE_LABELS) as ControlledDocumentType[];
 /** The order in which a refused submit looks for the field to focus. */
@@ -105,8 +110,16 @@ export function PharmaInquiryPanel({
       </fieldset>
 
       {draft.intent === "operational_incident" && (
-        <fieldset className="grid gap-3 sm:grid-cols-2" disabled={disabled}>
+        <fieldset
+          className="grid gap-3 sm:grid-cols-2"
+          disabled={disabled}
+          aria-describedby={fieldId("real-data")}
+        >
           <legend className="mb-2 text-sm font-medium leading-none">Incident</legend>
+          {/* Threat T-12 (PH-DEF-037): the form itself says what not to type into it. */}
+          <p id={fieldId("real-data")} className="text-xs text-muted-foreground sm:col-span-2">
+            {REAL_DATA_WARNING}
+          </p>
           {INCIDENT_FIELDS.map((field) => {
             const control = {
               id: fieldId(field.name),
@@ -130,7 +143,16 @@ export function PharmaInquiryPanel({
                     : "grid content-start gap-1"
                 }
               >
-                <Label htmlFor={fieldId(field.name)}>{field.label}</Label>
+                <Label htmlFor={fieldId(field.name)}>
+                  {field.label}
+                  {/* Seen, not read: the control's `required` already says it (PH-DEF-040). */}
+                  {field.name === "summary" && (
+                    <span aria-hidden="true" className="font-normal text-muted-foreground">
+                      {" "}
+                      (required)
+                    </span>
+                  )}
+                </Label>
                 {field.multiline ? (
                   <Textarea
                     {...control}

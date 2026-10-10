@@ -12,10 +12,11 @@ export function AbstentionState({ summary }: { summary: string }) {
       aria-label="Insufficient evidence"
       className="space-y-1 rounded-md border-2 border-dashed p-4 text-sm"
     >
-      <p className="flex items-center gap-2 font-semibold">
+      {/* A heading, so moving by headings reaches it before the analysis (PH-DEF-040). */}
+      <h3 className="flex items-center gap-2 font-semibold">
         <CircleSlash aria-hidden="true" className="size-4" />
         Insufficient evidence: no procedure answer
-      </p>
+      </h3>
       <p>{summary}</p>
     </div>
   );

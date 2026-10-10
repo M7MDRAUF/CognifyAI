@@ -30,12 +30,14 @@ export function CitedText({ text, keys }: { text: string; keys: ReadonlySet<stri
 
 /**
  * One cited passage with the version it came from (REQ-UX-05): document number, revision,
- * lifecycle status in text, section and page, and the bounded excerpt. Its id is the citation's
- * anchor, so every `[key]` marker in the result links here.
+ * lifecycle status in text, section, page and chunk, and the bounded excerpt. Its id is the
+ * citation's anchor, so every `[key]` marker in the result links here.
  */
 export function EvidenceCitationCard({ item }: { item: EvidenceItem }) {
   const { anchor } = item;
   const page = anchor.page === null ? "" : `, page ${String(anchor.page)}`;
+  // The stored index counts from 0; the card counts the document's chunks from 1 (PH-DEF-040).
+  const chunk = ` · Chunk ${String(anchor.chunk_index + 1)}`;
   return (
     <article
       id={citationAnchorId(item.citation_key)}
@@ -51,6 +53,7 @@ export function EvidenceCitationCard({ item }: { item: EvidenceItem }) {
       <p className="text-muted-foreground">
         {anchor.title} · Section {anchor.section}
         {page}
+        {chunk}
       </p>
       {item.excerpt.trim() !== "" && (
         <blockquote className="border-l-2 pl-3 whitespace-pre-wrap text-muted-foreground">

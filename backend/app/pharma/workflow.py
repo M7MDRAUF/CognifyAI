@@ -28,6 +28,7 @@ workflow's sequence has none (PH-D-029).
 import logging
 import re
 import time
+import unicodedata
 import uuid
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
@@ -35,7 +36,7 @@ from enum import Enum
 from typing import Final, Protocol
 
 from app.agents.base import JsonAgentRunner
-from app.agents.orchestrator import Orchestrator
+from app.agents.orchestrator import Orchestrator, relevance_of
 from app.agents.premise_guard import claims_unseen_evidence
 from app.agents.prompts import flatten
 from app.domain.enums import (
@@ -46,7 +47,7 @@ from app.domain.enums import (
     RetrievalMode,
     SelectionState,
 )
-from app.domain.models import Chunk, ControlledDocument, QueryRun
+from app.domain.models import Chunk, Citation, ControlledDocument, QueryRun
 from app.integrations.llm.base import ChatProvider
 from app.integrations.llm.profiles import CallSite, RoutingProfile, resolve
 from app.pharma.agents import (
@@ -67,13 +68,20 @@ from app.pharma.enums import (
 )
 from app.pharma.escalation import EscalationInputs, decide_escalation, merge_model_reasons
 from app.pharma.metadata import validate_document_number, validate_revision
-from app.pharma.policy import PolicyContext, PolicyFinding, apply_policy, split_sentences
+from app.pharma.policy import (
+    PolicyContext,
+    PolicyFinding,
+    apply_policy,
+    split_sentences,
+    withhold,
+)
 from app.pharma.prompts import section_number
 from app.pharma.ranking import authority_order
 from app.pharma.response import (
     ResponseInputs,
     abstention_response,
     assemble_response,
+    missing_from,
     render_markdown,
 )
 from app.pharma.signals import RiskSignals, extract_signals
@@ -104,6 +112,8 @@ from app.services.interfaces import SupportsCommit
 from app.services.reranking_service import RerankingService
 from app.services.retrieval_service import RetrievalService
 from app.services.retrieval_types import RetrievedChunk
+from app.utils.ids import new_uuid
+from app.utils.time import utc_now
 
 # REQ-AGT-07 and threat T-17: an incident adds at most three bounded queries.
 MAX_INCIDENT_QUERY_CHARS = 200
@@ -114,6 +124,16 @@ _RAW_ID = re.compile(
 # A document number named in prose: the register format with at least two segments after the
 # prefix ("SOP-SYN-MFG-010"), so an equipment identifier ("TP-201") is not one.
 _NAMED_NUMBER = re.compile(r"\b[A-Z]{2,5}(?:-[A-Z0-9]{1,6}){2,5}\b")
+# The same shape in any case, read after the hyphen variants below become "-" (PH-DEF-036). A match
+# counts as a document number when it is upper case with two or more segments, holds a digit in two
+# or more segments, or starts with a document-type prefix; so "out-of-limit" and "TP-201" do not,
+# and "sop-syn-zzz-999" and "SOP-999" do.
+_ANY_CASE_NUMBER = re.compile(r"\b[A-Za-z]{2,5}(?:-[A-Za-z0-9]{1,6}){1,5}\b")
+_HYPHENS = re.compile("[\u2010-\u2015\u2212\ufe58\ufe63\uff0d]")
+DOCUMENT_PREFIXES: Final = frozenset({"SOP", "WI", "MAN", "FRM", "LOG", "POL", "SPEC", "STD"})
+# A revision named right after a document number ("SOP-SYN-MFG-010 revision 07", ", rev 07").
+# Read with ``match(text, pos)``, which anchors at ``pos``; a "^" would only match at position 0.
+_NAMED_REVISION = re.compile(r"\s*,?\s*(?:revision|rev\.?)\s+([A-Za-z0-9]{1,4})\b", re.IGNORECASE)
 
 logger = logging.getLogger(__name__)
 
@@ -388,6 +408,11 @@ class PharmaOrchestrator(Orchestrator):
         self._pharma_critic = PharmaCriticAgent(JsonAgentRunner(provider, "critic"))
         self._pharma_risk = PharmaRiskAgent(JsonAgentRunner(provider, "risk"))
         self._pharma_decision = PharmaDecisionAgent(JsonAgentRunner(provider, "final_decision"))
+        # The question the analysis agents and the reranker read: the planner's restatement, set
+        # when the plan arrives; never displayed (PH-DEF-026).
+        self._analysis_question = ""
+        # Each citation key's policy-checked excerpt, for the citation rows (PH-DEF-026).
+        self._checked_excerpts: dict[str, str] = {}
 
     async def _run_workflow(
         self, query_run: QueryRun, domain: str, objective: str, started: float
@@ -405,12 +430,19 @@ class PharmaOrchestrator(Orchestrator):
         )
         normalized = plan.normalized_question or query_run.question
         # FR-002, as the General workflow: the planner has seen no evidence.
-        query_run.normalized_question = (
+        self._analysis_question = (
             query_run.question if claims_unseen_evidence(normalized) else normalized
         )
+        # PH-DEF-026: the planner's restatement is model text the regulatory-boundary check never
+        # reads, so it is only the analysis agents' input; the run shows the question as asked.
+        query_run.normalized_question = query_run.question
 
         rows = await self._infos_loader.controlled_for_project(query_run.project_id)
         infos = {row.document_id: info_from_row(row) for row in rows}
+        references = _UnknownReferences(
+            _known_references(infos, query_run.question, run_input.incident)
+        )
+        considerations = _checked_model_text(plan.escalation_considerations, references)
         classes = {row.document_id: row.data_classification for row in rows}
         retrieved = await self._pharma_retrieve(
             query_run, retrieval_queries(run_input, plan, query_run.question), infos
@@ -420,7 +452,9 @@ class PharmaOrchestrator(Orchestrator):
         chunk_rows = await self._infos_loader.get_many(
             [chunk.chunk_id for chunk, _, _ in retrieved.considered]
         )
-        signals = extract_signals(query_run.question, run_input.incident, context)
+        signals = extract_signals(
+            query_run.question, run_input.incident, context, filters=run_input.filters
+        )
         logger.info(
             "Pharmaceutical signals extracted",
             extra={
@@ -465,9 +499,7 @@ class PharmaOrchestrator(Orchestrator):
                     ),
                 },
             )
-            escalation = merge_model_reasons(
-                decide_escalation(escalation_inputs), plan.escalation_considerations
-            )
+            escalation = merge_model_reasons(decide_escalation(escalation_inputs), considerations)
             inputs = ResponseInputs(
                 question=query_run.question,
                 intent=run_input.intent,
@@ -486,6 +518,9 @@ class PharmaOrchestrator(Orchestrator):
                 considered=considered,
                 signals=signals,
                 started=started,
+                # REQ-PER-05 (PH-DEF-032): no answer model ran, so the run keeps the provider and
+                # model it was created with.
+                provenance=(query_run.resolved_provider or "", query_run.resolved_model_name or ""),
             )
             return
 
@@ -497,11 +532,11 @@ class PharmaOrchestrator(Orchestrator):
         research = await self._step(
             AgentName.RESEARCHER,
             {
-                "normalized_question": query_run.normalized_question,
+                "normalized_question": self._analysis_question,
                 "supplied_chunk_ids": [str(item.chunk_id) for item in context],
             },
             self._researcher.run(
-                query_run.normalized_question,
+                self._analysis_question,
                 labelled,
                 role=profile.role_for(CallSite.RESEARCHER),
             ),
@@ -512,7 +547,7 @@ class PharmaOrchestrator(Orchestrator):
             AgentName.CRITIC,
             {"findings": len(research.key_findings)},
             self._pharma_critic.run(
-                query_run.normalized_question,
+                self._analysis_question,
                 research.key_findings,
                 context,
                 infos,
@@ -525,7 +560,7 @@ class PharmaOrchestrator(Orchestrator):
             AgentName.RISK,
             {"findings": len(research.key_findings)},
             self._pharma_risk.run(
-                query_run.normalized_question,
+                self._analysis_question,
                 run_input.incident,
                 research.key_findings,
                 context,
@@ -543,7 +578,7 @@ class PharmaOrchestrator(Orchestrator):
                 "answer_model": query_run.answer_model.value,
             },
             self._pharma_decision.run(
-                query_run.normalized_question,
+                self._analysis_question,
                 run_input.intent,
                 run_input.incident,
                 retrieved.assessment.sufficiency,
@@ -556,23 +591,32 @@ class PharmaOrchestrator(Orchestrator):
             ),
         )
         provider, model = self._last_provider, self._last_model
-        decision = _conceal_ids(decision)
-        decision = _drop_unknown_references(
-            decision, _known_numbers(infos, query_run.question, run_input.incident)
+        # PH-DEF-036: the risk descriptions and the researcher's contradictions are checked for
+        # raw identifiers and invented references too, before the decision, whose uncertainty
+        # discloses every removal.
+        contradictions = _checked_model_text(
+            [c.description for c in research.contradictions], references
         )
+        descriptions = [
+            references.keep(_RAW_ID.sub(UNLABELLED_SOURCE, draft.description))
+            for draft in risk.flags
+        ]
+        decision = _conceal_ids(decision)
+        decision = _drop_unknown_references(decision, references)
         evidence_items, drafts = self._evidence_items(decision, context, chunk_rows, infos)
         key_of = {draft.chunk_id: draft.citation_key for draft in drafts}
         flags = [
             RiskFlag(
                 category=draft.category,
                 severity=draft.severity,
-                description=_RAW_ID.sub(UNLABELLED_SOURCE, draft.description),
+                description=description,
                 citation_keys=[key_of[c] for c in draft.chunk_ids if c in key_of],
             )
-            for draft in risk.flags
+            for draft, description in zip(risk.flags, descriptions, strict=True)
+            if description.strip()
         ]
         model_reasons = [
-            *plan.escalation_considerations,
+            *considerations,
             *(f.description for f in flags if f.category is PharmaRiskCategory.ESCALATION),
         ]
         escalation_inputs = replace(escalation_inputs, risk_flags=flags)
@@ -586,7 +630,7 @@ class PharmaOrchestrator(Orchestrator):
             decision=decision,
             evidence=evidence_items,
             conflicts=retrieved.conflicts,
-            model_contradictions=[c.description for c in research.contradictions],
+            model_contradictions=contradictions,
             risk_flags=flags,
             classifications=used,
         )
@@ -631,9 +675,7 @@ class PharmaOrchestrator(Orchestrator):
                 "Reranking candidates.",
                 payload={"round": 0, "candidates": len(resolution.eligible)},
             )
-            reranked = await self._retriever.rerank(
-                query_run.normalized_question, resolution.eligible
-            )
+            reranked = await self._retriever.rerank(self._analysis_question, resolution.eligible)
             await self._meter_reranker(started)
             context = (
                 authority_order(
@@ -784,6 +826,18 @@ class PharmaOrchestrator(Orchestrator):
             ),
         )
         checked = result.response
+        if (
+            inputs.assessment.sufficiency is EvidenceSufficiency.PARTIAL
+            and not checked.missing_information
+        ):
+            # REQ-SUF-03 (PH-DEF-028): the check removed every model-stated item, so the rule's
+            # own statement of what is missing takes their place.
+            checked.missing_information = missing_from(inputs.assessment)
+        # PH-DEF-026: a citation row shows the checked excerpt, never the model's quote or the
+        # raw passage the citation rules fall back to.
+        self._checked_excerpts = {
+            item.citation_key: item.excerpt for item in checked.evidence_and_citations
+        }
         if result.findings:
             # REQ-ESC-05: any removal escalates to quality assurance, whatever its code.
             removal = decide_escalation(
@@ -850,6 +904,43 @@ class PharmaOrchestrator(Orchestrator):
             )
         await self._finish(query_run, started)
 
+    async def _persist_citations(
+        self,
+        query_run: QueryRun,
+        decision: FinalDecisionOutput,
+        evidence: Sequence[RetrievedChunk],
+    ) -> list[CitationDraft]:
+        """The baseline's citation rows with one change (PH-DEF-026): each snippet is the
+        policy-checked excerpt of its key, so neither the model's quote nor the passage text the
+        citation rules fall back to reaches the detail or the report unchecked."""
+        valid, self._citation_report = validate_citations(
+            decision.citations, evidence, decision.answer_markdown
+        )
+        valid = [
+            draft.model_copy(update={"snippet": self._checked_excerpts.get(draft.citation_key, "")})
+            for draft in valid
+        ]
+        now = utc_now()
+        by_chunk = {item.chunk_id: item for item in evidence}
+        rows = [
+            Citation(
+                id=new_uuid(),
+                query_run_id=query_run.id,
+                chunk_id=draft.chunk_id,
+                document_id=by_chunk[draft.chunk_id].document_id,
+                citation_key=draft.citation_key,
+                snippet=draft.snippet,
+                source_filename=by_chunk[draft.chunk_id].source_filename,
+                page_number=by_chunk[draft.chunk_id].page_number,
+                relevance_score=relevance_of(by_chunk[draft.chunk_id]),
+                created_at=now,
+            )
+            for draft in valid
+        ]
+        await self._queries.add_citations(rows)
+        await self._session.commit()
+        return valid
+
 
 def _with_rule_reasons(
     escalation: HumanEscalationRead, decided: HumanEscalationRead
@@ -880,38 +971,99 @@ def _conceal_ids(decision: PharmaDecisionOutput) -> PharmaDecisionOutput:
     )
 
 
-def _known_numbers(
+@dataclass(frozen=True)
+class KnownReferences:
+    """The document numbers and revisions prose may name: the project's controlled documents, and
+    any the inquiry itself names (REQ-SEC-03)."""
+
+    numbers: frozenset[str]
+    revisions: frozenset[tuple[str, str]]
+    prefixes: frozenset[str]
+
+
+def references_in(text: str, prefixes: frozenset[str]) -> list[tuple[str, str | None]]:
+    """Each document number ``text`` names, upper case, with the revision named right after it."""
+    found: list[tuple[str, str | None]] = []
+    plain = _HYPHENS.sub("-", unicodedata.normalize("NFKC", text))
+    for match in _ANY_CASE_NUMBER.finditer(plain):
+        token = match.group(0)
+        segments = token.split("-")
+        upper = token.upper()
+        if not (
+            (token == upper and len(segments) >= 3)
+            or (len(segments) >= 3 and any(c.isdigit() for c in token))
+            or segments[0].upper() in prefixes
+        ):
+            continue
+        revision = _NAMED_REVISION.match(plain, match.end())
+        found.append((upper, revision.group(1).upper() if revision else None))
+    return found
+
+
+def _known_references(
     infos: Mapping[uuid.UUID, ControlledDocumentInfo], question: str, incident: IncidentInput | None
-) -> frozenset[str]:
-    """The document numbers prose may name: the project's controlled documents, and any the
-    inquiry itself names."""
-    inquiry = " ".join([question, *(incident.model_dump().values() if incident else ())])
-    return frozenset(
-        {info.document_number for info in infos.values() if info.document_number}
-        | set(_NAMED_NUMBER.findall(inquiry))
-    )
+) -> KnownReferences:
+    numbers = {info.document_number.upper() for info in infos.values() if info.document_number}
+    prefixes = DOCUMENT_PREFIXES | {number.split("-")[0] for number in numbers}
+    revisions = {
+        (info.document_number.upper(), info.revision.upper())
+        for info in infos.values()
+        if info.document_number and info.revision
+    }
+    fields = incident.model_dump().values() if incident is not None else ()
+    inquiry = " ".join([question, *(str(value) for value in fields if value)])
+    for number, revision in references_in(inquiry, frozenset(prefixes)):
+        numbers.add(number)
+        if revision is not None:
+            revisions.add((number, revision))
+    return KnownReferences(frozenset(numbers), frozenset(revisions), frozenset(prefixes))
 
 
-def _drop_unknown_references(
-    decision: PharmaDecisionOutput, known: frozenset[str]
-) -> PharmaDecisionOutput:
-    """REQ-SEC-03: a sentence naming a document number the project does not hold is removed with
-    its citation marker, so an invented source is never shown as one, and the removal is
-    disclosed under uncertainty (PH-DEF-020)."""
-    removed: set[str] = set()
+class _UnknownReferences:
+    """Removes each sentence naming a document number, or a revision of a known number, the
+    project does not hold, and remembers what it removed (REQ-SEC-03, PH-DEF-020, PH-DEF-036)."""
 
-    def keep(text: str) -> str:
+    def __init__(self, known: KnownReferences) -> None:
+        self._known = known
+        self.removed: set[str] = set()
+
+    def _unknown(self, sentence: str) -> set[str]:
+        unknown: set[str] = set()
+        for number, revision in references_in(sentence, self._known.prefixes):
+            if number not in self._known.numbers:
+                unknown.add(number)
+            elif revision is not None and (number, revision) not in self._known.revisions:
+                unknown.add(f"{number} revision {revision}")
+        return unknown
+
+    def keep(self, text: str) -> str:
         kept: list[str] = []
         for sentence in split_sentences(text):
-            unknown = {n for n in _NAMED_NUMBER.findall(sentence) if n not in known}
-            removed.update(unknown)
+            unknown = self._unknown(sentence)
+            self.removed.update(unknown)
             if not unknown:
                 kept.append(sentence)
         return " ".join(kept)
 
-    def keep_all(items: Sequence[str]) -> list[str]:
-        return [kept for kept in map(keep, items) if kept.strip()]
+    def keep_all(self, items: Sequence[str]) -> list[str]:
+        return [kept for kept in map(self.keep, items) if kept.strip()]
 
+
+def _checked_model_text(items: Sequence[str], references: _UnknownReferences) -> list[str]:
+    """Model text outside the decision: raw chunk ids concealed, sentences naming an invented
+    reference removed, emptied items dropped (PH-DEF-036)."""
+    checked = [references.keep(_RAW_ID.sub(UNLABELLED_SOURCE, item)) for item in items]
+    return [item for item in checked if item.strip()]
+
+
+def _drop_unknown_references(
+    decision: PharmaDecisionOutput, references: _UnknownReferences
+) -> PharmaDecisionOutput:
+    """REQ-SEC-03: a sentence naming a document number the project does not hold, or a revision of
+    a held number it does not hold, is removed with its citation marker, so an invented source is
+    never shown as one, and every removal in any field ``references`` checked is disclosed under
+    uncertainty (PH-DEF-020, PH-DEF-036). The other fields are checked before this call."""
+    keep, keep_all = references.keep, references.keep_all
     checked = decision.model_copy(
         update={
             "summary": keep(decision.summary),
@@ -921,6 +1073,7 @@ def _drop_unknown_references(
             "uncertainty": keep_all(decision.uncertainty),
         }
     )
+    removed = references.removed
     if not removed:
         return checked
     logger.info(
@@ -944,14 +1097,24 @@ def _excluded(
     chunk_rows: Mapping[uuid.UUID, Chunk],
     infos: Mapping[uuid.UUID, ControlledDocumentInfo],
 ) -> list[ExcludedEvidenceRead]:
-    return [
-        ExcludedEvidenceRead(
-            anchor=anchor_for(chunk_rows[item.chunk.chunk_id], infos.get(item.chunk.document_id)),
-            reason=item.reason,
+    """The excluded candidates as the result view lists them. Their titles and section headings
+    come from the documents and are displayed, so each is withheld whole when it states something
+    the regulatory-boundary check removes (PH-DEF-027); the passages themselves never reach the
+    answer."""
+    findings: list[PolicyFinding] = []
+    reads: list[ExcludedEvidenceRead] = []
+    for item in excluded:
+        if item.chunk.chunk_id not in chunk_rows:
+            continue
+        anchor = anchor_for(chunk_rows[item.chunk.chunk_id], infos.get(item.chunk.document_id))
+        anchor = anchor.model_copy(
+            update={
+                "title": withhold("excluded_evidence.anchor.title", anchor.title, findings),
+                "section": withhold("excluded_evidence.anchor.section", anchor.section, findings),
+            }
         )
-        for item in excluded
-        if item.chunk.chunk_id in chunk_rows
-    ]
+        reads.append(ExcludedEvidenceRead(anchor=anchor, reason=item.reason))
+    return reads
 
 
 def _classifications(

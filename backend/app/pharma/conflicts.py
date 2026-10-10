@@ -123,27 +123,37 @@ def detect_conflicts[C: EvidenceText](
 
     for left, right in combinations(sorted(parameters, key=str), 2):
         a, b = infos[left], infos[right]
-        if a.document_number is not None and a.document_number == b.document_number:
+        # Two copies of one number and revision (PH-DEF-029) are compared whatever their scope;
+        # two revisions of one number are a version matter, resolved before this point.
+        copies = (
+            a.document_number is not None
+            and a.document_number == b.document_number
+            and a.revision == b.revision
+        )
+        if a.document_number is not None and a.document_number == b.document_number and not copies:
             continue
-        if not same_scope(a, b):
+        if not copies and not same_scope(a, b):
             continue
-        numbers = tuple(sorted((a.document_number or UNNUMBERED, b.document_number or UNNUMBERED)))
+        numbers = tuple(sorted({a.document_number or UNNUMBERED, b.document_number or UNNUMBERED}))
         shared = sorted(set(parameters[left]) & set(parameters[right]))
         for key in shared:
             pa, pb = parameters[left][key], parameters[right][key]
             if pa.normalized_value != pb.normalized_value:
                 kind_key = (ConflictKind.PARAMETER_DISAGREEMENT, numbers)
+                description = (
+                    f"{pa.label}: two effective copies of {a.document_number} revision "
+                    f"{a.revision} state {pa.value} and {pb.value}"
+                    if copies
+                    else f"{pa.label}: {a.document_number or UNNUMBERED} states {pa.value}; "
+                    f"{b.document_number or UNNUMBERED} states {pb.value}"
+                )
                 found.setdefault(
                     kind_key,
-                    DetectedConflict(
-                        ConflictKind.PARAMETER_DISAGREEMENT,
-                        numbers,
-                        f"{pa.label}: {a.document_number or UNNUMBERED} states {pa.value}; "
-                        f"{b.document_number or UNNUMBERED} states {pb.value}",
-                    ),
+                    DetectedConflict(ConflictKind.PARAMETER_DISAGREEMENT, numbers, description),
                 )
         overlap = (
-            shared
+            not copies  # copies are a version conflict already (PH-DEF-029)
+            and shared
             and _site_procedure(a)
             and _site_procedure(b)
             and a.document_type is b.document_type

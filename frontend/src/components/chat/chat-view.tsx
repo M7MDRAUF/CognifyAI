@@ -105,6 +105,10 @@ const StableAgentRunsPanel = memo(AgentRunsPanel);
 /** One empty error set, so the panel's errors prop is stable while nothing is shown. */
 const NO_ERRORS: DraftErrors = {};
 
+export const PROFILE_UNKNOWN_MESSAGE =
+  "This project could not be read, so the chat cannot tell which profile it uses. Reload the " +
+  "page to ask a question.";
+
 interface ChatViewProps {
   projectId: string;
   /** The raw `?run=` value of the page URL, if any (FE-011). */
@@ -255,6 +259,10 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
   });
   const pharmaceutical =
     project.data !== undefined && profileOf(project.data) === "pharma_manufacturing";
+  // The guard renders the page even when its read failed for a reason other than "not found"; the
+  // profile is then unknown, so the chat says so in place of the question form rather than
+  // silently running a pharmaceutical project's question as a General one (PH-DEF-040).
+  const profileUnknown = project.isError;
   const [pharmaDraft, setPharmaDraft] = useState<PharmaDraft>(EMPTY_PHARMA_DRAFT);
   const [showPharmaErrors, setShowPharmaErrors] = useState(false);
   const [pharmaFocusRequest, setPharmaFocusRequest] = useState(0);
@@ -332,6 +340,11 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold tracking-tight">Ask a question</h1>
       <StablePrivacyNotice llmConfig={capability.config} capabilityStatus={capability.status} />
+      {profileUnknown && (
+        <p role="alert" className="text-sm text-destructive">
+          {PROFILE_UNKNOWN_MESSAGE}
+        </p>
+      )}
       {pharmaceutical && (
         <PharmaInquiryPanel
           draft={pharmaDraft}
@@ -341,12 +354,15 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
           disabled={mutation.isPending || running}
         />
       )}
-      <StableQuestionForm
-        disabled={mutation.isPending || running}
-        llmConfig={capability.config}
-        capabilityStatus={capability.status}
-        onSubmit={handleSubmit}
-      />
+      {/* Not merely disabled: a disabled form reads "Analyzing…", and nothing is running. */}
+      {!profileUnknown && (
+        <StableQuestionForm
+          disabled={mutation.isPending || running}
+          llmConfig={capability.config}
+          capabilityStatus={capability.status}
+          onSubmit={handleSubmit}
+        />
+      )}
       {submitError !== null && (
         <div role="alert" className="space-y-2 text-sm text-destructive">
           <p>{submitError.message}</p>

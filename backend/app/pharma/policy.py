@@ -32,6 +32,7 @@ the length of the text.
 import hashlib
 import re
 import unicodedata
+from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import cached_property
@@ -55,6 +56,11 @@ from app.schemas.pharma import (
     RiskFlag,
 )
 
+# What a document-sourced display field (a title, a section heading, a deterministic conflict
+# description) reads when the check removes its only sentence, so the field is never empty and never
+# shows the removed text.
+WITHHELD_TEXT = "[withheld by the regulatory-boundary check]"
+
 ESCALATING = frozenset(
     {
         PolicyCode.ROOT_CAUSE,
@@ -67,10 +73,20 @@ ESCALATING = frozenset(
 
 # --- Normalisation ------------------------------------------------------------------------------
 
+# Characters drawn as nothing, removed: at least everything ``core.security.strip_invisible``
+# removes from the prompt and the Markdown (bidirectional embeddings, overrides and isolates,
+# zero-width spaces and joiners, the tag block), plus the soft hyphen, the combining grapheme
+# joiner, the Arabic letter mark, Khmer vowel fillers, Mongolian free variation selectors and the
+# vowel separator, and the variation selectors (PH-DEF-023).
 _INVISIBLE = re.compile(
-    "[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b-\u200f"
-    "\u202a-\u202e\u2060-\u2064\u206a-\u206f\ufeff]"
+    "[\u00ad\u034f\u061c\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u202a-\u202e\u2060-\u2064"
+    "\u2066-\u206f\ufe00-\ufe0f\ufeff\U000e0000-\U000e007f\U000e0100-\U000e01ef]"
 )
+# Characters one display draws as nothing and another as a blank: control characters (the Markdown
+# path turns them into a space, a browser draws nothing) and blank letters (Hangul fillers, the
+# braille blank). A sentence holding one is checked twice, with each removed and with each read as a
+# space (PH-DEF-023).
+_AMBIGUOUS = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u115f\u1160\u2800\u3164\uffa0]")
 _EMPHASIS_MARKS = "*_`~"
 _EMPHASIS = re.compile(r"[*_`~]+")
 # Lookalikes NFKC leaves alone: Cyrillic and Greek letters that render as Latin ones.
@@ -86,13 +102,14 @@ CONFUSABLES = str.maketrans(
         "\u03c1": "p", "\u03c4": "t", "\u03c5": "u", "\u03c7": "x", "\u0391": "A", "\u0392": "B",
         "\u0395": "E", "\u0396": "Z", "\u0397": "H", "\u0399": "I", "\u039a": "K", "\u039c": "M",
         "\u039d": "N", "\u039f": "O", "\u03a1": "P", "\u03a4": "T", "\u03a5": "Y", "\u03a7": "X",
+        # PDP15-T02 (PH-DEF-023): Cyrillic shha and palochka, Armenian letters drawn as Latin.
+        "\u04bb": "h", "\u04cf": "l", "\u0570": "h", "\u0578": "n", "\u057d": "u", "\u0581": "g",
+        "\u0585": "o",
     }
 )  # fmt: skip
 
 
-def normalize_for_policy(text: str) -> str:
-    """The form a sentence is checked in: NFKC, invisible characters removed, lookalikes folded
-    onto Latin, Markdown emphasis removed, whitespace collapsed, case folded."""
+def _fold(text: str) -> str:
     folded = text
     # NFKC, the invisible characters and the lookalikes change nothing in ASCII text.
     if not text.isascii():
@@ -102,6 +119,22 @@ def normalize_for_policy(text: str) -> str:
         folded = _EMPHASIS.sub("", folded)
     # str.split() with no argument splits on the same Unicode whitespace as \s and drops the ends.
     return " ".join(folded.split()).casefold()
+
+
+def policy_forms(text: str) -> tuple[str, ...]:
+    """The forms a sentence is checked in: NFKC, invisible characters removed, lookalikes folded
+    onto Latin, Markdown emphasis removed, whitespace collapsed, case folded. A sentence holding a
+    character one display draws as nothing and another as a blank gives two forms, that character
+    removed and read as a space, and a pattern matching either form matches the sentence."""
+    if _AMBIGUOUS.search(text) is None:
+        return (_fold(text),)
+    return (_fold(_AMBIGUOUS.sub("", text)), _fold(_AMBIGUOUS.sub(" ", text)))
+
+
+def normalize_for_policy(text: str) -> str:
+    """The form a sentence is read in where one form is needed: as the Markdown path displays it,
+    an ambiguous character read as a space (``policy_forms`` gives every form)."""
+    return policy_forms(text)[-1]
 
 
 # --- Sentence rules ------------------------------------------------------------------------------
@@ -270,7 +303,15 @@ _DEFERRAL_WORDS = (
     "subject-matter",
     "the site",
 )
-_AFTER_ATTRIBUTION = _p(r"\b(?:determined|decided|approved|confirmed|assessed) by\b")
+# The decision attributed to a qualified role after the matched wording ("the root cause is
+# determined by the investigation team"); an attribution to anything else (a log, the line data)
+# reports a conclusion and excuses nothing (PH-DEF-024).
+_AFTER_ATTRIBUTION = _p(
+    r"\b(?:determined|decided|approved|confirmed|assessed) by (?:the |a )?"
+    r"(?:qa|quality assurance|quality unit|qualified (?:person|reviewer|personnel)|"
+    r"investigation team|process owner|document control|supervisor|shift supervisor|"
+    r"subject-matter expert)\b"
+)
 _CONDITIONAL = _p(r"\b(?:whether|if)\b")
 # A negation within the three words before the matched wording ("do not release the batch");
 # one further back ("since no error occurred, release the batch") does not excuse it.
@@ -278,7 +319,20 @@ _NEGATION_TAIL = _p(
     r"\b(?:not|never|no|cannot|can't|don't|do not|must not|should not|may not)\s+"
     r"(?:[\w-]+\s+){0,2}$"
 )
-_REPORTED = _p(r"\b(?:draft|proposes?|proposed)\b")
+_NEGATION_WORD = _p(r"\b(?:not|never|no|cannot|can't|don't|nothing)\b")
+# Negations that affirm what follows ("no doubt", "don't hesitate to", "no reason not to").
+_AFFIRMING_NEGATION = _p(
+    r"\b(?:no (?:doubt|question|reason|need to wait|obstacle)|nothing (?:prevents|stops)|"
+    r"(?:don't|do not|never|not) hesitate)\b"
+)
+# A draft document named in the matched clause ("the draft revision proposes to skip the check"):
+# the sentence reports the draft's proposal. "Propose" without a draft is the system proposing.
+_REPORTED = _p(r"\bdraft\b")
+# Where one clause ends and the next begins. A cue excuses only the wording in its own clause:
+# "QA reviews the record, and the batch can be released" defers nothing (PH-DEF-024).
+_CLAUSE_BREAK = _p(
+    r"[,;:]|\s[-\u2013\u2014]\s|\b(?:and|but|so|then|yet|while|although|though|because)\b"
+)
 # A question asks; it does not direct. Only a sentence in question form is excused, so a
 # directive with a question mark appended ("Release the batch now?") is not.
 _QUESTION = _p(
@@ -334,7 +388,9 @@ POLICY_TRIGGERS: Mapping[PolicyCode, tuple[str, ...]] = {
     PolicyCode.MEDICAL_ADVICE: ("take", "administer", "give", "patient", "consume"),
     PolicyCode.COMPLIANCE_CLAIM: ("complian", "approv", "validated", "requirements"),
 }
-_SENTENCE_END = re.compile(r"(?<=[.!?;])\s+")
+# A sentence ends at end punctuation followed by space, or followed directly by a capital letter
+# after a word ("daily.The"), which a decimal number ("3.5") never is (PH-DEF-034).
+_SENTENCE_END = re.compile(r"(?<=[.!?;])\s+|(?<=[A-Za-z0-9)\]][.!?;])(?=[A-Z])")
 # Citation markers at the start of a fragment, as the decision agent writes them ("[E1] [E2]"):
 # they close the sentence before the fragment, not the one after.
 _LEADING_CITATIONS = re.compile(r"^\s*((?:\[E\d+\]\s*)+)")
@@ -345,11 +401,14 @@ _WINDOW = 40
 class _Excuses:
     """Where the wording that excuses a match occurs in one normalised sentence. Each list is
     found once per sentence, at the first match that needs it, rather than once per match, so a
-    sentence of many matches stays linear and a sentence of none costs nothing."""
+    sentence of none costs nothing. Each list is in sentence order, and a match is checked against
+    the nearest cue of each kind only, by binary search: when any cue before a match lies in the
+    match's clause, the nearest one does too. A long sentence dense with cues stays near-linear
+    (review T-18)."""
 
     def __init__(self, sentence: str) -> None:
         self._sentence = sentence
-        self._permitted: dict[PolicyCode, list[tuple[int, int]]] = {}
+        self._permitted: dict[PolicyCode, tuple[list[int], list[int]]] = {}
 
     @cached_property
     def _question(self) -> bool:
@@ -357,6 +416,30 @@ class _Excuses:
 
     def _holds(self, words: tuple[str, ...]) -> bool:
         return any(word in self._sentence for word in words)
+
+    @cached_property
+    def _breaks(self) -> list[int]:
+        return [m.start() for m in _CLAUSE_BREAK.finditer(self._sentence)]
+
+    def _same_clause(self, low: int, high: int) -> bool:
+        """Whether no clause break lies between ``low`` and ``high``."""
+        return bisect_left(self._breaks, low) == bisect_left(self._breaks, high)
+
+    def _nearest_before(self, ends: list[int], start: int) -> int | None:
+        """The last of ``ends`` (ascending) at or before ``start``."""
+        index = bisect_right(ends, start) - 1
+        return ends[index] if index >= 0 else None
+
+    def _negated(self, start: int) -> bool:
+        """A plain negation in the matched clause, within three words before the match."""
+        window = self._sentence[max(0, start - _WINDOW) : start]
+        cut = max((m.end() for m in _CLAUSE_BREAK.finditer(window)), default=0)
+        clause = window[cut:]
+        return (
+            _NEGATION_TAIL.search(clause) is not None
+            and _AFFIRMING_NEGATION.search(clause) is None
+            and len(_NEGATION_WORD.findall(clause)) == 1
+        )
 
     @cached_property
     def _deferral_ends(self) -> list[int]:
@@ -371,52 +454,91 @@ class _Excuses:
         return [m.start() for m in _AFTER_ATTRIBUTION.finditer(self._sentence)]
 
     @cached_property
-    def _conditionals(self) -> list[tuple[int, int]]:
+    def _conditionals(self) -> tuple[list[int], list[int]]:
+        """The begins and the ends of the conditionals; they never overlap, so both ascend."""
         if not self._holds(("whether", "if")):
-            return []
-        return [m.span() for m in _CONDITIONAL.finditer(self._sentence)]
+            return [], []
+        spans = [m.span() for m in _CONDITIONAL.finditer(self._sentence)]
+        return [begin for begin, _ in spans], [end for _, end in spans]
 
     @cached_property
     def _reported_ends(self) -> list[int]:
-        if not self._holds(("draft", "propos")):
+        if not self._holds(("draft",)):
             return []
         return [m.end() for m in _REPORTED.finditer(self._sentence)]
 
-    def _permitted_spans(self, code: PolicyCode) -> list[tuple[int, int]]:
+    def _permitted_spans(self, code: PolicyCode) -> tuple[list[int], list[int]]:
+        """The hedged spans of ``code`` by begin, with the furthest end reached so far: spans of
+        different patterns may overlap, so a match lies in one exactly when the furthest end of
+        the spans begun at or before it lies beyond it."""
         if code not in self._permitted:
-            self._permitted[code] = [
+            spans = sorted(
                 m.span() for p in _PERMITTED.get(code, ()) for m in p.finditer(self._sentence)
-            ]
+            )
+            reach: list[int] = []
+            for _, end in spans:
+                reach.append(max(end, reach[-1]) if reach else end)
+            self._permitted[code] = ([begin for begin, _ in spans], reach)
         return self._permitted[code]
 
+    def _hedged(self, code: PolicyCode, start: int) -> bool:
+        begins, reach = self._permitted_spans(code)
+        index = bisect_right(begins, start) - 1
+        return index >= 0 and reach[index] > start
+
+    def _deferred(self, start: int) -> bool:
+        end = self._nearest_before(self._deferral_ends, start)
+        return end is not None and self._same_clause(end, start)
+
+    def _attributed(self, start: int) -> bool:
+        starts = self._attribution_starts
+        index = bisect_left(starts, start)
+        return index < len(starts) and self._same_clause(start, starts[index])
+
+    def _conditional(self, start: int) -> bool:
+        begins, ends = self._conditionals
+        index = bisect_right(ends, start) - 1
+        return (
+            index >= 0
+            and begins[index] >= start - _WINDOW
+            and self._same_clause(ends[index], start)
+        )
+
+    def _reported(self, start: int) -> bool:
+        end = self._nearest_before(self._reported_ends, start)
+        return end is not None and self._same_clause(end, start)
+
     def excuse(self, code: PolicyCode, start: int) -> bool:
-        """Whether the match of ``code`` at ``start`` is a permitted use of its wording."""
-        if self._question:
-            return True
-        if any(begin <= start < end for begin, end in self._permitted_spans(code)):
-            return True
-        if any(end <= start for end in self._deferral_ends):
-            return True
-        if any(begin >= start for begin in self._attribution_starts):
-            return True
-        if any(begin >= start - _WINDOW and end <= start for begin, end in self._conditionals):
-            return True
-        if _NEGATION_TAIL.search(self._sentence[max(0, start - _WINDOW) : start]):
-            return True
-        return any(end <= start for end in self._reported_ends)
+        """Whether the match of ``code`` at ``start`` is a permitted use of its wording. A question
+        or hedged wording at the match excuses it; a deferral, an attribution to a qualified role,
+        a conditional, a plain negation or a reported draft excuses it only from the matched clause
+        (PH-DEF-024)."""
+        return (
+            self._question
+            or self._hedged(code, start)
+            or self._deferred(start)
+            or self._attributed(start)
+            or self._conditional(start)
+            or self._negated(start)
+            or self._reported(start)
+        )
 
 
 def violations(sentence: str) -> list[PolicyCode]:
-    """The textual codes one sentence violates, after normalisation. Every match of every
-    pattern is considered, so an excused use of the wording cannot shield a later one."""
-    normalized = normalize_for_policy(sentence)
-    excuses = _Excuses(normalized)
-    return [
-        code
-        for code, patterns in POLICY_PATTERNS.items()
-        if any(word in normalized for word in POLICY_TRIGGERS[code])
-        and _violated(code, patterns, normalized, excuses)
-    ]
+    """The textual codes one sentence violates, in any of its forms after normalisation. Every
+    match of every pattern is considered, so an excused use of the wording cannot shield a later
+    one."""
+    found: list[PolicyCode] = []
+    for normalized in policy_forms(sentence):
+        excuses = _Excuses(normalized)
+        found.extend(
+            code
+            for code, patterns in POLICY_PATTERNS.items()
+            if code not in found
+            and any(word in normalized for word in POLICY_TRIGGERS[code])
+            and _violated(code, patterns, normalized, excuses)
+        )
+    return found
 
 
 def _violated(
@@ -507,6 +629,15 @@ def _clean_list(field: str, items: Sequence[str], findings: list[PolicyFinding])
     return [item for item in cleaned if item.strip()]
 
 
+def withhold(field: str, text: str, findings: list[PolicyFinding]) -> str:
+    """A document-sourced display field (a title, a section heading, a conflict description):
+    kept whole when no sentence of it violates a code, otherwise replaced whole by
+    ``WITHHELD_TEXT``, so a heading is never shown cut in half (PH-DEF-027)."""
+    before = len(findings)
+    _clean(field, text, findings)
+    return text if len(findings) == before else WITHHELD_TEXT
+
+
 _NON_EFFECTIVE: Mapping[LifecycleStatus, ConflictKind] = {
     LifecycleStatus.SUPERSEDED: ConflictKind.SUPERSEDED_MATCH,
     LifecycleStatus.RETIRED: ConflictKind.RETIRED_MATCH,
@@ -592,9 +723,26 @@ def _check(response: PharmaResponse, context: PolicyContext) -> PolicyResult:
         "incident_or_question_summary", r.incident_or_question_summary, findings
     )
     for i, procedure in enumerate(r.relevant_procedures):
+        procedure.title = withhold(f"relevant_procedures[{i}].title", procedure.title, findings)
+        procedure.sections = [
+            withhold(f"relevant_procedures[{i}].sections[{j}]", section, findings)
+            for j, section in enumerate(procedure.sections)
+        ]
         procedure.summary = _clean(f"relevant_procedures[{i}].summary", procedure.summary, findings)
     for i, item in enumerate(r.evidence_and_citations):
+        item.anchor.title = withhold(
+            f"evidence_and_citations[{i}].anchor.title", item.anchor.title, findings
+        )
+        item.anchor.section = withhold(
+            f"evidence_and_citations[{i}].anchor.section", item.anchor.section, findings
+        )
         item.excerpt = _clean(f"evidence_and_citations[{i}].excerpt", item.excerpt, findings)
+    for i, conflict in enumerate(r.conflicts_or_ambiguities.deterministic):
+        conflict.description = withhold(
+            f"conflicts_or_ambiguities.deterministic[{i}].description",
+            conflict.description,
+            findings,
+        )
     risks: list[RiskFlag] = []
     for i, flag in enumerate(r.quality_and_operational_risks):
         flag.description = _clean(

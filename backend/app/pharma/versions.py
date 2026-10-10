@@ -98,11 +98,27 @@ def resolve_versions[C: Candidate](
     def report(kind: ConflictKind, numbers: tuple[str, ...], description: str) -> None:
         conflicts.setdefault((kind, numbers), VersionConflict(kind, numbers, description))
 
+    # PH-DEF-029: Effective documents that state the same number and revision. Neither can be
+    # ranked above the other, so both stay eligible and the duplicate is a version conflict.
+    copies: dict[tuple[str, str], set[uuid.UUID]] = {}
+    for info in effective:
+        if info.document_number and info.revision:
+            copies.setdefault((info.document_number, info.revision), set()).add(info.document_id)
+
     for candidate in candidates:
         stored = infos.get(candidate.document_id)
         reason = _reason(stored, filters, superseded_by, highest, report)
         if reason is None:
             eligible.append(candidate)
+            if stored is not None and stored.document_number and stored.revision:
+                held = copies.get((stored.document_number, stored.revision), set())
+                if len(held) > 1:
+                    report(
+                        ConflictKind.MULTIPLE_EFFECTIVE_REVISIONS,
+                        (stored.document_number,),
+                        f"{stored.document_number} revision {stored.revision} is stated by "
+                        f"{len(held)} effective documents; each is used and they may differ",
+                    )
         else:
             excluded.append(ExcludedCandidate(candidate, reason))
     return VersionResolution(eligible, excluded, list(conflicts.values()))

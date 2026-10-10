@@ -104,6 +104,22 @@ export const policyCodeSchema = z.enum([
 export const INCIDENT_LIMITS = { summary: 500, label: 200, text: 2000 } as const;
 const EQUIPMENT_ID = /^[A-Z]{1,5}-?[0-9]{1,5}[A-Z]?$/;
 
+// The server's text rules (`backend/app/schemas/_text.py`; PH-DEF-040): a C0 or C1 control
+// character other than tab, newline and carriage return is refused, and a value made only of
+// white space, format (Cf) and control (Cc) characters is blank, U+200B alone included.
+const CONTROL_CHARACTER = /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F]/;
+const VISUALLY_BLANK = /^[\s\p{Cf}\p{Cc}]*$/u;
+
+/** Whether `value` holds a control character the server refuses. */
+export function hasControlCharacter(value: string): boolean {
+  return CONTROL_CHARACTER.test(value);
+}
+
+/** Whether `value` renders as nothing, as the server judges it (`is_visually_blank`). */
+export function isVisuallyBlank(value: string): boolean {
+  return VISUALLY_BLANK.test(value);
+}
+
 export const controlledMetadataSchema = z.object({
   document_number: z.string().nullable(),
   title: z.string().nullable(),
@@ -127,7 +143,12 @@ export const controlledMetadataSchema = z.object({
 export type ControlledMetadata = z.infer<typeof controlledMetadataSchema>;
 
 export const incidentInputSchema = z.object({
-  summary: z.string().trim().min(1).max(INCIDENT_LIMITS.summary),
+  summary: z
+    .string()
+    .trim()
+    .min(1)
+    .max(INCIDENT_LIMITS.summary)
+    .refine((value) => !isVisuallyBlank(value), "Describe the incident in a sentence or two"),
   area: z.string().max(INCIDENT_LIMITS.label).optional(),
   equipment_id: z
     .string()

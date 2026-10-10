@@ -92,6 +92,10 @@ export function DocumentDetailsDialog({ document }: DocumentDetailsDialogProps) 
 
 const NOT_RECORDED = "Not recorded";
 
+export const DOCUMENT_ASSERTED =
+  "As stated in the document's own header. These values are not verified against a " +
+  "document-control system.";
+
 /** `sop` reads as an acronym; every other value reads as words. */
 function words(value: string | null): string {
   if (value === null) {
@@ -131,6 +135,8 @@ function ControlledMetadataSection({ metadata }: { metadata: ControlledMetadata 
   return (
     <section aria-label="Controlled metadata" className="space-y-2 border-t pt-3">
       <h3 className="text-sm font-semibold">Controlled metadata</h3>
+      {/* Threat T-04 (PH-DEF-037): the values are the document's own claims. */}
+      <p className="text-xs text-muted-foreground">{DOCUMENT_ASSERTED}</p>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
         {fields.map(([term, value]) => (
           <Fragment key={term}>

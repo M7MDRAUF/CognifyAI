@@ -469,11 +469,17 @@ class QueryService:
         )
 
     async def get_evaluation(self, query_run_id: uuid.UUID) -> EvaluationRead:
-        await self.get_query_run(query_run_id)
+        query_run = await self.get_query_run(query_run_id)
         evaluation = await self._queries.get_evaluation(query_run_id)
         if evaluation is None:
             raise QueryRunNotFoundError(f"No evaluation is available for query run {query_run_id}.")
-        return EvaluationRead.model_validate(evaluation)
+        read = EvaluationRead.model_validate(evaluation)
+        # PH-D-030 on this route too (PH-DEF-025): a pharmaceutical run's evaluator explanation is
+        # unchecked model text, chosen by the project's profile as the detail chooses.
+        project = await self._projects.get(query_run.project_id)
+        if project is not None and project.domain_profile is DomainProfile.PHARMA_MANUFACTURING:
+            return read.model_copy(update={"explanation": EVALUATION_EXPLANATION_WITHHELD})
+        return read
 
 
 def _pharma_detail_of(

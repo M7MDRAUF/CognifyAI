@@ -18,9 +18,11 @@ import { formatBytes } from "@/lib/utils/format";
 interface DocumentTableProps {
   projectId: string;
   documents: ProjectDocument[];
+  /** The project is pharmaceutical: the controlled columns show whatever the documents hold. */
+  controlled?: boolean;
 }
 
-export function DocumentTable({ projectId, documents }: DocumentTableProps) {
+export function DocumentTable({ projectId, documents, controlled = false }: DocumentTableProps) {
   const queryClient = useQueryClient();
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["documents", projectId] });
 
@@ -47,9 +49,11 @@ export function DocumentTable({ projectId, documents }: DocumentTableProps) {
     return <p className="text-muted-foreground">No documents uploaded yet.</p>;
   }
 
-  // REQ-UX-03: the controlled columns appear only when a document carries controlled metadata,
-  // which only a pharmaceutical project's documents do; a General table is the baseline's.
-  const controlledTable = documents.some((document) => document.controlled_metadata != null);
+  // REQ-UX-03: the controlled columns appear for a pharmaceutical project from its first upload
+  // (PH-DEF-038), and whenever a document carries controlled metadata, which only a
+  // pharmaceutical project's documents do; a General table is the baseline's.
+  const controlledTable =
+    controlled || documents.some((document) => document.controlled_metadata != null);
 
   return (
     <div className="overflow-x-auto">

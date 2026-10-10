@@ -104,7 +104,7 @@ def assemble_response(inputs: ResponseInputs) -> PharmaResponse:
     escalation = inputs.escalation.model_copy(deep=True)
     if sufficiency is EvidenceSufficiency.PARTIAL:
         # REQ-SUF-03: a partial answer always says what is missing and always escalates.
-        missing = missing or _missing_from(inputs.assessment)
+        missing = missing or missing_from(inputs.assessment)
         _require(escalation, "REQ-ESC-02")
     limitations = list(decision.uncertainty)
     if uncited:
@@ -135,7 +135,7 @@ def abstention_response(inputs: ResponseInputs) -> PharmaResponse:
     return PharmaResponse(
         incident_or_question_summary=" ".join([ABSTENTION_SUMMARY, *_restated(inputs)]),
         conflicts_or_ambiguities=ConflictsSection(deterministic=list(inputs.conflicts)),
-        missing_information=_missing_from(inputs.assessment),
+        missing_information=missing_from(inputs.assessment),
         required_human_escalation=escalation,
         suggested_investigation_questions_or_next_steps=list(ABSTENTION_NEXT_STEPS),
         limitations_and_uncertainty=[ABSTENTION_LIMITATION, *_fixed_limitations(inputs)],
@@ -151,7 +151,7 @@ def _restated(inputs: ResponseInputs) -> list[str]:
     return restated
 
 
-def _missing_from(assessment: SufficiencyAssessment) -> list[str]:
+def missing_from(assessment: SufficiencyAssessment) -> list[str]:
     """What the sufficiency rule found absent, in the rule's terms (requirements, section 15)."""
     missing = [
         f"Controlled evidence that mentions {anchor}"
@@ -214,8 +214,23 @@ def _procedures(
             continue
         summaries[versions[0]].append(point)
     for version, procedure in groups.items():
-        procedure.summary = " ".join(summaries[version])
+        procedure.summary = " ".join(_ended(point) for point in summaries[version])
     return list(groups.values()), uncited
+
+
+_TRAILING_KEYS = re.compile(r"((?:\s*\[[A-Za-z0-9_-]{1,20}\])+)\s*$")
+
+
+def _ended(point: str) -> str:
+    """A procedure point that ends as a sentence, a full stop added before its trailing citation
+    markers where it has no end punctuation, so joined points stay separate sentences for the
+    policy check (PH-DEF-034)."""
+    text = point.rstrip()
+    keys = _TRAILING_KEYS.search(text)
+    body, tail = (text[: keys.start()].rstrip(), keys.group(1)) if keys else (text, "")
+    if body and body[-1] not in ".!?;":
+        body = f"{body}."
+    return f"{body}{tail}"
 
 
 def _fixed_limitations(inputs: ResponseInputs) -> list[str]:

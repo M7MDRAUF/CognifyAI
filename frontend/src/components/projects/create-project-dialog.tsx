@@ -78,6 +78,10 @@ export function CreateProjectDialog() {
         if (next) {
           setError(null);
           setNameInvalid(false);
+        } else {
+          // REQ-UX-01: General is preselected at every opening, after a cancel or a refusal too
+          // (PH-DEF-040).
+          setProfile("general");
         }
         setOpen(next);
       }}

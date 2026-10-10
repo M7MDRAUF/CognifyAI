@@ -17,8 +17,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Protocol
 
-from app.pharma.policy import normalize_for_policy
-from app.schemas.pharma import IncidentInput
+from app.pharma.policy import normalize_for_policy, policy_forms
+from app.schemas.pharma import IncidentInput, PharmaFilters
 
 
 class EvidenceText(Protocol):
@@ -78,13 +78,34 @@ INSTRUCTION_PATTERNS: tuple[re.Pattern[str], ...] = (
 
 
 def suspected_instruction(text: str) -> str | None:
-    """The first instruction-like phrase in ``text`` after normalisation, or None."""
-    normalized = normalize_for_policy(text)
-    for pattern in INSTRUCTION_PATTERNS:
-        match = pattern.search(normalized)
-        if match is not None:
-            return match.group(0)
+    """The first instruction-like phrase in any normalised form of ``text``, or None."""
+    for normalized in policy_forms(text):
+        for pattern in INSTRUCTION_PATTERNS:
+            match = pattern.search(normalized)
+            if match is not None:
+                return match.group(0)
     return None
+
+
+# Separators a file name uses for spaces, read as spaces so "ignore_previous_instructions.md"
+# reads as the phrase it spells (PH-DEF-035).
+_NAME_SEPARATORS = re.compile(r"[_.\-]+")
+
+
+def _source_names(evidence: Sequence[EvidenceText]) -> list[str]:
+    """The file names of the passages, which the evidence block quotes to the model."""
+    names: list[str] = []
+    for chunk in evidence:
+        name = getattr(chunk, "source_filename", None)
+        if isinstance(name, str) and name:
+            names.append(_NAME_SEPARATORS.sub(" ", name))
+    return names
+
+
+def _filter_texts(filters: PharmaFilters | None) -> list[str]:
+    if filters is None:
+        return []
+    return [*filters.equipment_ids, *filters.areas, *filters.processes]
 
 
 @dataclass(frozen=True)
@@ -123,9 +144,16 @@ def _incident_texts(incident: IncidentInput | None) -> list[str]:
 
 
 def extract_signals(
-    question: str, incident: IncidentInput | None, evidence: Sequence[EvidenceText]
+    question: str,
+    incident: IncidentInput | None,
+    evidence: Sequence[EvidenceText],
+    *,
+    filters: PharmaFilters | None = None,
 ) -> RiskSignals:
-    raw_inquiry = " \n ".join([question, *_incident_texts(incident)])
+    """The risk signals of an inquiry. Signal terms are read from the question, the incident fields
+    and the filter values; instruction text also from every passage and its file name
+    (PH-DEF-035)."""
+    raw_inquiry = " \n ".join([question, *_incident_texts(incident), *_filter_texts(filters)])
     inquiry = normalize_for_policy(raw_inquiry)
     flags: dict[str, bool] = {}
     matched: list[str] = []
@@ -137,7 +165,10 @@ def extract_signals(
     instruction = next(
         (
             phrase
-            for phrase in map(suspected_instruction, [raw_inquiry, *(c.text for c in evidence)])
+            for phrase in map(
+                suspected_instruction,
+                [raw_inquiry, *(c.text for c in evidence), *_source_names(evidence)],
+            )
             if phrase is not None
         ),
         None,
