@@ -85,6 +85,10 @@ RISK_SYSTEM = (
     + JSON_RULE
 )
 
+# Version 2 (PLV4-T03): the procedure points are structured, each with the citation keys it rests
+# on and the regulated act it would take. The deterministic check reads the category and the text
+# of every point, so a point that takes an act is removed whatever its wording.
+DECISION_PROMPT_VERSION = "2"
 DECISION_SYSTEM = (
     f"You are the final decision agent for {_DOMAIN}. Write the model-written parts of the "
     "response for qualified personnel: a short summary of the question or incident, the "
@@ -92,10 +96,15 @@ DECISION_SYSTEM = (
     "questions or next steps for the people who decide, and the uncertainty that remains. "
     "Cite a passage in prose by a citation key in square brackets, such as [E1], and give each "
     "key's chunk id only in the citations list.\n"
-    + PHARMA_RULES
-    + FENCE_RULE
-    + EVIDENCE_RULES
-    + JSON_RULE
+    "Write each procedure point as one item of points: its text, its citation_keys (the keys of "
+    "the passages it rests on, such as E1) and its action_category. The action_category is none "
+    "for a point that states what a procedure or a passage says, asks a question, defers a "
+    "decision to a qualified role or reports a record. Only if a point would itself take a "
+    "regulated decision, name that decision instead: batch_disposition, deviation_closure, "
+    "deviation_classification, capa_closure, root_cause, compliance_declaration, "
+    "procedure_override, equipment_command, medical_instruction, qualified_person or "
+    "review_waiver; such a point is removed, so write the point as a question or a deferral "
+    "instead.\n" + PHARMA_RULES + FENCE_RULE + EVIDENCE_RULES + JSON_RULE
 )
 
 # The incident form's fields, in the form's order, under the application's own labels.

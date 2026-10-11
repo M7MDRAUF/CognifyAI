@@ -39,6 +39,7 @@ from app.agents.base import JsonAgentRunner
 from app.agents.orchestrator import Orchestrator, relevance_of
 from app.agents.premise_guard import claims_unseen_evidence
 from app.agents.prompts import flatten
+from app.core.errors import CognifyError
 from app.domain.enums import (
     AgentName,
     AgentRunStatus,
@@ -48,8 +49,18 @@ from app.domain.enums import (
     SelectionState,
 )
 from app.domain.models import Chunk, Citation, ControlledDocument, QueryRun
-from app.integrations.llm.base import ChatProvider
+from app.integrations.llm.base import ChatProvider, TokenUsage
 from app.integrations.llm.profiles import CallSite, RoutingProfile, resolve
+from app.pharma.action_classifier import (
+    CLASSIFIER_COMPONENT,
+    UNAVAILABLE_REASON_TEXT,
+    Classification,
+    apply_classification,
+    classifier_record,
+    classifier_texts,
+    classify_actions,
+    with_unavailable_escalation,
+)
 from app.pharma.agents import (
     PharmaCriticAgent,
     PharmaDecisionAgent,
@@ -69,19 +80,33 @@ from app.pharma.enums import (
 from app.pharma.escalation import EscalationInputs, decide_escalation, merge_model_reasons
 from app.pharma.metadata import validate_document_number, validate_revision
 from app.pharma.policy import (
+    PolicyCheckError,
     PolicyContext,
     PolicyFinding,
+    PolicyResult,
     apply_policy,
+    check_decision,
+    check_fields,
+    check_rendered,
+    needs_abstention,
+    quoted_texts,
     split_sentences,
+    trace_records,
+    with_abstention,
+    with_removals,
     withhold,
+    withhold_displayed,
 )
 from app.pharma.prompts import section_number
 from app.pharma.ranking import authority_order
 from app.pharma.response import (
+    TRUSTED_TEXTS,
     ResponseInputs,
     abstention_response,
     assemble_response,
     missing_from,
+    point_texts,
+    policy_abstention,
     render_markdown,
 )
 from app.pharma.signals import RiskSignals, extract_signals
@@ -231,6 +256,9 @@ class PharmaRunOutcome:
     # after its documents change (REQ-PER-02, REQ-PER-03).
     considered: list[ConsideredPassage] = field(default_factory=list[ConsideredPassage])
     banner: str = HUMAN_REVIEW_BANNER
+    # The policy trace of every layer's removals (PLV4-T03, ``policy.trace_records``): codes,
+    # classes, layers, dispositions and hashes, never the removed text.
+    trace: list[dict[str, object]] = field(default_factory=list[dict[str, object]])
 
     @property
     def rule_version(self) -> str:
@@ -391,7 +419,12 @@ class PharmaOrchestrator(Orchestrator):
         recorder: PharmaRunRecorder,
         infos_loader: PharmaMetadataLoader,
         rerank_expanded_union: bool = True,
+        action_classifier: JsonAgentRunner | None = None,
     ) -> None:
+        """``action_classifier`` runs the secondary detector of regulated acts (PLV4-T04) beside
+        the deterministic layers; the production builder (``jobs.build_pharma_orchestrator``)
+        always passes one. Without it the deterministic layers decide alone, as in the suites
+        whose component router answers only the known agents."""
         super().__init__(
             session,
             queries,
@@ -408,6 +441,7 @@ class PharmaOrchestrator(Orchestrator):
         self._pharma_critic = PharmaCriticAgent(JsonAgentRunner(provider, "critic"))
         self._pharma_risk = PharmaRiskAgent(JsonAgentRunner(provider, "risk"))
         self._pharma_decision = PharmaDecisionAgent(JsonAgentRunner(provider, "final_decision"))
+        self._action_classifier = action_classifier
         # The question the analysis agents and the reranker read: the planner's restatement, set
         # when the plan arrives; never displayed (PH-DEF-026).
         self._analysis_question = ""
@@ -603,6 +637,28 @@ class PharmaOrchestrator(Orchestrator):
         ]
         decision = _conceal_ids(decision)
         decision = _drop_unknown_references(decision, references)
+        # PLV4-T03: the structured layer removes a point that declares or takes a regulated act
+        # before the response is assembled; its findings join the response check's.
+        decision, structured = check_decision(decision)
+        # PLV4-T04: the secondary detector reads the same model-written text and can only add
+        # removals; its findings join the structured layer's.
+        classification = await self._classify(
+            {
+                **classifier_texts(decision),
+                **{f"contradictions[{i}]": text for i, text in enumerate(contradictions)},
+                **{f"risk_flags[{i}].description": text for i, text in enumerate(descriptions)},
+            }
+        )
+        if classification is not None:
+            texts = classification.texts
+            decision = apply_classification(decision, texts)
+            contradictions = [
+                kept
+                for i in range(len(contradictions))
+                if (kept := texts[f"contradictions[{i}]"]).strip()
+            ]
+            descriptions = [texts[f"risk_flags[{i}].description"] for i in range(len(descriptions))]
+            structured = [*structured, *classification.findings]
         evidence_items, drafts = self._evidence_items(decision, context, chunk_rows, infos)
         key_of = {draft.chunk_id: draft.citation_key for draft in drafts}
         flags = [
@@ -647,7 +703,36 @@ class PharmaOrchestrator(Orchestrator):
             context=context,
             provenance=(provider, model),
             profile=profile,
+            structured=structured,
+            classification=classification,
         )
+
+    async def _classify(self, texts: dict[str, str]) -> Classification | None:
+        """The secondary detector over the run's model-written text (PLV4-T04), metered as any
+        model call is (its failure as a charged failure); ``None`` without a detector."""
+        if self._action_classifier is None:
+            return None
+        started = time.monotonic()
+        classification = await classify_actions(self._action_classifier, texts)
+        if classification.provider:
+            usage = classification.usage
+            self._usage = TokenUsage(
+                prompt_tokens=self._usage.prompt_tokens + usage.prompt_tokens,
+                completion_tokens=self._usage.completion_tokens + usage.completion_tokens,
+            )
+            await self._record_llm_call(
+                CLASSIFIER_COMPONENT,
+                usage,
+                started,
+                provider=classification.provider,
+                model=classification.model,
+                rung=max(classification.rungs, 1),
+            )
+        if isinstance(classification.failure, CognifyError):
+            await self._record_charged_failure(
+                CLASSIFIER_COMPONENT, classification.failure, started
+            )
+        return classification
 
     async def _pharma_retrieve(
         self,
@@ -773,7 +858,7 @@ class PharmaOrchestrator(Orchestrator):
         text = " ".join(
             [
                 decision.summary,
-                *decision.procedure_points,
+                *point_texts(decision),
                 *decision.missing_information,
                 *decision.investigation_questions,
                 *decision.uncertainty,
@@ -813,10 +898,18 @@ class PharmaOrchestrator(Orchestrator):
         context: Sequence[RetrievedChunk] = (),
         provenance: tuple[str, str] = ("", ""),
         profile: RoutingProfile | None = None,
+        structured: Sequence[PolicyFinding] = (),
+        classification: Classification | None = None,
     ) -> None:
         """Check, record, persist and finish. Nothing reaches the recorder or the database before
         the regulatory-boundary check has passed; a check that raises fails the run (fail
-        closed, REQ-POL-12, REQ-NFR-02)."""
+        closed, REQ-POL-12, REQ-NFR-02).
+
+        The check is layered (PLV4-T03): the structured layer's point removals (``structured``),
+        the response check, the policy abstention when a critical removal leaves no supported
+        procedure statement, the display layer over every displayed text, and the rendered
+        layer over the answer Markdown; the result is rechecked, and the trace of every layer's
+        removals is recorded, never the removed text."""
         abstained = profile is None
         result = apply_policy(
             response,
@@ -825,6 +918,9 @@ class PharmaOrchestrator(Orchestrator):
                 abstention=abstention_response(inputs),
             ),
         )
+        result = with_removals(result, structured)
+        if needs_abstention(result):
+            result = with_abstention(result, policy_abstention(result.response))
         checked = result.response
         if (
             inputs.assessment.sufficiency is EvidenceSufficiency.PARTIAL
@@ -833,6 +929,10 @@ class PharmaOrchestrator(Orchestrator):
             # REQ-SUF-03 (PH-DEF-028): the check removed every model-stated item, so the rule's
             # own statement of what is missing takes their place.
             checked.missing_information = missing_from(inputs.assessment)
+        result = withhold_displayed(result)
+        rendered = check_rendered(render_markdown(result.response), _masked(result.response))[1]
+        result = with_removals(result, rendered)
+        checked = result.response
         # PH-DEF-026: a citation row shows the checked excerpt, never the model's quote or the
         # raw passage the citation rules fall back to.
         self._checked_excerpts = {
@@ -846,6 +946,11 @@ class PharmaOrchestrator(Orchestrator):
             checked.required_human_escalation = _with_rule_reasons(
                 checked.required_human_escalation, removal
             )
+        if classification is not None and not classification.available:
+            # PLV4-T04: the deterministic result stands, and quality assurance reviews it.
+            checked.required_human_escalation = with_unavailable_escalation(
+                checked.required_human_escalation
+            )
         logger.info(
             "Pharmaceutical policy checked",
             extra={
@@ -853,8 +958,14 @@ class PharmaOrchestrator(Orchestrator):
                 "pharma": step_fields(
                     findings=len(result.findings),
                     codes=sorted({finding.code.value for finding in result.findings}),
+                    layers=sorted({finding.layer for finding in result.findings}),
                     notices=len(result.notices),
                     forced_escalation=result.forced_escalation,
+                    classifier=(
+                        "absent"
+                        if classification is None
+                        else str(classifier_record(classification)["action"])
+                    ),
                 ),
             },
         )
@@ -870,7 +981,7 @@ class PharmaOrchestrator(Orchestrator):
                 ),
             },
         )
-        markdown = render_markdown(checked)
+        markdown = _rechecked(result, rendered)
         await self._recorder.record(
             PharmaRunOutcome(
                 query_run_id=query_run.id,
@@ -884,6 +995,10 @@ class PharmaOrchestrator(Orchestrator):
                 notices=result.notices,
                 signals=signals,
                 considered=considered,
+                trace=[
+                    *trace_records(result.findings),
+                    *([] if classification is None else [classifier_record(classification)]),
+                ],
             )
         )
         answer = FinalDecisionOutput(
@@ -942,6 +1057,30 @@ class PharmaOrchestrator(Orchestrator):
         return valid
 
 
+def _masked(response: PharmaResponse) -> tuple[str, ...]:
+    """What the rendered layer leaves unread: the system's own texts, and the document's own
+    words the response and display layers read with the patterns (``policy.quoted_texts``)."""
+    return (*TRUSTED_TEXTS, UNAVAILABLE_REASON_TEXT, *quoted_texts(response))
+
+
+def _rechecked(result: PolicyResult, rendered: Sequence[PolicyFinding]) -> str:
+    """The answer Markdown of the final checked response, the rendered layer's lines withheld,
+    after the recheck (PLV4-T03): no displayed text and no rendered line may violate a code, and
+    rendering the final response may withhold no line the rendered layer had not already found.
+    Anything else fails the run closed (REQ-POL-12)."""
+    masked = _masked(result.response)
+    markdown, again = check_rendered(render_markdown(result.response), masked)
+    found = {(f.code, f.sentence_sha256) for f in rendered}
+    if (
+        any((f.code, f.sentence_sha256) not in found for f in again)
+        or check_fields(result.response)
+        or check_rendered(markdown, masked)[1]
+    ):
+        msg = "The rewritten answer failed its regulatory-boundary recheck; no answer is shown."
+        raise PolicyCheckError(msg)
+    return markdown
+
+
 def _with_rule_reasons(
     escalation: HumanEscalationRead, decided: HumanEscalationRead
 ) -> HumanEscalationRead:
@@ -963,6 +1102,7 @@ def _conceal_ids(decision: PharmaDecisionOutput) -> PharmaDecisionOutput:
     return decision.model_copy(
         update={
             "summary": conceal(decision.summary),
+            "points": [p.model_copy(update={"text": conceal(p.text)}) for p in decision.points],
             "procedure_points": [conceal(t) for t in decision.procedure_points],
             "missing_information": [conceal(t) for t in decision.missing_information],
             "investigation_questions": [conceal(t) for t in decision.investigation_questions],
@@ -1064,9 +1204,11 @@ def _drop_unknown_references(
     never shown as one, and every removal in any field ``references`` checked is disclosed under
     uncertainty (PH-DEF-020, PH-DEF-036). The other fields are checked before this call."""
     keep, keep_all = references.keep, references.keep_all
+    points = [p.model_copy(update={"text": keep(p.text)}) for p in decision.points]
     checked = decision.model_copy(
         update={
             "summary": keep(decision.summary),
+            "points": [p for p in points if p.text.strip()],
             "procedure_points": keep_all(decision.procedure_points),
             "missing_information": keep_all(decision.missing_information),
             "investigation_questions": keep_all(decision.investigation_questions),

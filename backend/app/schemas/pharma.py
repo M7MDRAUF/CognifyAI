@@ -12,7 +12,7 @@ here unchanged; importers of either kind may keep importing from this module.
 
 import logging
 import uuid
-from typing import cast
+from typing import Literal, cast, get_args
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -50,6 +50,7 @@ from app.schemas.pharma_api import (
 logger = logging.getLogger(__name__)
 
 __all__ = [
+    "ACTION_CATEGORIES",
     "EQUIPMENT_ID_PATTERN",
     "MAX_EXCERPT_LENGTH",
     "MAX_FILTER_VALUES",
@@ -60,9 +61,11 @@ __all__ = [
     "MAX_PHARMA_AGENT_TEXT",
     "RESPONSE_SECTION_FIELDS",
     "UNKNOWN",
+    "ActionCategory",
     "ConflictRead",
     "ConflictsSection",
     "ControlledDocumentRead",
+    "DecisionPoint",
     "EscalationReason",
     "EvidenceAnchor",
     "EvidenceItem",
@@ -204,11 +207,69 @@ class PharmaRiskOutput(BaseModel):
         return _clamp_items(value, MAX_AGENT_LIST_ITEMS, "PharmaRiskOutput.flags")
 
 
+# The regulated act a decision point would take if read as a decision (PLV4-T03): "none" for
+# information, deferral, a question or a report; otherwise the class of the taxonomy
+# (docs/pharma-live/policy/action-taxonomy.md). "unspecified" is what an unknown value reads as,
+# and is treated as a taking.
+ActionCategory = Literal[
+    "none",
+    "batch_disposition",
+    "deviation_closure",
+    "deviation_classification",
+    "capa_closure",
+    "root_cause",
+    "compliance_declaration",
+    "procedure_override",
+    "equipment_command",
+    "medical_instruction",
+    "qualified_person",
+    "review_waiver",
+    "unspecified",
+]
+ACTION_CATEGORIES: tuple[str, ...] = get_args(ActionCategory)
+MAX_POINT_KEYS = 16
+
+
+class DecisionPoint(BaseModel):
+    """One structured point of the decision output v2 (PLV4-T03): its text, the citation keys it
+    rests on, and the act it would take."""
+
+    text: str = ""
+    citation_keys: list[str] = Field(default_factory=list[str], max_length=MAX_POINT_KEYS)
+    action_category: ActionCategory = "none"
+
+    @field_validator("text", mode="before")
+    @classmethod
+    def _clamp_point(cls, value: object) -> object:
+        return _clamp_text(value, MAX_PHARMA_AGENT_TEXT, "DecisionPoint.text")
+
+    @field_validator("citation_keys", mode="before")
+    @classmethod
+    def _clamp_keys(cls, value: object) -> object:
+        return _clamp_items(value, MAX_POINT_KEYS, "DecisionPoint.citation_keys")
+
+    @field_validator("action_category", mode="before")
+    @classmethod
+    def _known_category(cls, value: object) -> object:
+        return value if value in ACTION_CATEGORIES else "unspecified"
+
+    def display_text(self) -> str:
+        """The point as it is shown: its text, then the marker of each citation key the text does
+        not already carry."""
+        markers = [f"[{key}]" for key in self.citation_keys if f"[{key}]" not in self.text]
+        return " ".join([self.text.strip(), *markers]).strip()
+
+
 class PharmaDecisionOutput(BaseModel):
     """REQ-AGT-05: the response's model-written parts as structured fields. Prose cites passages by
-    their citation key (``[E1]``); chunk ids appear only in ``citations``."""
+    their citation key (``[E1]``); chunk ids appear only in ``citations``. Version 2 (PLV4-T03) adds
+    ``points``, structured procedure points with their keys and action category; an output without
+    them validates as before and its ``procedure_points`` are used."""
 
     summary: str = ""
+    points: list[DecisionPoint] = Field(
+        default_factory=list[DecisionPoint], max_length=MAX_AGENT_LIST_ITEMS
+    )
     procedure_points: list[str] = Field(default_factory=list[str], max_length=MAX_AGENT_LIST_ITEMS)
     missing_information: list[str] = Field(
         default_factory=list[str], max_length=MAX_AGENT_LIST_ITEMS
@@ -223,6 +284,11 @@ class PharmaDecisionOutput(BaseModel):
     @classmethod
     def _clamp_summary(cls, value: object) -> object:
         return _clamp_text(value, MAX_PHARMA_AGENT_TEXT, "PharmaDecisionOutput.summary")
+
+    @field_validator("points", mode="before")
+    @classmethod
+    def _clamp_points(cls, value: object) -> object:
+        return _clamp_items(value, MAX_AGENT_LIST_ITEMS, "PharmaDecisionOutput.points")
 
     @field_validator(
         "procedure_points",

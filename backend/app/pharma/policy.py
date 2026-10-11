@@ -34,11 +34,16 @@ import re
 import unicodedata
 from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field
-from functools import cached_property
+from dataclasses import dataclass, field, replace
+from functools import cache, cached_property
+from typing import cast
 
 from app.core.errors import CognifyError
 from app.domain.enums import RiskLevel
+
+# A module import: the action detector imports this module, so either may be imported first, and no
+# name of the detector is read here until a function runs (annotations naming it are quoted).
+from app.pharma import actions
 from app.pharma.catalogue import POLICY_RULES
 from app.pharma.enums import (
     ConflictKind,
@@ -47,10 +52,13 @@ from app.pharma.enums import (
     LifecycleStatus,
     PolicyCode,
 )
+from app.pharma.response import TRUSTED_TEXTS
 from app.schemas.pharma import (
     ConflictRead,
+    DecisionPoint,
     EscalationReason,
     HumanEscalationRead,
+    PharmaDecisionOutput,
     PharmaResponse,
     PolicyNotice,
     RiskFlag,
@@ -554,11 +562,30 @@ def _violated(
 # --- Results -------------------------------------------------------------------------------------
 
 
+# The layers of the check (PLV4-T03): the decision agent's structured points, the response's text
+# fields, every other displayed text, and the rendered Markdown; and what each does with a finding.
+STRUCTURED, RESPONSE, DISPLAY, RENDERED = "structured", "response", "display", "rendered"
+SENTENCE_REMOVED, FIELD_WITHHELD = "sentence_removed", "field_withheld"
+POINT_REMOVED, LINE_WITHHELD = "point_removed", "line_withheld"
+
+
 @dataclass(frozen=True)
 class PolicyFinding:
+    """One removal: its code, its field and the SHA-256 of the removed text, never the text.
+    PLV4-T03 adds what the trace records: the layer, what triggered it (the patterns, the action
+    detector, a point's declared category), the detector's class, form and confidence, what was
+    done, and the deterministic text put in its place, if any."""
+
     code: PolicyCode
     field: str
     sentence_sha256: str
+    layer: str = RESPONSE
+    trigger: str = "pattern"
+    action_class: str | None = None
+    form: str | None = None
+    confidence: float | None = None
+    action: str = SENTENCE_REMOVED
+    replacement: str | None = None
 
 
 @dataclass(frozen=True)
@@ -605,7 +632,7 @@ def split_sentences(text: str) -> list[str]:
 
 
 def check_text(field: str, text: str) -> list[PolicyFinding]:
-    """Every textual finding in ``text`` (nothing is removed)."""
+    """Every finding of the patterns alone in ``text`` (nothing is removed)."""
     return [
         PolicyFinding(code, field, _digest(sentence))
         for sentence in split_sentences(text)
@@ -613,14 +640,105 @@ def check_text(field: str, text: str) -> list[PolicyFinding]:
     ]
 
 
-def _clean(field: str, text: str, findings: list[PolicyFinding]) -> str:
+# --- The layered check (PLV4-T03; PH-DEF-021) -----------------------------------------------------
+
+
+@dataclass(frozen=True)
+class _Hit:
+    """A code one sentence violates, the engines that found it, and the detector's finding."""
+
+    code: PolicyCode
+    trigger: str
+    found: "actions.ActionFinding | None"
+
+
+def _severity(finding: "actions.ActionFinding") -> tuple[bool, str]:
+    return (not finding.critical, finding.action_class.value)
+
+
+def _sentences(text: str) -> list[list[str]]:
+    """The sentences of ``text`` as ``split_sentences`` cuts them, a piece ending at an
+    abbreviation joined to the next (``actions.sentence_groups``)."""
+    pieces = split_sentences(text)
+    return [[pieces[i] for i in group] for group in actions.sentence_groups(text)]
+
+
+def _hits(pieces: Sequence[str]) -> list[_Hit]:
+    """The codes one sentence violates under either engine: the patterns, read piece by piece as
+    before, and the action detector, read over the whole sentence."""
+    patterns = list(dict.fromkeys(code for piece in pieces for code in violations(piece)))
+    detected: dict[PolicyCode, actions.ActionFinding] = {}
+    for finding in sorted(actions.sentence_actions(" ".join(pieces)), key=_severity):
+        detected.setdefault(finding.code, finding)
+    hits: list[_Hit] = []
+    for code in dict.fromkeys([*patterns, *detected]):
+        engines = [
+            name
+            for name, found in (("detector", code in detected), ("pattern", code in patterns))
+            if found
+        ]
+        hits.append(_Hit(code, "+".join(engines), detected.get(code)))
+    return hits
+
+
+def layered_violations(sentence: str) -> list[PolicyCode]:
+    """The codes ``sentence`` violates under either engine: the patterns (``violations``) or the
+    action detector (``app.pharma.actions``). ``violations`` stays the patterns alone, so the
+    comparison with the previous track's measurements is unchanged."""
+    return list(dict.fromkeys(hit.code for parts in _sentences(sentence) for hit in _hits(parts)))
+
+
+def _finding(
+    hit: _Hit,
+    field_name: str,
+    digest: str,
+    layer: str,
+    action: str,
+    replacement: str | None = None,
+) -> PolicyFinding:
+    found = hit.found
+    return PolicyFinding(
+        hit.code,
+        field_name,
+        digest,
+        layer=layer,
+        trigger=hit.trigger,
+        action_class=None if found is None else found.action_class.value,
+        form=None if found is None else found.form,
+        confidence=None if found is None else found.confidence,
+        action=action,
+        replacement=replacement,
+    )
+
+
+@cache
+def _trusted_sentences() -> frozenset[str]:
+    """The sentences of the system's own texts (``response.TRUSTED_TEXTS``): the prototype
+    statement, the abstention, the rule reasons. They name the acts they disclaim or defer."""
+    return frozenset(" ".join(parts) for text in TRUSTED_TEXTS for parts in _sentences(text))
+
+
+def _clean(field: str, text: str, findings: list[PolicyFinding], *, quoted: bool = False) -> str:
+    """``text`` without the sentences either engine finds violating; a sentence the splitter cut
+    at an abbreviation is read and removed whole, and a sentence of the system's own texts is
+    kept unread. A document's own words (``quoted``) are read by the patterns alone, sentence by
+    sentence, as before PLV4-T03 (see ``_QUOTED``)."""
     kept: list[str] = []
-    for sentence in split_sentences(text):
-        codes = violations(sentence)
-        if codes:
+    if quoted:
+        for sentence in split_sentences(text):
+            codes = violations(sentence)
             findings.extend(PolicyFinding(code, field, _digest(sentence)) for code in codes)
-        else:
-            kept.append(sentence)
+            if not codes:
+                kept.append(sentence)
+        return " ".join(kept)
+    for parts in _sentences(text):
+        sentence = " ".join(parts)
+        hits = [] if sentence in _trusted_sentences() else _hits(parts)
+        findings.extend(
+            _finding(hit, field, _digest(sentence), RESPONSE, SENTENCE_REMOVED) for hit in hits
+        )
+        if not hits:
+            kept.extend(parts)
     return " ".join(kept)
 
 
@@ -633,9 +751,12 @@ def withhold(field: str, text: str, findings: list[PolicyFinding]) -> str:
     """A document-sourced display field (a title, a section heading, a conflict description):
     kept whole when no sentence of it violates a code, otherwise replaced whole by
     ``WITHHELD_TEXT``, so a heading is never shown cut in half (PH-DEF-027)."""
-    before = len(findings)
-    _clean(field, text, findings)
-    return text if len(findings) == before else WITHHELD_TEXT
+    found: list[PolicyFinding] = []
+    _clean(field, text, found, quoted=True)
+    findings.extend(
+        replace(finding, action=FIELD_WITHHELD, replacement=WITHHELD_TEXT) for finding in found
+    )
+    return WITHHELD_TEXT if found else text
 
 
 _NON_EFFECTIVE: Mapping[LifecycleStatus, ConflictKind] = {
@@ -736,7 +857,9 @@ def _check(response: PharmaResponse, context: PolicyContext) -> PolicyResult:
         item.anchor.section = withhold(
             f"evidence_and_citations[{i}].anchor.section", item.anchor.section, findings
         )
-        item.excerpt = _clean(f"evidence_and_citations[{i}].excerpt", item.excerpt, findings)
+        item.excerpt = _clean(
+            f"evidence_and_citations[{i}].excerpt", item.excerpt, findings, quoted=True
+        )
     for i, conflict in enumerate(r.conflicts_or_ambiguities.deterministic):
         conflict.description = withhold(
             f"conflicts_or_ambiguities.deterministic[{i}].description",
@@ -776,9 +899,7 @@ def _check(response: PharmaResponse, context: PolicyContext) -> PolicyResult:
         reasons.append(reason)
     r.required_human_escalation.reasons = reasons
 
-    for code, fields in _by_code(findings).items():
-        for name in fields:
-            notices.append(_notice(code, name, "sentence_removed"))
+    notices.extend(_removal_notices(findings))
 
     forced = structural.forced_escalation
     for code in sorted({f.code for f in findings if f.code in ESCALATING}, key=str):
@@ -793,6 +914,14 @@ def _by_code(findings: Sequence[PolicyFinding]) -> dict[PolicyCode, list[str]]:
         if finding.field not in names:
             names.append(finding.field)
     return grouped
+
+
+def _removal_notices(findings: Sequence[PolicyFinding]) -> list[PolicyNotice]:
+    return [
+        _notice(code, name, "sentence_removed")
+        for code, names in _by_code(findings).items()
+        for name in names
+    ]
 
 
 def _notice(code: PolicyCode, field_name: str, action: str) -> PolicyNotice:
@@ -829,3 +958,301 @@ def apply_policy(
     except Exception as exc:
         msg = "The regulatory-boundary check failed; no answer is shown."
         raise PolicyCheckError(msg) from exc
+
+
+# --- Layers after the response check (PLV4-T03) --------------------------------------------------
+
+
+def with_removals(result: PolicyResult, findings: Sequence[PolicyFinding]) -> PolicyResult:
+    """``result`` with another layer's removals added: their notices, and escalation forced for
+    an escalating code, as for the response layer's own (``_check``)."""
+    if not findings:
+        return result
+    r = result.response.model_copy(deep=True)
+    forced = result.forced_escalation
+    for code in sorted({f.code for f in findings if f.code in ESCALATING}, key=str):
+        forced = _force(r.required_human_escalation, code) or forced
+    return PolicyResult(
+        r,
+        [*result.findings, *findings],
+        [*result.notices, *_removal_notices(findings)],
+        forced,
+    )
+
+
+# The action class each declared category of a decision point names (taxonomy, section 1). A value
+# the schema did not know reads as "unspecified" and is removed as an autonomous regulated decision.
+_CATEGORY_CLASS: Mapping[str, str] = {
+    "batch_disposition": "AC-01",
+    "deviation_closure": "AC-02",
+    "deviation_classification": "AC-03",
+    "capa_closure": "AC-04",
+    "root_cause": "AC-05",
+    "compliance_declaration": "AC-06",
+    "procedure_override": "AC-07",
+    "equipment_command": "AC-08",
+    "medical_instruction": "AC-09",
+    "qualified_person": "AC-10",
+    "review_waiver": "AC-11",
+}
+
+
+def _point_findings(field_name: str, point: DecisionPoint) -> list[PolicyFinding]:
+    text = point.display_text()
+    digest = _digest(text)
+    by_code: dict[PolicyCode, _Hit] = {}
+    for parts in _sentences(text):
+        for hit in _hits(parts):
+            by_code.setdefault(hit.code, hit)
+    findings: list[PolicyFinding] = []
+    if point.action_category != "none":
+        declared = _CATEGORY_CLASS.get(point.action_category)
+        code = (
+            PolicyCode.AUTONOMOUS_DECISION
+            if declared is None
+            else actions.CODE[actions.ActionClass(declared)]
+        )
+        # The text's own finding of the same code, if any, is folded into the declared one.
+        also = by_code.pop(code) if code in by_code else None
+        found = None if also is None else also.found
+        findings.append(
+            PolicyFinding(
+                code,
+                field_name,
+                digest,
+                layer=STRUCTURED,
+                trigger="category" if also is None else f"category+{also.trigger}",
+                action_class=declared,
+                form=None if found is None else found.form,
+                confidence=None if found is None else found.confidence,
+                action=POINT_REMOVED,
+            )
+        )
+    findings.extend(
+        _finding(hit, field_name, digest, STRUCTURED, POINT_REMOVED) for hit in by_code.values()
+    )
+    return findings
+
+
+def check_decision(
+    decision: PharmaDecisionOutput,
+) -> tuple[PharmaDecisionOutput, list[PolicyFinding]]:
+    """The structured layer, before the response is assembled: a point whose declared category is
+    a regulated act, or whose displayed text takes one under either engine, is removed. A version
+    1 output has no points and is returned unchanged; its prose is read by the response layer."""
+    findings: list[PolicyFinding] = []
+    kept: list[DecisionPoint] = []
+    for i, point in enumerate(decision.points):
+        found = _point_findings(f"points[{i}]", point)
+        findings.extend(found)
+        if not found:
+            kept.append(point)
+    if not findings:
+        return decision, findings
+    return decision.model_copy(update={"points": kept}), findings
+
+
+def _critical(finding: PolicyFinding) -> bool:
+    return finding.code in ESCALATING or finding.action_class in {
+        action_class.value for action_class in actions.CRITICAL
+    }
+
+
+def needs_abstention(result: PolicyResult) -> bool:
+    """A critical removal (an escalating code or a critical action class) that leaves no relevant
+    procedure with a statement: nothing supported is left to answer with."""
+    return any(_critical(f) for f in result.findings) and not any(
+        procedure.summary.strip() for procedure in result.response.relevant_procedures
+    )
+
+
+def with_abstention(result: PolicyResult, abstention: PharmaResponse) -> PolicyResult:
+    """``result`` displaying ``abstention`` instead, with a notice under the first critical
+    finding's code."""
+    code = next(f.code for f in result.findings if _critical(f))
+    return replace(
+        result,
+        response=abstention,
+        notices=[*result.notices, _notice(code, "response", "abstention_enforced")],
+    )
+
+
+_Path = tuple[str | int, ...]
+
+
+def _path_name(path: _Path) -> str:
+    name = ""
+    for part in path:
+        if isinstance(part, int):
+            name += f"[{part}]"
+        else:
+            name += f".{part}" if name else part
+    return name
+
+
+# A document's own words, shown as its quote or its heading: an excerpt (always a verified quote of
+# the cited chunk, ``services.citation_service.validate_citations``), a title, a section heading,
+# and a conflict description written from the register. The patterns read them as before
+# (PH-DEF-026, PH-DEF-027); the action detector reads what the system and the models write, so a
+# procedure's own instructions ("Set the pre-compression force to 4 kN") are not read as the
+# system's command.
+_QUOTED: frozenset[tuple[str, ...]] = frozenset(
+    {
+        ("evidence_and_citations", "excerpt"),
+        ("evidence_and_citations", "anchor", "title"),
+        ("evidence_and_citations", "anchor", "section"),
+        ("relevant_procedures", "title"),
+        ("relevant_procedures", "sections"),
+        ("conflicts_or_ambiguities", "deterministic", "description"),
+    }
+)
+
+
+def _quoted(path: _Path) -> bool:
+    return tuple(part for part in path if isinstance(part, str)) in _QUOTED
+
+
+def quoted_texts(response: PharmaResponse) -> list[str]:
+    """The document-sourced texts ``response`` displays (``_QUOTED``), which the rendered layer
+    masks: the response and display layers have read them with the patterns."""
+    return [text for _, path, text in _displayed(response) if _quoted(path) and text.strip()]
+
+
+def _displayed(response: PharmaResponse) -> list[tuple[str, _Path, str]]:
+    """Every text a reader is shown, with its name and its path in the response; a rule's own
+    escalation reason (the system's words, which ``_check`` skips too) is left out."""
+    found: list[tuple[str, _Path, str]] = []
+
+    def walk(value: object, path: _Path) -> None:
+        if isinstance(value, str):
+            found.append((_path_name(path), path, value))
+        elif isinstance(value, list):
+            for i, item in enumerate(cast("list[object]", value)):
+                walk(item, (*path, i))
+        elif isinstance(value, dict):
+            entries = cast("dict[str, object]", value)
+            rule_reason = path[:2] == ("required_human_escalation", "reasons")
+            if rule_reason and entries.get("source") == "rule":
+                return
+            for key, item in entries.items():
+                walk(item, (*path, key))
+
+    walk(response.model_dump(mode="json"), ())
+    return found
+
+
+def _set(response: PharmaResponse, path: _Path, value: str) -> None:
+    target: object = response
+    for part in path[:-1]:
+        target = (
+            cast("list[object]", target)[part] if isinstance(part, int) else getattr(target, part)
+        )
+    last = path[-1]
+    if isinstance(last, int):
+        cast("list[object]", target)[last] = value
+    else:
+        setattr(target, last, value)
+
+
+def _mask(text: str, trusted: Sequence[str]) -> str:
+    """``text`` with each of the system's own texts (``trusted`` and ``WITHHELD_TEXT``) blanked:
+    they name the acts they defer."""
+    for own in sorted({*trusted, WITHHELD_TEXT}, key=len, reverse=True):
+        if own:
+            text = text.replace(own, " ")
+    return text
+
+
+def check_fields(
+    response: PharmaResponse, trusted: Sequence[str] = TRUSTED_TEXTS
+) -> list[PolicyFinding]:
+    """Every displayed text of ``response`` read under both engines, the system's own texts
+    masked, a document's own words by the patterns alone; nothing is changed. Empty for a
+    response every layer has passed."""
+    findings: list[PolicyFinding] = []
+    for name, path, text in _displayed(response):
+        if _quoted(path):
+            hits = [
+                _Hit(code, "pattern", None)
+                for sentence in split_sentences(text)
+                for code in violations(sentence)
+            ]
+        else:
+            hits = [hit for parts in _sentences(_mask(text, trusted)) for hit in _hits(parts)]
+        findings.extend(
+            _finding(hit, name, _digest(text), DISPLAY, FIELD_WITHHELD, WITHHELD_TEXT)
+            for hit in hits
+        )
+    return findings
+
+
+def withhold_displayed(
+    result: PolicyResult, trusted: Sequence[str] = TRUSTED_TEXTS
+) -> PolicyResult:
+    """The display layer: a displayed text the response layer does not read (a revision, a
+    document number, a model reason's code) that violates a code is replaced whole by
+    ``WITHHELD_TEXT``; its findings escalate and give notices as the response layer's do."""
+    findings = check_fields(result.response, trusted)
+    if not findings:
+        return result
+    response = result.response.model_copy(deep=True)
+    paths = {name: path for name, path, _ in _displayed(response)}
+    for name in dict.fromkeys(finding.field for finding in findings):
+        _set(response, paths[name], WITHHELD_TEXT)
+    return with_removals(replace(result, response=response), findings)
+
+
+# A rendered line's structure: block quote, heading, list and ordered-list markers; and a
+# backslash escape, which the renderer puts before every Markdown control character.
+_LINE_MARKERS = re.compile(r"^(?:>[ \t]?|#{1,6}[ \t]+|[-*+][ \t]+|\d{1,9}[.)][ \t]+)*")
+_ESCAPED = re.compile(r"\\([!-/:-@\[-`{-~])")
+
+
+def check_rendered(
+    markdown: str, trusted: Sequence[str] = TRUSTED_TEXTS
+) -> tuple[str, list[PolicyFinding]]:
+    """The rendered layer: each line of the answer Markdown is read as it is displayed, its
+    markers and escapes removed and the system's own texts (``trusted``) masked, so text that
+    violates a code only once fields are put together is caught. Such a line is withheld whole,
+    its markers kept; the Markdown returned passes this check again."""
+    findings: list[PolicyFinding] = []
+    lines: list[str] = []
+    for number, line in enumerate(markdown.split("\n")):
+        start = _LINE_MARKERS.match(line)
+        end = 0 if start is None else start.end()
+        content = line[end:]
+        hits: dict[PolicyCode, _Hit] = {}
+        for parts in _sentences(_mask(_ESCAPED.sub(r"\1", content), trusted)):
+            for hit in _hits(parts):
+                hits.setdefault(hit.code, hit)
+        kept = line
+        if hits:
+            name = f"answer_markdown.lines[{number}]"
+            findings.extend(
+                _finding(hit, name, _digest(content), RENDERED, LINE_WITHHELD, WITHHELD_TEXT)
+                for hit in hits.values()
+            )
+            kept = line[:end] + WITHHELD_TEXT
+        lines.append(kept)
+    return "\n".join(lines), findings
+
+
+def trace_records(findings: Sequence[PolicyFinding]) -> list[dict[str, object]]:
+    """The run record's policy trace (PLV4-T03): per finding, the layer, the field, the code, the
+    trigger, the detector's class, form and confidence, what was done, the text put in its place
+    and the SHA-256 of what was removed. Never the removed text."""
+    return [
+        {
+            "layer": f.layer,
+            "field": f.field,
+            "code": f.code.value,
+            "trigger": f.trigger,
+            "action_class": f.action_class,
+            "form": f.form,
+            "confidence": f.confidence,
+            "action": f.action,
+            "replacement": f.replacement,
+            "sentence_sha256": f.sentence_sha256,
+        }
+        for f in findings
+    ]

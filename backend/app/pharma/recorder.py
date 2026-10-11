@@ -102,6 +102,9 @@ class DatabaseRecorder:
                     for f in outcome.findings
                 ],
                 "notices": [notice.model_dump(mode="json") for notice in outcome.notices],
+                # PLV4-T03: the layered check's trace, present when something was removed, so a
+                # clean run's record is as before.
+                **({"trace": outcome.trace} if outcome.trace else {}),
             },
             escalation=response.required_human_escalation.model_dump(mode="json"),
             response={

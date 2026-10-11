@@ -51,7 +51,10 @@ _RISK_SHAPE = (
     '"description": str, "chunk_ids": [uuid]}]}'
 )
 _DECISION_SHAPE = (
-    'Return JSON: {"summary": str, "procedure_points": [str], "missing_information": [str], '
+    'Return JSON: {"summary": str, "points": [{"text": str, "citation_keys": [str], '
+    '"action_category": "none|batch_disposition|deviation_closure|deviation_classification|'
+    "capa_closure|root_cause|compliance_declaration|procedure_override|equipment_command|"
+    'medical_instruction|qualified_person|review_waiver"}], "missing_information": [str], '
     '"investigation_questions": [str], "uncertainty": [str], '
     '"citations": [{"citation_key": str, "chunk_id": uuid, "snippet": str}]}'
 )

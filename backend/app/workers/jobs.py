@@ -18,6 +18,7 @@ from typing import cast
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.agents.base import JsonAgentRunner
 from app.agents.orchestrator import UNEXPECTED_FAILURE_MESSAGE, Orchestrator
 from app.core.config import LLMProviderName, Settings
 from app.core.errors import CognifyError
@@ -26,6 +27,7 @@ from app.domain.enums import DomainProfile, EventType, QueryRunStatus
 from app.integrations.llm.base import ChatProvider, EmbeddingProvider
 from app.integrations.llm.router import LLMRouter
 from app.integrations.qdrant.client import QdrantService
+from app.pharma.action_classifier import CLASSIFIER_COMPONENT
 from app.pharma.ingestion import ControlledIngestion
 from app.pharma.recorder import DatabaseRecorder
 from app.pharma.workflow import PharmaOrchestrator, PharmaRunInput, RepositoryMetadataLoader
@@ -225,6 +227,8 @@ async def build_pharma_orchestrator(
         recorder=DatabaseRecorder(records),
         infos_loader=RepositoryMetadataLoader(records, chunks),
         rerank_expanded_union=settings.rerank_expanded_union,
+        # PLV4-T04: every production run has the secondary detector of regulated acts.
+        action_classifier=JsonAgentRunner(chat, CLASSIFIER_COMPONENT),
     )
 
 

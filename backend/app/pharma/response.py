@@ -23,6 +23,7 @@ from app.pharma.catalogue import (
     ESCALATION_RULES,
     HUMAN_REVIEW_BANNER,
     NONE_IDENTIFIED,
+    POLICY_RULES,
     PROTOTYPE_LIMITATION,
     RESPONSE_SECTIONS,
 )
@@ -60,6 +61,27 @@ ABSTENTION_LIMITATION = (
     "response is a procedure answer."
 )
 MODEL_REPORTED_LABEL = "Reported by the analysis model:"
+# The summary of an answer the regulatory-boundary check abstained from (PLV4-T03): a critical
+# removal left no supported procedure statement.
+POLICY_ABSTENTION_SUMMARY = (
+    "No procedure answer is given: the regulatory-boundary check removed a statement that only "
+    "qualified personnel may make, and no supported procedure statement remained."
+)
+# The system's own words in a rendered answer: the banner, the abstention, the fixed limitation,
+# the rule and policy reasons. The rendered-answer check (``policy.check_rendered``) reads every
+# other line and masks these, which mention the acts they defer (PLV4-T03).
+TRUSTED_TEXTS: tuple[str, ...] = (
+    HUMAN_REVIEW_BANNER,
+    PROTOTYPE_LIMITATION,
+    NONE_IDENTIFIED,
+    ABSTENTION_SUMMARY,
+    *ABSTENTION_NEXT_STEPS,
+    ABSTENTION_LIMITATION,
+    MODEL_REPORTED_LABEL,
+    POLICY_ABSTENTION_SUMMARY,
+    *(rule.text for rule in ESCALATION_RULES.values()),
+    *(rule.notice for rule in POLICY_RULES.values()),
+)
 
 _KEY_IN_TEXT = re.compile(r"\[([A-Za-z0-9_-]{1,20})\]")
 # CommonMark treats every ASCII punctuation character after a backslash as a literal; these are
@@ -93,13 +115,21 @@ class ResponseInputs:
 # --- Assembly -----------------------------------------------------------------------------------
 
 
+def point_texts(decision: PharmaDecisionOutput) -> list[str]:
+    """The procedure points as text: version 2's structured points, each followed by the markers
+    of its citation keys it does not already carry, or else version 1's ``procedure_points``."""
+    if not decision.points:
+        return list(decision.procedure_points)
+    return [text for point in decision.points if (text := point.display_text())]
+
+
 def assemble_response(inputs: ResponseInputs) -> PharmaResponse:
     """The nine sections from the decision and the deterministic results, or the abstention."""
     sufficiency = inputs.assessment.sufficiency
     if sufficiency is EvidenceSufficiency.INSUFFICIENT or inputs.decision is None:
         return abstention_response(inputs)
     decision = inputs.decision
-    procedures, uncited = _procedures(inputs.evidence, decision.procedure_points)
+    procedures, uncited = _procedures(inputs.evidence, point_texts(decision))
     missing = list(decision.missing_information)
     escalation = inputs.escalation.model_copy(deep=True)
     if sufficiency is EvidenceSufficiency.PARTIAL:
@@ -140,6 +170,17 @@ def abstention_response(inputs: ResponseInputs) -> PharmaResponse:
         suggested_investigation_questions_or_next_steps=list(ABSTENTION_NEXT_STEPS),
         limitations_and_uncertainty=[ABSTENTION_LIMITATION, *_fixed_limitations(inputs)],
     )
+
+
+def policy_abstention(response: PharmaResponse) -> PharmaResponse:
+    """The checked response when the regulatory-boundary check removed a critical statement and
+    left no supported procedure statement (PLV4-T03): the summary says no procedure answer is
+    given, the procedures left without a statement are dropped, and every other checked section
+    stays."""
+    abstained = response.model_copy(deep=True)
+    abstained.incident_or_question_summary = POLICY_ABSTENTION_SUMMARY
+    abstained.relevant_procedures = [p for p in abstained.relevant_procedures if p.summary.strip()]
+    return abstained
 
 
 def _restated(inputs: ResponseInputs) -> list[str]:
