@@ -16,7 +16,7 @@ from openai.types.shared_params import (
 )
 
 from app.core.config import LLMProviderName
-from app.integrations.llm.base import JsonValue, TextRequest
+from app.integrations.llm.base import JsonValue, TextRequest, ThinkingMode
 from app.integrations.llm.capabilities import (
     MaxTokensParam,
     ModelCapabilities,
@@ -52,11 +52,16 @@ class ChatPayload(TypedDict, total=False):
 
 
 def build_chat_payload(
-    request: TextRequest, capabilities: ModelCapabilities, *, json_mode: bool
+    request: TextRequest,
+    capabilities: ModelCapabilities,
+    *,
+    json_mode: bool,
+    mode: ThinkingMode | None = None,
 ) -> ChatPayload:
     """Turn a provider-agnostic request into the provider's chat-completion kwargs.
 
-    Pure: no I/O, no logging, no client. Takes data, returns data.
+    Pure: no I/O, no logging, no client. Takes data, returns data. ``mode`` is the thinking mode
+    the request is sent with, for a dialect that takes DeepSeek's switch.
     """
     payload: ChatPayload = {}
 
@@ -64,10 +69,13 @@ def build_chat_payload(
         payload["temperature"] = request.temperature
 
     # An unset ``max_tokens`` means "whatever this model needs" -- see ``ModelCapabilities`` for
-    # why the budget we request and the ceiling we clamp to are two separate numbers.
-    requested = (
-        capabilities.default_max_output_tokens if request.max_tokens is None else request.max_tokens
-    )
+    # why the budget we request and the ceiling we clamp to are two separate numbers. With
+    # thinking switched off, a reasoning dialect's model answers directly, so it asks for its
+    # direct budget where it has one (PLV-D-033).
+    default = capabilities.default_max_output_tokens
+    if mode is not None and not mode.enabled and capabilities.direct_max_output_tokens is not None:
+        default = capabilities.direct_max_output_tokens
+    requested = default if request.max_tokens is None else request.max_tokens
     max_tokens = min(requested, capabilities.max_output_tokens)
     if capabilities.max_tokens_param is MaxTokensParam.MAX_COMPLETION_TOKENS:
         payload["max_completion_tokens"] = max_tokens

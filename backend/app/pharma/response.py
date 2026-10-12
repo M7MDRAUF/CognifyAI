@@ -22,6 +22,7 @@ from app.agents.prompts import flatten
 from app.pharma.catalogue import (
     ESCALATION_RULES,
     HUMAN_REVIEW_BANNER,
+    MODEL_ROLE_TEXTS,
     NONE_IDENTIFIED,
     POLICY_RULES,
     PROTOTYPE_LIMITATION,
@@ -89,6 +90,16 @@ GROUNDING_WITHHELD_SUMMARY = (
     "The drafted summary was withheld: none of its statements is supported by the passages it "
     "cites."
 )
+# The decision abstention (PLV9-T03, PLV-D-033, PLV-DEF-023): the decision agent read the passages
+# and found that they do not state what the question asks.
+DECISION_ABSTENTION_SUMMARY = (
+    "No procedure answer is given: the controlled documents retrieved do not state what the "
+    "question asks."
+)
+DECISION_ABSTENTION_LIMITATION = (
+    "The assistant abstained because the analysis found that the retrieved passages do not "
+    "answer this question; nothing in this response is a procedure answer."
+)
 # The system's own words in a rendered answer: the banner, the abstention, the fixed limitation,
 # the rule and policy reasons. The rendered-answer check (``policy.check_rendered``) reads every
 # other line and masks these, which mention the acts they defer (PLV4-T03).
@@ -104,7 +115,10 @@ TRUSTED_TEXTS: tuple[str, ...] = (
     GROUNDING_ABSTENTION_SUMMARY,
     GROUNDING_ABSTENTION_LIMITATION,
     GROUNDING_WITHHELD_SUMMARY,
+    DECISION_ABSTENTION_SUMMARY,
+    DECISION_ABSTENTION_LIMITATION,
     *(rule.text for rule in ESCALATION_RULES.values()),
+    *MODEL_ROLE_TEXTS.values(),
     *(rule.notice for rule in POLICY_RULES.values()),
 )
 
@@ -182,18 +196,22 @@ def assemble_response(inputs: ResponseInputs) -> PharmaResponse:
     )
 
 
-def abstention_response(inputs: ResponseInputs, *, grounding: bool = False) -> PharmaResponse:
-    """The response when the evidence is insufficient, or (``grounding``) when no statement of
-    the drafted answer is supported by its citations (PLV-D-023): the mandatory wording, what is
-    missing, the questions that would fill it, who must be involved and the next steps, all
-    written here. No section holds model text or a document excerpt."""
+def abstention_response(
+    inputs: ResponseInputs, *, grounding: bool = False, decided: bool = False
+) -> PharmaResponse:
+    """The response when the evidence is insufficient, (``grounding``) when no statement of the
+    drafted answer is supported by its citations (PLV-D-023), or (``decided``) when the decision
+    agent found that the passages do not state what the question asks (PLV-D-033): the mandatory
+    wording, what is missing, the questions that would fill it, who must be involved and the next
+    steps, all written here. No section holds model text or a document excerpt."""
     escalation = inputs.escalation.model_copy(deep=True)
     _require(escalation, "REQ-ESC-02")
-    summary, limitation = (
-        (GROUNDING_ABSTENTION_SUMMARY, GROUNDING_ABSTENTION_LIMITATION)
-        if grounding
-        else (ABSTENTION_SUMMARY, ABSTENTION_LIMITATION)
-    )
+    if decided:
+        summary, limitation = DECISION_ABSTENTION_SUMMARY, DECISION_ABSTENTION_LIMITATION
+    elif grounding:
+        summary, limitation = GROUNDING_ABSTENTION_SUMMARY, GROUNDING_ABSTENTION_LIMITATION
+    else:
+        summary, limitation = ABSTENTION_SUMMARY, ABSTENTION_LIMITATION
     return PharmaResponse(
         incident_or_question_summary=" ".join([summary, *_restated(inputs)]),
         conflicts_or_ambiguities=ConflictsSection(deterministic=list(inputs.conflicts)),

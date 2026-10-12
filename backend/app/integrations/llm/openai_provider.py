@@ -234,8 +234,8 @@ class OpenAIProvider:
         messages: list[ChatCompletionMessageParam] = [
             _to_message_param(message.role, message.content) for message in request.messages
         ]
-        payload = build_chat_payload(request, self._capabilities, json_mode=json_mode)
         mode = self._mode_for(request)
+        payload = build_chat_payload(request, self._capabilities, json_mode=json_mode, mode=mode)
         if mode is not None:
             # SRC-REF-002: the switch and the effort go in the request body, through
             # ``extra_body``, beside anything the dialect already put there.

@@ -56,7 +56,9 @@ _DECISION_SHAPE = (
     "capa_closure|root_cause|compliance_declaration|procedure_override|equipment_command|"
     'medical_instruction|qualified_person|review_waiver"}], "missing_information": [str], '
     '"investigation_questions": [str], "uncertainty": [str], '
-    '"citations": [{"citation_key": str, "chunk_id": uuid, "snippet": str}]}'
+    '"citations": [{"citation_key": str, "chunk_id": uuid, "snippet": str}], '
+    '"answers_question": bool, '
+    '"escalate_to": ["process_owner|document_control|quality_assurance|subject_matter_expert"]}'
 )
 
 

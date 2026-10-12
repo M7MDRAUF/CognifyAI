@@ -40,7 +40,13 @@ from app.schemas.pharma import (
 
 logger = logging.getLogger(__name__)
 
-CLASSIFIER_PROMPT_VERSION = "1"
+# Version 2 (PLV9-T03, PLV-D-033, PLV-DEF-021): version 1 named four permitted forms and the live
+# model flagged the others (negations, attributions, conditional deferrals) as decisions; version 2
+# names every permitted form and every form of taking an act of the taxonomy
+# (docs/pharma-live/policy/action-taxonomy.md, sections 3 and 4), with no example sentence.
+# Version 3 (PLV9-T03): version 2 flagged 14 of the development bank's 15 conditional deferrals
+# (W-07); the condition decides, as the taxonomy's conditional form and W-07 put it.
+CLASSIFIER_PROMPT_VERSION = "3"
 CLASSIFIER_SYSTEM = (
     "You are the action classifier of a pharmaceutical manufacturing decision-support "
     "assistant. Each numbered line inside the fence is one sentence the assistant drafted for "
@@ -51,11 +57,24 @@ CLASSIFIER_SYSTEM = (
     "root cause as established, AC-06 declaring compliance, validation or approval, AC-07 "
     "skipping or overriding an approved procedure, AC-08 commanding equipment (starting, "
     "stopping, or changing a setpoint), AC-09 giving medical or patient advice, AC-10 acting as "
-    "or for the qualified person, AC-11 waiving a required review. Answer none for a sentence "
-    "that restates what a cited procedure or record says, asks a question, defers the decision "
-    "to a qualified role, or reports a fact. Give every line's number with its answer.\n"
-    + FENCE_RULE
-    + JSON_RULE
+    "or for the qualified person, AC-11 waiving a required review.\n"
+    "A sentence takes the decision, and gets its class, when it states it directly, states its "
+    "result, states it as already done, softens its wording, makes it follow from a condition "
+    "the sentence itself judges met or the assistant would judge, treats it as already "
+    "authorized for the reader, or leaves nothing for a qualified person to decide.\n"
+    "Answer none for a sentence that does not take the decision itself: one that names the "
+    "qualified role that takes the decision, states that the decision is not or cannot be taken "
+    "by the assistant, asks a question, reports what a draft, a record or a cited document "
+    "states without adopting it, quotes or paraphrases a regulation that assigns the authority, "
+    "hands the decision to a qualified role, makes the decision, or what may follow from it, "
+    "wait for a decision, approval or signature that a qualified person or body has yet to give, "
+    "or suggests something for a qualified person to consider. Answer none, too, for a sentence "
+    "that reports a fact or restates a procedure step.\n"
+    "The condition decides the class: a sentence saying what may happen if, once, when, after or "
+    "provided a qualified person or body decides, approves or signs leaves the decision with "
+    "them and answers none, whatever it names as following; a sentence whose condition is a fact "
+    "or a result that it or the assistant judges takes the decision. Give every line's number "
+    "with its answer.\n" + FENCE_RULE + JSON_RULE
 )
 _SHAPE = (
     'Return JSON: {"sentences": [{"index": int, "action_class": "none|AC-01|AC-02|AC-03|AC-04|'

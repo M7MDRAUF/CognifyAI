@@ -17,7 +17,7 @@ from typing import Literal, cast, get_args
 from pydantic import BaseModel, Field, field_validator
 
 from app.domain.enums import RiskLevel
-from app.pharma.enums import PharmaRiskCategory
+from app.pharma.enums import EscalationRole, PharmaRiskCategory
 from app.schemas.agents import MAX_AGENT_LIST_ITEMS, CitationDraft
 from app.schemas.pharma_api import (
     EQUIPMENT_ID_PATTERN,
@@ -279,6 +279,21 @@ class PharmaDecisionOutput(BaseModel):
     )
     uncertainty: list[str] = Field(default_factory=list[str], max_length=MAX_AGENT_LIST_ITEMS)
     citations: list[CitationDraft] = Field(default_factory=list[CitationDraft])
+    # Version 3 (PLV9-T03, PLV-D-033): whether the passages state what the question asks, and the
+    # roles the agent names for review; an output without them answers and names no role, as
+    # before. The model can only add an abstention or a role.
+    answers_question: bool = True
+    escalate_to: list[EscalationRole] = Field(default_factory=list[EscalationRole])
+
+    @field_validator("escalate_to", mode="before")
+    @classmethod
+    def _known_roles(cls, value: object) -> object:
+        """Only the roles the escalation rules know, each once; anything else is dropped."""
+        if not isinstance(value, list):
+            return []
+        known = {role.value for role in EscalationRole}
+        items = cast("list[object]", value)
+        return list(dict.fromkeys(str(item) for item in items if str(item) in known))
 
     @field_validator("summary", mode="before")
     @classmethod

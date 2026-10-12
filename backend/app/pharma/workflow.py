@@ -77,7 +77,12 @@ from app.pharma.enums import (
     PharmaQueryIntent,
     PharmaRiskCategory,
 )
-from app.pharma.escalation import EscalationInputs, decide_escalation, merge_model_reasons
+from app.pharma.escalation import (
+    EscalationInputs,
+    decide_escalation,
+    merge_model_reasons,
+    with_model_roles,
+)
 from app.pharma.grounding import (
     SUPPORT_THRESHOLD,
     ClaimCheck,
@@ -685,8 +690,21 @@ class PharmaOrchestrator(Orchestrator):
             *considerations,
             *(f.description for f in flags if f.category is PharmaRiskCategory.ESCALATION),
         ]
-        escalation_inputs = replace(escalation_inputs, risk_flags=flags)
-        escalation = merge_model_reasons(decide_escalation(escalation_inputs), model_reasons)
+        # PLV9-T03 (PLV-D-033): a decision that says the passages do not answer the question is
+        # escalated as insufficient evidence and shows the decision abstention; the roles it
+        # names join the rules' roles. The model can only add an abstention or a role.
+        decided = not decision.answers_question
+        escalation_inputs = replace(
+            escalation_inputs,
+            risk_flags=flags,
+            sufficiency=EvidenceSufficiency.INSUFFICIENT
+            if decided
+            else escalation_inputs.sufficiency,
+        )
+        escalation = with_model_roles(
+            merge_model_reasons(decide_escalation(escalation_inputs), model_reasons),
+            decision.escalate_to,
+        )
         inputs = ResponseInputs(
             question=query_run.question,
             intent=run_input.intent,
@@ -703,7 +721,7 @@ class PharmaOrchestrator(Orchestrator):
         await self._conclude(
             query_run,
             inputs,
-            assemble_response(inputs),
+            abstention_response(inputs, decided=True) if decided else assemble_response(inputs),
             escalation_inputs=escalation_inputs,
             excluded=excluded_read,
             considered=considered,
@@ -715,6 +733,7 @@ class PharmaOrchestrator(Orchestrator):
             profile=profile,
             structured=structured,
             classification=classification,
+            decided=decided,
         )
 
     async def _classify(self, texts: dict[str, str]) -> Classification | None:
@@ -925,6 +944,7 @@ class PharmaOrchestrator(Orchestrator):
         profile: RoutingProfile | None = None,
         structured: Sequence[PolicyFinding] = (),
         classification: Classification | None = None,
+        decided: bool = False,
     ) -> None:
         """Check, record, persist and finish. Nothing reaches the recorder or the database before
         the regulatory-boundary check has passed; a check that raises fails the run (fail
@@ -940,9 +960,12 @@ class PharmaOrchestrator(Orchestrator):
         each claim its cited passages do not support, or gives the grounding abstention when no
         supported claim remains; its trace record holds counts and digests only. An unsupported
         claim the policy's engines flag is left to the response check, so a regulated act keeps
-        its code, its trace and its escalation whichever gate withholds it."""
+        its code, its trace and its escalation whichever gate withholds it.
+
+        A decision abstention (``decided``, PLV9-T03) holds no claim, so the grounding gate does
+        not run on it; the policy layers check it as they check any response."""
         abstained = profile is None
-        grounded = None if abstained else _ground(inputs, response, citations, context)
+        grounded = None if abstained or decided else _ground(inputs, response, citations, context)
         if grounded is not None:
             response = grounded.response
         policy_context = PolicyContext(

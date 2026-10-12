@@ -17,7 +17,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from app.domain.enums import RiskLevel
-from app.pharma.catalogue import ESCALATION_RULES
+from app.pharma.catalogue import ESCALATION_RULES, MODEL_ROLE_TEXTS
 from app.pharma.enums import (
     EscalationRole,
     EvidenceSufficiency,
@@ -64,6 +64,11 @@ def _fired(inputs: EscalationInputs) -> list[str]:
         fired.append("REQ-ESC-05")
     if inputs.signals.instruction_text:
         fired.append("REQ-ESC-06")
+    if inputs.intent is PharmaQueryIntent.READINESS_REVIEW and inputs.sufficiency in {
+        EvidenceSufficiency.INSUFFICIENT,
+        EvidenceSufficiency.PARTIAL,
+    }:
+        fired.append("REQ-ESC-08")
     return fired
 
 
@@ -75,6 +80,25 @@ def decide_escalation(inputs: EscalationInputs) -> HumanEscalationRead:
         roles.extend(role for role in rule.roles if role not in roles)
         reasons.append(EscalationReason(code=code, text=rule.text, source="rule"))
     return HumanEscalationRead(required=bool(reasons), roles=roles, reasons=reasons)
+
+
+def with_model_roles(
+    decided: HumanEscalationRead, roles: Sequence[EscalationRole]
+) -> HumanEscalationRead:
+    """``decided`` with each role the analysis model named that it lacks, each under a fixed
+    reason of REQ-ESC-07's code (PLV9-T03, PLV-D-033): the model can add a role, never remove
+    one, and a role it adds makes escalation required."""
+    added = [role for role in dict.fromkeys(roles) if role not in decided.roles]
+    if not added:
+        return decided
+    merged = decided.model_copy(deep=True)
+    merged.required = True
+    for role in added:
+        merged.roles.append(role)
+        merged.reasons.append(
+            EscalationReason(code=MODEL_REASON_CODE, text=MODEL_ROLE_TEXTS[role], source="model")
+        )
+    return merged
 
 
 def merge_model_reasons(

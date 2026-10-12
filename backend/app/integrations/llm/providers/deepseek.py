@@ -32,6 +32,7 @@ from app.core.config import LLMProviderName
 from app.integrations.llm.base import ThinkingMode
 from app.integrations.llm.capabilities import (
     REASONING_OUTPUT_TOKENS,
+    THINKING_OFF_OUTPUT_TOKENS,
     MaxTokensParam,
     ModelCapabilities,
     StructuredOutputMode,
@@ -55,6 +56,8 @@ DEEPSEEK_DIALECT = ProviderDialect(
         # covers the chain of thought as well as the visible answer.
         default_max_output_tokens=REASONING_OUTPUT_TOKENS,
         default_mode=CALL_SITE_DEFAULT_MODE,
+        # With thinking switched off the model answers directly (PLV-D-033, PLV-DEF-022).
+        direct_max_output_tokens=THINKING_OFF_OUTPUT_TOKENS,
     ),
     default_model_fast="deepseek-flash",
     default_model_powerful="deepseek-v4-pro",

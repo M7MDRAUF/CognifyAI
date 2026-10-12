@@ -34,6 +34,13 @@ DIRECT_ANSWER_OUTPUT_TOKENS = 1_024
 # keeps the budget at least twice that, and within every vendor's ceiling.
 REASONING_OUTPUT_TOKENS = 49_152
 
+# The output budget requested when a reasoning dialect's request has thinking switched off and
+# names no budget (PLV9-T03, PLV-D-033). The reasoning budget is then only room for a runaway: a
+# thinking-disabled decision on ``deepseek-v4-pro`` once ran to all 49,152 tokens in five minutes
+# and failed its run (PLV-DEF-022). The 26 thinking-disabled decision replies measured live used
+# 499 to 1,952 tokens, so this is over four times the longest; ``test_provider_modes`` keeps it so.
+THINKING_OFF_OUTPUT_TOKENS = 8_192
+
 
 class StructuredOutputMode(StrEnum):
     NONE = "none"  # no server-side constraint; rely on the repair ladder
@@ -69,3 +76,6 @@ class ModelCapabilities:
     # DeepSeek's thinking switch (PLV8-T01, PLV-D-026). None: the dialect has no switch, and its
     # requests carry no thinking field at all.
     default_mode: ThinkingMode | None = None
+    # What we ask for when a request's mode has thinking disabled and it names no budget; None: the
+    # default budget applies whatever the mode (PLV-D-033).
+    direct_max_output_tokens: int | None = None

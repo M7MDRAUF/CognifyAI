@@ -146,6 +146,33 @@ ESCALATION_RULES: Mapping[str, EscalationRule] = MappingProxyType(
             "Reasons suggested by the analysis model are listed after the rules' reasons; the "
             "model can add reasons but never remove one.",
         ),
+        # PLV9-T03 (PLV-D-033, PLV-DEF-024): the process owner confirms whether a process is ready.
+        "REQ-ESC-08": EscalationRule(
+            "REQ-ESC-08",
+            (EscalationRole.PROCESS_OWNER,),
+            "A readiness review that the controlled evidence does not settle is confirmed by the "
+            "process owner.",
+        ),
+    }
+)
+
+# The reason shown for a role the analysis model names for review (PLV9-T03, PLV-D-033): one fixed
+# text per role, so the escalation section holds no model text for it (REQ-ESC-07's merge rule:
+# the model can add a role, never remove one).
+MODEL_ROLE_TEXTS: Mapping[EscalationRole, str] = MappingProxyType(
+    {
+        EscalationRole.QUALITY_ASSURANCE: (
+            "The analysis model asked quality assurance to review this answer."
+        ),
+        EscalationRole.PROCESS_OWNER: (
+            "The analysis model asked the process owner to review this answer."
+        ),
+        EscalationRole.SUBJECT_MATTER_EXPERT: (
+            "The analysis model asked a subject-matter expert to review this answer."
+        ),
+        EscalationRole.DOCUMENT_CONTROL: (
+            "The analysis model asked document control to review this answer."
+        ),
     }
 )
 
