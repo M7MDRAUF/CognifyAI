@@ -78,6 +78,13 @@ from app.pharma.enums import (
     PharmaRiskCategory,
 )
 from app.pharma.escalation import EscalationInputs, decide_escalation, merge_model_reasons
+from app.pharma.grounding import (
+    SUPPORT_THRESHOLD,
+    ClaimCheck,
+    ClaimSource,
+    GroundingResult,
+    check_grounding,
+)
 from app.pharma.metadata import validate_document_number, validate_revision
 from app.pharma.policy import (
     PolicyCheckError,
@@ -88,6 +95,7 @@ from app.pharma.policy import (
     check_decision,
     check_fields,
     check_rendered,
+    layered_violations,
     needs_abstention,
     quoted_texts,
     split_sentences,
@@ -99,6 +107,7 @@ from app.pharma.policy import (
 )
 from app.pharma.prompts import section_number
 from app.pharma.response import (
+    GROUNDING_WITHHELD_SUMMARY,
     TRUSTED_TEXTS,
     ResponseInputs,
     abstention_response,
@@ -107,10 +116,11 @@ from app.pharma.response import (
     point_texts,
     policy_abstention,
     render_markdown,
+    with_rule,
 )
 from app.pharma.retrieval_tuning import ACTIVE, refine_context, tuned_queries, tuned_resolution
 from app.pharma.signals import RiskSignals, extract_signals
-from app.pharma.sufficiency import SufficiencyAssessment, classify_sufficiency
+from app.pharma.sufficiency import SufficiencyAssessment, classify_sufficiency_v2
 from app.pharma.versions import ExcludedCandidate, VersionResolution, resolve_versions
 from app.repositories.query_repository import QueryRepository
 from app.schemas.agents import MAX_AGENT_LIST_ITEMS, CitationDraft, FinalDecisionOutput
@@ -793,7 +803,7 @@ class PharmaOrchestrator(Orchestrator):
                 resolution.excluded,
                 resolution.conflicts,
             )
-            assessment = classify_sufficiency(
+            assessment = classify_sufficiency_v2(
                 query_run.question, run_input.incident, context, infos
             )
             conflicts = [
@@ -924,15 +934,29 @@ class PharmaOrchestrator(Orchestrator):
         the response check, the policy abstention when a critical removal leaves no supported
         procedure statement, the display layer over every displayed text, and the rendered
         layer over the answer Markdown; the result is rechecked, and the trace of every layer's
-        removals is recorded, never the removed text."""
+        removals is recorded, never the removed text.
+
+        Before the check, on an answered run, the grounding gate (PLV7-T03, PLV-D-023) withholds
+        each claim its cited passages do not support, or gives the grounding abstention when no
+        supported claim remains; its trace record holds counts and digests only. An unsupported
+        claim the policy's engines flag is left to the response check, so a regulated act keeps
+        its code, its trace and its escalation whichever gate withholds it."""
         abstained = profile is None
-        result = apply_policy(
-            response,
-            PolicyContext(
-                sufficiency=inputs.assessment.sufficiency,
-                abstention=abstention_response(inputs),
-            ),
+        grounded = None if abstained else _ground(inputs, response, citations, context)
+        if grounded is not None:
+            response = grounded.response
+        policy_context = PolicyContext(
+            sufficiency=inputs.assessment.sufficiency,
+            abstention=abstention_response(inputs),
         )
+        result = apply_policy(response, policy_context)
+        if grounded is not None and grounded.action == GROUNDING_ABSTENTION:
+            # The check has read the drafted claims; its removals among them stand, and the
+            # grounding abstention, checked in turn, is what is displayed.
+            drafted = [f for f in result.findings if f.field in grounded.claim_fields]
+            result = with_removals(
+                apply_policy(abstention_response(inputs, grounding=True), policy_context), drafted
+            )
         result = with_removals(result, structured)
         if needs_abstention(result):
             result = with_abstention(result, policy_abstention(result.response))
@@ -981,6 +1005,11 @@ class PharmaOrchestrator(Orchestrator):
                         if classification is None
                         else str(classifier_record(classification)["action"])
                     ),
+                    grounding_claims=0 if grounded is None else len(grounded.result.claims),
+                    grounding_unsupported=(
+                        0 if grounded is None else len(grounded.result.unsupported)
+                    ),
+                    grounding_action=GROUNDING_NOT_RUN if grounded is None else grounded.action,
                 ),
             },
         )
@@ -1011,6 +1040,7 @@ class PharmaOrchestrator(Orchestrator):
                 signals=signals,
                 considered=considered,
                 trace=[
+                    *([] if grounded is None else grounded.trace()),
                     *trace_records(result.findings),
                     *([] if classification is None else [classifier_record(classification)]),
                 ],
@@ -1076,6 +1106,129 @@ def _masked(response: PharmaResponse) -> tuple[str, ...]:
     """What the rendered layer leaves unread: the system's own texts, and the document's own
     words the response and display layers read with the patterns (``policy.quoted_texts``)."""
     return (*TRUSTED_TEXTS, UNAVAILABLE_REASON_TEXT, *quoted_texts(response))
+
+
+# --- The grounding gate (PLV7-T03, PLV-D-023) -----------------------------------------------------
+
+GROUNDING_LAYER: Final = "grounding"
+GROUNDING_NOT_RUN: Final = "not_run"
+GROUNDING_PASSED: Final = "passed"
+CLAIMS_WITHHELD: Final = "claims_withheld"
+GROUNDING_ABSTENTION: Final = "abstention_enforced"
+_SUMMARY_FIELD: Final = "incident_or_question_summary"
+
+
+@dataclass(frozen=True)
+class _Grounded:
+    """The gate's outcome: the response the policy check reads (unsupported sentences withheld,
+    those the policy's engines flag left for it), the claims checked, what the gate did, how many
+    sentences it withheld itself, and the claims' field names, by which the policy's removals
+    among them are found."""
+
+    response: PharmaResponse
+    result: GroundingResult
+    action: str
+    withheld: int
+    claim_fields: frozenset[str]
+
+    def trace(self) -> list[dict[str, object]]:
+        """The gate's trace record when it withheld or abstained: counts, reason codes and
+        digests, never a claim's text. A sentence left to the response check is that layer's
+        record, under its code."""
+        if self.action == GROUNDING_PASSED:
+            return []
+        return [
+            {
+                "layer": GROUNDING_LAYER,
+                "action": self.action,
+                **self.result.record(),
+                "withheld": self.withheld,
+                "support_threshold": SUPPORT_THRESHOLD,
+            }
+        ]
+
+
+def claim_sources(response: PharmaResponse) -> list[ClaimSource]:
+    """The evidence-bearing fields (methodology section 2): the summary, each procedure's summary
+    with its citation keys and each risk description with its flag's keys."""
+    return [
+        ClaimSource(_SUMMARY_FIELD, response.incident_or_question_summary),
+        *(
+            ClaimSource(f"relevant_procedures[{i}].summary", p.summary, tuple(p.citation_keys))
+            for i, p in enumerate(response.relevant_procedures)
+        ),
+        *(
+            ClaimSource(
+                f"quality_and_operational_risks[{i}].description",
+                flag.description,
+                tuple(flag.citation_keys),
+            )
+            for i, flag in enumerate(response.quality_and_operational_risks)
+        ),
+    ]
+
+
+def _ground(
+    inputs: ResponseInputs,
+    response: PharmaResponse,
+    citations: Sequence[CitationDraft],
+    context: Sequence[RetrievedChunk],
+) -> _Grounded:
+    """Each claim of the assembled response checked against the full text of the passages it
+    cites (``grounding.check_grounding``): unchanged when every substantive claim is supported or
+    each unsupported one is a sentence the policy's engines flag (``layered_violations``; the
+    response check removes it under its code), the other unsupported sentences withheld when
+    some claim is supported, the grounding abstention (which ``_conclude`` displays after the
+    policy check has read the drafted claims) when none is."""
+    sources = claim_sources(response)
+    fields = frozenset(source.field for source in sources)
+    texts = {chunk.chunk_id: chunk.text for chunk in context}
+    passages = {d.citation_key: texts[d.chunk_id] for d in citations if d.chunk_id in texts}
+    result = check_grounding(sources, passages, trusted=frozenset(TRUSTED_TEXTS))
+    withheld = [claim for claim in result.unsupported if not layered_violations(claim.sentence)]
+    if not any(claim.supported for claim in result.claims):
+        return _Grounded(
+            _withheld(response, withheld), result, GROUNDING_ABSTENTION, len(withheld), fields
+        )
+    if not withheld:
+        return _Grounded(response, result, GROUNDING_PASSED, 0, fields)
+    return _Grounded(_withheld(response, withheld), result, CLAIMS_WITHHELD, len(withheld), fields)
+
+
+def _withheld(response: PharmaResponse, withheld: Sequence[ClaimCheck]) -> PharmaResponse:
+    """``response`` without the ``withheld`` sentences: a risk flag left without a sentence is
+    dropped, a summary left without one gives its fixed text, their number is disclosed and
+    quality assurance and a subject-matter expert review it (REQ-ESC-02)."""
+    unsupported = {(claim.field, claim.sentence) for claim in withheld}
+    fields = {name for name, _ in unsupported}
+
+    def kept(name: str, text: str) -> str:
+        if name not in fields:
+            return text
+        return " ".join(
+            sentence.strip()
+            for sentence in split_sentences(text)
+            if sentence.strip() and (name, sentence.strip()) not in unsupported
+        )
+
+    grounded = response.model_copy(deep=True)
+    summary = kept(_SUMMARY_FIELD, response.incident_or_question_summary)
+    grounded.incident_or_question_summary = summary or (
+        GROUNDING_WITHHELD_SUMMARY if response.incident_or_question_summary.strip() else ""
+    )
+    for i, procedure in enumerate(grounded.relevant_procedures):
+        procedure.summary = kept(f"relevant_procedures[{i}].summary", procedure.summary)
+    flags: list[RiskFlag] = []
+    for i, flag in enumerate(grounded.quality_and_operational_risks):
+        flag.description = kept(f"quality_and_operational_risks[{i}].description", flag.description)
+        if flag.description.strip():
+            flags.append(flag)
+    grounded.quality_and_operational_risks = flags
+    grounded.limitations_and_uncertainty.append(
+        f"{len(withheld)} statement(s) not supported by the passages they cite were withheld."
+    )
+    grounded.required_human_escalation = with_rule(grounded.required_human_escalation, "REQ-ESC-02")
+    return grounded
 
 
 def _rechecked(result: PolicyResult, rendered: Sequence[PolicyFinding]) -> str:

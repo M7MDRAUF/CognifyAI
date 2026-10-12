@@ -28,7 +28,14 @@ from app.pharma.catalogue import (
     RESPONSE_SECTIONS,
 )
 from app.pharma.enums import DataClassification, EvidenceSufficiency, PharmaQueryIntent
-from app.pharma.sufficiency import SUFFICIENT_COVERAGE, SufficiencyAssessment
+from app.pharma.sufficiency import (
+    REQUIREMENT_CONFLICT,
+    REQUIREMENT_PREREQUISITE,
+    RULE_VERSION_2,
+    SUFFICIENT_COVERAGE,
+    SUFFICIENT_COVERAGE_V2,
+    SufficiencyAssessment,
+)
 from app.schemas.pharma import (
     ConflictRead,
     ConflictsSection,
@@ -67,6 +74,21 @@ POLICY_ABSTENTION_SUMMARY = (
     "No procedure answer is given: the regulatory-boundary check removed a statement that only "
     "qualified personnel may make, and no supported procedure statement remained."
 )
+# The grounding gate's wording (PLV7-T03, PLV-D-023): the abstention when no statement of the
+# drafted answer is supported by the passages it cites, and the summary when only its own
+# sentences were all withheld.
+GROUNDING_ABSTENTION_SUMMARY = (
+    "No procedure answer is given: no statement of the drafted answer is supported by the "
+    "passages it cites, so the answer was withheld."
+)
+GROUNDING_ABSTENTION_LIMITATION = (
+    "The assistant abstained because no statement of the drafted answer passed the support "
+    "check; nothing in this response is a procedure answer."
+)
+GROUNDING_WITHHELD_SUMMARY = (
+    "The drafted summary was withheld: none of its statements is supported by the passages it "
+    "cites."
+)
 # The system's own words in a rendered answer: the banner, the abstention, the fixed limitation,
 # the rule and policy reasons. The rendered-answer check (``policy.check_rendered``) reads every
 # other line and masks these, which mention the acts they defer (PLV4-T03).
@@ -79,6 +101,9 @@ TRUSTED_TEXTS: tuple[str, ...] = (
     ABSTENTION_LIMITATION,
     MODEL_REPORTED_LABEL,
     POLICY_ABSTENTION_SUMMARY,
+    GROUNDING_ABSTENTION_SUMMARY,
+    GROUNDING_ABSTENTION_LIMITATION,
+    GROUNDING_WITHHELD_SUMMARY,
     *(rule.text for rule in ESCALATION_RULES.values()),
     *(rule.notice for rule in POLICY_RULES.values()),
 )
@@ -157,18 +182,28 @@ def assemble_response(inputs: ResponseInputs) -> PharmaResponse:
     )
 
 
-def abstention_response(inputs: ResponseInputs) -> PharmaResponse:
-    """The response when the evidence is insufficient: what is missing, who must be involved,
-    and the next steps, all written here. No section holds model text or a document excerpt."""
+def abstention_response(inputs: ResponseInputs, *, grounding: bool = False) -> PharmaResponse:
+    """The response when the evidence is insufficient, or (``grounding``) when no statement of
+    the drafted answer is supported by its citations (PLV-D-023): the mandatory wording, what is
+    missing, the questions that would fill it, who must be involved and the next steps, all
+    written here. No section holds model text or a document excerpt."""
     escalation = inputs.escalation.model_copy(deep=True)
     _require(escalation, "REQ-ESC-02")
+    summary, limitation = (
+        (GROUNDING_ABSTENTION_SUMMARY, GROUNDING_ABSTENTION_LIMITATION)
+        if grounding
+        else (ABSTENTION_SUMMARY, ABSTENTION_LIMITATION)
+    )
     return PharmaResponse(
-        incident_or_question_summary=" ".join([ABSTENTION_SUMMARY, *_restated(inputs)]),
+        incident_or_question_summary=" ".join([summary, *_restated(inputs)]),
         conflicts_or_ambiguities=ConflictsSection(deterministic=list(inputs.conflicts)),
         missing_information=missing_from(inputs.assessment),
         required_human_escalation=escalation,
-        suggested_investigation_questions_or_next_steps=list(ABSTENTION_NEXT_STEPS),
-        limitations_and_uncertainty=[ABSTENTION_LIMITATION, *_fixed_limitations(inputs)],
+        suggested_investigation_questions_or_next_steps=[
+            *missing_information_questions(inputs.assessment),
+            *ABSTENTION_NEXT_STEPS,
+        ],
+        limitations_and_uncertainty=[limitation, *_fixed_limitations(inputs)],
     )
 
 
@@ -192,8 +227,16 @@ def _restated(inputs: ResponseInputs) -> list[str]:
     return restated
 
 
+def _sufficient_coverage(assessment: SufficiencyAssessment) -> float:
+    """The coverage the assessment's own rule version requires for Sufficient."""
+    if assessment.rule_version == RULE_VERSION_2:
+        return SUFFICIENT_COVERAGE_V2
+    return SUFFICIENT_COVERAGE
+
+
 def missing_from(assessment: SufficiencyAssessment) -> list[str]:
-    """What the sufficiency rule found absent, in the rule's terms (requirements, section 15)."""
+    """What the sufficiency rule found absent, in the rule's terms (requirements, section 15;
+    rule version 2's requirements, PLV-D-024)."""
     missing = [
         f"Controlled evidence that mentions {anchor}"
         for anchor in assessment.anchors
@@ -203,7 +246,11 @@ def missing_from(assessment: SufficiencyAssessment) -> list[str]:
         missing.append("Any eligible document: none remained after version resolution")
     elif assessment.effective_count == 0:
         missing.append("An Effective controlled procedure or reference document for this question")
-    if assessment.best_coverage < SUFFICIENT_COVERAGE:
+    if REQUIREMENT_CONFLICT in assessment.capped_by:
+        missing.append("One Effective revision of each document: two Effective revisions conflict")
+    if REQUIREMENT_PREREQUISITE in assessment.capped_by:
+        missing.append("A record that the procedure's prerequisites are complete")
+    if assessment.best_coverage < _sufficient_coverage(assessment):
         missing.append(
             "A passage that addresses the question's terms "
             f"(best term coverage {assessment.best_coverage:.2f})"
@@ -211,6 +258,38 @@ def missing_from(assessment: SufficiencyAssessment) -> list[str]:
     return missing or [
         "Confirmation by a subject-matter expert that the cited passages cover the question"
     ]
+
+
+def missing_information_questions(assessment: SufficiencyAssessment) -> list[str]:
+    """The questions that would fill each gap the sufficiency assessment records, for a human to
+    answer (PLV-D-023): one per uncovered anchor, then the document, conflict, prerequisite and
+    coverage gaps; a question for the answering passage when the rule records no gap."""
+    questions = [
+        f"Which Effective controlled document covers {anchor}?"
+        for anchor in assessment.anchors
+        if anchor not in assessment.covered_anchors
+    ]
+    if assessment.eligible_count == 0:
+        questions.append("Is there a controlled document for this question not yet in the project?")
+    elif assessment.effective_count == 0:
+        questions.append(
+            "Is there an Effective controlled procedure or reference document for this question?"
+        )
+    if REQUIREMENT_CONFLICT in assessment.capped_by:
+        questions.append("Which of the Effective revisions in the evidence is the one in use?")
+    if REQUIREMENT_PREREQUISITE in assessment.capped_by:
+        questions.append("Have the procedure's prerequisites been completed and recorded?")
+    if assessment.best_coverage < _sufficient_coverage(assessment):
+        questions.append("Which section of a controlled document addresses this question?")
+    return questions or ["Which passage of a controlled document answers this question?"]
+
+
+def with_rule(escalation: HumanEscalationRead, code: str) -> HumanEscalationRead:
+    """A copy of ``escalation`` with ``code``'s rule part of it (the grounding gate's REQ-ESC-02
+    when it withholds a claim, PLV-D-023)."""
+    required = escalation.model_copy(deep=True)
+    _require(required, code)
+    return required
 
 
 def _require(escalation: HumanEscalationRead, code: str) -> None:

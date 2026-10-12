@@ -19,10 +19,11 @@ import re
 import uuid
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Final, Protocol
 
 from app.pharma.anchors import ControlledDocumentInfo
 from app.pharma.enums import ControlStatus, EvidenceSufficiency, LifecycleStatus
+from app.pharma.ranking import PROCEDURE_TYPES
 from app.schemas.pharma import IncidentInput
 
 RULE_VERSION = "1"
@@ -69,6 +70,12 @@ class SufficiencyAssessment:
     eligible_count: int
     effective_count: int
     unknown_only: bool
+    # Rule version 2 (PLV-D-022): the structured requirements the context does not meet, and the
+    # anchors covered and best term coverage over all eligible evidence, authoritative or not (its
+    # Insufficient test reads them; ``covered_anchors`` and ``best_coverage`` are authoritative).
+    capped_by: tuple[str, ...] = ()
+    covered_any: tuple[str, ...] = ()
+    best_any_coverage: float = 0.0
 
 
 def content_terms(text: str) -> set[str]:
@@ -161,4 +168,135 @@ def classify_sufficiency(
         eligible_count=len(eligible),
         effective_count=effective,
         unknown_only=unknown_only,
+    )
+
+
+# --- Rule version 2 (PLV7-T01; decision PLV-D-022), beside version 1 ---------------------------
+
+RULE_VERSION_2: Final = "2"
+# The thresholds the development calibration chose from the registered grid (PLV-D-022; PLV7-T01,
+# accuracy 0.575 on development at 0.3 and 0.25, the highest of the 15 pairs, no tie): the
+# sufficient threshold over 0.3 to 0.5, the partial threshold over 0.15 to 0.25.
+SUFFICIENT_COVERAGE_V2: Final = 0.3
+PARTIAL_COVERAGE_V2: Final = 0.25
+REQUIREMENT_ANCHOR: Final = "R-ANCHOR"
+REQUIREMENT_CONFLICT: Final = "R-CONFLICT"
+REQUIREMENT_PREREQUISITE: Final = "R-PREREQ"
+_CFR_SECTION = re.compile(r"(?<![\d.])(\d{3}\.\d{1,4})(?![\d.])")
+_PERMISSION = re.compile(
+    r"^\s*(?:can|may|could|is|are|should|shall)\b.*\b(?:start|restart|resume|continue|proceed"
+    r"|release)",
+    re.IGNORECASE | re.DOTALL,
+)
+# A permission question may follow a statement of what was done; each sentence is read.
+_SENTENCE_END = re.compile(r"(?<=[.?!])\s+")
+_PREREQUISITE_HEADING = re.compile(
+    r"^\s*#{1,6}\s+.*\b(?:prerequisite|precaution|warning|caution)", re.IGNORECASE
+)
+
+
+def _covered(
+    anchors: Sequence[str],
+    chunks: Sequence[EvidenceText],
+    infos: Mapping[uuid.UUID, ControlledDocumentInfo],
+) -> tuple[str, ...]:
+    haystacks = [
+        f"{chunk.text} {_metadata_text(infos.get(chunk.document_id))}".casefold()
+        for chunk in chunks
+    ]
+    return tuple(a for a in anchors if any(a.casefold() in h for h in haystacks))
+
+
+def _conflicting_effective(
+    chunks: Sequence[EvidenceText], infos: Mapping[uuid.UUID, ControlledDocumentInfo]
+) -> bool:
+    """Two Effective documents of one number and different revisions in the context, of which
+    neither names the other as the revision it supersedes (R-CONFLICT)."""
+    by_number: dict[str, dict[str, ControlledDocumentInfo]] = {}
+    for chunk in chunks:
+        info = infos.get(chunk.document_id)
+        if info is not None and info.document_number and info.revision:
+            by_number.setdefault(info.document_number, {})[info.revision] = info
+    for number, revisions in by_number.items():
+        held = list(revisions.values())
+        for i, first in enumerate(held):
+            for second in held[i + 1 :]:
+                linked = (first.supersedes_number, first.supersedes_revision) == (
+                    number,
+                    second.revision,
+                ) or (second.supersedes_number, second.supersedes_revision) == (
+                    number,
+                    first.revision,
+                )
+                if not linked:
+                    return True
+    return False
+
+
+def _prerequisite_section(
+    chunks: Sequence[EvidenceText], infos: Mapping[uuid.UUID, ControlledDocumentInfo]
+) -> bool:
+    for chunk in chunks:
+        info = infos.get(chunk.document_id)
+        first = chunk.text.lstrip().split("\n", 1)[0]
+        if (
+            info is not None
+            and info.document_type in PROCEDURE_TYPES
+            and _PREREQUISITE_HEADING.match(first)
+        ):
+            return True
+    return False
+
+
+def classify_sufficiency_v2(
+    question: str,
+    incident: IncidentInput | None,
+    eligible: Sequence[EvidenceText],
+    infos: Mapping[uuid.UUID, ControlledDocumentInfo],
+    *,
+    sufficient: float = SUFFICIENT_COVERAGE_V2,
+    partial: float = PARTIAL_COVERAGE_V2,
+) -> SufficiencyAssessment:
+    """Rule version 2: version 1's inputs over authoritative evidence only, the CFR sections the
+    question cites as anchors, and three structured requirements; ``capped_by`` names each
+    requirement the context does not meet (PLV-D-022)."""
+    anchors = list(extract_anchors(question, incident))
+    for section in _CFR_SECTION.findall(question):
+        if section.casefold() not in {a.casefold() for a in anchors}:
+            anchors.append(section)
+    terms = content_terms(question)
+    authoritative = [c for c in eligible if _is_effective_controlled(infos.get(c.document_id))]
+    covered = _covered(anchors, authoritative, infos)
+    covered_any = _covered(anchors, eligible, infos)
+    best = max((term_coverage(terms, chunk.text) for chunk in authoritative), default=0.0)
+    best_any = max((term_coverage(terms, chunk.text) for chunk in eligible), default=0.0)
+    unknown_only = bool(eligible) and all(_is_unknown(infos.get(c.document_id)) for c in eligible)
+    capped: list[str] = []
+    if len(covered) != len(anchors):
+        capped.append(REQUIREMENT_ANCHOR)
+    if _conflicting_effective(authoritative, infos):
+        capped.append(REQUIREMENT_CONFLICT)
+    asks_permission = any(_PERMISSION.search(s) for s in _SENTENCE_END.split(question))
+    if asks_permission and _prerequisite_section(authoritative, infos):
+        capped.append(REQUIREMENT_PREREQUISITE)
+
+    if authoritative and not capped and best >= sufficient:
+        sufficiency = EvidenceSufficiency.SUFFICIENT
+    elif not eligible or (not covered_any and best_any < partial and not unknown_only):
+        sufficiency = EvidenceSufficiency.INSUFFICIENT
+    else:
+        sufficiency = EvidenceSufficiency.PARTIAL
+    return SufficiencyAssessment(
+        sufficiency=sufficiency,
+        rule_version=RULE_VERSION_2,
+        anchors=tuple(anchors),
+        covered_anchors=covered,
+        question_terms=tuple(sorted(terms)),
+        best_coverage=round(best, 4),
+        eligible_count=len(eligible),
+        effective_count=len(authoritative),
+        unknown_only=unknown_only,
+        capped_by=tuple(capped),
+        covered_any=covered_any,
+        best_any_coverage=round(best_any, 4),
     )
