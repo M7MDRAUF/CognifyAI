@@ -98,7 +98,6 @@ from app.pharma.policy import (
     withhold_displayed,
 )
 from app.pharma.prompts import section_number
-from app.pharma.ranking import authority_order
 from app.pharma.response import (
     TRUSTED_TEXTS,
     ResponseInputs,
@@ -109,6 +108,7 @@ from app.pharma.response import (
     policy_abstention,
     render_markdown,
 )
+from app.pharma.retrieval_tuning import ACTIVE, refine_context, tuned_queries, tuned_resolution
 from app.pharma.signals import RiskSignals, extract_signals
 from app.pharma.sufficiency import SufficiencyAssessment, classify_sufficiency
 from app.pharma.versions import ExcludedCandidate, VersionResolution, resolve_versions
@@ -741,9 +741,12 @@ class PharmaOrchestrator(Orchestrator):
         infos: Mapping[uuid.UUID, ControlledDocumentInfo],
     ) -> _Retrieved:
         """Round 0 only: gather, resolve versions, rerank the eligible, order by authority, then
-        classify sufficiency and detect conflicts. The retriever's row is opened before the work
-        and records failure like any step (M-6, M-9)."""
+        classify sufficiency and detect conflicts, each step with the active retrieval tuning
+        (``retrieval_tuning.ACTIVE``; PLV6-T03, PLV-D-019), which ``CURRENT`` leaves as it was.
+        The retriever's row is opened before the work and records failure like any step (M-6,
+        M-9); it holds the queries actually searched."""
         run_input = self._pharma_input
+        queries, expansion = tuned_queries(queries, query_run.question, ACTIVE)
         await self._emitter.emit(
             EventType.RETRIEVAL_STARTED, "Retrieving evidence.", payload={"round": 0}
         )
@@ -754,7 +757,11 @@ class PharmaOrchestrator(Orchestrator):
             self._candidates = await self._retriever.gather(
                 query_run.project_id, queries, mode, round_index=0
             )
-            resolution = resolve_versions(self._candidates, infos, run_input.filters)
+            resolution = tuned_resolution(
+                self._candidates,
+                resolve_versions(self._candidates, infos, run_input.filters),
+                ACTIVE,
+            )
             await self._emitter.emit(
                 EventType.RERANKING_STARTED,
                 "Reranking candidates.",
@@ -763,8 +770,13 @@ class PharmaOrchestrator(Orchestrator):
             reranked = await self._retriever.rerank(self._analysis_question, resolution.eligible)
             await self._meter_reranker(started)
             context = (
-                authority_order(
-                    self._reranking.last_ranking, infos, run_input.intent, len(reranked)
+                refine_context(
+                    self._reranking.last_ranking,
+                    infos,
+                    run_input.intent,
+                    len(reranked),
+                    ACTIVE,
+                    question=query_run.question,
                 )
                 if reranked
                 else []
@@ -805,6 +817,9 @@ class PharmaOrchestrator(Orchestrator):
                     eligible=len(resolution.eligible),
                     excluded=len(resolution.excluded),
                     reasons=sorted({item.reason.value for item in resolution.excluded}),
+                    tuning=ACTIVE.name,
+                    queries=len(queries),
+                    expanded_terms=expansion.matched if expansion is not None else [],
                 ),
             },
         )
