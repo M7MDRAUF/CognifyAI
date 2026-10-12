@@ -20,9 +20,16 @@ worth recording here:
    That is why ``default_max_output_tokens`` below is the reasoning budget and not the shared
    direct-answer one: with the old flat 1,024, a high-effort chain of thought consumed the entire
    budget and ``content`` came back empty.
+5. Every request now states its mode (PLV8-T01, PLV-D-026, PLV-DEF-004). The live-validation
+   protocol runs every call site with thinking disabled, where ``temperature`` 0.0 takes effect
+   (SRC-REF-002), so that is the default below for every call site; a request that names its own
+   ``mode`` (an experiment that turns thinking on at one call site) is sent as named.
 """
 
+from typing import Final
+
 from app.core.config import LLMProviderName
+from app.integrations.llm.base import ThinkingMode
 from app.integrations.llm.capabilities import (
     REASONING_OUTPUT_TOKENS,
     MaxTokensParam,
@@ -30,6 +37,9 @@ from app.integrations.llm.capabilities import (
     StructuredOutputMode,
 )
 from app.integrations.llm.dialects import ProviderDialect
+
+# Point 5: the protocol's mode at every call site (live-validation protocol, section 1).
+CALL_SITE_DEFAULT_MODE: Final = ThinkingMode(enabled=False)
 
 DEEPSEEK_DIALECT = ProviderDialect(
     name=LLMProviderName.DEEPSEEK,
@@ -44,6 +54,7 @@ DEEPSEEK_DIALECT = ProviderDialect(
         # Point 4 of the docstring: ``deepseek-v4-pro`` thinks by default, and the generation cap
         # covers the chain of thought as well as the visible answer.
         default_max_output_tokens=REASONING_OUTPUT_TOKENS,
+        default_mode=CALL_SITE_DEFAULT_MODE,
     ),
     default_model_fast="deepseek-flash",
     default_model_powerful="deepseek-v4-pro",

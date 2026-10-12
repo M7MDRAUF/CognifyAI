@@ -466,6 +466,17 @@ class LLMCall(Base):
     # those apart cannot be reconciled against an invoice.
     prompt_tokens: Mapped[int | None] = mapped_column(Integer(), default=None)
     completion_tokens: Mapped[int | None] = mapped_column(Integer(), default=None)
+    # The call details (migration 0014; PLV8-T02, PLV-D-027), NULL when not reported: the cached
+    # prompt tokens and the reasoning tokens, summed over the step's rungs; the thinking mode and
+    # effort sent; the provider's id of each rung's response, in order, space-separated; and the
+    # model and system fingerprint the last response named.
+    cached_prompt_tokens: Mapped[int | None] = mapped_column(Integer(), default=None)
+    reasoning_tokens: Mapped[int | None] = mapped_column(Integer(), default=None)
+    thinking: Mapped[str | None] = mapped_column(Text(), default=None)
+    reasoning_effort: Mapped[str | None] = mapped_column(Text(), default=None)
+    provider_request_ids: Mapped[str | None] = mapped_column(Text(), default=None)
+    response_model: Mapped[str | None] = mapped_column(Text(), default=None)
+    system_fingerprint: Mapped[str | None] = mapped_column(Text(), default=None)
     latency_ms: Mapped[int] = mapped_column(Integer(), default=0)
     backoff_ms: Mapped[int] = mapped_column(Integer(), default=0)
     # NULL = unpriced. Never 0.0 for a missing rate -- a free-looking attempt never trips a

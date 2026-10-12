@@ -15,6 +15,7 @@ to become.
 import asyncio
 import logging
 from collections.abc import Awaitable, Callable, Mapping, Sequence
+from dataclasses import replace
 from typing import Final
 
 import httpx
@@ -34,9 +35,11 @@ from app.core.config import LLMProviderName, Settings
 from app.core.errors import RETRYABLE_KINDS, LLMFailureKind, LLMProviderError
 from app.integrations.llm.base import (
     JsonResult,
+    JsonValue,
     ModelRole,
     TextRequest,
     TextResult,
+    ThinkingMode,
     TokenUsage,
 )
 from app.integrations.llm.dialects import ProviderDialect, build_chat_payload
@@ -203,6 +206,15 @@ class OpenAIProvider:
             model=model,
         )
 
+    def _mode_for(self, request: TextRequest) -> ThinkingMode | None:
+        """The thinking mode this request is sent with: its own, else the dialect's default; None
+        for a dialect without DeepSeek's switch, whose requests carry no thinking field
+        (PLV-D-026)."""
+        default = self._capabilities.default_mode
+        if default is None:
+            return None
+        return request.mode or default
+
     async def _chat_and_read(
         self, request: TextRequest, *, json_mode: bool
     ) -> tuple[str, TokenUsage]:
@@ -223,12 +235,30 @@ class OpenAIProvider:
             _to_message_param(message.role, message.content) for message in request.messages
         ]
         payload = build_chat_payload(request, self._capabilities, json_mode=json_mode)
+        mode = self._mode_for(request)
+        if mode is not None:
+            # SRC-REF-002: the switch and the effort go in the request body, through
+            # ``extra_body``, beside anything the dialect already put there.
+            switch: dict[str, JsonValue] = {
+                "thinking": {"type": "enabled" if mode.enabled else "disabled"}
+            }
+            if mode.effort is not None:
+                switch["reasoning_effort"] = mode.effort
+            payload["extra_body"] = {**payload.get("extra_body", {}), **switch}
 
         async def call() -> tuple[str, TokenUsage]:
             completion = await self._client.chat.completions.create(
                 model=model, messages=messages, stream=False, **payload
             )
-            usage = _usage(completion.usage)
+            # The usage names the call it counts (PLV-D-027): every metering path receives it.
+            response_id = _named(completion, "id")
+            usage = replace(
+                _usage(completion.usage),
+                response_ids=(response_id,) if response_id else (),
+                response_model=_named(completion, "model"),
+                system_fingerprint=_named(completion, "system_fingerprint"),
+                mode=mode,
+            )
             content = self._read_content(completion, model=model, usage=completion.usage)
             return content, usage
 
@@ -446,6 +476,14 @@ def _has_reasoning_trace(choice: Choice) -> bool:
     return isinstance(reasoning, str) and bool(reasoning.strip())
 
 
+def _named(completion: ChatCompletion, name: str) -> str:
+    """A detail the response names (its id, model or system fingerprint), "" when it names none.
+    Read leniently: an endpoint may omit a field the SDK declares, and the SDK then builds the
+    completion without it."""
+    value = getattr(completion, name, None)
+    return value if isinstance(value, str) else ""
+
+
 def _to_message_param(role: str, content: str) -> ChatCompletionMessageParam:
     if role == "system":
         return {"role": "system", "content": content}
@@ -455,7 +493,24 @@ def _to_message_param(role: str, content: str) -> ChatCompletionMessageParam:
 
 
 def _usage(usage: CompletionUsage | None) -> TokenUsage:
+    """The usage block, with the cache and reasoning details when the response reports them
+    (SRC-REF-003, PLV-DEF-003): the cached prompt tokens from ``prompt_tokens_details``, else
+    DeepSeek's ``prompt_cache_hit_tokens``; the reasoning tokens from
+    ``completion_tokens_details``. A detail the response omits is None, unknown, never zero."""
     if usage is None:
         # F-003: a response without a usage block is unknown usage, not zero usage.
         return TokenUsage(reported=False)
-    return TokenUsage(prompt_tokens=usage.prompt_tokens, completion_tokens=usage.completion_tokens)
+    prompt_details = usage.prompt_tokens_details
+    cached = None if prompt_details is None else prompt_details.cached_tokens
+    if cached is None:
+        hit = (usage.model_extra or {}).get("prompt_cache_hit_tokens")
+        cached = hit if isinstance(hit, int) else None
+    completion_details = usage.completion_tokens_details
+    return TokenUsage(
+        prompt_tokens=usage.prompt_tokens,
+        completion_tokens=usage.completion_tokens,
+        cached_prompt_tokens=cached,
+        reasoning_tokens=None
+        if completion_details is None
+        else completion_details.reasoning_tokens,
+    )

@@ -84,7 +84,9 @@ class JsonAgentRunner:
             ChatMessage(role="system", content=system_prompt),
             ChatMessage(role="user", content=user_prompt),
         ]
-        total = TokenUsage()
+        # Every detail starts known and zero, so a rung that does not report one makes the step's
+        # unknown (PLV8-T02, PLV-D-027).
+        total = TokenUsage(cached_prompt_tokens=0, reasoning_tokens=0)
         schema = output_model.model_json_schema()
 
         result = await self._provider.generate_json(
@@ -214,4 +216,17 @@ def _add(total: TokenUsage, usage: TokenUsage) -> TokenUsage:
         # F-003: one rung whose usage went unreported makes the step's sum a lower bound, and the
         # step's metering row records it as unknown rather than as that partial count.
         reported=total.reported and usage.reported,
+        # PLV8-T02 (PLV-D-027): the call details of every rung -- the cache and reasoning
+        # tokens summed, unknown as soon as one rung did not report them; each response's id in
+        # order; the latest response's model, fingerprint and mode.
+        cached_prompt_tokens=_known_sum(total.cached_prompt_tokens, usage.cached_prompt_tokens),
+        reasoning_tokens=_known_sum(total.reasoning_tokens, usage.reasoning_tokens),
+        response_ids=total.response_ids + usage.response_ids,
+        response_model=usage.response_model or total.response_model,
+        system_fingerprint=usage.system_fingerprint or total.system_fingerprint,
+        mode=usage.mode or total.mode,
     )
+
+
+def _known_sum(total: int | None, count: int | None) -> int | None:
+    return None if total is None or count is None else total + count

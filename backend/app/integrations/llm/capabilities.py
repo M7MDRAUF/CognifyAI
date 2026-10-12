@@ -9,6 +9,8 @@ those lives in docs/providers.md instead.
 from dataclasses import dataclass
 from enum import StrEnum
 
+from app.integrations.llm.base import ThinkingMode
+
 # The output budget requested when a caller does not name one and the dialect's default models
 # answer directly, without a hidden reasoning phase. This is the value every request used to
 # carry unconditionally (it was ``TextRequest.max_tokens``'s hard-coded default), so leaving it
@@ -63,3 +65,7 @@ class ModelCapabilities:
     max_tokens_param: MaxTokensParam = MaxTokensParam.MAX_TOKENS
     max_output_tokens: int = 4_096
     default_max_output_tokens: int = DIRECT_ANSWER_OUTPUT_TOKENS
+    # The thinking mode sent when a request names none, for a dialect whose endpoint takes
+    # DeepSeek's thinking switch (PLV8-T01, PLV-D-026). None: the dialect has no switch, and its
+    # requests carry no thinking field at all.
+    default_mode: ThinkingMode | None = None

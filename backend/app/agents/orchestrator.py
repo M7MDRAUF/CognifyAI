@@ -11,7 +11,7 @@ import logging
 import re
 import time
 import uuid
-from collections.abc import Awaitable, Sequence
+from collections.abc import Awaitable, Mapping, Sequence
 
 from pydantic import BaseModel
 
@@ -665,6 +665,14 @@ class Orchestrator:
                 # missing usage block recorded as 0 is a billed attempt that prices as free.
                 prompt_tokens=usage.prompt_tokens if usage.reported else None,
                 completion_tokens=usage.completion_tokens if usage.reported else None,
+                # The call details (PLV8-T02, migration 0014), NULL when not reported.
+                cached_prompt_tokens=usage.cached_prompt_tokens if usage.reported else None,
+                reasoning_tokens=usage.reasoning_tokens if usage.reported else None,
+                thinking=None if usage.mode is None else _THINKING[usage.mode.enabled],
+                reasoning_effort=None if usage.mode is None else usage.mode.effort,
+                provider_request_ids=" ".join(usage.response_ids) or None,
+                response_model=usage.response_model or None,
+                system_fingerprint=usage.system_fingerprint or None,
                 latency_ms=_elapsed_ms(started),
                 created_at=utc_now(),
             )
@@ -1080,6 +1088,10 @@ def _routing_profile(query_run: QueryRun) -> RoutingProfile:
 
 def _elapsed_ms(started: float) -> int:
     return int((time.monotonic() - started) * 1000)
+
+
+# The metering row's `thinking` value for a mode's switch (PLV8-T02).
+_THINKING: Mapping[bool, str] = {True: "enabled", False: "disabled"}
 
 
 def _add_usage(total: TokenUsage, usage: TokenUsage) -> TokenUsage:
