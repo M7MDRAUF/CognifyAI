@@ -12,6 +12,7 @@ import re
 import time
 import uuid
 from collections.abc import Awaitable, Mapping, Sequence
+from dataclasses import replace
 
 from pydantic import BaseModel
 
@@ -25,7 +26,7 @@ from app.agents.researcher import ResearchAgent
 from app.agents.retriever import RetrieverAgent
 from app.agents.risk import RiskAgent
 from app.core.errors import AgentOutputValidationError, CognifyError, LLMProviderError
-from app.core.logging import bound_context, bounded_excerpt
+from app.core.logging import EXCERPT_CHAR_LIMIT, bound_context, bounded_excerpt
 from app.domain.enums import (
     AgentName,
     AgentRunStatus,
@@ -757,6 +758,15 @@ class Orchestrator:
             prompt_tokens=exc.prompt_tokens or 0,
             completion_tokens=exc.completion_tokens or 0,
         )
+        if isinstance(exc, AgentOutputValidationError):
+            # RE2E-DEF-010: every rung answered, so the row keeps their response ids and the cache
+            # and reasoning tokens they reported, as a success row does (PLV8-T02).
+            usage = replace(
+                usage,
+                cached_prompt_tokens=exc.cached_prompt_tokens,
+                reasoning_tokens=exc.reasoning_tokens,
+                response_ids=exc.response_ids,
+            )
         self._usage = _add_usage(self._usage, usage)
         await self._record_llm_call(
             component,
@@ -1067,8 +1077,22 @@ def _failure_excerpt(exc: BaseException) -> str:
     cannot be cut below the redactor's 20-character floor and survive. An ``LLMProviderError``
     carries a message already built to be user-safe; anything else contributes its own ``str``,
     which is the part a reader needs and the part that used to be discarded entirely.
+
+    An exhausted ladder adds its failing fields (RE2E-DEF-010): the schema's field names and
+    Pydantic's error types only, so they are appended after the redaction, which would otherwise
+    mask a long field name, and the whole is still bounded.
     """
-    return bounded_excerpt(f"{type(exc).__name__}: {exc}")
+    excerpt = bounded_excerpt(f"{type(exc).__name__}: {exc}")
+    if isinstance(exc, AgentOutputValidationError) and exc.validation_errors:
+        listed = "; ".join(error.render() for error in exc.validation_errors)
+        excerpt = f"{excerpt} Field errors: {listed}"
+        if len(excerpt) > EXCERPT_CHAR_LIMIT:
+            excerpt = excerpt[: EXCERPT_CHAR_LIMIT - len(_TRUNCATED)] + _TRUNCATED
+    return excerpt
+
+
+# The marker `bounded_excerpt` ends a cut excerpt with.
+_TRUNCATED = "... [truncated]"
 
 
 def _routing_profile(query_run: QueryRun) -> RoutingProfile:

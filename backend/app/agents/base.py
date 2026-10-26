@@ -14,10 +14,12 @@ nothing.
 """
 
 import logging
+from collections.abc import Sequence
+from typing import cast
 
 from pydantic import BaseModel, ValidationError
 
-from app.core.errors import AgentOutputValidationError
+from app.core.errors import AgentOutputValidationError, FieldError
 from app.integrations.llm.base import (
     ChatMessage,
     ChatProvider,
@@ -88,12 +90,14 @@ class JsonAgentRunner:
         # unknown (PLV8-T02, PLV-D-027).
         total = TokenUsage(cached_prompt_tokens=0, reasoning_tokens=0)
         schema = output_model.model_json_schema()
+        names = _schema_field_names(schema)
+        errors = _FieldErrors(names)
 
         result = await self._provider.generate_json(
             TextRequest(messages=messages, role=role, json_schema=schema)
         )
         total = _add(total, result.usage)
-        parsed = _try_validate(result.data, output_model)
+        parsed = _try_validate(result.data, output_model, errors)
         if parsed is not None:
             return AgentResult(
                 parsed, total, provider=result.provider, model=result.model, attempt_count=1
@@ -104,13 +108,16 @@ class JsonAgentRunner:
             # Bounded for the same reason as the repair instruction: this turn re-sends the
             # identical payload, so leaving it unbounded would make that bound decorative.
             ChatMessage(role="assistant", content=result.raw_text[:MAX_REPAIR_EXCERPT_CHARS]),
-            ChatMessage(role="user", content=self._repair_prompt(result.raw_text, output_model)),
+            ChatMessage(
+                role="user",
+                content=self._repair_prompt(result.raw_text, output_model, tuple(errors.found)),
+            ),
         ]
         repair = await self._provider.generate_json(
             TextRequest(messages=repair_messages, role=role, json_schema=schema)
         )
         total = _add(total, repair.usage)
-        parsed = _try_validate(repair.data, output_model)
+        parsed = _try_validate(repair.data, output_model, errors)
         if parsed is not None:
             return AgentResult(
                 parsed, total, provider=repair.provider, model=repair.model, attempt_count=2
@@ -124,15 +131,23 @@ class JsonAgentRunner:
             TextRequest(messages=strict_messages, role=role, temperature=0.0, json_schema=schema)
         )
         total = _add(total, strict.usage)
-        parsed = _try_validate(strict.data, output_model)
+        parsed = _try_validate(strict.data, output_model, errors)
         if parsed is not None:
             return AgentResult(
                 parsed, total, provider=strict.provider, model=strict.model, attempt_count=3
             )
 
-        logger.error("Agent %s produced invalid output after repair", self._agent_label)
+        # RE2E-DEF-010: the line says which fields failed and how, never what the model wrote.
+        logger.error(
+            "Agent %s produced invalid output after repair",
+            self._agent_label,
+            extra={
+                "event_type": "agent_output_invalid",
+                "validation_errors": [error.as_dict() for error in errors.found],
+            },
+        )
         # All three rungs were billed; the error carries the accumulated usage so the failure is
-        # metered like any other charged attempt (M-7, L-12).
+        # metered like any other charged attempt (M-7, L-12), with every rung's response details.
         raise AgentOutputValidationError(
             f"The {self._agent_label} step returned malformed output and could not be repaired.",
             provider=strict.provider or None,
@@ -140,10 +155,16 @@ class JsonAgentRunner:
             prompt_tokens=total.prompt_tokens,
             completion_tokens=total.completion_tokens,
             rungs=3,
+            validation_errors=tuple(errors.found),
+            response_ids=total.response_ids,
+            cached_prompt_tokens=total.cached_prompt_tokens,
+            reasoning_tokens=total.reasoning_tokens,
         )
 
     @staticmethod
-    def _repair_prompt(raw_text: str, output_model: type[BaseModel]) -> str:
+    def _repair_prompt(
+        raw_text: str, output_model: type[BaseModel], failed: Sequence[FieldError] = ()
+    ) -> str:
         """The repair rung's prompt, with the offending payload **bounded** (L-8).
 
         The failing response was embedded verbatim, so an agent whose output was too large
@@ -153,6 +174,9 @@ class JsonAgentRunner:
 
         Marked when truncated: a model handed a silently-cut fragment sees valid JSON that
         simply ends, and "fix this" is the wrong instruction for a payload we cut ourselves.
+
+        It names the fields that failed and how (RMD2-T03, RE2E-DEF-009): told only that the JSON
+        did not match, the model repeated the same shape on the repair rung.
         """
         schema_keys = ", ".join(output_model.model_fields)
         excerpt = raw_text
@@ -161,9 +185,14 @@ class JsonAgentRunner:
                 excerpt[:MAX_REPAIR_EXCERPT_CHARS]
                 + "\n... [truncated; your response exceeded the size limit]"
             )
+        listed = "; ".join(
+            f"{'.'.join(str(part) for part in error.loc) or '(root)'} ({error.type})"
+            for error in failed
+        )
+        fields = f" These fields failed: {listed}." if listed else ""
         return (
             "The JSON you returned did not match the required schema. Required top-level "
-            f"fields: {schema_keys}. Return ONLY a corrected JSON object.\n\n"
+            f"fields: {schema_keys}.{fields} Return ONLY a corrected JSON object.\n\n"
             f"Your previous response was:\n{excerpt}"
         )
 
@@ -199,14 +228,53 @@ def _addresses_the_schema(data: JsonObject, output_model: type[BaseModel]) -> bo
 
 
 def _try_validate[OutputT: BaseModel](
-    data: JsonObject, output_model: type[OutputT]
+    data: JsonObject, output_model: type[OutputT], errors: "_FieldErrors"
 ) -> OutputT | None:
     if not _addresses_the_schema(data, output_model):
+        errors.add((), NO_SCHEMA_FIELD)
         return None
     try:
         return output_model.model_validate(data)
-    except ValidationError:
+    except ValidationError as exc:
+        # Location and type only: Pydantic's `input` and `ctx` hold the model's values.
+        for error in exc.errors(include_url=False, include_context=False, include_input=False):
+            errors.add(tuple(error["loc"]), error["type"])
         return None
+
+
+# The type recorded for a payload that names no field of the schema (`_addresses_the_schema`).
+NO_SCHEMA_FIELD = "no_schema_field"
+# How many failing fields one exhausted ladder reports. A list field of 25 bad items is 25
+# errors; the log line and the excerpt must stay bounded however many the model produced.
+MAX_FIELD_ERRORS = 20
+# A location part that is not one of the schema's own field names (a union member's name, say)
+# is written as this, so no text from outside the schema can reach a log line or an excerpt.
+OTHER_LOCATION = "*"
+
+
+class _FieldErrors:
+    """The failing fields of every rung, each once, in the order first seen, and at most
+    ``MAX_FIELD_ERRORS`` of them."""
+
+    def __init__(self, names: frozenset[str]) -> None:
+        self._names = names
+        self.found: list[FieldError] = []
+
+    def add(self, loc: tuple[int | str, ...], error_type: str) -> None:
+        kept = tuple(
+            part if isinstance(part, int) or part in self._names else OTHER_LOCATION for part in loc
+        )
+        error = FieldError(kept, error_type)
+        if error not in self.found and len(self.found) < MAX_FIELD_ERRORS:
+            self.found.append(error)
+
+
+def _schema_field_names(schema: JsonObject) -> frozenset[str]:
+    """Every property name the output model's JSON schema declares, its nested models included."""
+    models = [schema, *cast("dict[str, JsonObject]", schema.get("$defs", {})).values()]
+    return frozenset(
+        name for model in models for name in cast("dict[str, object]", model.get("properties", {}))
+    )
 
 
 def _add(total: TokenUsage, usage: TokenUsage) -> TokenUsage:

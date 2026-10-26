@@ -47,6 +47,7 @@ _EXTRA_FIELDS = ("event_type", "latency_ms")
 KNOWN_EVENT_TYPES: Final[frozenset[str]] = frozenset(
     {
         *(event.value for event in EventType),
+        "agent_output_invalid",
         "citation_anchor_rate",
         "citation_key_relabelled",
         "citation_not_anchored",
@@ -266,6 +267,34 @@ def _step_value(value: object) -> object:
     return text if text in KNOWN_STEP_CODES else redact_secrets(text)
 
 
+# RE2E-DEF-010: an agent's failing field is named by the schema's own field names (`base.py` writes
+# no other text there) and Pydantic's error type, all lowercase identifiers. A name of 20 or more
+# characters (`investigation_questions`, `contradictory_evidence`) is what `_OPAQUE_TOKEN` would
+# turn into `[redacted]`. A lowercase identifier is written as is; any other string, which the
+# runner never writes, is redacted like the message.
+_FIELD_ERROR_NAME = re.compile(r"[a-z_][a-z0-9_]{0,63}|\*")
+
+
+def _field_error_part(part: object) -> object:
+    if isinstance(part, int) and not isinstance(part, bool):
+        return part
+    text = str(part)
+    return text if _FIELD_ERROR_NAME.fullmatch(text) else redact_secrets(text)
+
+
+def _field_error_value(error: object) -> object:
+    """One entry of a log line's `validation_errors`: `{"loc": [...], "type": ...}`."""
+    if not isinstance(error, dict):
+        return redact_secrets(str(error))
+    fields = cast("Mapping[str, object]", error)
+    loc = fields.get("loc")
+    parts = cast("Sequence[object]", loc) if isinstance(loc, list | tuple) else ()
+    return {
+        "loc": [_field_error_part(part) for part in parts],
+        "type": _field_error_part(fields.get("type", "")),
+    }
+
+
 class JsonLogFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         payload: dict[str, object] = {
@@ -302,6 +331,12 @@ class JsonLogFormatter(logging.Formatter):
                     payload[key] = str(value)
                 else:
                     payload[key] = redact_secrets(str(value))
+        errors = record.__dict__.get("validation_errors")
+        if isinstance(errors, list):
+            # RE2E-DEF-010: an exhausted ladder's failing fields, written as objects.
+            payload["validation_errors"] = [
+                _field_error_value(error) for error in cast("list[object]", errors)
+            ]
         step = record.__dict__.get("pharma")
         if isinstance(step, dict):
             # A pharmaceutical step event's counts and codes, written as an object (PDP13-T03).

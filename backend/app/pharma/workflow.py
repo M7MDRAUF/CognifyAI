@@ -110,7 +110,7 @@ from app.pharma.policy import (
     withhold,
     withhold_displayed,
 )
-from app.pharma.prompts import section_number
+from app.pharma.prompts import citation_key_map, section_number
 from app.pharma.response import (
     GROUNDING_WITHHELD_SUMMARY,
     TRUSTED_TEXTS,
@@ -351,6 +351,41 @@ def retrieval_queries(
         if query and query.casefold() not in {known.casefold() for known in queries}:
             queries.append(query)
     return queries or [question]
+
+
+def resolve_citations(
+    decision: PharmaDecisionOutput, keys: Mapping[str, uuid.UUID]
+) -> tuple[list[CitationDraft], int]:
+    """The decision's citations with their chunks taken from their keys (CT-RMD-03), and how many
+    were dropped: those whose key no label line holds, and those the schema dropped for naming no
+    key at all. A chunk id the model wrote is never what a citation resolves by (prompt version 4
+    asks for none), so a citation cannot point at a passage its key does not name."""
+    resolved: list[CitationDraft] = []
+    unresolved = 0
+    for citation in decision.citations:
+        chunk = keys.get(citation.citation_key)
+        if chunk is None:
+            unresolved += 1
+            continue
+        resolved.append(
+            CitationDraft(
+                citation_key=citation.citation_key, chunk_id=chunk, snippet=citation.snippet
+            )
+        )
+    return resolved, unresolved + decision.dropped_citations
+
+
+def resolve_references(
+    references: Sequence[uuid.UUID | str], keys: Mapping[str, uuid.UUID]
+) -> list[uuid.UUID]:
+    """A risk flag's passages (RMD-DEF-002): a key resolves to its passage's chunk, a chunk id is
+    kept, and a key no label line holds is dropped."""
+    chunks: list[uuid.UUID] = []
+    for reference in references:
+        chunk = keys.get(reference) if isinstance(reference, str) else reference
+        if chunk is not None:
+            chunks.append(chunk)
+    return chunks
 
 
 def register_label(chunk: RetrievedChunk, info: ControlledDocumentInfo | None) -> str:
@@ -674,14 +709,17 @@ class PharmaOrchestrator(Orchestrator):
             ]
             descriptions = [texts[f"risk_flags[{i}].description"] for i in range(len(descriptions))]
             structured = [*structured, *classification.findings]
-        evidence_items, drafts = self._evidence_items(decision, context, chunk_rows, infos)
+        keys = citation_key_map(context)
+        evidence_items, drafts = self._evidence_items(decision, context, chunk_rows, infos, keys)
         key_of = {draft.chunk_id: draft.citation_key for draft in drafts}
         flags = [
             RiskFlag(
                 category=draft.category,
                 severity=draft.severity,
                 description=description,
-                citation_keys=[key_of[c] for c in draft.chunk_ids if c in key_of],
+                citation_keys=[
+                    key_of[c] for c in resolve_references(draft.chunk_ids, keys) if c in key_of
+                ],
             )
             for draft, description in zip(risk.flags, descriptions, strict=True)
             if description.strip()
@@ -896,9 +934,11 @@ class PharmaOrchestrator(Orchestrator):
         context: Sequence[RetrievedChunk],
         chunk_rows: Mapping[uuid.UUID, Chunk],
         infos: Mapping[uuid.UUID, ControlledDocumentInfo],
+        keys: Mapping[str, uuid.UUID],
     ) -> tuple[list[EvidenceItem], list[CitationDraft]]:
-        """The decision's citations kept by the baseline rules (a chunk of the final context, a
-        key the decision's text uses; REQ-SEC-03), each anchored from stored rows."""
+        """The decision's citations, resolved from their keys (CT-RMD-03), kept by the baseline
+        rules (a chunk of the final context, a key the decision's text uses; REQ-SEC-03), each
+        anchored from stored rows."""
         text = " ".join(
             [
                 decision.summary,
@@ -908,7 +948,10 @@ class PharmaOrchestrator(Orchestrator):
                 *decision.uncertainty,
             ]
         )
-        drafts, self._citation_report = validate_citations(decision.citations, context, text)
+        resolved, dropped = resolve_citations(decision, keys)
+        if dropped:
+            logger.warning("Dropped %d decision citation(s) that name no passage key", dropped)
+        drafts, self._citation_report = validate_citations(resolved, context, text)
         by_id = {chunk.chunk_id: chunk for chunk in context}
         items: list[EvidenceItem] = []
         kept: list[CitationDraft] = []

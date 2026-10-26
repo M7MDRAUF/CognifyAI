@@ -48,7 +48,7 @@ _CRITIC_SHAPE = (
 _RISK_SHAPE = (
     'Return JSON: {"flags": [{"category": "operational|product_quality|equipment|'
     'documentation|data_integrity|escalation", "severity": "low|medium|high", '
-    '"description": str, "chunk_ids": [uuid]}]}'
+    '"description": str, "chunk_ids": [the key of a passage\'s label line, such as E1]}]}'
 )
 _DECISION_SHAPE = (
     'Return JSON: {"summary": str, "points": [{"text": str, "citation_keys": [str], '
@@ -56,7 +56,8 @@ _DECISION_SHAPE = (
     "capa_closure|root_cause|compliance_declaration|procedure_override|equipment_command|"
     'medical_instruction|qualified_person|review_waiver"}], "missing_information": [str], '
     '"investigation_questions": [str], "uncertainty": [str], '
-    '"citations": [{"citation_key": str, "chunk_id": uuid, "snippet": str}], '
+    '"citations": [{"citation_key": the key of a passage\'s label line, such as E1, '
+    '"snippet": str}], '
     '"answers_question": bool, '
     '"escalate_to": ["process_owner|document_control|quality_assurance|subject_matter_expert"]}'
 )

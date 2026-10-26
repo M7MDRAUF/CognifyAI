@@ -7,6 +7,7 @@ registered here translate them centrally so the error envelope
 
 import logging
 from collections.abc import Callable, Coroutine
+from dataclasses import dataclass
 from enum import StrEnum
 from typing import ClassVar
 
@@ -188,12 +189,33 @@ class RetrievalFailedError(CognifyError):
     status_code = 503
 
 
+@dataclass(frozen=True)
+class FieldError:
+    """One failing field of an agent's output: where it is (``loc``, the schema's field names and
+    list indexes) and what kind of failure (``type``, Pydantic's error type or ``no_schema_field``).
+    Never the value the model wrote (RE2E-DEF-010)."""
+
+    loc: tuple[str | int, ...]
+    type: str
+
+    def as_dict(self) -> dict[str, object]:
+        return {"loc": list(self.loc), "type": self.type}
+
+    def render(self) -> str:
+        path = ".".join(str(part) for part in self.loc) or "(root)"
+        return f"{path}: {self.type}"
+
+
 class AgentOutputValidationError(CognifyError):
     """Raised when an agent's repair ladder is exhausted without a usable output.
 
     Every rung was a billed call, so the error carries what they were billed for (M-7, L-12).
     Without it the costliest failure in the ladder -- three paid rungs and no answer -- was the
     one failure that recorded no spend at all, because only ``LLMProviderError`` carried usage.
+
+    It also carries which fields failed and every rung's response details (RE2E-DEF-010). With only
+    the message, the decision step's failures on the real model could not be told apart, and their
+    charged-failure rows kept no response id to find the calls by.
     """
 
     code = "agent_output_invalid"
@@ -208,6 +230,10 @@ class AgentOutputValidationError(CognifyError):
         prompt_tokens: int | None = None,
         completion_tokens: int | None = None,
         rungs: int = 0,
+        validation_errors: tuple[FieldError, ...] = (),
+        response_ids: tuple[str, ...] = (),
+        cached_prompt_tokens: int | None = None,
+        reasoning_tokens: int | None = None,
     ) -> None:
         super().__init__(message)
         self.provider = provider
@@ -216,6 +242,12 @@ class AgentOutputValidationError(CognifyError):
         self.prompt_tokens = prompt_tokens
         self.completion_tokens = completion_tokens
         self.rungs = rungs
+        self.validation_errors = validation_errors
+        # Each rung's response id in order, and the cache and reasoning tokens summed, `None` when
+        # a rung did not report them (the call details of a success row, PLV8-T02).
+        self.response_ids = response_ids
+        self.cached_prompt_tokens = cached_prompt_tokens
+        self.reasoning_tokens = reasoning_tokens
 
     @property
     def charged_tokens(self) -> int | None:

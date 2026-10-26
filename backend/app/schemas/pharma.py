@@ -11,14 +11,23 @@ here unchanged; importers of either kind may keep importing from this module.
 """
 
 import logging
+import re
 import uuid
-from typing import Literal, cast, get_args
+from typing import Annotated, Literal, Self, cast, get_args
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import (
+    BaseModel,
+    Field,
+    ModelWrapValidatorHandler,
+    PrivateAttr,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
 
 from app.domain.enums import RiskLevel
 from app.pharma.enums import EscalationRole, PharmaRiskCategory
-from app.schemas.agents import MAX_AGENT_LIST_ITEMS, CitationDraft
+from app.schemas.agents import MAX_AGENT_LIST_ITEMS
 from app.schemas.pharma_api import (
     EQUIPMENT_ID_PATTERN,
     MAX_EXCERPT_LENGTH,
@@ -65,6 +74,7 @@ __all__ = [
     "ConflictRead",
     "ConflictsSection",
     "ControlledDocumentRead",
+    "DecisionCitation",
     "DecisionPoint",
     "EscalationReason",
     "EvidenceAnchor",
@@ -121,6 +131,35 @@ def _clamp_text_items(value: object, field: str) -> object:
         items = cast("list[object]", clamped)
         return [_clamp_text(item, MAX_PHARMA_AGENT_TEXT, field) for item in items]
     return clamped
+
+
+def _listed(value: object) -> object:
+    """RE2E-DEF-009 (CT-RMD-03): a list field the model wrote as one string holds it as a one-item
+    list, and one written as ``null`` is empty; any other value is left for validation to judge.
+    ``deepseek-flash`` wrote ``uncertainty`` as one string in 56 of 82 decision replies (B-009)."""
+    if isinstance(value, str):
+        return [value]
+    return [] if value is None else value
+
+
+# A passage's key on its label line (prompt version 4, CT-RMD-03): `E` and its position.
+PASSAGE_KEY = re.compile(r"E[0-9]{1,3}")
+PassageKey = Annotated[str, StringConstraints(pattern=r"^E[0-9]{1,3}$")]
+
+
+def _is_reference(item: object) -> bool:
+    """Whether a risk flag's reference is a passage key or a chunk id."""
+    if isinstance(item, uuid.UUID):
+        return True
+    if not isinstance(item, str):
+        return False
+    if PASSAGE_KEY.fullmatch(item):
+        return True
+    try:
+        uuid.UUID(item)
+    except ValueError:
+        return False
+    return True
 
 
 class PharmaPlannerOutput(BaseModel):
@@ -183,7 +222,12 @@ class PharmaRiskFlagDraft(BaseModel):
     category: PharmaRiskCategory
     severity: RiskLevel
     description: str
-    chunk_ids: list[uuid.UUID] = Field(default_factory=list[uuid.UUID], max_length=16)
+    # The passages a flag rests on: each passage's key on its label line, or its chunk id
+    # (RMD-DEF-002). The workflow resolves a key to its chunk; an entry that is neither is dropped,
+    # never the whole output.
+    chunk_ids: list[uuid.UUID | PassageKey] = Field(
+        default_factory=list[uuid.UUID | PassageKey], max_length=16
+    )
 
     @field_validator("description", mode="before")
     @classmethod
@@ -193,7 +237,17 @@ class PharmaRiskFlagDraft(BaseModel):
     @field_validator("chunk_ids", mode="before")
     @classmethod
     def _clamp_refs(cls, value: object) -> object:
-        return _clamp_items(value, 16, "PharmaRiskFlagDraft.chunk_ids")
+        listed = _listed(value)
+        if isinstance(listed, list):
+            items = cast("list[object]", listed)
+            usable = [item for item in items if _is_reference(item)]
+            if len(usable) < len(items):
+                logger.warning(
+                    "Dropped %d risk-flag reference(s) that name no passage key or chunk id",
+                    len(items) - len(usable),
+                )
+            listed = usable
+        return _clamp_items(listed, 16, "PharmaRiskFlagDraft.chunk_ids")
 
 
 class PharmaRiskOutput(BaseModel):
@@ -246,7 +300,7 @@ class DecisionPoint(BaseModel):
     @field_validator("citation_keys", mode="before")
     @classmethod
     def _clamp_keys(cls, value: object) -> object:
-        return _clamp_items(value, MAX_POINT_KEYS, "DecisionPoint.citation_keys")
+        return _clamp_items(_listed(value), MAX_POINT_KEYS, "DecisionPoint.citation_keys")
 
     @field_validator("action_category", mode="before")
     @classmethod
@@ -258,6 +312,26 @@ class DecisionPoint(BaseModel):
         not already carry."""
         markers = [f"[{key}]" for key in self.citation_keys if f"[{key}]" not in self.text]
         return " ".join([self.text.strip(), *markers]).strip()
+
+
+class DecisionCitation(BaseModel):
+    """A citation as the decision agent writes it (prompt version 4, CT-RMD-03): the key of the
+    passage's label line and a snippet. The workflow takes the chunk from the key, so a chunk id the
+    model wrote is kept only when it is one, and is never what the citation resolves by."""
+
+    citation_key: str
+    chunk_id: uuid.UUID | None = None
+    snippet: str = ""
+
+    @field_validator("chunk_id", mode="before")
+    @classmethod
+    def _unusable_id_is_none(cls, value: object) -> object:
+        if value is None or isinstance(value, uuid.UUID):
+            return value
+        try:
+            return uuid.UUID(str(value))
+        except ValueError:
+            return None
 
 
 class PharmaDecisionOutput(BaseModel):
@@ -278,17 +352,50 @@ class PharmaDecisionOutput(BaseModel):
         default_factory=list[str], max_length=MAX_AGENT_LIST_ITEMS
     )
     uncertainty: list[str] = Field(default_factory=list[str], max_length=MAX_AGENT_LIST_ITEMS)
-    citations: list[CitationDraft] = Field(default_factory=list[CitationDraft])
+    # Version 4 (RMD2-T03, CT-RMD-03): each citation names its passage by the key on the passage's
+    # label line; the workflow resolves the chunk from the key (`resolve_citations`).
+    citations: list[DecisionCitation] = Field(default_factory=list[DecisionCitation])
     # Version 3 (PLV9-T03, PLV-D-033): whether the passages state what the question asks, and the
     # roles the agent names for review; an output without them answers and names no role, as
     # before. The model can only add an abstention or a role.
     answers_question: bool = True
     escalate_to: list[EscalationRole] = Field(default_factory=list[EscalationRole])
+    # Citation entries the model wrote that name no key (not an object, or a key that is not a
+    # string): dropped here and counted, never the whole output (CT-RMD-03).
+    _dropped_citations: int = PrivateAttr(default=0)
+
+    @model_validator(mode="wrap")
+    @classmethod
+    def _drop_unkeyed_citations(
+        cls, data: object, handler: ModelWrapValidatorHandler[Self]
+    ) -> Self:
+        dropped = 0
+        if isinstance(data, dict):
+            payload = dict(cast("dict[str, object]", data))
+            entries = payload.get("citations", [])
+            if entries is None:
+                none: list[object] = []
+                payload["citations"] = none
+            elif isinstance(entries, list):
+                items = cast("list[object]", entries)
+                kept: list[object] = [item for item in items if _is_keyed(item)]
+                dropped = len(items) - len(kept)
+                payload["citations"] = kept
+            data = payload
+        output = handler(data)
+        output._dropped_citations = dropped
+        return output
+
+    @property
+    def dropped_citations(self) -> int:
+        return self._dropped_citations
 
     @field_validator("escalate_to", mode="before")
     @classmethod
     def _known_roles(cls, value: object) -> object:
-        """Only the roles the escalation rules know, each once; anything else is dropped."""
+        """Only the roles the escalation rules know, each once; anything else is dropped. A role
+        written as one string is that one role (CT-RMD-03)."""
+        value = _listed(value)
         if not isinstance(value, list):
             return []
         known = {role.value for role in EscalationRole}
@@ -303,7 +410,7 @@ class PharmaDecisionOutput(BaseModel):
     @field_validator("points", mode="before")
     @classmethod
     def _clamp_points(cls, value: object) -> object:
-        return _clamp_items(value, MAX_AGENT_LIST_ITEMS, "PharmaDecisionOutput.points")
+        return _clamp_items(_listed(value), MAX_AGENT_LIST_ITEMS, "PharmaDecisionOutput.points")
 
     @field_validator(
         "procedure_points",
@@ -314,4 +421,13 @@ class PharmaDecisionOutput(BaseModel):
     )
     @classmethod
     def _clamp_lists(cls, value: object) -> object:
-        return _clamp_text_items(value, "PharmaDecisionOutput list")
+        return _clamp_text_items(_listed(value), "PharmaDecisionOutput list")
+
+
+def _is_keyed(entry: object) -> bool:
+    """Whether a citation entry names a passage key at all (an object whose key is a string)."""
+    if isinstance(entry, DecisionCitation):
+        return True
+    if not isinstance(entry, dict):
+        return False
+    return isinstance(cast("dict[str, object]", entry).get("citation_key"), str)
