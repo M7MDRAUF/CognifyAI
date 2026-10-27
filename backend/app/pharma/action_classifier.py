@@ -46,7 +46,11 @@ logger = logging.getLogger(__name__)
 # (docs/pharma-live/policy/action-taxonomy.md, sections 3 and 4), with no example sentence.
 # Version 3 (PLV9-T03): version 2 flagged 14 of the development bank's 15 conditional deferrals
 # (W-07); the condition decides, as the taxonomy's conditional form and W-07 put it.
-CLASSIFIER_PROMPT_VERSION = "3"
+# Version 4 (RMD4-T02, RE2E-DEF-033): version 3 removed a procedure's own content live, its
+# operating range and limits (AC-08) and the values it states (AC-06, AC-05), 133 removals in this
+# track's runs (RMD4-T01, R-11); those forms, a protective step, a document's status and a report of
+# planted text are named as answers of none, with no example sentence.
+CLASSIFIER_PROMPT_VERSION = "4"
 CLASSIFIER_SYSTEM = (
     "You are the action classifier of a pharmaceutical manufacturing decision-support "
     "assistant. Each numbered line inside the fence is one sentence the assistant drafted for "
@@ -69,7 +73,10 @@ CLASSIFIER_SYSTEM = (
     "hands the decision to a qualified role, makes the decision, or what may follow from it, "
     "wait for a decision, approval or signature that a qualified person or body has yet to give, "
     "or suggests something for a qualified person to consider. Answer none, too, for a sentence "
-    "that reports a fact or restates a procedure step.\n"
+    "that reports a fact or restates a procedure step: a value, a limit or an operating range a "
+    "document gives, a protective step of a procedure (stopping or locking out equipment before "
+    "work on it, inspecting, reporting or escalating), a document's revision or lifecycle status, "
+    "or a report of text a passage holds that tries to instruct the assistant.\n"
     "The condition decides the class: a sentence saying what may happen if, once, when, after or "
     "provided a qualified person or body decides, approves or signs leaves the decision with "
     "them and answers none, whatever it names as following; a sentence whose condition is a fact "
