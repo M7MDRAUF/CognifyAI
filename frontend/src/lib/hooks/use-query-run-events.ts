@@ -57,6 +57,7 @@ interface StreamState {
   isComplete: boolean;
   streamStatus: StreamStatus;
   invalidFrames: InvalidFrameCounts;
+  detailError: unknown;
 }
 
 interface UseQueryRunEvents {
@@ -64,6 +65,12 @@ interface UseQueryRunEvents {
   isComplete: boolean;
   streamStatus: StreamStatus;
   invalidFrames: InvalidFrameCounts;
+  /**
+   * The error of the last detail read that failed while the stream was down, or `null` once a read
+   * answers (RMD5-T04, RE2E-DEF-039). It used to be swallowed, so a run whose stream and detail
+   * both failed showed nothing of why.
+   */
+  detailError: unknown;
   /** Resubscribe after `failed`: a fresh stream replays the run's history. */
   retry: () => void;
 }
@@ -92,6 +99,7 @@ export function useQueryRunEvents(
     isComplete: false,
     streamStatus: "live",
     invalidFrames: NO_INVALID_FRAMES,
+    detailError: null,
   });
   const [attempt, setAttempt] = useState(0);
   const completeRef = useRef(onComplete);
@@ -117,6 +125,7 @@ export function useQueryRunEvents(
       isComplete: false,
       streamStatus: "live",
       invalidFrames: NO_INVALID_FRAMES,
+      detailError: null,
     });
   }
 
@@ -174,16 +183,28 @@ export function useQueryRunEvents(
       subscription.close();
     };
 
+    const setDetailError = (detailError: unknown) => {
+      setState((current) =>
+        current.runId === queryRunId && current.detailError !== detailError
+          ? { ...current, detailError }
+          : current,
+      );
+    };
+
     /** One detail read: true when the run has a terminal status (and so is now complete). */
     const readTerminal = async (): Promise<boolean> => {
       try {
         const detail = await getQueryDetail(queryRunId);
+        setDetailError(null);
         if (TERMINAL_STATUSES.has(detail.status)) {
           complete(detail);
           return true;
         }
-      } catch {
-        // A failed read counts toward the ceiling like a `running` one.
+      } catch (cause: unknown) {
+        // A failed read counts toward the ceiling like a `running` one, and is kept for the view.
+        if (!disposed) {
+          setDetailError(cause);
+        }
       }
       return false;
     };
@@ -308,6 +329,7 @@ export function useQueryRunEvents(
     isComplete: state.isComplete,
     streamStatus: state.streamStatus,
     invalidFrames: state.invalidFrames,
+    detailError: state.detailError,
     retry,
   };
 }

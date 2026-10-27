@@ -19,6 +19,7 @@ from app.integrations.llm.router import LLMRouter
 from app.integrations.postgres.database import build_engine, build_session_factory, check_postgres
 from app.integrations.qdrant.client import QdrantService, build_qdrant_client
 from app.services.event_bus import EventBus
+from app.services.run_reconciler import RunReconciler
 from app.services.run_registry import RunRegistry
 from app.utils.ids import new_uuid
 
@@ -73,7 +74,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         await qdrant.close()
         await engine.dispose()
         raise
-    app.state.resources = AppResources(
+    resources = AppResources(
         engine=engine,
         session_factory=build_session_factory(engine),
         qdrant=qdrant,
@@ -81,6 +82,13 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         event_bus=EventBus(),
         run_registry=RunRegistry(),
     )
+    app.state.resources = resources
+    # RMD5-T01: closes the runs no process owns -- those a dead process left `RUNNING`, among
+    # them any this process's predecessor held -- once at startup and then on an interval.
+    reconciler = RunReconciler(
+        resources.session_factory, resources.event_bus, resources.run_registry, settings
+    )
+    await reconciler.start()
     logger.info("CognifyAI backend ready", extra={"event_type": "startup_completed"})
     try:
         yield
@@ -88,7 +96,12 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         # Each cleanup runs independently: an earlier one raising (e.g. `qdrant.close()`
         # hitting a network error) must never skip the others, or every HTTP pool `router` and
         # `engine` hold open would leak. Collected and re-raised together rather than swallowed.
+        # The reconciler stops first, while the engine it uses is still open.
         cleanup_errors: list[Exception] = []
+        try:
+            await reconciler.stop()
+        except Exception as exc:
+            cleanup_errors.append(exc)
         try:
             await qdrant.close()
         except Exception as exc:

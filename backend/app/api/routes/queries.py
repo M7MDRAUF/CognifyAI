@@ -7,7 +7,13 @@ from fastapi import APIRouter, BackgroundTasks, Query
 
 from app.api.deps import QueryRunnerDep, QueryServiceDep
 from app.domain.enums import QueryRunStatus
-from app.schemas.queries import QueryCreate, QueryRunDetail, QueryRunRead, QueryRunSummaryPage
+from app.schemas.queries import (
+    QueryCreate,
+    QueryRunCancelResponse,
+    QueryRunDetail,
+    QueryRunRead,
+    QueryRunSummaryPage,
+)
 from app.services.pagination import MAX_CURSOR_LENGTH
 
 router = APIRouter(tags=["queries"])
@@ -50,7 +56,20 @@ async def get_query(query_run_id: uuid.UUID, service: QueryServiceDep) -> QueryR
     return await service.get_detail(query_run_id)
 
 
-@router.post("/queries/{query_run_id}/cancel", response_model=QueryRunRead, status_code=202)
-async def cancel_query(query_run_id: uuid.UUID, service: QueryServiceDep) -> QueryRunRead:
+@router.post(
+    "/queries/{query_run_id}/cancel",
+    response_model=QueryRunCancelResponse,
+    response_model_exclude_unset=True,
+    status_code=202,
+)
+async def cancel_query(query_run_id: uuid.UUID, service: QueryServiceDep) -> QueryRunCancelResponse:
+    """RMD5-T03 (RE2E-DEF-037): every 202 says ``cancel_requested: true``. When this process's
+    task was cancelled but the database could not be read, the body names only the run, its
+    ``running`` status and the pending cancel."""
     query_run = await service.cancel(query_run_id)
-    return QueryRunRead.model_validate(query_run)
+    if query_run is None:
+        return QueryRunCancelResponse(
+            id=query_run_id, status=QueryRunStatus.RUNNING, cancel_requested=True
+        )
+    read = QueryRunRead.model_validate(query_run).model_dump()
+    return QueryRunCancelResponse.model_validate({**read, "cancel_requested": True})

@@ -146,6 +146,8 @@ def get_query_service(
         registry=resources.run_registry,
         settings=settings,
         pharma=PharmaRepository(session),
+        # RMD5-T01 (DV-RMD-31): an ownerless run a cancel closes ends a connected stream too.
+        bus=resources.event_bus,
     )
 
 

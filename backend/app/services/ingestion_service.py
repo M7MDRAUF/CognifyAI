@@ -46,6 +46,7 @@ from app.services.interfaces import (
     DocumentRepositoryLike,
     SupportsCommit,
 )
+from app.services.run_reconciler import DocumentLease
 from app.utils.files import FileStorage
 from app.utils.ids import new_uuid
 from app.utils.time import utc_now
@@ -120,6 +121,7 @@ class IngestionService:
         qdrant: QdrantService,
         embedding_identity: str | None = None,
         controlled: ControlledIngestion | None = None,
+        lease: DocumentLease | None = None,
     ) -> None:
         """``embedding_identity`` names the vector space ``embeddings`` produces into.
 
@@ -133,6 +135,11 @@ class IngestionService:
         ``controlled`` is set only for a pharmaceutical project's document (``workers.jobs``):
         it strips and stores the controlled header and chunks the body by section. ``None``,
         the case for every General document, leaves this pipeline exactly as it was.
+
+        ``lease`` (RMD5-T02) is the document's ingestion lease, which ``ingest`` takes with the
+        ``PROCESSING`` status and renews while the pipeline runs, so the reconciler can tell a
+        live ingestion from one whose process died. ``workers.jobs`` always passes one; without
+        it the document is judged by its last update instead.
         """
         self._session = session
         self._documents = documents
@@ -143,6 +150,7 @@ class IngestionService:
         self._qdrant = qdrant
         self._embedding_identity = embedding_identity
         self._controlled = controlled
+        self._lease = lease
 
     async def ingest(self, document_id: uuid.UUID) -> None:
         """Process one document; failures are persisted, never raised past here.
@@ -154,6 +162,11 @@ class IngestionService:
         mid-pipeline left the row at PROCESSING, which is the single status
         ``DocumentService.prepare_reindex`` refuses. The document that most needed reindexing
         was the one document that could not be.
+
+        A process that dies gets no turn at that handler either. That case is the lease's
+        (RMD5-T02, RMD-DEF-004): taken with ``PROCESSING`` and renewed until the pipeline ends,
+        it lapses once the process is gone, and the reconciler then ends the document ``failed``
+        (``app.services.run_reconciler.reconcile_documents``) so that it can be reindexed.
         """
         document = await self._documents.get(document_id)
         if document is None:
@@ -161,19 +174,27 @@ class IngestionService:
         document.status = DocumentStatus.PROCESSING
         document.error_message = None
         document.updated_at = utc_now()
+        if self._lease is not None:
+            document.lease_expires_at = self._lease.end(document.updated_at)
         await self._session.commit()
+        holder = None if self._lease is None else asyncio.create_task(self._lease.hold(document_id))
         try:
-            await self._run_pipeline(document)
-        except Exception as exc:
-            await self._session.rollback()
-            await self._mark_failed(document_id, exc)
-        except BaseException as exc:
-            await self._to_completion(self._session.rollback(), "roll back the interrupted run")
-            await self._to_completion(
-                self._mark_failed(document_id, exc, message=INTERRUPTED_MESSAGE),
-                "record the interrupted document",
-            )
-            raise
+            try:
+                await self._run_pipeline(document)
+            except Exception as exc:
+                await self._session.rollback()
+                await self._mark_failed(document_id, exc)
+            except BaseException as exc:
+                await self._to_completion(self._session.rollback(), "roll back the interrupted run")
+                await self._to_completion(
+                    self._mark_failed(document_id, exc, message=INTERRUPTED_MESSAGE),
+                    "record the interrupted document",
+                )
+                raise
+        finally:
+            if holder is not None:
+                holder.cancel()
+                await self._to_completion(holder, "stop renewing the ingestion lease")
 
     async def _run_pipeline(self, document: Document) -> None:
         content = self._storage.read(document.project_id, document.filename)

@@ -2,9 +2,11 @@ import { jsonInit, requestJson } from "@/lib/api/client";
 import {
   type QueryCreateInput,
   type QueryRun,
+  type QueryRunCancel,
   type QueryRunDetail,
   type QueryRunStatus,
   type QueryRunSummaryPage,
+  queryRunCancelSchema,
   queryRunDetailSchema,
   queryRunSchema,
   queryRunSummaryPageSchema,
@@ -57,10 +59,10 @@ export function getQueryDetail(queryRunId: string): Promise<QueryRunDetail> {
 
 /**
  * Requests cancellation of a running query. The backend answers 202 with the run row read
- * before the cancellation finishes unwinding, so the response may still say `status: "running"`
- * — treat it as an acknowledgement, not the new state. The authoritative transition arrives over
- * SSE as `workflow_cancelled`.
+ * before the cancellation finishes unwinding, so the response may still say `status: "running"`;
+ * `cancel_requested: true` says the cancel is pending (RMD5-T03). Treat it as an acknowledgement,
+ * not the new state: the authoritative transition arrives over SSE as `workflow_cancelled`.
  */
-export function cancelQuery(queryRunId: string): Promise<QueryRun> {
-  return requestJson(`/queries/${queryRunId}/cancel`, queryRunSchema, { method: "POST" });
+export function cancelQuery(queryRunId: string): Promise<QueryRunCancel> {
+  return requestJson(`/queries/${queryRunId}/cancel`, queryRunCancelSchema, { method: "POST" });
 }

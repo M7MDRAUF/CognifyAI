@@ -5,13 +5,16 @@ running QueryRun and reads results back. A query is rejected if the project
 has no indexed content to retrieve from.
 """
 
+import logging
 import re
 import uuid
 from collections.abc import Sequence
 from datetime import timedelta
-from typing import Protocol
+from typing import Protocol, cast
 
 from pydantic import ValidationError
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
 from app.core.errors import (
@@ -54,17 +57,20 @@ from app.schemas.queries import (
     QueryRunSummaryPage,
     RiskItemRead,
 )
-from app.services import event_bus
+from app.services import event_bus, run_reconciler
 from app.services.citation_service import (
     UNLABELLED_SOURCE,
     citation_labels,
     conceal_identifiers,
 )
+from app.services.event_bus import EventBus
 from app.services.interfaces import SupportsCommit
 from app.services.pagination import decode_cursor, encode_cursor
 from app.services.run_registry import RunRegistry
 from app.utils.ids import new_uuid
 from app.utils.time import utc_now
+
+logger = logging.getLogger(__name__)
 
 # Re-exported, not redefined. `event_bus` owns the one statement of "this run is over", because
 # it is the module that has to map each terminal status to its terminal event; `jobs.py`,
@@ -95,6 +101,7 @@ class QueryService:
         *,
         settings: Settings,
         pharma: PharmaRunRecords | None = None,
+        bus: EventBus | None = None,
     ) -> None:
         """``settings`` carries the accept path's capacity limits.
 
@@ -102,6 +109,10 @@ class QueryService:
         constructor's five-argument shape predates the cap -- but a default of ``None``
         meaning "cap not enforced" is a spend control that fails open, which is the
         very shape this finding is about. Every call site passes it.
+
+        ``bus`` is where ``cancel`` publishes the terminal event of an ownerless run it closes
+        (RMD5-T01); without one the event is still stored, and a stream that connects later
+        replays it.
         """
         self._session = session
         self._projects = projects
@@ -112,6 +123,7 @@ class QueryService:
         # The pharmaceutical run records (PDP8-T02). None where no pharmaceutical project can
         # be queried; a pharmaceutical query is then refused rather than run unrecorded.
         self._pharma = pharma
+        self._bus = bus if bus is not None else EventBus()
 
     async def create(self, project_id: uuid.UUID, data: QueryCreate) -> QueryRun:
         project = await self._projects.get(project_id)
@@ -392,27 +404,59 @@ class QueryService:
             raise QueryRunNotFoundError(f"Query run {query_run_id} does not exist.")
         return query_run
 
-    async def cancel(self, query_run_id: uuid.UUID) -> QueryRun:
-        """Requests cancellation of a running query.
+    async def cancel(self, query_run_id: uuid.UUID) -> QueryRun | None:
+        """Requests cancellation of a running query; returns the run as read once the cancel was
+        accepted, or ``None`` when this process's task was cancelled but the run could not be
+        read (the database is unreachable).
+
+        This process's ``RunRegistry`` is asked first (RMD5-T03, RE2E-DEF-040's wider cause): the
+        run used to be read from the database before, so during an outage the cancel answered 500
+        while the task it could have stopped was alive. The run is read afterwards for the body; a
+        read that shows a terminal status means the cancel landed after the run's own end, and is
+        answered 409 like any terminal run (``jobs._mark_cancelled`` relabels nothing).
 
         404s via ``get_query_run`` when the id is unknown. 409s (``QueryRunNotCancellableError``)
         when the run is already in a terminal state, or when it exists and is ``RUNNING`` but this
-        process has no matching task in its ``RunRegistry`` -- either it finished between the
-        status check and the registry check, or it is running on a different worker process (see
+        process has no matching task in its ``RunRegistry`` and another live process owns it (see
         ``RunRegistry``'s docstring). The actual status transition to ``CANCELLED`` happens later,
         asynchronously, once the cancelled task unwinds -- see ``app.workers.jobs``.
+
+        A run no process owns any more (RMD5-T01, RE2E-DEF-041) -- its lease lapsed, or, for a row
+        with no lease, its deadline passed -- has no task anywhere to cancel and nothing that would
+        ever close it, so it is closed ``CANCELLED`` here and now and answered 202. A run another
+        live process owns (its lease is current) still answers 409.
         """
+        if self._registry.cancel(query_run_id):
+            try:
+                accepted = await self._queries.get(query_run_id)
+            except (SQLAlchemyError, OSError):
+                logger.warning(
+                    "Cancelled query run %s; its row could not be read for the response",
+                    query_run_id,
+                    exc_info=True,
+                )
+                return None
+            if accepted is not None and accepted.status in TERMINAL_QUERY_RUN_STATUSES:
+                raise QueryRunNotCancellableError(
+                    f"Query run {query_run_id} is already {accepted.status.value} "
+                    "and cannot be cancelled."
+                )
+            return accepted
         query_run = await self.get_query_run(query_run_id)
         if query_run.status in TERMINAL_QUERY_RUN_STATUSES:
             raise QueryRunNotCancellableError(
                 f"Query run {query_run_id} is already {query_run.status.value} "
                 "and cannot be cancelled."
             )
-        if not self._registry.cancel(query_run_id):
-            raise QueryRunNotCancellableError(
-                f"Query run {query_run_id} is not currently running in this process."
+        if run_reconciler.lapse_of(query_run, utc_now(), self._settings) is not None:
+            closed = await run_reconciler.cancel_ownerless(
+                cast(AsyncSession, self._session), self._bus, query_run_id, self._settings
             )
-        return query_run
+            if closed is not None:
+                return closed
+        raise QueryRunNotCancellableError(
+            f"Query run {query_run_id} is not currently running in this process."
+        )
 
     async def get_detail(self, query_run_id: uuid.UUID) -> QueryRunDetail:
         query_run = await self.get_query_run(query_run_id)

@@ -125,6 +125,10 @@ class Document(Base):
     error_message: Mapped[str | None] = mapped_column(Text(), default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # When the ingestion holding the document ends its claim unless its job renews it (migration
+    # 0016, RMD5-T02). NULL on a row written before leases, or ingested without one; the
+    # reconciler judges such a PROCESSING row by its last update instead.
+    lease_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
 
 
 class ControlledDocument(Base):
@@ -297,6 +301,11 @@ class QueryRun(Base):
     resolved_provider: Mapped[str | None] = mapped_column(Text(), default=None)
     resolved_model_name: Mapped[str | None] = mapped_column(Text(), default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # The run's lease (migration 0015, RMD5-T01): when it ends unless its job renews it, and the
+    # process instance that claimed it. NULL on a row written before leases, or not yet claimed
+    # by its job; the reconciler judges such a row by its deadline instead.
+    lease_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+    owner_instance: Mapped[str | None] = mapped_column(Text(), default=None)
 
 
 class AgentRun(Base):

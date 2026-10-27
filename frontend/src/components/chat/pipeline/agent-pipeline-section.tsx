@@ -6,7 +6,7 @@ import { type FocusEvent, useId, useMemo, useState } from "react";
 import { AgentTimeline } from "@/components/agents/agent-timeline";
 import { AgentPipeline, stageTabId } from "@/components/chat/pipeline/agent-pipeline";
 import { StageFocusCard } from "@/components/chat/pipeline/stage-focus-card";
-import { RunStatusBar, runPhaseSummary } from "@/components/chat/run-status-bar";
+import { RunStatusBar, type StopFailure, runPhaseSummary } from "@/components/chat/run-status-bar";
 import {
   type PipelineModel,
   type PipelineRunInput,
@@ -47,6 +47,8 @@ interface AgentPipelineSectionProps {
   /** The run can be stopped now. */
   showStop: boolean;
   onStop: () => void;
+  /** The last Stop of this run failed; shown in the status bar (RMD5-T04, DV-RMD-33). */
+  stopError?: StopFailure | null;
 }
 
 /**
@@ -69,6 +71,7 @@ export function AgentPipelineSection({
   invalidFrameCount,
   showStop,
   onStop,
+  stopError = null,
 }: AgentPipelineSectionProps) {
   const panelId = useId();
   const [chosen, setChosen] = useState<PipelineStageId | null>(null);
@@ -101,6 +104,7 @@ export function AgentPipelineSection({
         showStop={showStop}
         stopRequested={stopRequested}
         onStop={onStop}
+        stopError={stopError}
       />
       <div
         className="space-y-4"

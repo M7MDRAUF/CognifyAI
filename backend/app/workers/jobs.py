@@ -24,6 +24,7 @@ from app.core.config import LLMProviderName, Settings
 from app.core.errors import CognifyError
 from app.core.logging import bound_context
 from app.domain.enums import DomainProfile, EventType, QueryRunStatus
+from app.domain.models import QueryRun
 from app.integrations.llm.base import ChatProvider, EmbeddingProvider
 from app.integrations.llm.router import LLMRouter
 from app.integrations.qdrant.client import QdrantService
@@ -38,6 +39,7 @@ from app.repositories.pharma_repository import PharmaRepository
 from app.repositories.project_repository import ProjectRepository
 from app.repositories.query_repository import QueryRepository
 from app.schemas.pharma import IncidentInput, PharmaFilters
+from app.services import run_reconciler
 from app.services.chunking_service import ChunkingService
 from app.services.embedding_service import EmbeddingService
 from app.services.event_bus import TERMINAL_QUERY_RUN_STATUSES, EventBus
@@ -54,6 +56,13 @@ logger = logging.getLogger(__name__)
 # How long the orphan guard below keeps waiting for a cancelled workflow to unwind. Bounded so
 # a wedged provider call cannot hold up process teardown indefinitely.
 _DRAIN_TIMEOUT_SECONDS = 5.0
+
+# The failed outcome's write is tried this many times, with these waits between the tries
+# (RE2E-DEF-038): about 7.5 s in all, so a short database outage no longer leaves the run
+# `RUNNING`. Past the last try the job gives up and logs it; the run's lease then lapses and the
+# reconciler closes it (`app.services.run_reconciler`).
+_TERMINAL_WRITE_ATTEMPTS = 5
+_TERMINAL_WRITE_DELAYS: tuple[float, ...] = (0.5, 1.0, 2.0, 4.0)
 
 
 class _RunDeadlineExceededError(Exception):
@@ -99,6 +108,7 @@ def build_ingestion_service(
     qdrant: QdrantService,
     provider: EmbeddingProvider,
     controlled: ControlledIngestion | None = None,
+    lease: run_reconciler.DocumentLease | None = None,
 ) -> IngestionService:
     return IngestionService(
         session=session,
@@ -110,6 +120,7 @@ def build_ingestion_service(
         qdrant=qdrant,
         embedding_identity=embedding_identity(settings),
         controlled=controlled,
+        lease=lease,
     )
 
 
@@ -133,9 +144,12 @@ async def run_ingestion_job(
     provider: EmbeddingProvider,
     document_id: uuid.UUID,
 ) -> None:
+    # RMD5-T02 (DV-RMD-32): the lease is renewed from sessions of its own, since the pipeline
+    # holds this session's transaction open until it ends.
+    lease = run_reconciler.DocumentLease(session_factory, settings.ingestion_lease_seconds)
     async with session_factory() as session:
         controlled = await _controlled_ingestion(session, document_id)
-        service = build_ingestion_service(session, settings, qdrant, provider, controlled)
+        service = build_ingestion_service(session, settings, qdrant, provider, controlled, lease)
         await service.ingest(document_id)
 
 
@@ -267,62 +281,116 @@ async def run_query_job(
         _execute_workflow(session_factory, settings, qdrant, router, bus, query_run_id)
     )
     registry.register(query_run_id, task)
+    # RMD5-T01: the run's lease is held from here until the terminal write below is done, so the
+    # reconciler leaves the run alone for as long as this process still means to finish it.
+    lease = asyncio.create_task(_hold_lease(session_factory, settings, registry, query_run_id))
     try:
         try:
-            await asyncio.wait([task])
-        except BaseException:
-            task.cancel()
-            await _drain(task, query_run_id)
-            raise
-    finally:
-        registry.discard(query_run_id, task)
+            try:
+                await asyncio.wait([task])
+            except BaseException:
+                task.cancel()
+                await _drain(task, query_run_id)
+                raise
+        finally:
+            registry.discard(query_run_id, task)
 
-    # `consume_cancel_requested` must run (and its result be honoured) even when `task.cancelled()`
-    # is `False`: a `CancelledError` that arrives while a DB statement is in flight can be
-    # *replaced* by an ordinary exception raised while `AsyncSession.__aexit__` rolls back (see
-    # `RunRegistry`'s docstring) -- at that point `task.cancelled()` reports `False` even though a
-    # cancel genuinely was requested and delivered. Without tracking that separately, the run
-    # would sit at `RUNNING` forever: no terminal event, and the SSE stream never closes for a
-    # client this process already answered 202.
-    cancel_requested = registry.consume_cancel_requested(query_run_id)
-    if task.cancelled():
-        await _mark_cancelled(session_factory, bus, query_run_id, started)
-    else:
-        exc = task.exception()
-        if cancel_requested:
+        # `consume_cancel_requested` must run (and its result be honoured) even when
+        # `task.cancelled()` is `False`: a `CancelledError` that arrives while a DB statement is
+        # in flight can be *replaced* by an ordinary exception raised while
+        # `AsyncSession.__aexit__` rolls back (see `RunRegistry`'s docstring) -- at that point
+        # `task.cancelled()` reports `False` even though a cancel genuinely was requested and
+        # delivered. Without tracking that separately, the run would sit at `RUNNING` forever:
+        # no terminal event, and the SSE stream never closes for a client this process already
+        # answered 202.
+        cancel_requested = registry.consume_cancel_requested(query_run_id)
+        if task.cancelled():
             await _mark_cancelled(session_factory, bus, query_run_id, started)
-        elif isinstance(exc, _RunDeadlineExceededError):
-            # Recorded but *not* re-raised, unlike the branch below. This is the run's own wall
-            # clock firing -- a deliberate policy outcome with a message the caller can read off
-            # the row -- not an unexplained failure, and re-raising it would surface every
-            # deadline as an uncaught background-task exception in the server log.
+        else:
+            exc = task.exception()
+            if cancel_requested:
+                await _mark_cancelled(session_factory, bus, query_run_id, started)
+            elif isinstance(exc, _RunDeadlineExceededError):
+                # Recorded but *not* re-raised, unlike the branch below. This is the run's own
+                # wall clock firing -- a deliberate policy outcome with a message the caller can
+                # read off the row -- not an unexplained failure, and re-raising it would surface
+                # every deadline as an uncaught background-task exception in the server log.
+                logger.warning(
+                    "Query run %s exceeded its %ss deadline and was stopped",
+                    query_run_id,
+                    settings.query_run_deadline_seconds,
+                )
+                await _mark_failed(
+                    session_factory,
+                    bus,
+                    query_run_id,
+                    started,
+                    exc,
+                    message=_deadline_message(settings.query_run_deadline_seconds),
+                )
+            elif exc is not None:
+                # `Orchestrator.run` catches `CognifyError` and `Exception` internally and never
+                # re-raises (it always resolves via `_fail`), so the only way `task` lands here,
+                # not cancelled, with no cancel on record, and still holding an exception, is a
+                # failure outside that try -- e.g. the session/repository calls at the top of
+                # `_execute_workflow`, a provider client that fails to resolve credentials, or
+                # `_fail` itself meeting a database outage. Re-raising (rather than swallowing)
+                # keeps it visible the same way an uncaught background-task exception always was
+                # before this refactor -- but on its own it left the run at `RUNNING` forever,
+                # since no writer covers this path: no terminal event, the SSE stream never
+                # closing for a client this process already answered 202, and `POST /cancel`
+                # answering 409 so the user cannot even clear it. Record the terminal outcome
+                # first, then re-raise.
+                await _mark_failed(session_factory, bus, query_run_id, started, exc)
+                raise exc
+    finally:
+        lease.cancel()
+        await _drain(lease, query_run_id)
+
+
+async def _hold_lease(
+    session_factory: async_sessionmaker[AsyncSession],
+    settings: Settings,
+    registry: RunRegistry,
+    query_run_id: uuid.UUID,
+) -> None:
+    """Claims the run's lease for this process, then renews it every third of its length until
+    ``run_query_job`` cancels this task (RMD5-T01).
+
+    A claim or renewal that fails -- the database is down -- is logged and tried again at the next
+    tick; the lease may lapse meanwhile, which is what lets the reconciler close a run whose job
+    truly is gone. A renewal that finds the run closed by another instance cancels the workflow
+    through the registry, so this job writes no second terminal state; one that finds the run
+    ended under this process (its own terminal write) stops renewing.
+    """
+    interval = run_reconciler.renew_interval_seconds(settings)
+    claimed = False
+    while True:
+        try:
+            if not claimed:
+                if not await run_reconciler.claim_lease(session_factory, query_run_id, settings):
+                    return
+                claimed = True
+            else:
+                renewal = await run_reconciler.renew_lease(session_factory, query_run_id, settings)
+                if renewal == "taken":
+                    logger.warning(
+                        "Query run %s was closed by another process; stopping its workflow",
+                        query_run_id,
+                    )
+                    registry.cancel(query_run_id)
+                    return
+                if renewal == "ended":
+                    return
+        except Exception:
             logger.warning(
-                "Query run %s exceeded its %ss deadline and was stopped",
+                "Could not %s the lease of query run %s; trying again in %.1fs",
+                "renew" if claimed else "claim",
                 query_run_id,
-                settings.query_run_deadline_seconds,
+                interval,
+                exc_info=True,
             )
-            await _mark_failed(
-                session_factory,
-                bus,
-                query_run_id,
-                started,
-                exc,
-                message=_deadline_message(settings.query_run_deadline_seconds),
-            )
-        elif exc is not None:
-            # `Orchestrator.run` catches `CognifyError` and `Exception` internally and never
-            # re-raises (it always resolves via `_fail`), so the only way `task` lands here, not
-            # cancelled, with no cancel on record, and still holding an exception, is a failure
-            # outside that try -- e.g. the session/repository calls at the top of
-            # `_execute_workflow`, or a provider client that fails to resolve credentials.
-            # Re-raising (rather than swallowing) keeps it visible the same way an uncaught
-            # background-task exception always was before this refactor -- but on its own it
-            # left the run at `RUNNING` forever, since no writer covers this path: no terminal
-            # event, the SSE stream never closing for a client this process already answered
-            # 202, and `POST /cancel` answering 409 so the user cannot even clear it. Record the
-            # terminal outcome first, then re-raise.
-            await _mark_failed(session_factory, bus, query_run_id, started, exc)
-            raise exc
+        await asyncio.sleep(interval)
 
 
 async def _drain(task: asyncio.Task[None], query_run_id: uuid.UUID) -> None:
@@ -344,7 +412,7 @@ async def _drain(task: asyncio.Task[None], query_run_id: uuid.UUID) -> None:
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             logger.warning(
-                "Workflow task for query run %s did not unwind within %ss; abandoning it",
+                "A task of query run %s did not unwind within %ss; abandoning it",
                 query_run_id,
                 _DRAIN_TIMEOUT_SECONDS,
             )
@@ -447,10 +515,13 @@ async def _mark_cancelled(
     ``CANCELLED``, clobbering ``latency_ms`` and leaving two terminal events in the run's
     history. (A run left terminal-but-eventless by that race still ends the SSE stream: the
     stream reads the run's status too -- see ``app.api.routes.events``.)
+
+    The row is read under its lock (RMD5-T01): the reconciler takes the same lock, so the two
+    cannot both find the run ``RUNNING`` and both write a terminal state.
     """
     async with session_factory() as session:
         queries = QueryRepository(session)
-        query_run = await queries.get(query_run_id)
+        query_run = await _locked(session, query_run_id)
         if query_run is None:  # pragma: no cover - vanished mid-flight
             return
         if query_run.status in TERMINAL_QUERY_RUN_STATUSES:
@@ -490,29 +561,67 @@ async def _mark_failed(
     and the likeliest cause of a failure *in* this function -- an unreachable database -- is
     also a likely cause of ``exc`` itself; losing the original to a secondary error would trade
     a visible failure for a confusing one.
+
+    So it tries again instead (RE2E-DEF-038): ``_TERMINAL_WRITE_ATTEMPTS`` times, waiting
+    ``_TERMINAL_WRITE_DELAYS`` between them, each try from a fresh session. The second failure
+    used to be logged and dropped, leaving the run ``RUNNING`` for good. Past the last try it is
+    logged as an error and left to the reconciler, which closes the run once its lease lapses.
     """
     if message is None:
         message = exc.message if isinstance(exc, CognifyError) else UNEXPECTED_FAILURE_MESSAGE
-    try:
-        async with session_factory() as session:
-            queries = QueryRepository(session)
-            query_run = await queries.get(query_run_id)
-            if query_run is None:
+    for attempt in range(1, _TERMINAL_WRITE_ATTEMPTS + 1):
+        try:
+            await _write_failed(session_factory, bus, query_run_id, started, message)
+            return
+        except Exception:
+            if attempt == _TERMINAL_WRITE_ATTEMPTS:
+                logger.exception(
+                    "Could not record the failed outcome for query run %s in %s tries; the "
+                    "reconciler closes it once its lease lapses. Re-raising the original failure "
+                    "regardless",
+                    query_run_id,
+                    _TERMINAL_WRITE_ATTEMPTS,
+                )
                 return
-            if query_run.status in TERMINAL_QUERY_RUN_STATUSES:
-                return
-            # L-12, same reasoning as `_mark_cancelled`: a run stopped by its deadline has
-            # usually spent the most, and recorded NULL.
-            query_run.token_usage_estimate = await queries.total_tokens_for(query_run_id)
-            query_run.status = QueryRunStatus.FAILED
-            query_run.error_message = message
-            query_run.latency_ms = int((time.monotonic() - started) * 1000)
-            await session.commit()
-            emitter = EventEmitter(session, EventRepository(session), bus, query_run_id)
-            await emitter.emit(EventType.WORKFLOW_FAILED, message)
-    except Exception:
-        logger.exception(
-            "Could not record the failed outcome for query run %s; re-raising the original "
-            "failure regardless",
-            query_run_id,
-        )
+            delay = _TERMINAL_WRITE_DELAYS[attempt - 1]
+            logger.warning(
+                "Could not record the failed outcome for query run %s (try %s of %s); trying "
+                "again in %ss",
+                query_run_id,
+                attempt,
+                _TERMINAL_WRITE_ATTEMPTS,
+                delay,
+                exc_info=True,
+            )
+            await asyncio.sleep(delay)
+
+
+async def _write_failed(
+    session_factory: async_sessionmaker[AsyncSession],
+    bus: EventBus,
+    query_run_id: uuid.UUID,
+    started: float,
+    message: str,
+) -> None:
+    """One try of ``_mark_failed``'s write, under the row's lock like ``_mark_cancelled``."""
+    async with session_factory() as session:
+        queries = QueryRepository(session)
+        query_run = await _locked(session, query_run_id)
+        if query_run is None:
+            return
+        if query_run.status in TERMINAL_QUERY_RUN_STATUSES:
+            return
+        # L-12, same reasoning as `_mark_cancelled`: a run stopped by its deadline has usually
+        # spent the most, and recorded NULL.
+        query_run.token_usage_estimate = await queries.total_tokens_for(query_run_id)
+        query_run.status = QueryRunStatus.FAILED
+        query_run.error_message = message
+        query_run.latency_ms = int((time.monotonic() - started) * 1000)
+        await session.commit()
+        emitter = EventEmitter(session, EventRepository(session), bus, query_run_id)
+        await emitter.emit(EventType.WORKFLOW_FAILED, message)
+
+
+async def _locked(session: AsyncSession, query_run_id: uuid.UUID) -> QueryRun | None:
+    """The run's row, read fresh and locked until the session commits (RMD5-T01)."""
+    return await session.get(QueryRun, query_run_id, with_for_update=True, populate_existing=True)

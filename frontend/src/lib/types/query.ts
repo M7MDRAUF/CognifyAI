@@ -62,6 +62,20 @@ export const queryRunSchema = z.object({
 export type QueryRun = z.infer<typeof queryRunSchema>;
 
 /**
+ * The 202 of `POST /queries/{id}/cancel` (RMD5-T03, RE2E-DEF-037): the run as read when the cancel
+ * was accepted, and `cancel_requested: true` — a cancel is pending even while `status` still reads
+ * `running`. The backend cancels this process's task before it reads the database, so during an
+ * outage the body names only `id`, `status` and `cancel_requested`; every other field may be absent.
+ * `cancel_requested` itself is absent from a backend that predates it, which still parses.
+ */
+export const queryRunCancelSchema = queryRunSchema.partial().extend({
+  id: z.uuid(),
+  status: queryRunStatusSchema,
+  cancel_requested: z.boolean().optional(),
+});
+export type QueryRunCancel = z.infer<typeof queryRunCancelSchema>;
+
+/**
  * One row of `GET /projects/{id}/queries/summaries` (CT-02): what a run list shows, without the
  * answer or the other detail fields the legacy list carried.
  */

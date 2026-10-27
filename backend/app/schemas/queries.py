@@ -91,6 +91,36 @@ class QueryRunRead(BaseModel):
     created_at: datetime
 
 
+class QueryRunCancelResponse(BaseModel):
+    """The 202 of ``POST /queries/{id}/cancel`` (RMD5-T03; RE2E-DEF-037).
+
+    Every property ``QueryRunRead`` had, plus ``cancel_requested``: the run as read when the
+    cancel was accepted, whose ``status`` usually still reads ``running``, and the flag that says
+    a cancel is pending -- the 202 used to carry nothing that did. This process's task is
+    cancelled before the database is read, so during an outage the run cannot be read at all;
+    the body then holds only ``id``, ``status`` and ``cancel_requested``, which is why those are
+    the only required properties. The route leaves unset properties out of the body.
+    """
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    status: QueryRunStatus
+    cancel_requested: bool
+    project_id: uuid.UUID | None = None
+    question: str | None = None
+    normalized_question: str | None = None
+    retrieval_mode: RetrievalMode | None = None
+    response_style: ResponseStyle | None = None
+    answer_model: AnswerModel | None = None
+    answer_markdown: str | None = None
+    error_message: str | None = None
+    latency_ms: int | None = None
+    resolved_provider: str | None = None
+    resolved_model_name: str | None = None
+    created_at: datetime | None = None
+
+
 class QueryRunSummary(BaseModel):
     """One row of the paged run list (CT-02): what a history row shows, and no answer text.
 

@@ -149,8 +149,10 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
   // A run this view started, or picked from this project's own history, is known to belong here.
   // A run named only by the URL is confirmed against its detail first (FE-011, isolation).
   const [trustedRunId, setTrustedRunId] = useState<string | null>(null);
-  // The submit or cancel failure: its text, and the reference it shows at status 500 and above.
+  // The submit failure: its text, and the reference it shows at status 500 and above.
   const [submitError, setSubmitError] = useState<ChatError | null>(null);
+  // The failed Stop of the viewed run, shown in its status bar (RMD5-T04, RE2E-DEF-040).
+  const [stopError, setStopError] = useState<ChatError | null>(null);
   // The run a Stop was requested for (UDF-04). The request holds from the click until that run's
   // terminal event, so the control cannot send a second cancel; it is read only for the viewed run
   // while that run still runs, so a run change or a terminal event ends it without an effect.
@@ -172,6 +174,7 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
     setQueryRunId(id);
     setTrustedRunId(id);
     setInvalidRunParam(false);
+    setStopError(null);
     focusRunRef.current = options.focus;
     writeRunToUrl(id);
   }, []);
@@ -209,7 +212,7 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
   // Run creation is not idempotent (known limitation 4): each accepted POST is a billed run.
   const submitLock = useSubmitLock();
 
-  const { events, isComplete, streamStatus, invalidFrames, retry } = useQueryRunEvents(
+  const { events, isComplete, streamStatus, invalidFrames, detailError, retry } = useQueryRunEvents(
     streamRunId,
     (terminalDetail) => {
       if (queryRunId !== null) {
@@ -300,15 +303,19 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
   const cancelMutation = useMutation({
     mutationFn: (id: string) => cancelQuery(id),
     onError: (cause: unknown, id) => {
-      // A 409 query_run_not_cancellable means the run finished a moment before the click
-      // landed — a normal race, not a failure. The stream's terminal event (already in
-      // flight) drives the UI from here, so there is nothing to surface and the request holds.
+      // A 409 query_run_not_cancellable used to be swallowed as the race with the run's own end,
+      // holding "Stopping…" for a terminal event that, for a run no process owned any more, never
+      // came (RE2E-DEF-041). The backend now closes such a run itself and answers 202, so a 409
+      // means the run has already ended, or another server process owns it. The message below
+      // says so, and a fresh stream replays the run's stored end, or reconstructs it from the
+      // run's status (RMD5-T01).
       if (cause instanceof ApiError && cause.code === "query_run_not_cancellable") {
-        return;
+        retry();
       }
-      // Any other refusal leaves the run running: the control is given back.
+      // A refused stop leaves the run as it was: the control is given back, and the failure is
+      // said at the run's status bar, where the Stop was pressed (RMD5-T04, RE2E-DEF-040).
       setStopRequestedFor((current) => (current === id ? null : current));
-      setSubmitError(chatError(cause, "Could not stop the analysis."));
+      setStopError(chatError(cause, "Check your connection, then try again."));
     },
   });
 
@@ -319,6 +326,13 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
   // Nothing of a run is shown until it is confirmed to belong to this project.
   const result = runConfirmed ? detail.data : undefined;
   const detailReference = detail.error instanceof ApiError ? referenceOf(detail.error) : null;
+  // RMD5-T04 (RE2E-DEF-039): neither the stream nor the detail answers, and nothing of the run has
+  // been seen. A finished run picked from the history used to read "Waiting for the workflow to
+  // start" here and "It may still be running"; its load error, and its reference, are shown instead.
+  const loadError =
+    streamStatus !== "live" && detailError !== null && events.length === 0
+      ? chatError(detailError, "Check your connection, then reconnect.")
+      : null;
   const outcome = result === undefined ? null : runOutcome(result);
   // The run's question and provenance head the result (FE-030): from its detail once loaded, and
   // before that from the pages of this project's run summaries already loaded (the history
@@ -415,34 +429,50 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
               </p>
             </div>
           )}
-          {/* Keyed by run, so no stage selection outlives the run it was made in. */}
-          <AgentPipelineSection
-            key={streamRunId}
-            runId={streamRunId}
-            events={events}
-            run={result}
-            stopRequested={stopRequested}
-            streamStatus={streamStatus}
-            invalidFrameCount={
-              invalidFrames.unknown_event +
-              invalidFrames.invalid_json +
-              invalidFrames.invalid_schema
-            }
-            showStop={running}
-            onStop={() => {
-              setStopRequestedFor(streamRunId);
-              cancelMutation.mutate(streamRunId);
-            }}
-          />
+          {loadError !== null ? (
+            <div role="alert" className="space-y-2 text-sm text-destructive">
+              <p>The analysis could not be loaded. {loadError.message}</p>
+              <div className="flex flex-wrap gap-2">
+                {loadError.reference !== null && (
+                  <CopyReferenceButton value={loadError.reference} label="Copy reference" />
+                )}
+                <Button type="button" variant="outline" size="sm" onClick={retry}>
+                  Reconnect
+                </Button>
+              </div>
+            </div>
+          ) : (
+            /* Keyed by run, so no stage selection outlives the run it was made in. */
+            <AgentPipelineSection
+              key={streamRunId}
+              runId={streamRunId}
+              events={events}
+              run={result}
+              stopRequested={stopRequested}
+              streamStatus={streamStatus}
+              invalidFrameCount={
+                invalidFrames.unknown_event +
+                invalidFrames.invalid_json +
+                invalidFrames.invalid_schema
+              }
+              showStop={running}
+              onStop={() => {
+                setStopError(null);
+                setStopRequestedFor(streamRunId);
+                cancelMutation.mutate(streamRunId);
+              }}
+              stopError={stopError}
+            />
+          )}
           {result !== undefined && (
             <StableAgentRunsPanel runStatus={result.status} agentRuns={result.agent_runs} />
           )}
-          {streamStatus === "recovering" && !isComplete && (
+          {streamStatus === "recovering" && !isComplete && loadError === null && (
             <p role="status" className="text-sm text-muted-foreground">
               Live progress was interrupted. Checking the analysis status…
             </p>
           )}
-          {streamStatus === "failed" && !isComplete && (
+          {streamStatus === "failed" && !isComplete && loadError === null && (
             <div role="alert" className="space-y-2 text-sm text-destructive">
               <p>
                 Live progress for this analysis is unavailable, and it has not reported a final

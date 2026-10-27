@@ -340,6 +340,9 @@ export function QuestionForm({
         value={question}
         rows={3}
         maxLength={MAX_QUESTION_LENGTH}
+        // RMD5-T04 (RE2E-DEF-047): the question and its options are locked with the button, so
+        // the form never shows a question or settings the running analysis does not use.
+        disabled={disabled}
         onChange={(event) => {
           setQuestion(event.target.value);
         }}
@@ -355,8 +358,9 @@ export function QuestionForm({
             Retrieval
             <select
               aria-label="Retrieval mode"
-              className="rounded-md border bg-transparent px-2 py-1"
+              className="rounded-md border bg-transparent px-2 py-1 disabled:cursor-not-allowed disabled:opacity-50"
               value={retrievalMode}
+              disabled={disabled}
               onChange={(event) => {
                 setRetrievalMode(event.target.value as RetrievalMode);
               }}
@@ -375,8 +379,9 @@ export function QuestionForm({
             Style
             <select
               aria-label="Response style"
-              className="rounded-md border bg-transparent px-2 py-1"
+              className="rounded-md border bg-transparent px-2 py-1 disabled:cursor-not-allowed disabled:opacity-50"
               value={responseStyle}
+              disabled={disabled}
               onChange={(event) => {
                 setResponseStyle(event.target.value as ResponseStyle);
               }}
@@ -402,7 +407,7 @@ export function QuestionForm({
                 aria-describedby="answer-model-description routing-profile-description"
                 className="min-w-0 max-w-full rounded-md border bg-transparent px-2 py-1 disabled:cursor-not-allowed disabled:opacity-50"
                 value={selectedOptionId ?? lockedOptionId ?? ""}
-                disabled={!modelSelectable}
+                disabled={disabled || !modelSelectable}
                 onChange={(event) => {
                   setPersistedOptionId(event.target.value);
                 }}
@@ -428,7 +433,7 @@ export function QuestionForm({
                 aria-describedby="answer-model-description routing-profile-description"
                 className="min-w-0 max-w-full rounded-md border bg-transparent px-2 py-1 disabled:cursor-not-allowed disabled:opacity-50"
                 value={effectiveAnswerModel}
-                disabled={!modelSelectable}
+                disabled={disabled || !modelSelectable}
                 onChange={(event) => {
                   setSelectedTier(event.target.value as AnswerModel);
                 }}

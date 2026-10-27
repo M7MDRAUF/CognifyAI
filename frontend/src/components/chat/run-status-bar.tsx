@@ -8,6 +8,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 
+import { CopyReferenceButton } from "@/components/chat/copy-reference-button";
 import { Button } from "@/components/ui/button";
 import type { PipelineModel } from "@/lib/chat/pipeline";
 import type { StreamStatus } from "@/lib/hooks/use-query-run-events";
@@ -53,6 +54,12 @@ export function runPhaseSummary(model: PipelineModel, streamStatus: StreamStatus
   }
 }
 
+/** Why a Stop failed, as the chat words it, and the reference a 5xx carries. */
+export interface StopFailure {
+  message: string;
+  reference: string | null;
+}
+
 interface RunStatusBarProps {
   summary: RunPhaseSummary;
   /** The run can be stopped: it runs and its stream has not failed. */
@@ -60,14 +67,26 @@ interface RunStatusBarProps {
   /** A Stop is held until the run's terminal event (UDP1-T03). */
   stopRequested: boolean;
   onStop: () => void;
+  /** The last Stop of this run failed (RMD5-T04, RE2E-DEF-040). */
+  stopError?: StopFailure | null;
 }
 
 /**
  * The top of the selected run (UXR-25): the run-phase pill, in plain text rather than a live
  * region (the timeline's polite line stays the one announcer), and a Stop slot whose width is
  * reserved, so the bar does not move when the control comes or goes (UXR-21).
+ *
+ * A Stop that failed is reported here, beside the control that was pressed, in an alert that says
+ * the stop failed, why, and the reference to quote (RMD5-T04): it used to land under the question
+ * form, out of view of the run, as a message that did not say what had failed.
  */
-export function RunStatusBar({ summary, showStop, stopRequested, onStop }: RunStatusBarProps) {
+export function RunStatusBar({
+  summary,
+  showStop,
+  stopRequested,
+  onStop,
+  stopError = null,
+}: RunStatusBarProps) {
   const Icon = summary.icon;
   return (
     <div
@@ -97,6 +116,14 @@ export function RunStatusBar({ summary, showStop, stopRequested, onStop }: RunSt
           </Button>
         )}
       </div>
+      {stopError !== null && (
+        <div role="alert" className="basis-full space-y-2 text-sm text-destructive">
+          <p>The analysis could not be stopped. {stopError.message}</p>
+          {stopError.reference !== null && (
+            <CopyReferenceButton value={stopError.reference} label="Copy reference" />
+          )}
+        </div>
+      )}
     </div>
   );
 }

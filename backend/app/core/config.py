@@ -71,6 +71,15 @@ class Settings(BaseModel):
     # `app.workers.jobs._execute_workflow`.
     max_running_queries_per_project: int = Field(default=3, gt=0)
     query_run_deadline_seconds: int = Field(default=600, gt=0)
+    # A running run's lease (RMD5-T01): its job renews it every third of this, and the reconciler
+    # closes a run whose lease has lapsed with no live task in its own process. A run therefore
+    # ends at most this plus one reconcile interval after its process is gone.
+    query_run_lease_seconds: int = Field(default=60, ge=3)
+    run_reconcile_interval_seconds: int = Field(default=30, gt=0)
+    # A document's ingestion lease (RMD5-T02), renewed the same way; a PROCESSING document with no
+    # lease is closed once its last update is older than `ingestion_stale_after_seconds`.
+    ingestion_lease_seconds: int = Field(default=60, ge=3)
+    ingestion_stale_after_seconds: int = Field(default=900, gt=0)
     # The one global top-K applied to the final context (D-9, SDD 9.4.1). A setting rather than
     # a constant so a deployment can change it and the value is recorded in the run's trace --
     # a baseline measured at one K is not comparable with one measured at another, so the number

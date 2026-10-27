@@ -174,6 +174,13 @@ class QueryRunNotCancellableError(CognifyError):
     status_code = 409
 
 
+# The error code of a run the reconciler closed because no process owned it any more: its lease
+# lapsed, or, for a row with no lease, its deadline passed (RMD5-T01; RE2E-DEF-038, RE2E-DEF-041).
+# Never raised through HTTP: it is the code the run's terminal event carries
+# (``app.services.run_reconciler``), so a client can tell this end from an ordinary failure.
+RUN_ABANDONED = "run_abandoned"
+
+
 class ExtractionFailedError(CognifyError):
     code = "extraction_failed"
     status_code = 422
