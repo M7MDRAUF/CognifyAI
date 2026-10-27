@@ -5,7 +5,7 @@ import io
 from pypdf import PdfReader
 
 from app.core.errors import ExtractionFailedError
-from app.integrations.parsers.base import ExtractedBlock
+from app.integrations.parsers.base import PDF_UNREADABLE, ExtractedBlock
 
 
 def extract_pdf(content: bytes) -> list[ExtractedBlock]:
@@ -18,5 +18,5 @@ def extract_pdf(content: bytes) -> list[ExtractedBlock]:
     except ExtractionFailedError:
         raise
     except Exception as exc:
-        raise ExtractionFailedError(f"PDF text extraction failed: {exc}") from exc
+        raise ExtractionFailedError(PDF_UNREADABLE) from exc
     return blocks

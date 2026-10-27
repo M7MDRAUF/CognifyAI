@@ -19,9 +19,10 @@ from app.domain.models import (
     RetrievedEvidence,
 )
 
-# Namespace for every advisory lock this application takes, occupying the ``classid`` half of
-# PostgreSQL's two-key advisory lock space. Advisory locks are a single global namespace shared
-# by everything connected to the database, and a collision between two unrelated uses of it is
+# Namespace for query admission's advisory lock, occupying the ``classid`` half of PostgreSQL's
+# two-key advisory lock space (the storage lock takes its own, ``document_repository``'s).
+# Advisory locks are a single global namespace shared by everything connected to the database,
+# and a collision between two unrelated uses of it is
 # silent and close to undiagnosable: one feature simply waits on another for no visible reason.
 # Reserving a ``classid`` costs nothing and makes that impossible by construction. The value is
 # the ASCII of "QuAd" (query admission), chosen only to be memorable in ``pg_locks`` output.
@@ -77,9 +78,10 @@ class QueryRepository:
           N is a runtime setting (``max_running_queries_per_project``) that a constraint would
           freeze into the schema.
 
-        Deadlock: this is the only advisory lock the application takes, it is taken once per
-        transaction, and no transaction holds one while requesting another -- so no cycle can
-        form among advisory locks. Nor can one form with row locks: while holding this, admission
+        Deadlock: this lock has its own ``classid``, so it never waits on the application's other
+        advisory lock (``DocumentRepository.lock_project_storage``, which takes another), it is
+        taken once per transaction, and no transaction takes both -- so no cycle can form among
+        advisory locks. Nor can one form with row locks: while holding this, admission
         only counts ``query_runs`` (no row locks) and inserts one row (``FOR KEY SHARE`` on the
         project). A transaction that blocks admission that way -- deleting the project -- never
         requests this lock, so there is no cycle to close.

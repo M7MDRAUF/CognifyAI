@@ -8,7 +8,7 @@ from openpyxl import load_workbook
 
 from app.core.config import upload_cap_mb
 from app.core.errors import ExtractionFailedError
-from app.integrations.parsers.base import ExtractedBlock
+from app.integrations.parsers.base import CSV_UNREADABLE, XLSX_UNREADABLE, ExtractedBlock
 
 ROWS_PER_BLOCK = 20
 
@@ -155,7 +155,7 @@ def extract_csv(content: bytes) -> list[ExtractedBlock]:
     except ExtractionFailedError:
         raise
     except Exception as exc:
-        raise ExtractionFailedError(f"CSV text extraction failed: {exc}") from exc
+        raise ExtractionFailedError(CSV_UNREADABLE) from exc
 
 
 def extract_xlsx(content: bytes) -> list[ExtractedBlock]:
@@ -188,5 +188,5 @@ def extract_xlsx(content: bytes) -> list[ExtractedBlock]:
     except ExtractionFailedError:
         raise
     except Exception as exc:
-        raise ExtractionFailedError(f"XLSX text extraction failed: {exc}") from exc
+        raise ExtractionFailedError(XLSX_UNREADABLE) from exc
     return blocks

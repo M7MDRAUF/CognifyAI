@@ -412,8 +412,9 @@ class QueryService:
         This process's ``RunRegistry`` is asked first (RMD5-T03, RE2E-DEF-040's wider cause): the
         run used to be read from the database before, so during an outage the cancel answered 500
         while the task it could have stopped was alive. The run is read afterwards for the body; a
-        read that shows a terminal status means the cancel landed after the run's own end, and is
-        answered 409 like any terminal run (``jobs._mark_cancelled`` relabels nothing).
+        read that shows completed or failed means the cancel landed after the run's own end, and is
+        answered 409 like any terminal run (``jobs._mark_cancelled`` relabels nothing), while a
+        read that shows cancelled is this cancel's own outcome, already written, and is accepted.
 
         404s via ``get_query_run`` when the id is unknown. 409s (``QueryRunNotCancellableError``)
         when the run is already in a terminal state, or when it exists and is ``RUNNING`` but this
@@ -436,7 +437,14 @@ class QueryService:
                     exc_info=True,
                 )
                 return None
-            if accepted is not None and accepted.status in TERMINAL_QUERY_RUN_STATUSES:
+            # CANCELLED here is this cancel's own outcome (RMD-DEF-007): the task it stopped
+            # unwound and ``jobs._mark_cancelled`` committed before this read. Any other terminal
+            # status means the run ended on its own first.
+            if (
+                accepted is not None
+                and accepted.status in TERMINAL_QUERY_RUN_STATUSES
+                and accepted.status is not QueryRunStatus.CANCELLED
+            ):
                 raise QueryRunNotCancellableError(
                     f"Query run {query_run_id} is already {accepted.status.value} "
                     "and cannot be cancelled."

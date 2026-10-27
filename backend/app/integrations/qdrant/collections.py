@@ -48,3 +48,6 @@ class ChunkPoint:
 class SemanticHit:
     chunk_id: uuid.UUID
     score: float
+    # The point's document, from its payload (RMD6-T02, DV-RMD-36): it lets retrieval leave out
+    # a point of a document that is not ready even when the point has no row to read it from.
+    document_id: uuid.UUID | None = None

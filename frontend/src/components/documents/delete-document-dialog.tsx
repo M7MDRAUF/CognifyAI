@@ -35,13 +35,18 @@ export function DeleteDocumentDialog({
     mutationFn: () => deleteDocument(documentId),
     onSuccess: () => {
       setOpen(false);
+      return queryClient.invalidateQueries({ queryKey: ["documents", projectId] });
     },
     onError: (cause: unknown) => {
+      // The vector store is cleaned before the row is deleted (RMD6-T01, RE2E-DEF-027): a 503
+      // from it means nothing was deleted, which the generic wording ("the change may still have
+      // been saved") does not say. The list is unchanged, so it is not re-read.
+      if (cause instanceof ApiError && cause.code === "qdrant_operation_failed") {
+        setError("The document was not deleted: the search index could not be reached. Try again.");
+        return;
+      }
       setError(cause instanceof ApiError ? cause.message : "Could not delete the document.");
     },
-    // The delete commits before the vector store is cleaned, so a 503 can follow a delete that
-    // already happened: the list is re-read either way.
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ["documents", projectId] }),
   });
 
   return (

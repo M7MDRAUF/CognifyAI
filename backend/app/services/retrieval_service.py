@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from app.core.errors import RetrievalFailedError
 from app.domain.enums import RetrievalMode
 from app.integrations.qdrant.client import QdrantService
+from app.integrations.qdrant.collections import SemanticHit
 from app.repositories.chunk_repository import ChunkRepository
 from app.services.embedding_service import EmbeddingService
 from app.services.lexical_search_service import LexicalSearchService
@@ -47,20 +48,26 @@ _MAX_LOGGED_DROPPED_IDS = 10
 
 @dataclass(frozen=True)
 class HydrationReport:
-    """What the hydration step asked for, got, and lost.
+    """What the hydration step asked for, got, lost, and left out.
 
     Carried on the service rather than returned, for the same reason the reranker's usage is:
     every caller of ``retrieve`` wants chunks, and widening the return type would ripple through
     the retriever and the orchestrator to serve one observer.
+
+    ``excluded`` counts candidates whose document is failed or processing (RMD6-T02): they are
+    not the document's current version, so they are left out on purpose and are not a loss. The
+    drop rate is measured over the rest, the candidates that could have been evidence.
     """
 
     requested: int = 0
     hydrated: int = 0
     dropped: int = 0
+    excluded: int = 0
 
     @property
     def drop_rate(self) -> float:
-        return 0.0 if self.requested == 0 else self.dropped / self.requested
+        eligible = self.requested - self.excluded
+        return 0.0 if eligible <= 0 else self.dropped / eligible
 
     def exceeds_failure_threshold(self, threshold: float) -> bool:
         return self.requested > 0 and self.drop_rate > threshold
@@ -156,19 +163,20 @@ class RetrievalService:
         query: str,
         mode: RetrievalMode = RetrievalMode.HYBRID,
     ) -> list[RetrievedChunk]:
-        semantic = await self._semantic(project_id, query, mode)
+        hits = await self._semantic(project_id, query, mode)
+        semantic = [(hit.chunk_id, hit.score) for hit in hits]
         lexical = await self._lexical_hits(project_id, query, mode)
         merged = merge_candidates(semantic, lexical, self._config)
-        return await self._hydrate(merged)
+        hit_documents = {hit.chunk_id: hit.document_id for hit in hits if hit.document_id}
+        return await self._hydrate(merged, hit_documents)
 
     async def _semantic(
         self, project_id: uuid.UUID, query: str, mode: RetrievalMode
-    ) -> list[tuple[uuid.UUID, float]]:
+    ) -> list[SemanticHit]:
         if mode is RetrievalMode.LEXICAL:
             return []
         vector = await self._embeddings.embed_query(query)
-        hits = await self._qdrant.search(project_id, vector, self._config.semantic_top_k)
-        return [(hit.chunk_id, hit.score) for hit in hits]
+        return await self._qdrant.search(project_id, vector, self._config.semantic_top_k)
 
     async def _lexical_hits(
         self, project_id: uuid.UUID, query: str, mode: RetrievalMode
@@ -177,7 +185,11 @@ class RetrievalService:
             return []
         return await self._lexical.search(project_id, query, self._config.lexical_top_k)
 
-    async def _hydrate(self, merged: Sequence[ScoredChunk]) -> list[RetrievedChunk]:
+    async def _hydrate(
+        self,
+        merged: Sequence[ScoredChunk],
+        hit_documents: dict[uuid.UUID, uuid.UUID] | None = None,
+    ) -> list[RetrievedChunk]:
         """Turn scored ids into full chunks, and **count what did not survive** (N-009).
 
         A chunk present in Qdrant but absent from PostgreSQL was skipped with a bare ``continue``
@@ -188,18 +200,28 @@ class RetrievalService:
 
         A drop is a *data integrity* signal, not a retrieval preference, so past a threshold the
         stage fails rather than quietly answering from whatever is left.
+
+        A candidate whose document is failed or processing is not hydrated either (RMD6-T02,
+        RE2E-DEF-035), and is counted as excluded, not dropped: its document is known, by its
+        row or by the document its point names (``hit_documents``), and is not ready. The points
+        of an ingestion killed before it committed are such candidates (OBS-RMD-10).
         """
         requested = len(merged)
-        rows = await self._chunks.get_many_with_filename(
-            [candidate.chunk_id for candidate in merged]
-        )
+        candidate_ids = [candidate.chunk_id for candidate in merged]
+        rows = await self._chunks.get_many_with_filename(candidate_ids)
+        missing = [chunk_id for chunk_id in candidate_ids if chunk_id not in rows]
+        not_ready = await self._chunks.not_ready_candidates(missing, hit_documents or {})
         hydrated: list[RetrievedChunk] = []
         dropped: list[uuid.UUID] = []
+        excluded = 0
         rank = 0
         for candidate in merged:
             row = rows.get(candidate.chunk_id)
             if row is None:
-                dropped.append(candidate.chunk_id)
+                if candidate.chunk_id in not_ready:
+                    excluded += 1
+                else:
+                    dropped.append(candidate.chunk_id)
                 continue
             chunk, filename = row
             hydrated.append(
@@ -220,24 +242,33 @@ class RetrievalService:
             )
             rank += 1
         self.last_hydration = HydrationReport(
-            requested=requested, hydrated=len(hydrated), dropped=len(dropped)
+            requested=requested, hydrated=len(hydrated), dropped=len(dropped), excluded=excluded
+        )
+        # The loss is counted over the candidates that could have been evidence, as the
+        # threshold is; the excluded ones are named apart (RMD6-T02).
+        eligible = requested - excluded
+        left_out = (
+            f" ({excluded} more were left out: their document is failed or processing)"
+            if excluded
+            else ""
         )
         if dropped:
             # The ids are logged, not the text: a chunk id is not a credential (the log
             # formatter's UUID exemption is explicit about that) and it is the only thing that
             # makes the loss diagnosable against the corpus.
             logger.warning(
-                "Hydration dropped %d of %d candidates absent from PostgreSQL: %s",
+                "Hydration dropped %d of %d candidates absent from PostgreSQL%s: %s",
                 len(dropped),
-                requested,
+                eligible,
+                left_out,
                 ", ".join(str(chunk_id) for chunk_id in dropped[:_MAX_LOGGED_DROPPED_IDS]),
                 extra={"event_type": "hydration_drop"},
             )
         if self.last_hydration.exceeds_failure_threshold(_HYDRATION_FAILURE_THRESHOLD):
             msg = (
-                f"Retrieval hydration lost {len(dropped)} of {requested} candidates, past the "
-                f"{_HYDRATION_FAILURE_THRESHOLD:.0%} threshold. Answering from the remainder "
-                "would silently narrow the evidence."
+                f"Retrieval hydration lost {len(dropped)} of {eligible} candidates{left_out}, "
+                f"past the {_HYDRATION_FAILURE_THRESHOLD:.0%} threshold. Answering from the "
+                "remainder would silently narrow the evidence."
             )
             raise RetrievalFailedError(msg)
         return hydrated

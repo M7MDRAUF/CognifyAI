@@ -68,6 +68,11 @@ INTERRUPTED_MESSAGE = (
     "Processing was interrupted before it finished. Reindex the document to try again."
 )
 
+# Appended to a failure's reason when the document still holds an earlier version's chunks
+# (RMD6-T02, RE2E-DEF-035): retrieval leaves a failed document out, so the reader learns that the
+# version they may remember is not what answers are using.
+PREVIOUS_VERSION_NOTE = "Its previous version is not used for answers until it is processed again."
+
 
 def _derive_id(name: str) -> uuid.UUID:
     return uuid.uuid5(_INGESTION_NAMESPACE, name)
@@ -473,8 +478,10 @@ class IngestionService:
         self, document_id: uuid.UUID, exc: BaseException, *, message: str | None = None
     ) -> None:
         # ``exc_info=exc`` rather than ``logger.exception``: on the cancellation path this
-        # runs inside its own task, where the ambient exception state is empty.
-        logger.error("Ingestion failed", exc_info=exc)
+        # runs inside its own task, where the ambient exception state is empty. The record names
+        # the document because the reason stored for the user is fixed text (RMD6-T04): the
+        # parser library's own exception, chained as the cause, is read here.
+        logger.error("Ingestion of document %s failed", document_id, exc_info=exc)
         if message is None:
             message = (
                 exc.message
@@ -484,6 +491,8 @@ class IngestionService:
         document = await self._documents.get(document_id)
         if document is None:  # pragma: no cover - deleted mid-flight
             return
+        if await self._chunks.count_by_document(document_id) > 0:
+            message = f"{message} {PREVIOUS_VERSION_NOTE}"
         document.status = DocumentStatus.FAILED
         document.error_message = message
         document.updated_at = utc_now()

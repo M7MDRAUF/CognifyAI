@@ -6,7 +6,13 @@ from collections.abc import Sequence
 from sqlalchemy import delete, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.domain.enums import DocumentStatus
 from app.domain.models import Chunk, Document
+
+# The statuses whose stored chunks are not the document's current version (RMD6-T02,
+# RE2E-DEF-035, DV-RMD-36): failed, its last processing failed and the chunks are the previous
+# version; processing, being replaced. Retrieval leaves both out.
+NOT_READY_STATUSES = (DocumentStatus.FAILED, DocumentStatus.PROCESSING)
 
 
 class ChunkRepository:
@@ -57,15 +63,51 @@ class ChunkRepository:
     async def get_many_with_filename(
         self, chunk_ids: Sequence[uuid.UUID]
     ) -> dict[uuid.UUID, tuple[Chunk, str]]:
-        """Return chunks joined to their document's original filename (for citations)."""
+        """Return chunks joined to their document's original filename (for citations), for
+        documents that are ready only (RMD6-T02): a failed or processing document's chunks are
+        not its current version and are never cited."""
         if not chunk_ids:
             return {}
         result = await self._session.execute(
             select(Chunk, Document.original_filename)
             .join(Document, Chunk.document_id == Document.id)
-            .where(Chunk.id.in_(list(chunk_ids)))
+            .where(Chunk.id.in_(list(chunk_ids)), Document.status.not_in(NOT_READY_STATUSES))
         )
         return {chunk.id: (chunk, filename) for chunk, filename in result.all()}
+
+    async def not_ready_candidates(
+        self,
+        chunk_ids: Sequence[uuid.UUID],
+        hit_documents: dict[uuid.UUID, uuid.UUID],
+    ) -> set[uuid.UUID]:
+        """Of ``chunk_ids``, those whose document is failed or processing: by the chunk's own row,
+        or, for a point with no row, by the document its payload names (``hit_documents``, chunk
+        id to document id). Retrieval counts these as excluded, not lost (RMD6-T02, OBS-RMD-10)."""
+        if not chunk_ids:
+            return set()
+        wanted = list(chunk_ids)
+        by_row = await self._session.scalars(
+            select(Chunk.id)
+            .join(Document, Chunk.document_id == Document.id)
+            .where(Chunk.id.in_(wanted), Document.status.in_(NOT_READY_STATUSES))
+        )
+        excluded = set(by_row)
+        named = {
+            chunk_id: hit_documents[chunk_id] for chunk_id in wanted if chunk_id in hit_documents
+        }
+        if named:
+            unready = set(
+                await self._session.scalars(
+                    select(Document.id).where(
+                        Document.id.in_(set(named.values())),
+                        Document.status.in_(NOT_READY_STATUSES),
+                    )
+                )
+            )
+            excluded |= {
+                chunk_id for chunk_id, document_id in named.items() if document_id in unready
+            }
+        return excluded
 
     async def set_qdrant_point_ids(self, point_ids: dict[uuid.UUID, uuid.UUID]) -> None:
         for chunk_id, point_id in point_ids.items():
@@ -88,18 +130,30 @@ class ChunkRepository:
         almost never did: the lexical half of hybrid retrieval matched nothing for 451 of 504 live
         planned queries (FR-001). ``ts_rank_cd`` still ranks, so a chunk holding more of the terms
         ranks higher.
+
+        A failed or processing document's chunks are left out (RMD6-T02): they are not its
+        current version.
         """
         statement = text(
-            "SELECT id, ts_rank_cd(text_tsv, q.tsq) AS rank "
-            "FROM chunks, (SELECT CASE WHEN :query ~* '(\"|(^|\\s)or(\\s|$)|(^|\\s)-\\S)' "
+            "SELECT chunks.id, ts_rank_cd(chunks.text_tsv, q.tsq) AS rank "
+            "FROM chunks JOIN documents ON documents.id = chunks.document_id, "
+            "(SELECT CASE WHEN :query ~* '(\"|(^|\\s)or(\\s|$)|(^|\\s)-\\S)' "
             "THEN websearch_to_tsquery('english', :query) "
             "ELSE replace(plainto_tsquery('english', :query)::text, ' & ', ' | ')::tsquery "
             "END AS tsq) AS q "
-            "WHERE project_id = :project_id "
-            "AND text_tsv @@ q.tsq "
+            "WHERE chunks.project_id = :project_id "
+            "AND documents.status NOT IN (:failed, :processing) "
+            "AND chunks.text_tsv @@ q.tsq "
             "ORDER BY rank DESC LIMIT :limit"
         )
         result = await self._session.execute(
-            statement, {"query": query, "project_id": project_id, "limit": limit}
+            statement,
+            {
+                "query": query,
+                "project_id": project_id,
+                "limit": limit,
+                "failed": DocumentStatus.FAILED.value,
+                "processing": DocumentStatus.PROCESSING.value,
+            },
         )
         return [(row.id, float(row.rank)) for row in result]

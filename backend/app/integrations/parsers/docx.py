@@ -5,7 +5,7 @@ import io
 from docx import Document as DocxDocument
 
 from app.core.errors import ExtractionFailedError
-from app.integrations.parsers.base import ExtractedBlock
+from app.integrations.parsers.base import DOCX_UNREADABLE, ExtractedBlock
 
 
 def extract_docx(content: bytes) -> list[ExtractedBlock]:
@@ -25,5 +25,5 @@ def extract_docx(content: bytes) -> list[ExtractedBlock]:
     except ExtractionFailedError:
         raise
     except Exception as exc:
-        raise ExtractionFailedError(f"DOCX text extraction failed: {exc}") from exc
+        raise ExtractionFailedError(DOCX_UNREADABLE) from exc
     return blocks

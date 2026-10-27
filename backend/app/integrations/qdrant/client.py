@@ -5,6 +5,7 @@ through ``QdrantService`` so failures surface as ``QdrantOperationError``
 and every search is forced to carry a project filter.
 """
 
+import contextlib
 import logging
 import uuid
 from collections.abc import Sequence
@@ -337,4 +338,10 @@ def _to_hit(point: ScoredPoint) -> SemanticHit:
     chunk_id_raw = payload.get("chunk_id")
     if not isinstance(chunk_id_raw, str):
         raise QdrantOperationError("Qdrant search result is missing a chunk_id payload field.")
-    return SemanticHit(chunk_id=uuid.UUID(chunk_id_raw), score=point.score)
+    document_id_raw = payload.get("document_id")
+    document_id = None
+    if isinstance(document_id_raw, str):
+        # A malformed id reads as unknown: retrieval then judges the point by its row alone.
+        with contextlib.suppress(ValueError):
+            document_id = uuid.UUID(document_id_raw)
+    return SemanticHit(chunk_id=uuid.UUID(chunk_id_raw), score=point.score, document_id=document_id)
