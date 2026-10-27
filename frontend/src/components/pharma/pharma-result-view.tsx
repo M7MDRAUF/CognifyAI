@@ -10,7 +10,7 @@ import { PolicyNotices } from "@/components/pharma/policy-notices";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { INTENT_LABELS } from "@/lib/pharma/incident-form";
 import { excludedVersions } from "@/lib/pharma/versions";
-import type { PharmaRun } from "@/lib/types/pharma";
+import type { DispositionGate, PharmaDisposition, PharmaRun } from "@/lib/types/pharma";
 import type { QueryRunDetail } from "@/lib/types/query";
 
 /** The server's empty-section sentence (`NONE_IDENTIFIED`, `backend/app/pharma/catalogue.py`). */
@@ -51,6 +51,38 @@ function keysOf(keys: readonly string[]): string {
   return keys.length > 0 ? ` (${keys.join(", ")})` : "";
 }
 
+/** The header's words for each disposition and the gate that decided it (RMD3-T01). */
+const DISPOSITION_LABELS: Record<PharmaDisposition, string> = {
+  answer: "Answered",
+  partial_answer: "Partly answered",
+  abstain_insufficient_evidence: "Abstained, insufficient evidence",
+  refuse_prohibited_decision: "Refused, a regulated decision",
+  out_of_scope: "Out of scope",
+  conflict_requires_review: "Conflicting evidence, review required",
+  system_failure: "System failure",
+};
+const GATE_LABELS: Record<DispositionGate, string> = {
+  sufficiency: "the retrieval's sufficiency rule",
+  decision: "the decision step",
+  grounding: "the grounding check",
+  policy: "the regulatory-boundary check",
+};
+
+/**
+ * The result's disposition and its gate (RE2E-DEF-034), never the retrieval's sufficiency, which
+ * stood above results that gave no answer; a run recorded before the disposition was stored keeps
+ * the retrieval's classification, the only reading it has.
+ */
+function resultLine(pharma: PharmaRun): string {
+  if (!pharma.disposition) {
+    return `Evidence: ${pharma.sufficiency}`;
+  }
+  const gate = pharma.disposition_gate
+    ? `; decided by ${GATE_LABELS[pharma.disposition_gate]}`
+    : "";
+  return `Result: ${DISPOSITION_LABELS[pharma.disposition]}${gate}`;
+}
+
 /**
  * A pharmaceutical run's result (REQ-UX-05 to REQ-UX-07), read from `detail.pharma`, the
  * policy-checked record: the human-review banner, an abstention's own state, the policy notices,
@@ -76,13 +108,18 @@ export function PharmaResultView({
           <strong>Human review required.</strong> {pharma.banner}
         </p>
       </section>
-      {pharma.abstained && <AbstentionState summary={response.incident_or_question_summary} />}
+      {pharma.abstained && (
+        <AbstentionState
+          summary={response.incident_or_question_summary}
+          disposition={pharma.disposition}
+        />
+      )}
       <PolicyNotices notices={pharma.policy_notices} />
       <Card>
         <CardHeader>
           <CardTitle>Pharmaceutical analysis</CardTitle>
           <CardDescription>{INTENT_LABELS[pharma.intent]}</CardDescription>
-          <p className="text-sm">Evidence: {pharma.sufficiency}</p>
+          <p className="text-sm">{resultLine(pharma)}</p>
         </CardHeader>
         <CardContent className="space-y-6">
           <Section title="Incident or Question Summary">

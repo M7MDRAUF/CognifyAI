@@ -280,12 +280,29 @@ export const pharmaResponseSchema = z.object({
 });
 export type PharmaResponse = z.infer<typeof pharmaResponseSchema>;
 
+/** What a result is, and the gate that decided it (`PharmaDisposition`, `DispositionGate`). */
+export const dispositionSchema = z.enum([
+  "answer",
+  "partial_answer",
+  "abstain_insufficient_evidence",
+  "refuse_prohibited_decision",
+  "out_of_scope",
+  "conflict_requires_review",
+  "system_failure",
+]);
+export type PharmaDisposition = z.infer<typeof dispositionSchema>;
+export const dispositionGateSchema = z.enum(["sufficiency", "decision", "grounding", "policy"]);
+export type DispositionGate = z.infer<typeof dispositionGateSchema>;
+
 export const pharmaRunSchema = z.object({
   intent: queryIntentSchema,
   incident: incidentInputSchema.nullish(),
   filters: pharmaFiltersSchema,
   sufficiency: sufficiencySchema,
   abstained: z.boolean(),
+  // Absent from a run recorded before the server stored them.
+  disposition: dispositionSchema.nullish(),
+  disposition_gate: dispositionGateSchema.nullish(),
   rule_version: z.string(),
   banner: z.string(),
   response: pharmaResponseSchema,

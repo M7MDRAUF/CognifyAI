@@ -123,6 +123,15 @@ def validate_equipment_id(value: str) -> bool:
     return _EQUIPMENT_ID.fullmatch(value) is not None
 
 
+# RMD3-T03 (DV-RMD-22): the form a site takes on a label line, outside the fence: no quote, equals
+# sign or line break, so a header cannot write another label field.
+_SITE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 .,()'&/-]{0,59}$")
+
+
+def validate_site(value: str) -> bool:
+    return _SITE.fullmatch(value) is not None
+
+
 class _RefusedValueError(ValueError):
     """A header value that failed its form; the message becomes the issue."""
 

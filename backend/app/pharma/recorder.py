@@ -17,6 +17,7 @@ from typing import Protocol
 
 from app.agents.prompts import flatten
 from app.core.logging import bounded_excerpt
+from app.pharma.response import ABSTAINING
 from app.pharma.workflow import ConsideredPassage, PharmaRunOutcome
 from app.schemas.pharma import MAX_EXCERPT_LENGTH
 
@@ -111,7 +112,11 @@ class DatabaseRecorder:
                 "sections": response.model_dump(mode="json"),
                 "answer_markdown": outcome.answer_markdown,
                 "banner": outcome.banner,
-                "abstained": outcome.abstained,
+                # What the result shows (RMD3-T01): every abstention kind is one, while the
+                # sufficiency field above keeps the sufficiency rule's own abstention.
+                "abstained": outcome.disposition in ABSTAINING,
+                "disposition": outcome.disposition.value,
+                "disposition_gate": outcome.disposition_gate.value,
                 "signals": list(outcome.signals.matched),
             },
         )

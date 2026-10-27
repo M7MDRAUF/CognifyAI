@@ -543,6 +543,8 @@ def _pharma_run_read(record: PharmaRunRecord | None) -> PharmaRunRead | None:
                 "filters": record.filters,
                 "sufficiency": record.sufficiency.get("sufficiency"),
                 "abstained": record.response.get("abstained"),
+                "disposition": record.response.get("disposition"),
+                "disposition_gate": record.response.get("disposition_gate"),
                 "rule_version": record.rule_version,
                 "banner": record.response.get("banner"),
                 "response": record.response.get("sections"),

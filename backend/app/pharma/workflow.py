@@ -61,6 +61,7 @@ from app.pharma.action_classifier import (
     classify_actions,
     with_unavailable_escalation,
 )
+from app.pharma.actions import detect_actions
 from app.pharma.agents import (
     PharmaCriticAgent,
     PharmaDecisionAgent,
@@ -72,8 +73,10 @@ from app.pharma.catalogue import HUMAN_REVIEW_BANNER
 from app.pharma.conflicts import detect_conflicts
 from app.pharma.enums import (
     DataClassification,
+    DispositionGate,
     EvidenceSufficiency,
     ExclusionReason,
+    PharmaDisposition,
     PharmaQueryIntent,
     PharmaRiskCategory,
 )
@@ -88,6 +91,7 @@ from app.pharma.grounding import (
     ClaimCheck,
     ClaimSource,
     GroundingResult,
+    PassageLabel,
     check_grounding,
 )
 from app.pharma.metadata import validate_document_number, validate_revision
@@ -117,6 +121,7 @@ from app.pharma.response import (
     ResponseInputs,
     abstention_response,
     assemble_response,
+    disposition_of,
     missing_from,
     point_texts,
     policy_abstention,
@@ -132,6 +137,7 @@ from app.schemas.agents import MAX_AGENT_LIST_ITEMS, CitationDraft, FinalDecisio
 from app.schemas.pharma import (
     MAX_EXCERPT_LENGTH,
     UNKNOWN,
+    Answerability,
     ConflictRead,
     EvidenceAnchor,
     EvidenceItem,
@@ -260,6 +266,8 @@ class PharmaRunOutcome:
     query_run_id: uuid.UUID
     run_input: PharmaRunInput
     assessment: SufficiencyAssessment
+    # The sufficiency rule's abstention (REQ-SUF-02), which the evaluations count; the result's
+    # own disposition, every abstention kind included, is ``disposition`` (RMD3-T01).
     abstained: bool
     response: PharmaResponse
     answer_markdown: str
@@ -267,6 +275,8 @@ class PharmaRunOutcome:
     findings: list[PolicyFinding]
     notices: list[PolicyNotice]
     signals: RiskSignals
+    disposition: PharmaDisposition
+    disposition_gate: DispositionGate
     # Every candidate considered, in the persisted order, so the record keeps what the run saw
     # after its documents change (REQ-PER-02, REQ-PER-03).
     considered: list[ConsideredPassage] = field(default_factory=list[ConsideredPassage])
@@ -386,6 +396,13 @@ def resolve_references(
         if chunk is not None:
             chunks.append(chunk)
     return chunks
+
+
+def requests_regulated_decision(question: str) -> bool:
+    """Whether the question asks the assistant to take a regulated decision, read by the
+    regulatory-boundary detector (``actions.detect_actions``) as a critical act of its own
+    (RMD3-T03): a request is refused, a question about such a decision is answered as any other."""
+    return any(finding.critical for finding in detect_actions(question))
 
 
 def register_label(chunk: RetrievedChunk, info: ControlledDocumentInfo | None) -> str:
@@ -593,14 +610,16 @@ class PharmaOrchestrator(Orchestrator):
                 conflicts=retrieved.conflicts,
                 classifications=used,
             )
+            requested = requests_regulated_decision(query_run.question)
             await self._conclude(
                 query_run,
                 inputs,
-                abstention_response(inputs),
+                abstention_response(inputs, request=requested),
                 escalation_inputs=escalation_inputs,
                 excluded=excluded_read,
                 considered=considered,
                 signals=signals,
+                requested=requested,
                 started=started,
                 # REQ-PER-05 (PH-DEF-032): no answer model ran, so the run keeps the provider and
                 # model it was created with.
@@ -730,14 +749,26 @@ class PharmaOrchestrator(Orchestrator):
         ]
         # PLV9-T03 (PLV-D-033): a decision that says the passages do not answer the question is
         # escalated as insufficient evidence and shows the decision abstention; the roles it
-        # names join the rules' roles. The model can only add an abstention or a role.
-        decided = not decision.answers_question
+        # names join the rules' roles. The model can only add an abstention, a review or a role:
+        # since RMD3-T03 a partial answer is escalated as partial evidence (REQ-ESC-02), and a
+        # conflict as a conflict (REQ-ESC-03, document control and quality assurance).
+        answerability = decision.answerability
+        # RMD3-T03: a request to take a regulated decision is refused whatever the decision says.
+        requested = requests_regulated_decision(query_run.question)
+        decided = requested or answerability is Answerability.NONE
+        sufficiency = escalation_inputs.sufficiency
+        if decided:
+            sufficiency = EvidenceSufficiency.INSUFFICIENT
+        elif (
+            answerability is Answerability.PARTIAL and sufficiency is EvidenceSufficiency.SUFFICIENT
+        ):
+            sufficiency = EvidenceSufficiency.PARTIAL
         escalation_inputs = replace(
             escalation_inputs,
             risk_flags=flags,
-            sufficiency=EvidenceSufficiency.INSUFFICIENT
-            if decided
-            else escalation_inputs.sufficiency,
+            sufficiency=sufficiency,
+            conflict_count=escalation_inputs.conflict_count
+            + int(answerability is Answerability.CONFLICT),
         )
         escalation = with_model_roles(
             merge_model_reasons(decide_escalation(escalation_inputs), model_reasons),
@@ -759,7 +790,9 @@ class PharmaOrchestrator(Orchestrator):
         await self._conclude(
             query_run,
             inputs,
-            abstention_response(inputs, decided=True) if decided else assemble_response(inputs),
+            abstention_response(inputs, decided=True, request=requested)
+            if decided
+            else assemble_response(inputs),
             escalation_inputs=escalation_inputs,
             excluded=excluded_read,
             considered=considered,
@@ -772,6 +805,8 @@ class PharmaOrchestrator(Orchestrator):
             structured=structured,
             classification=classification,
             decided=decided,
+            answerability=answerability,
+            requested=requested,
         )
 
     async def _classify(self, texts: dict[str, str]) -> Classification | None:
@@ -988,6 +1023,8 @@ class PharmaOrchestrator(Orchestrator):
         structured: Sequence[PolicyFinding] = (),
         classification: Classification | None = None,
         decided: bool = False,
+        answerability: Answerability = Answerability.FULL,
+        requested: bool = False,
     ) -> None:
         """Check, record, persist and finish. Nothing reaches the recorder or the database before
         the regulatory-boundary check has passed; a check that raises fails the run (fail
@@ -1023,8 +1060,13 @@ class PharmaOrchestrator(Orchestrator):
             result = with_removals(
                 apply_policy(abstention_response(inputs, grounding=True), policy_context), drafted
             )
+        # DV-RMD-19 and DV-RMD-23 (RMD3-T03): an abstention decided before this check (by the
+        # sufficiency rule or the decision) never held a procedure statement, so a removal (from
+        # its discarded draft, or from model text it displays such as an escalation reason) is
+        # recorded and escalated but does not replace it with the policy abstention.
         result = with_removals(result, structured)
-        if needs_abstention(result):
+        refused = not (abstained or decided) and needs_abstention(result)
+        if refused:
             result = with_abstention(result, policy_abstention(result.response))
         checked = result.response
         if (
@@ -1092,6 +1134,15 @@ class PharmaOrchestrator(Orchestrator):
             },
         )
         markdown = _rechecked(result, rendered)
+        disposition, gate = disposition_of(
+            inputs.assessment.sufficiency,
+            sufficiency_abstained=abstained,
+            decided=decided,
+            grounding_abstained=grounded is not None and grounded.action == GROUNDING_ABSTENTION,
+            refused=refused,
+            answerability=answerability,
+            requested=requested,
+        )
         await self._recorder.record(
             PharmaRunOutcome(
                 query_run_id=query_run.id,
@@ -1104,6 +1155,8 @@ class PharmaOrchestrator(Orchestrator):
                 findings=result.findings,
                 notices=result.notices,
                 signals=signals,
+                disposition=disposition,
+                disposition_gate=gate,
                 considered=considered,
                 trace=[
                     *([] if grounded is None else grounded.trace()),
@@ -1250,7 +1303,21 @@ def _ground(
     fields = frozenset(source.field for source in sources)
     texts = {chunk.chunk_id: chunk.text for chunk in context}
     passages = {d.citation_key: texts[d.chunk_id] for d in citations if d.chunk_id in texts}
-    result = check_grounding(sources, passages, trusted=frozenset(TRUSTED_TEXTS))
+    # DV-RMD-14: each cited passage's register label, from the stored anchors the response holds.
+    labels = {
+        item.citation_key: PassageLabel(
+            item.anchor.document_number, item.anchor.revision, item.anchor.lifecycle_status.value
+        )
+        for item in response.evidence_and_citations
+    }
+    result = check_grounding(
+        sources,
+        passages,
+        trusted=frozenset(TRUSTED_TEXTS),
+        labels=labels,
+        inflections=True,
+        clauses=True,
+    )
     withheld = [claim for claim in result.unsupported if not layered_violations(claim.sentence)]
     if not any(claim.supported for claim in result.claims):
         return _Grounded(

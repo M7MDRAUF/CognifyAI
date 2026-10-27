@@ -13,6 +13,7 @@ here unchanged; importers of either kind may keep importing from this module.
 import logging
 import re
 import uuid
+from enum import StrEnum
 from typing import Annotated, Literal, Self, cast, get_args
 
 from pydantic import (
@@ -71,6 +72,7 @@ __all__ = [
     "RESPONSE_SECTION_FIELDS",
     "UNKNOWN",
     "ActionCategory",
+    "Answerability",
     "ConflictRead",
     "ConflictsSection",
     "ControlledDocumentRead",
@@ -334,6 +336,16 @@ class DecisionCitation(BaseModel):
             return None
 
 
+class Answerability(StrEnum):
+    """What the passages say to the question (RMD3-T03, RE2E-DEF-032): all of it, part of it,
+    different values in two or more Effective passages, or none of it."""
+
+    FULL = "full"
+    PARTIAL = "partial"
+    CONFLICT = "conflict"
+    NONE = "none"
+
+
 class PharmaDecisionOutput(BaseModel):
     """REQ-AGT-05: the response's model-written parts as structured fields. Prose cites passages by
     their citation key (``[E1]``); chunk ids appear only in ``citations``. Version 2 (PLV4-T03) adds
@@ -360,6 +372,10 @@ class PharmaDecisionOutput(BaseModel):
     # before. The model can only add an abstention or a role.
     answers_question: bool = True
     escalate_to: list[EscalationRole] = Field(default_factory=list[EscalationRole])
+    # Version 5 (RMD3-T03, RE2E-DEF-032): what the passages say to the question. An output that
+    # states only answers_question (version 4 or earlier) reads false as none; answers_question
+    # is then the answerability's reading, so its readers are unchanged.
+    answerability: Answerability = Answerability.FULL
     # Citation entries the model wrote that name no key (not an object, or a key that is not a
     # string): dropped here and counted, never the whole output (CT-RMD-03).
     _dropped_citations: int = PrivateAttr(default=0)
@@ -381,9 +397,12 @@ class PharmaDecisionOutput(BaseModel):
                 kept: list[object] = [item for item in items if _is_keyed(item)]
                 dropped = len(items) - len(kept)
                 payload["citations"] = kept
+            if "answerability" not in payload and payload.get("answers_question") is False:
+                payload["answerability"] = Answerability.NONE.value
             data = payload
         output = handler(data)
         output._dropped_citations = dropped
+        output.answers_question = output.answerability is not Answerability.NONE
         return output
 
     @property

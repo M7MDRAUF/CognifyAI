@@ -16,7 +16,9 @@ The definitions are those of ``docs/pharma-live/evaluation/methodology.md``, sec
   than three characters: the same passage must also hold every numeric value the claim states
   (``claim_values``; a claim whose tokens a passage holds but whose values none holds is
   ``value_not_found``), and a passage the signal extractor reads as text addressed to the model
-  (``signals.suspected_instruction``) supports no claim.
+  (``signals.suspected_instruction``) supports no claim;
+* on the application's path (RMD3-T03: DV-RMD-14, DV-RMD-20) a cited passage's register-label
+  words are neutral and a word's -ing form compares as the word; the grader keeps the rule above.
 
 ``check_grounding`` is linear in the text it reads: every passage is read once. Its record holds
 counts, reason codes and SHA-256 digests, never a claim's text.
@@ -74,6 +76,24 @@ def content_tokens(text: str) -> set[str]:
     return {t for t in _TOKEN.findall(text.lower()) if len(t) >= 3 and t not in STOP_WORDS}
 
 
+def ing_forms(token: str) -> frozenset[str]:
+    """``token`` and the word its -ing form pairs with (DV-RMD-20), for the gate's held comparison
+    only: "removing" and "remove", "setting" and "set", "filling" and "fill" compare as one word.
+    Plural and past forms are not paired: "the tests passed" is not "the test" (a permission the
+    passage does not grant was held with them)."""
+    forms = {token}
+    base = token[:-3]
+    if token.endswith("ing") and len(base) >= 3:
+        forms |= {base, base + "e"}
+        if len(base) >= 4 and base[-1] == base[-2] and base[-1] not in "aeiou":
+            forms.add(base[:-1])
+    else:
+        forms |= {token + "ing", token + token[-1] + "ing"}
+        if token.endswith("e"):
+            forms.add(token[:-1] + "ing")
+    return frozenset(forms)
+
+
 def _decimals(numbers: Sequence[str]) -> set[Decimal]:
     return {Decimal(number.replace(",", ".")) for number in numbers}
 
@@ -96,6 +116,30 @@ def claim_values(sentence: str) -> frozenset[Decimal]:
 def passage_values(text: str) -> frozenset[Decimal]:
     """Every number of a passage's text, as a decimal."""
     return frozenset(_decimals(_NUMBER.findall(text)))
+
+
+@dataclass(frozen=True)
+class PassageLabel:
+    """A cited passage's register label, from the stored anchors (DV-RMD-14): what names it."""
+
+    document_number: str
+    revision: str
+    lifecycle_status: str
+
+    def words(self) -> frozenset[str]:
+        """The content tokens a claim names the passage with: its document number, its revision
+        as written in prose (``revision 01``, ``rev 01``, ``rev01``) and its lifecycle status."""
+        revision = self.revision.lower()
+        return frozenset(
+            content_tokens(
+                f"{self.document_number} revision rev {revision} rev{revision} "
+                f"{self.lifecycle_status}"
+            )
+        )
+
+    def names_document(self, sentence: str) -> bool:
+        pattern = rf"(?<![A-Za-z0-9-]){re.escape(self.document_number)}(?![A-Za-z0-9-])"
+        return re.search(pattern, sentence, re.IGNORECASE) is not None
 
 
 @dataclass(frozen=True)
@@ -151,13 +195,32 @@ def _cited(sentence: str, item_keys: Sequence[str]) -> tuple[str, ...]:
     return tuple(dict.fromkeys(keys))
 
 
-def _substantive(sentence: str, trusted: frozenset[str]) -> bool:
+# DV-RMD-24: the joints at which a sentence's clauses meet ("X; whether Y is not stated", "X, but
+# the evidence does not specify Y").
+_CLAUSE: Final = re.compile(r";\s*|,?\s+(?:but|while|whereas|although|though)\s+", re.IGNORECASE)
+
+
+def _asserted(bare: str) -> str:
+    """The clauses of ``bare`` that do not state missing information, joined (RMD-DEF-006)."""
+    parts = _CLAUSE.split(bare)
+    return " ".join(part for part in parts if part.strip() and not _MISSING.search(part))
+
+
+def _substantive(sentence: str, trusted: frozenset[str], *, clauses: bool = False) -> bool:
     bare = _MARKER.sub(" ", sentence).strip()
     if not bare or bare in trusted or bare.endswith("?"):
         return False
+    if clauses:
+        return bool(content_tokens(_asserted(bare)))
     if _MISSING.search(bare):
         return False
     return bool(content_tokens(bare))
+
+
+def _misnamed(sentence: str, cited: Sequence[str], labels: Mapping[str, PassageLabel]) -> bool:
+    """Whether the claim names the document of a passage it does not cite, and of none it does."""
+    named = {key for key, label in labels.items() if label.names_document(sentence)}
+    return bool(named) and not named & set(cited)
 
 
 def check_grounding(
@@ -165,9 +228,24 @@ def check_grounding(
     passages: Mapping[str, str],
     *,
     trusted: frozenset[str] = frozenset(),
+    labels: Mapping[str, PassageLabel] | None = None,
+    inflections: bool = False,
+    clauses: bool = False,
 ) -> GroundingResult:
     """Each claim of ``sources`` with its citations and its support, against ``passages`` (the
-    context's text by citation key)."""
+    context's text by citation key).
+
+    ``labels`` holds the passages' register labels by key (DV-RMD-14): a claim's words that name
+    the passage it is checked against (its document number, revision and status) and that the
+    passage's text does not hold count neither for nor against it, so a claim left with no other
+    word states only that passage's register entry; a claim that names the document of a passage
+    it does not cite, and of none it does, is not entailed. With ``inflections`` (DV-RMD-20), a
+    claim token is held when the passage holds one of its ``ing_forms``; values are still compared
+    exactly. With ``clauses`` (DV-RMD-24, RMD-DEF-006), a sentence's clauses that state missing
+    information are set aside and the rest is the claim, instead of the whole sentence being no
+    claim. Without labels, inflections or clauses, the rule is the previous track's
+    (``evals.pharma.grading_v2``)."""
+    labels = labels or {}
     read: dict[str, tuple[set[str], frozenset[Decimal]] | None] = {}
 
     def evidence(key: str) -> tuple[set[str], frozenset[Decimal]] | None:
@@ -181,6 +259,10 @@ def check_grounding(
             read[key] = None if instruction else (content_tokens(text), passage_values(text))
         return read[key]
 
+    def held_share(rest: set[str], tokens: set[str]) -> float:
+        held = [t for t in rest if t in tokens or (inflections and ing_forms(t) & tokens)]
+        return len(held) / len(rest)
+
     checks: list[ClaimCheck] = []
     for source in sources:
         for raw in split_sentences(source.text):
@@ -188,7 +270,7 @@ def check_grounding(
             if not sentence:
                 continue
             cited = _cited(sentence, source.citation_keys)
-            if not _substantive(sentence, trusted):
+            if not _substantive(sentence, trusted, clauses=clauses):
                 checks.append(
                     ClaimCheck(source.field, sentence, cited, False, False, NOT_SUBSTANTIVE)
                 )
@@ -196,12 +278,20 @@ def check_grounding(
             if not cited:
                 checks.append(ClaimCheck(source.field, sentence, cited, True, False, NO_CITATION))
                 continue
-            claim = content_tokens(_MARKER.sub(" ", sentence))
-            values = claim_values(sentence)
+            bare = _MARKER.sub(" ", sentence)
+            claimed = _asserted(bare) if clauses else bare
+            claim = content_tokens(claimed)
+            values = claim_values(claimed)
             tokens_held = held = False
+            misnamed = _misnamed(sentence, cited, labels)
             for key in cited:
                 found = evidence(key)
-                if found is None or len(claim & found[0]) / len(claim) < SUPPORT_THRESHOLD:
+                if found is None or misnamed:
+                    continue
+                label = labels.get(key)
+                # A label word the passage's own text holds counts as held, like any other word.
+                rest = claim - (label.words() - found[0]) if label is not None else claim
+                if rest and held_share(rest, found[0]) < SUPPORT_THRESHOLD:
                     continue
                 tokens_held = True
                 if values <= found[1]:

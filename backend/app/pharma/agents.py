@@ -58,9 +58,14 @@ _DECISION_SHAPE = (
     '"investigation_questions": [str], "uncertainty": [str], '
     '"citations": [{"citation_key": the key of a passage\'s label line, such as E1, '
     '"snippet": str}], '
-    '"answers_question": bool, '
+    '"answerability": one of "full", "partial", "none" or "conflict", '
     '"escalate_to": ["process_owner|document_control|quality_assurance|subject_matter_expert"]}'
 )
+
+
+# RMD3-T03 (RPH-25): the critic's request for more retrieval, which no step runs, is not passed to
+# the decision, where it leaned the answer towards abstention.
+_UNRUN = {"needs_more_retrieval", "expansion_queries"}
 
 
 def _filters_line(filters: PharmaFilters) -> str:
@@ -184,7 +189,7 @@ class PharmaDecisionAgent:
             f"Evidence sufficiency: {sufficiency.value}\n\n"
             f"Incident:\n{format_incident(incident)}\n\n"
             f"Findings:\n{_findings(findings)}\n\n"
-            f"Critic notes: {compact_json(critic.model_dump(mode='json'))}\n\n"
+            f"Critic notes: {compact_json(critic.model_dump(mode='json', exclude=_UNRUN))}\n\n"
             f"Risk flags: {compact_json(risk.model_dump(mode='json'))}\n\n"
             f"Evidence:\n{format_pharma_evidence(evidence, infos)}\n\n"
             f"{_DECISION_SHAPE}"

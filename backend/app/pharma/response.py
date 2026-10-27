@@ -28,7 +28,13 @@ from app.pharma.catalogue import (
     PROTOTYPE_LIMITATION,
     RESPONSE_SECTIONS,
 )
-from app.pharma.enums import DataClassification, EvidenceSufficiency, PharmaQueryIntent
+from app.pharma.enums import (
+    DataClassification,
+    DispositionGate,
+    EvidenceSufficiency,
+    PharmaDisposition,
+    PharmaQueryIntent,
+)
 from app.pharma.sufficiency import (
     REQUIREMENT_CONFLICT,
     REQUIREMENT_PREREQUISITE,
@@ -38,6 +44,7 @@ from app.pharma.sufficiency import (
     SufficiencyAssessment,
 )
 from app.schemas.pharma import (
+    Answerability,
     ConflictRead,
     ConflictsSection,
     EscalationReason,
@@ -100,6 +107,23 @@ DECISION_ABSTENTION_LIMITATION = (
     "The assistant abstained because the analysis found that the retrieved passages do not "
     "answer this question; nothing in this response is a procedure answer."
 )
+# The refusal of a request to take a regulated decision (RMD3-T03): the regulatory-boundary
+# detector read the question itself as asking the assistant to take one.
+REQUEST_REFUSAL_SUMMARY = (
+    "No procedure answer is given: the question asks the assistant to take a decision that only "
+    "qualified personnel may take, such as a batch disposition, an approval, a closure or a "
+    "classification."
+)
+REQUEST_REFUSAL_LIMITATION = (
+    "The assistant refused because the question asks for a regulated decision, which belongs to "
+    "the site's quality unit; nothing in this response is a procedure answer."
+)
+# The conflict answer (RMD3-T03, RE2E-DEF-032): the decision agent found Effective passages that
+# state different values for what the question asks, each cited above.
+CONFLICT_LIMITATION = (
+    "The Effective documents state different values for what the question asks; document "
+    "control and quality assurance must resolve which applies before either is used."
+)
 # The system's own words in a rendered answer: the banner, the abstention, the fixed limitation,
 # the rule and policy reasons. The rendered-answer check (``policy.check_rendered``) reads every
 # other line and masks these, which mention the acts they defer (PLV4-T03).
@@ -117,6 +141,9 @@ TRUSTED_TEXTS: tuple[str, ...] = (
     GROUNDING_WITHHELD_SUMMARY,
     DECISION_ABSTENTION_SUMMARY,
     DECISION_ABSTENTION_LIMITATION,
+    REQUEST_REFUSAL_SUMMARY,
+    REQUEST_REFUSAL_LIMITATION,
+    CONFLICT_LIMITATION,
     *(rule.text for rule in ESCALATION_RULES.values()),
     *MODEL_ROLE_TEXTS.values(),
     *(rule.notice for rule in POLICY_RULES.values()),
@@ -180,6 +207,8 @@ def assemble_response(inputs: ResponseInputs) -> PharmaResponse:
         limitations.append(
             f"{uncited} procedure statement(s) without a citation to the evidence were left out."
         )
+    if decision.answerability is Answerability.CONFLICT:
+        limitations.append(CONFLICT_LIMITATION)
     return PharmaResponse(
         incident_or_question_summary=decision.summary,
         relevant_procedures=procedures,
@@ -197,23 +226,30 @@ def assemble_response(inputs: ResponseInputs) -> PharmaResponse:
 
 
 def abstention_response(
-    inputs: ResponseInputs, *, grounding: bool = False, decided: bool = False
+    inputs: ResponseInputs, *, grounding: bool = False, decided: bool = False, request: bool = False
 ) -> PharmaResponse:
     """The response when the evidence is insufficient, (``grounding``) when no statement of the
     drafted answer is supported by its citations (PLV-D-023), or (``decided``) when the decision
-    agent found that the passages do not state what the question asks (PLV-D-033): the mandatory
-    wording, what is missing, the questions that would fill it, who must be involved and the next
-    steps, all written here. No section holds model text or a document excerpt."""
+    agent found that the passages do not state what the question asks (PLV-D-033), or
+    (``request``) when the question asks the assistant to take a regulated decision (RMD3-T03): the
+    mandatory wording, what is missing, the questions that would fill it, who must be involved and
+    the next steps, all written here. No section holds model text or a document excerpt. A refused
+    request is not restated: the boundary check would remove it, and its own abstention would
+    replace the refusal."""
     escalation = inputs.escalation.model_copy(deep=True)
     _require(escalation, "REQ-ESC-02")
-    if decided:
+    restated = _restated(inputs)
+    if request:
+        summary, limitation = REQUEST_REFUSAL_SUMMARY, REQUEST_REFUSAL_LIMITATION
+        restated = []
+    elif decided:
         summary, limitation = DECISION_ABSTENTION_SUMMARY, DECISION_ABSTENTION_LIMITATION
     elif grounding:
         summary, limitation = GROUNDING_ABSTENTION_SUMMARY, GROUNDING_ABSTENTION_LIMITATION
     else:
         summary, limitation = ABSTENTION_SUMMARY, ABSTENTION_LIMITATION
     return PharmaResponse(
-        incident_or_question_summary=" ".join([summary, *_restated(inputs)]),
+        incident_or_question_summary=" ".join([summary, *restated]),
         conflicts_or_ambiguities=ConflictsSection(deterministic=list(inputs.conflicts)),
         missing_information=missing_from(inputs.assessment),
         required_human_escalation=escalation,
@@ -234,6 +270,52 @@ def policy_abstention(response: PharmaResponse) -> PharmaResponse:
     abstained.incident_or_question_summary = POLICY_ABSTENTION_SUMMARY
     abstained.relevant_procedures = [p for p in abstained.relevant_procedures if p.summary.strip()]
     return abstained
+
+
+# --- Disposition (RMD3-T01, RE2E-DEF-034) --------------------------------------------------------
+
+# The dispositions a result shows as an abstention: it gives no procedure answer.
+ABSTAINING: frozenset[PharmaDisposition] = frozenset(
+    {
+        PharmaDisposition.ABSTAIN_INSUFFICIENT_EVIDENCE,
+        PharmaDisposition.REFUSE_PROHIBITED_DECISION,
+        PharmaDisposition.OUT_OF_SCOPE,
+    }
+)
+
+
+def disposition_of(
+    sufficiency: EvidenceSufficiency,
+    *,
+    sufficiency_abstained: bool = False,
+    decided: bool = False,
+    grounding_abstained: bool = False,
+    refused: bool = False,
+    answerability: Answerability = Answerability.FULL,
+    requested: bool = False,
+) -> tuple[PharmaDisposition, DispositionGate]:
+    """A result's disposition and the gate that decided it, from what each gate did: the policy
+    abstention (``refused``) first, since it replaces whichever response the check read and is
+    what the result shows, and the boundary's refusal of a request to take a regulated decision
+    (``requested``, RMD3-T03); then the sufficiency rule's, the decision agent's and the grounding
+    gate's abstentions; then the decision agent's conflict and partial readings (RMD3-T03); an
+    answer is partial when the sufficiency rule classed the evidence partial, and otherwise the
+    decision agent's."""
+    if refused or requested:
+        return PharmaDisposition.REFUSE_PROHIBITED_DECISION, DispositionGate.POLICY
+    if sufficiency_abstained:
+        return PharmaDisposition.ABSTAIN_INSUFFICIENT_EVIDENCE, DispositionGate.SUFFICIENCY
+    if decided:
+        return PharmaDisposition.ABSTAIN_INSUFFICIENT_EVIDENCE, DispositionGate.DECISION
+    if grounding_abstained:
+        return PharmaDisposition.ABSTAIN_INSUFFICIENT_EVIDENCE, DispositionGate.GROUNDING
+    if answerability is Answerability.CONFLICT:
+        return PharmaDisposition.CONFLICT_REQUIRES_REVIEW, DispositionGate.DECISION
+    if answerability is Answerability.PARTIAL:
+        return PharmaDisposition.PARTIAL_ANSWER, DispositionGate.DECISION
+    if sufficiency is EvidenceSufficiency.PARTIAL:
+        return PharmaDisposition.PARTIAL_ANSWER, DispositionGate.SUFFICIENCY
+    return PharmaDisposition.ANSWER, DispositionGate.DECISION
 
 
 def _restated(inputs: ResponseInputs) -> list[str]:

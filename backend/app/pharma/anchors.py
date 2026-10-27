@@ -41,6 +41,8 @@ class ControlledDocumentInfo:
     area: str | None = None
     process: str | None = None
     equipment: tuple[str, ...] = ()
+    # RMD3-T03 (DV-RMD-22): the site the document applies to, which each passage's label gives.
+    site: str | None = None
 
 
 def info_from_row(row: ControlledDocument) -> ControlledDocumentInfo:
@@ -60,6 +62,7 @@ def info_from_row(row: ControlledDocument) -> ControlledDocumentInfo:
         area=row.area,
         process=row.process,
         equipment=tuple(row.equipment),
+        site=row.site,
     )
 
 

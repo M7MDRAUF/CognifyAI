@@ -65,6 +65,8 @@ class RetrievalTuning:
     deduplicate: bool = False
     per_document_cap: int | None = None
     keep_unsuperseded_revisions: bool = False
+    # DV-RMD-17 (RMD3-T03); in a configuration record only when on, so every earlier digest stands.
+    procedure_co_retrieval: bool = False
 
     def options(self) -> list[str]:
         """The options that are on, in the order the fields declare them."""
@@ -92,6 +94,14 @@ GREEDY: Final[tuple[RetrievalTuning, ...]] = (
         keep_unsuperseded_revisions=True,
     ),
 )
+# DV-RMD-16 (RMD3-T03): greedy_4 with deduplicate. Every Scope section of the synthetic corpus
+# reads the same, and under greedy_4 such repeats filled up to 6 of 8 places of a final context.
+GREEDY_4_DEDUPLICATE: Final = replace(GREEDY[-1], name="greedy_4_deduplicate", deduplicate=True)
+# DV-RMD-17 (RMD3-T03): with procedure_co_retrieval, a procedure present only by its Purpose or
+# Scope brings its steps (SC-P08's changeover instruction).
+GREEDY_4_DEDUPLICATE_PROCEDURES: Final = replace(
+    GREEDY_4_DEDUPLICATE, name="greedy_4_deduplicate_procedures", procedure_co_retrieval=True
+)
 # Every option alone on ``CURRENT`` (PLV-D-019), then the greedy chain.
 CANDIDATES: Final[tuple[RetrievalTuning, ...]] = (
     CURRENT,
@@ -105,23 +115,35 @@ CANDIDATES: Final[tuple[RetrievalTuning, ...]] = (
     RetrievalTuning("per_document_cap", per_document_cap=4),
     RetrievalTuning("keep_unsuperseded_revisions", keep_unsuperseded_revisions=True),
     *GREEDY,
+    GREEDY_4_DEDUPLICATE,
+    GREEDY_4_DEDUPLICATE_PROCEDURES,
 )
 # Frozen at PLV6-T04 by the registered selection rule (PLV-D-020; DV-PLV-20): the only finalist with
 # effective-version selection 100% and misuse 0 on the test split. FROZEN_SHA256 is the SHA-256 of
 # its configuration record, quoted in docs/pharma-live/evaluation/retrieval-selection.md.
-ACTIVE: Final = GREEDY[-1]
 FROZEN_SHA256: Final = "11c2277f4132e78fe910038a5fded8bf94fbf712aeb9d0db6cd210c8240ebe0b"
+# DV-RMD-16 (RMD3-T03): the active configuration is greedy_4 with deduplicate. The selection rule
+# above holds for it on the same test split (effective-version selection 100%, misuse 0 of 3,
+# nDCG@8 equal to greedy_4's, at USD 0: docs/real-e2e-remediation/evidence/RMD3-T03/
+# retrieval-selection/), and it gives repeated boilerplate's places to other evidence. DV-RMD-17
+# adds procedure_co_retrieval, under the same rule and with the same figures.
+ACTIVE: Final = GREEDY_4_DEDUPLICATE_PROCEDURES
+ACTIVE_SHA256: Final = "e99e27137589b18877607efbe4c0205c2c9d76c5324796a497e904bdd53489ea"
 
 
 def configuration_record(tuning: RetrievalTuning) -> dict[str, object]:
     """Everything that fixes the configuration's behaviour: its options and the versions and
-    constants of the steps that read them."""
+    constants of the steps that read them. ``procedure_co_retrieval``, added after the earlier
+    digests were taken, is recorded only when on (DV-RMD-17)."""
+    options = asdict(tuning)
+    if not tuning.procedure_co_retrieval:
+        del options["procedure_co_retrieval"]
     return {
         "tuning_version": TUNING_VERSION,
         "terminology_version": TERMINOLOGY_VERSION,
         "reference_bonus": REFERENCE_BONUS,
         "max_co_retrieved": MAX_CO_RETRIEVED,
-        **asdict(tuning),
+        **options,
     }
 
 
@@ -243,6 +265,61 @@ def _with_prerequisites(
     return context[:room] + extra
 
 
+def _with_procedures(
+    context: list[RetrievedChunk],
+    rest: Sequence[RetrievedChunk],
+    infos: Mapping[uuid.UUID, ControlledDocumentInfo],
+) -> list[RetrievedChunk]:
+    """DV-RMD-17: an SOP or work instruction in the context only by its generic sections (Purpose,
+    Scope), which name what it covers, brings its first other candidate section, in the order the
+    documents first appear, up to ``MAX_CO_RETRIEVED`` sections. Each takes the place of the
+    lowest-ranked chunk that is a generic section or comes from outside the procedure types; a
+    procedure's other sections and the first place never give way (taking the last places, the
+    first rule pushed out the steps it exists to bring, on SC-P08), and the context keeps at most
+    ``k`` chunks. With no place to give, nothing is brought."""
+    generic_only: list[uuid.UUID] = []
+    for chunk in context:
+        info = infos.get(chunk.document_id)
+        if info is None or info.document_type not in PROCEDURE_TYPES:
+            continue
+        if chunk.document_id not in generic_only:
+            generic_only.append(chunk.document_id)
+    generic_only = [
+        document
+        for document in generic_only
+        if all(
+            _GENERIC.match(chunk.section_title or "")
+            for chunk in context
+            if chunk.document_id == document
+        )
+    ]
+    extra: list[RetrievedChunk] = []
+    for document in generic_only:
+        section = next(
+            (
+                chunk
+                for chunk in rest
+                if chunk.document_id == document and not _GENERIC.match(chunk.section_title or "")
+            ),
+            None,
+        )
+        if section is not None:
+            extra.append(section)
+        if len(extra) == MAX_CO_RETRIEVED:
+            break
+
+    def yields(chunk: RetrievedChunk) -> bool:
+        info = infos.get(chunk.document_id)
+        if info is None or info.document_type not in PROCEDURE_TYPES:
+            return True
+        return bool(_GENERIC.match(chunk.section_title or ""))
+
+    places = [index for index in range(len(context) - 1, 0, -1) if yields(context[index])]
+    given = set(places[: len(extra)])
+    kept = [chunk for index, chunk in enumerate(context) if index not in given]
+    return kept + extra[: len(given)]
+
+
 def refine_context(
     ranking: Sequence[RetrievedChunk],
     infos: Mapping[uuid.UUID, ControlledDocumentInfo],
@@ -286,4 +363,6 @@ def refine_context(
     context = ordered[:k]
     if tuning.prerequisite_co_retrieval:
         context = _with_prerequisites(context, ordered[k:], infos, k)
+    if tuning.procedure_co_retrieval:
+        context = _with_procedures(context, ordered[k:], infos)
     return [replace(chunk, rank=rank) for rank, chunk in enumerate(context)]

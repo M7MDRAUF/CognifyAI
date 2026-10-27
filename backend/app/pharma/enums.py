@@ -76,6 +76,31 @@ class EvidenceSufficiency(StrEnum):
     INSUFFICIENT = "insufficient"
 
 
+class PharmaDisposition(StrEnum):
+    """What a pharmaceutical result is (RMD3-T01, RE2E-DEF-034), set by the gate that decided it
+    (``DispositionGate``). ``OUT_OF_SCOPE``, ``CONFLICT_REQUIRES_REVIEW`` and ``SYSTEM_FAILURE``
+    are reserved: no gate gives them yet, and a run that fails stores no result."""
+
+    ANSWER = "answer"
+    PARTIAL_ANSWER = "partial_answer"
+    ABSTAIN_INSUFFICIENT_EVIDENCE = "abstain_insufficient_evidence"
+    REFUSE_PROHIBITED_DECISION = "refuse_prohibited_decision"
+    OUT_OF_SCOPE = "out_of_scope"
+    CONFLICT_REQUIRES_REVIEW = "conflict_requires_review"
+    SYSTEM_FAILURE = "system_failure"
+
+
+class DispositionGate(StrEnum):
+    """The gate that decided a result's disposition: the retrieval's sufficiency rule, the
+    decision agent's reading of the passages, the grounding gate, or the regulatory-boundary
+    check."""
+
+    SUFFICIENCY = "sufficiency"
+    DECISION = "decision"
+    GROUNDING = "grounding"
+    POLICY = "policy"
+
+
 class PharmaRiskCategory(StrEnum):
     """REQ-AGT-04."""
 

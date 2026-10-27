@@ -26,11 +26,13 @@ from app.pharma.enums import (
     ControlledDocumentType,
     ControlStatus,
     DataClassification,
+    DispositionGate,
     EscalationRole,
     EvidenceSufficiency,
     ExclusionReason,
     LifecycleStatus,
     MetadataStatus,
+    PharmaDisposition,
     PharmaQueryIntent,
     PharmaRiskCategory,
     PolicyCode,
@@ -319,8 +321,14 @@ class PharmaRunRead(BaseModel):
     intent: PharmaQueryIntent
     incident: IncidentInput | None = None
     filters: PharmaFilters = Field(default_factory=PharmaFilters)
+    # The retrieval's own classification of the evidence (REQ-SUF-01).
     sufficiency: EvidenceSufficiency
+    # Whether the result gives no procedure answer, whichever gate decided it (RMD3-T01).
     abstained: bool
+    # What the result is and the gate that decided it (RMD3-T01); None for a record written
+    # before they were stored.
+    disposition: PharmaDisposition | None = None
+    disposition_gate: DispositionGate | None = None
     rule_version: str
     banner: str
     response: PharmaResponse
