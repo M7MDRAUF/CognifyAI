@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { connection } from "next/server";
 
 import { AppHeader } from "@/components/layout/app-header";
 import { MAIN_CONTENT_ID, SkipLink } from "@/components/layout/skip-link";
@@ -24,11 +25,14 @@ export const metadata: Metadata = {
     "Agentic RAG decision intelligence platform: source-grounded answers with citations, risk analysis, and evaluation metrics.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Every page renders per request: the policy's nonce exists only then, and Next.js puts it on
+  // the scripts it writes (RE2E-DEF-045, src/proxy.ts). A page built ahead has no nonce to carry.
+  await connection();
   return (
     // `suppressHydrationWarning` covers this element's OWN attributes only, one level deep --
     // children are still diffed normally, so a real mismatch anywhere inside the app still
