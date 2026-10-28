@@ -369,9 +369,29 @@ class OpenAIProvider:
             completion_tokens=None if usage is None else usage.completion_tokens,
         )
 
+    @property
+    def embedding_provider(self) -> str:
+        return self._provider_name.value
+
+    @property
+    def embedding_model(self) -> str:
+        return self._embedding_model
+
     async def embed_texts(self, texts: Sequence[str]) -> list[list[float]]:
+        vectors, _ = await self.embed_texts_metered(texts)
+        return vectors
+
+    async def embed_texts_metered(
+        self, texts: Sequence[str]
+    ) -> tuple[list[list[float]], TokenUsage]:
+        """The vectors and the usage the response reported (RMD9-T04, RE2E-DEF-029).
+
+        ``usage`` used to be dropped here, so no embedding call could be metered. A vendor that
+        sends no usage block -- or one without ``prompt_tokens`` -- reports nothing: the usage is
+        unreported, never zero tokens (F-003).
+        """
         if not texts:
-            return []
+            return [], TokenUsage(reported=False)
         inputs = list(texts)
 
         async def call() -> CreateEmbeddingResponse:
@@ -382,7 +402,12 @@ class OpenAIProvider:
             )
 
         response = await self._with_retry(call, model=self._embedding_model)
-        return [list(item.embedding) for item in response.data]
+        vectors = [list(item.embedding) for item in response.data]
+        response_model = getattr(response, "model", None) or ""
+        prompt_tokens = getattr(getattr(response, "usage", None), "prompt_tokens", None)
+        if not isinstance(prompt_tokens, int):
+            return vectors, TokenUsage(reported=False, response_model=response_model)
+        return vectors, TokenUsage(prompt_tokens, 0, response_model=response_model)
 
     @staticmethod
     def is_retryable(kind: LLMFailureKind) -> bool:

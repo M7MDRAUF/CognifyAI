@@ -35,6 +35,7 @@ from app.pharma.workflow import PharmaOrchestrator, PharmaRunInput, RepositoryMe
 from app.repositories.chunk_repository import ChunkRepository
 from app.repositories.document_repository import DocumentRepository
 from app.repositories.event_repository import EventRepository
+from app.repositories.metering_repository import EmbeddingMeter, EmbeddingScope
 from app.repositories.pharma_repository import PharmaRepository
 from app.repositories.project_repository import ProjectRepository
 from app.repositories.query_repository import QueryRepository
@@ -109,6 +110,7 @@ def build_ingestion_service(
     provider: EmbeddingProvider,
     controlled: ControlledIngestion | None = None,
     lease: run_reconciler.DocumentLease | None = None,
+    meter: EmbeddingMeter | None = None,
 ) -> IngestionService:
     return IngestionService(
         session=session,
@@ -116,7 +118,7 @@ def build_ingestion_service(
         chunks=ChunkRepository(session),
         storage=FileStorage(settings.upload_dir),
         chunking=ChunkingService(),
-        embeddings=EmbeddingService(provider, settings.llm_embedding_dimensions),
+        embeddings=EmbeddingService(provider, settings.llm_embedding_dimensions, meter=meter),
         qdrant=qdrant,
         embedding_identity=embedding_identity(settings),
         controlled=controlled,
@@ -149,8 +151,23 @@ async def run_ingestion_job(
     lease = run_reconciler.DocumentLease(session_factory, settings.ingestion_lease_seconds)
     async with session_factory() as session:
         controlled = await _controlled_ingestion(session, document_id)
-        service = build_ingestion_service(session, settings, qdrant, provider, controlled, lease)
-        await service.ingest(document_id)
+        # RE2E-DEF-029 (RMD9-T04): each embedding call is metered against this document.
+        document = await DocumentRepository(session).get(document_id)
+        meter = (
+            EmbeddingMeter(
+                session_factory, EmbeddingScope(document.project_id, document_id=document_id)
+            )
+            if document is not None
+            else None
+        )
+        service = build_ingestion_service(
+            session, settings, qdrant, provider, controlled, lease, meter
+        )
+        try:
+            await service.ingest(document_id)
+        finally:
+            if meter is not None:
+                await meter.flush()
 
 
 def build_orchestrator(
@@ -162,6 +179,7 @@ def build_orchestrator(
     query_run_id: uuid.UUID,
     *,
     chat: ChatProvider | None = None,
+    meter: EmbeddingMeter | None = None,
 ) -> Orchestrator:
     """``provider`` always drives retrieval's embeddings. ``chat`` — keyword-only, defaulting to
     ``provider`` — drives the agents' chat calls.
@@ -179,7 +197,7 @@ def build_orchestrator(
     chunks = ChunkRepository(session)
     retrieval = RetrievalService(
         qdrant=qdrant,
-        embeddings=EmbeddingService(provider, settings.llm_embedding_dimensions),
+        embeddings=EmbeddingService(provider, settings.llm_embedding_dimensions, meter=meter),
         lexical=LexicalSearchService(chunks),
         chunks=chunks,
     )
@@ -204,6 +222,7 @@ async def build_pharma_orchestrator(
     query_run_id: uuid.UUID,
     *,
     chat: ChatProvider,
+    meter: EmbeddingMeter | None = None,
 ) -> PharmaOrchestrator:
     """``PharmaOrchestrator`` for a pharmaceutical project's run (PDP8-T03, PH-D-012), built from
     the same services ``build_orchestrator`` builds, with the database recorder and the run's
@@ -232,7 +251,7 @@ async def build_pharma_orchestrator(
         chat,
         RetrievalService(
             qdrant=qdrant,
-            embeddings=EmbeddingService(provider, settings.llm_embedding_dimensions),
+            embeddings=EmbeddingService(provider, settings.llm_embedding_dimensions, meter=meter),
             lexical=LexicalSearchService(chunks),
             chunks=chunks,
         ),
@@ -277,6 +296,11 @@ async def run_query_job(
     absorb further cancellations to actually hold.
     """
     started = time.monotonic()
+    # RE2E-DEF-013 (RMD9-T01): a run that completed used to log nothing at all, so the server log
+    # could not show it; it now logs its start and its end with its id, under the request's
+    # correlation id that scheduled it.
+    with bound_context(query_run_id=query_run_id):
+        logger.info("Query run %s started", query_run_id, extra={"event_type": "run_started"})
     task: asyncio.Task[None] = asyncio.create_task(
         _execute_workflow(session_factory, settings, qdrant, router, bus, query_run_id)
     )
@@ -346,6 +370,15 @@ async def run_query_job(
     finally:
         lease.cancel()
         await _drain(lease, query_run_id)
+        with bound_context(query_run_id=query_run_id):
+            logger.info(
+                "Query run %s finished",
+                query_run_id,
+                extra={
+                    "event_type": "run_finished",
+                    "latency_ms": int((time.monotonic() - started) * 1000),
+                },
+            )
 
 
 async def _hold_lease(
@@ -398,10 +431,11 @@ async def _drain(task: asyncio.Task[None], query_run_id: uuid.UUID) -> None:
     delivered to *this* coroutine while it waits.
 
     A plain ``await asyncio.wait([task])`` is not enough, because this runs precisely when the
-    current task is being cancelled. ``app.main`` installs ``BaseHTTPMiddleware``, so every
-    ``BackgroundTasks`` entry runs inside an anyio cancel scope, and anyio re-delivers its
-    cancellation on every loop iteration until the task leaves the scope -- so the *second*
-    delivery aborts the wait and ``run_query_job`` returns with the workflow still mid-unwind:
+    current task is being cancelled. Until RMD9-T01 ``app.main`` installed ``BaseHTTPMiddleware``,
+    so every ``BackgroundTasks`` entry ran inside an anyio cancel scope, and anyio re-delivers its
+    cancellation on every loop iteration until the task leaves the scope; a host that still runs
+    background tasks in such a scope does the same. The *second* delivery would abort the wait
+    and ``run_query_job`` would return with the workflow still mid-unwind:
     an ``AsyncSession.__aexit__`` rollback racing the lifespan's ``engine.dispose()`` and the
     router's closed HTTP pools, its registry entry already discarded. Absorbing the extra
     deliveries is safe because the caller re-raises its own cancellation the moment this
@@ -463,16 +497,20 @@ async def _execute_workflow(
             # the router's default provider, so every row -- old or new -- keeps running.
             chat = router.chat_for_provider(query_run.resolved_provider)
             embeddings = router.embeddings()
+            # RE2E-DEF-029 (RMD9-T04): each retrieval embedding is metered against this run.
+            meter = EmbeddingMeter(
+                session_factory, EmbeddingScope(query_run.project_id, query_run_id=query_run_id)
+            )
             # PH-D-012: the project's profile selects the workflow; a General project's run is
             # built exactly as before.
             orchestrator: Orchestrator
             if project is not None and project.domain_profile is DomainProfile.PHARMA_MANUFACTURING:
                 orchestrator = await build_pharma_orchestrator(
-                    session, settings, qdrant, embeddings, bus, query_run_id, chat=chat
+                    session, settings, qdrant, embeddings, bus, query_run_id, chat=chat, meter=meter
                 )
             else:
                 orchestrator = build_orchestrator(
-                    session, settings, qdrant, embeddings, bus, query_run_id, chat=chat
+                    session, settings, qdrant, embeddings, bus, query_run_id, chat=chat, meter=meter
                 )
             # Bound here rather than at the top of the function: `project_id` is only known once
             # the run row is loaded, and binding a half-populated context would put records on
@@ -480,7 +518,10 @@ async def _execute_workflow(
             # `bound_context` is what makes this safe under the deadline above -- expiry cancels
             # this task, and a `CancelledError` would skip any except-based cleanup.
             with bound_context(query_run_id=query_run_id, project_id=query_run.project_id):
-                await orchestrator.run(query_run, domain, objective)
+                try:
+                    await orchestrator.run(query_run, domain, objective)
+                finally:
+                    await meter.flush()
     except TimeoutError as exc:
         # The conversion happens in `Timeout.__aexit__`, so this `except` has to sit *outside*
         # the `async with` to see it at all.

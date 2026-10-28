@@ -16,6 +16,7 @@ from openai import AsyncOpenAI
 
 from app.core.config import LLMProviderName, Settings
 from app.core.errors import LLMFailureKind, LLMProviderError
+from app.integrations.llm.base import TokenUsage
 from app.integrations.llm.openai_provider import OpenAIProvider, request_timeout_for
 from app.integrations.llm.providers import DIALECTS
 from app.integrations.llm.registry import (
@@ -68,8 +69,22 @@ class OpenAICompatibleEmbeddingProvider:
             settings, dialect=dialect, credentials=credentials, client=self._client
         )
 
+    @property
+    def embedding_provider(self) -> str:
+        return self._delegate.embedding_provider
+
+    @property
+    def embedding_model(self) -> str:
+        return self._delegate.embedding_model
+
     async def embed_texts(self, texts: Sequence[str]) -> list[list[float]]:
         return await self._delegate.embed_texts(texts)
+
+    async def embed_texts_metered(
+        self, texts: Sequence[str]
+    ) -> tuple[list[list[float]], TokenUsage]:
+        """The delegate's vectors and reported usage, for the metering row (RMD9-T04)."""
+        return await self._delegate.embed_texts_metered(texts)
 
     async def aclose(self) -> None:
         await self._client.close()

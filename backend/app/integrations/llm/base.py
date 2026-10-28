@@ -148,5 +148,22 @@ class EmbeddingProvider(Protocol):
 
 
 @runtime_checkable
+class MeteredEmbeddingProvider(EmbeddingProvider, Protocol):
+    """An embedding client that names its vendor and returns the usage each call reported, so
+    the call can be metered (RMD9-T04, RE2E-DEF-029). ``FakeProvider`` is not one: no vendor
+    answers it, as no vendor answers a fake-mode chat step."""
+
+    @property
+    def embedding_provider(self) -> str: ...
+
+    @property
+    def embedding_model(self) -> str: ...
+
+    async def embed_texts_metered(
+        self, texts: Sequence[str]
+    ) -> tuple[list[list[float]], TokenUsage]: ...
+
+
+@runtime_checkable
 class LLMProvider(ChatProvider, EmbeddingProvider, Protocol):
     """Both capabilities in one object. Kept for FakeProvider and the operator scripts."""

@@ -24,7 +24,7 @@ from typing import Literal, cast, get_args
 
 from pydantic import BaseModel, Field, field_validator
 
-from app.agents.base import JsonAgentRunner
+from app.agents.base import JsonAgentRunner, add_usage
 from app.agents.prompts import fence, flatten
 from app.integrations.llm.base import ModelRole, TokenUsage
 from app.pharma import actions
@@ -234,7 +234,9 @@ async def classify_actions(
     unavailable: nothing is removed, and the caller forces escalation."""
     sentences = _sentences(texts)
     flagged: list[tuple[_Sentence, str]] = []
-    usage = TokenUsage()
+    # RMD-DEF-009 (RMD9-T05): every batch's response ids, model and token details are kept, as
+    # the runner keeps its rungs', so the metering row names each billed call.
+    usage = TokenUsage(cached_prompt_tokens=0, reasoning_tokens=0)
     calls = rungs = 0
     provider = model = ""
     for start in range(0, len(sentences), batch):
@@ -260,11 +262,7 @@ async def classify_actions(
             )
         calls += 1
         rungs += result.attempt_count
-        usage = TokenUsage(
-            prompt_tokens=usage.prompt_tokens + result.usage.prompt_tokens,
-            completion_tokens=usage.completion_tokens + result.usage.completion_tokens,
-            reported=usage.reported and result.usage.reported,
-        )
+        usage = add_usage(usage, result.usage)
         provider, model = result.provider, result.model
         labels: dict[int, str] = {}
         for verdict in result.output.sentences:

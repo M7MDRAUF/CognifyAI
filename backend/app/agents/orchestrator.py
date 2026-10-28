@@ -27,6 +27,7 @@ from app.agents.retriever import RetrieverAgent
 from app.agents.risk import RiskAgent
 from app.core.errors import AgentOutputValidationError, CognifyError, LLMProviderError
 from app.core.logging import EXCERPT_CHAR_LIMIT, bound_context, bounded_excerpt
+from app.core.pricing import RateTable, rate_table
 from app.domain.enums import (
     AgentName,
     AgentRunStatus,
@@ -91,10 +92,14 @@ class Orchestrator:
         reranking: RerankingService,
         *,
         rerank_expanded_union: bool = True,
+        rates: RateTable | None = None,
     ) -> None:
         self._session = session
         # F-010: the union path's rollout gate (`Settings.rerank_expanded_union`, plan section 26).
         self._rerank_expanded_union = rerank_expanded_union
+        # RE2E-DEF-028 (RMD9-T03): the table every metering row is priced from; the shipped one
+        # unless a test gives another.
+        self._rates = rates if rates is not None else rate_table()
         self._queries = queries
         self._emitter = emitter
         self._planner = PlannerAgent(JsonAgentRunner(provider, "planner"))
@@ -684,6 +689,16 @@ class Orchestrator:
         """
         if not provider:
             return
+        # RE2E-DEF-028 (RMD9-T03): priced from the rate table, or `unpriced` with no amount when
+        # the table has no rate or the vendor reported no usage -- never 0 (ADR-004).
+        prompt_tokens = usage.prompt_tokens if usage.reported else None
+        completion_tokens = usage.completion_tokens if usage.reported else None
+        cost = self._rates.estimate(
+            provider=provider,
+            model=model,
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+        )
         await self._queries.add_llm_call(
             LLMCall(
                 id=new_uuid(),
@@ -697,8 +712,10 @@ class Orchestrator:
                 failure_kind=failure_kind,
                 # F-003: NULL is "the vendor reported no usage", 0 is "it reported zero". A
                 # missing usage block recorded as 0 is a billed attempt that prices as free.
-                prompt_tokens=usage.prompt_tokens if usage.reported else None,
-                completion_tokens=usage.completion_tokens if usage.reported else None,
+                prompt_tokens=prompt_tokens,
+                completion_tokens=completion_tokens,
+                cost_usd=cost.amount_usd,
+                pricing_status=cost.status,
                 # The call details (PLV8-T02, migration 0014), NULL when not reported.
                 cached_prompt_tokens=usage.cached_prompt_tokens if usage.reported else None,
                 reasoning_tokens=usage.reasoning_tokens if usage.reported else None,

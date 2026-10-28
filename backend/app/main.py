@@ -6,9 +6,9 @@ from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from typing import Any
 
-from fastapi import FastAPI, Request, Response
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
+from starlette.datastructures import Headers, MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.api.deps import AppResources
@@ -155,32 +155,64 @@ def normalize_correlation_id(incoming: str | None) -> str:
     return str(new_uuid())
 
 
-async def add_correlation_id(request: Request, call_next: RequestResponseEndpoint) -> Response:
-    correlation_id = normalize_correlation_id(request.headers.get("X-Correlation-ID"))
-    token = correlation_id_var.set(correlation_id)
-    try:
+class CorrelationMiddleware:
+    """Binds the request's correlation id for the whole request (RMD9-T01; RE2E-DEF-013,
+    RE2E-DEF-024).
+
+    A pure ASGI middleware, so the id is bound from before the application runs until its call
+    returns: through the response start, every body chunk and the background tasks Starlette runs
+    after the last one. The `BaseHTTPMiddleware` step it replaces reset the id when `call_next`
+    returned, before the response was sent, and uvicorn writes its access line from inside
+    `send(http.response.start)`, so almost every access line had no id. Worse, uvicorn resumes
+    reading a keep-alive connection from inside a request's `receive`, so the connection's next
+    request began in a context that request had bound and, the id reset again before its own
+    response, logged the earlier request's id. Bound here for the whole call, a request's own id
+    shadows whatever its task started with, in its access line and in every line it logs.
+    """
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        correlation_id = normalize_correlation_id(Headers(scope=scope).get("X-Correlation-ID"))
+        started = False
+
+        async def send_with_id(message: Message) -> None:
+            nonlocal started
+            if message["type"] == "http.response.start":
+                started = True
+                MutableHeaders(scope=message)["X-Correlation-ID"] = correlation_id
+            await send(message)
+
+        token = correlation_id_var.set(correlation_id)
         try:
-            response = await call_next(request)
-        except Exception as exc:
-            # F-007: an unhandled exception used to escape to Starlette's ServerErrorMiddleware,
-            # which runs outside this middleware and after the identifier has been reset, so a
-            # 500 carried no header, a `null` envelope `correlation_id` and an uncorrelated log
-            # record. Answered here, while the identifier is still bound, it carries all three.
-            response = await build_unexpected_error_handler()(request, exc)
-    finally:
-        correlation_id_var.reset(token)
-    response.headers["X-Correlation-ID"] = correlation_id
-    return response
+            try:
+                await self.app(scope, receive, send_with_id)
+            except Exception as exc:
+                # F-007: an unhandled exception used to escape to Starlette's
+                # ServerErrorMiddleware, outside this step, so a 500 carried no header, a `null`
+                # envelope `correlation_id` and an uncorrelated log record. Answered here, while
+                # the id is bound, it carries all three. Once the response has started, a second
+                # start would be a protocol error, so the exception goes on as before.
+                if started:
+                    raise
+                response = await build_unexpected_error_handler()(Request(scope), exc)
+                await response(scope, receive, send_with_id)
+        finally:
+            correlation_id_var.reset(token)
 
 
 class UnexpectedErrorMiddleware:
     """Answers an unhandled exception from *inside* `CORSMiddleware` (SE-002).
 
-    `add_correlation_id` is outermost, so the 500 it builds (F-007) never passed back through
+    `CorrelationMiddleware` is outermost, so the 500 it builds (F-007) never passes back through
     CORS: the browser reported a network failure and could not read the error or its reference.
     Answered here instead, the 500 is decorated by CORS on its way out, and the correlation layer
-    still binds the id first and sets the header last. `add_correlation_id` keeps its own catch as
-    the backstop for anything raised outside this layer.
+    still binds the id first and sets the header on the way out. `CorrelationMiddleware` keeps
+    its own catch as the backstop for anything raised outside this layer.
 
     It answers only while nothing has been sent. Once `http.response.start` has gone out (a
     streaming response such as SSE failing mid-body), a second start would be a protocol error, so
@@ -226,7 +258,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     configure_logging(resolved.app_log_level)
     app = CognifyApp(title="CognifyAI", version="0.1.0", lifespan=lifespan)
     app.state.settings = resolved
-    # Starlette makes the last-added middleware outermost, so the order is: `add_correlation_id`,
+    # Starlette makes the last-added middleware outermost, so the order is: `CorrelationMiddleware`,
     # then CORS, then the error layer, innermost. See `UnexpectedErrorMiddleware`.
     app.add_middleware(UnexpectedErrorMiddleware)
     app.add_middleware(
@@ -237,7 +269,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_credentials=False,
         expose_headers=["X-Correlation-ID"],
     )
-    app.add_middleware(BaseHTTPMiddleware, dispatch=add_correlation_id)
+    app.add_middleware(CorrelationMiddleware)
     register_exception_handlers(app)
     app.include_router(api_router, prefix="/api/v1")
     return app

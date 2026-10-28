@@ -96,7 +96,7 @@ class JsonAgentRunner:
         result = await self._provider.generate_json(
             TextRequest(messages=messages, role=role, json_schema=schema)
         )
-        total = _add(total, result.usage)
+        total = add_usage(total, result.usage)
         parsed = _try_validate(result.data, output_model, errors)
         if parsed is not None:
             return AgentResult(
@@ -116,7 +116,7 @@ class JsonAgentRunner:
         repair = await self._provider.generate_json(
             TextRequest(messages=repair_messages, role=role, json_schema=schema)
         )
-        total = _add(total, repair.usage)
+        total = add_usage(total, repair.usage)
         parsed = _try_validate(repair.data, output_model, errors)
         if parsed is not None:
             return AgentResult(
@@ -130,7 +130,7 @@ class JsonAgentRunner:
         strict = await self._provider.generate_json(
             TextRequest(messages=strict_messages, role=role, temperature=0.0, json_schema=schema)
         )
-        total = _add(total, strict.usage)
+        total = add_usage(total, strict.usage)
         parsed = _try_validate(strict.data, output_model, errors)
         if parsed is not None:
             return AgentResult(
@@ -277,7 +277,9 @@ def _schema_field_names(schema: JsonObject) -> frozenset[str]:
     )
 
 
-def _add(total: TokenUsage, usage: TokenUsage) -> TokenUsage:
+def add_usage(total: TokenUsage, usage: TokenUsage) -> TokenUsage:
+    """Two calls' usage as one, every call detail kept. Public since RMD9-T05: the action
+    classifier sums its batches with it (RMD-DEF-009); start from known zeros, as ``run`` does."""
     return TokenUsage(
         prompt_tokens=total.prompt_tokens + usage.prompt_tokens,
         completion_tokens=total.completion_tokens + usage.completion_tokens,

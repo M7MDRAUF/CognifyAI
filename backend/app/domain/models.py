@@ -495,6 +495,48 @@ class LLMCall(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
+class EmbeddingCall(Base):
+    """One embedding provider call -- a batch of inputs, the billed unit (RMD9-T04, migration 0017).
+
+    Ingestion and retrieval both buy embeddings and neither recorded one (RE2E-DEF-029): the
+    audit embedded 3,458 chunks against 27 `llm_calls` rows, and that table cannot take a
+    document's call, since its run is required. A row names its project and exactly one of the
+    document it indexed or the run it retrieved for, and goes with them when they are deleted, as
+    a run's `llm_calls` rows do. Counts only: no input text is stored.
+    """
+
+    __tablename__ = "embedding_calls"
+    __table_args__ = (
+        CheckConstraint(
+            "(document_id IS NULL) <> (query_run_id IS NULL)", name="ck_embedding_calls_one_scope"
+        ),
+        Index("ix_embedding_calls_project_id", "project_id"),
+        Index("ix_embedding_calls_document_id", "document_id"),
+        Index("ix_embedding_calls_query_run_id", "query_run_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(), primary_key=True)
+    project_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(), ForeignKey("projects.id", ondelete="CASCADE")
+    )
+    document_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(), ForeignKey("documents.id", ondelete="CASCADE"), default=None
+    )
+    query_run_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(), ForeignKey("query_runs.id", ondelete="CASCADE"), default=None
+    )
+    provider: Mapped[str] = mapped_column(Text())
+    model: Mapped[str] = mapped_column(Text())
+    input_count: Mapped[int] = mapped_column(Integer())
+    # NULL = the vendor reported no usage, as on `llm_calls` (F-003).
+    prompt_tokens: Mapped[int | None] = mapped_column(Integer(), default=None)
+    latency_ms: Mapped[int] = mapped_column(Integer())
+    # "success" | "failure"; a failure keeps the provider's failure kind.
+    outcome: Mapped[str] = mapped_column(Text())
+    failure_kind: Mapped[str | None] = mapped_column(Text(), default=None)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
 class AgentEvent(Base):
     __tablename__ = "agent_events"
     __table_args__ = (Index("ix_agent_events_query_run_id_seq", "query_run_id", "seq"),)

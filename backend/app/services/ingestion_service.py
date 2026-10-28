@@ -202,6 +202,9 @@ class IngestionService:
                 await self._to_completion(holder, "stop renewing the ingestion lease")
 
     async def _run_pipeline(self, document: Document) -> None:
+        # perf_counter, not monotonic: Windows' monotonic clock ticks every 15.6 ms or so, which
+        # reads a short reindex as 0 ms.
+        started = time.perf_counter()
         content = self._storage.read(document.project_id, document.filename)
         extension = document.filename.rsplit(".", maxsplit=1)[-1].lower()
 
@@ -248,11 +251,13 @@ class IngestionService:
         # the next reindex, which reads the collection rather than trusting the rows. Raising
         # here instead would mark a document FAILED that is, in fact, correctly indexed.
         await self._drop_superseded_points(plan.stale_point_ids)
+        # RE2E-DEF-026 (RMD9-T02): the latency this run took, read to the point the document is
+        # indexed, where the line used to carry the literal 0.
         logger.info(
             "Document ingested",
             extra={
                 "event_type": "document_indexed",
-                "latency_ms": 0,
+                "latency_ms": int((time.perf_counter() - started) * 1000),
                 "chunks_embedded": len(plan.fresh),
                 "chunks_reused": plan.reused,
             },

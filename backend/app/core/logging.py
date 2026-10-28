@@ -37,7 +37,8 @@ project_id_var: ContextVar[str | None] = ContextVar("project_id", default=None)
 query_run_id_var: ContextVar[str | None] = ContextVar("query_run_id", default=None)
 agent_name_var: ContextVar[str | None] = ContextVar("agent_name", default=None)
 
-_EXTRA_FIELDS = ("event_type", "latency_ms")
+# RE2E-DEF-026 (RMD9-T02): the ingestion success line's two counts, which the formatter dropped.
+_EXTRA_FIELDS = ("event_type", "latency_ms", "chunks_embedded", "chunks_reused")
 
 # FR-015: `event_type` names what happened -- the field a log search or an alert filters on -- and
 # every value is a constant written in this codebase, never user data. F-006 redacted it like any
@@ -57,6 +58,7 @@ KNOWN_EVENT_TYPES: Final[frozenset[str]] = frozenset(
         "citation_markers_removed",
         "citation_not_anchored",
         "document_indexed",
+        "embedding_metering_failed",
         "hallucinated_reference",
         "hydration_drop",
         "llm_attempt_failed",
@@ -73,6 +75,8 @@ KNOWN_EVENT_TYPES: Final[frozenset[str]] = frozenset(
         "report_unreadable_output",
         "rerank_non_finite_score",
         "reranker_fallback",
+        "run_finished",
+        "run_started",
         "startup_completed",
     }
 )
