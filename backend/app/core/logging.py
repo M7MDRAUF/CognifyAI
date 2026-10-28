@@ -51,8 +51,10 @@ KNOWN_EVENT_TYPES: Final[frozenset[str]] = frozenset(
     {
         *(event.value for event in EventType),
         "agent_output_invalid",
+        "answer_hygiene_applied",
         "citation_anchor_rate",
         "citation_key_relabelled",
+        "citation_markers_removed",
         "citation_not_anchored",
         "document_indexed",
         "hallucinated_reference",

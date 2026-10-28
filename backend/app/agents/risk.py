@@ -8,9 +8,9 @@ from app.integrations.llm.base import ModelRole
 from app.schemas.agents import Finding, RiskOutput
 
 _SYSTEM = (
-    "You are the risk agent. Identify implementation, ethical, privacy, data-quality, "
-    "operational, and academic risks implied by the findings. Rate each by severity and "
-    "likelihood (low/medium/high) and suggest a mitigation.\n" + SAFETY_RULES
+    "You are the risk agent. Identify the risks implied by the findings, each in one category: "
+    "implementation, ethical, privacy, data_quality, operational or academic. Rate each by "
+    "severity and likelihood (low/medium/high) and suggest a mitigation.\n" + SAFETY_RULES
 )
 
 

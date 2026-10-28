@@ -6,7 +6,6 @@ has no indexed content to retrieve from.
 """
 
 import logging
-import re
 import uuid
 from collections.abc import Sequence
 from datetime import timedelta
@@ -58,10 +57,16 @@ from app.schemas.queries import (
     RiskItemRead,
 )
 from app.services import event_bus, run_reconciler
+from app.services.answer_hygiene import (
+    CONTEXT_NOTICE,
+    removed_instruction_sentences,
+    strip_context_lines,
+    with_short_notice,
+)
 from app.services.citation_service import (
-    UNLABELLED_SOURCE,
     citation_labels,
     conceal_identifiers,
+    remove_unresolved_markers,
 )
 from app.services.event_bus import EventBus
 from app.services.interfaces import SupportsCommit
@@ -479,15 +484,51 @@ class QueryService:
             return _pharma_detail_of(query_run, citations, agent_runs, evaluation, record)
         decision = _decision_of(agent_runs)
         labels = citation_labels((c.chunk_id, c.citation_key) for c in citations)
-        dropped = _dropped_keys(decision, citations)
+        kept = [citation.citation_key for citation in citations]
+        drafted = [draft.citation_key for draft in decision.citations] if decision else []
+        unresolved = 0
+        hygiene = 0
 
         def decision_text(text: str) -> str:
-            # DV-RX-06: the trace row is the decision before FR-016's relabelling, which only the
-            # answer went through, so a key whose citation was dropped is relabelled here too.
-            return _relabel_dropped(conceal_identifiers(text, labels), dropped)
+            # The trace row is the decision as the model wrote it, before the orchestrator's
+            # concealment, relabelling (DV-RX-06) and marker removal, so all of it happens here:
+            # every marker naming no persisted citation is removed and counted (RMD8-T01,
+            # RE2E-DEF-031; the count has no column, DV-RMD-52), and every line of the evidence
+            # context is left out with a short notice (RMD8-T02; no passages here, DV-RMD-56).
+            nonlocal unresolved, hygiene
+            cleaned, removed = remove_unresolved_markers(
+                conceal_identifiers(text, labels), kept, drafted
+            )
+            unresolved += removed
+            cleaned, lines = with_short_notice(cleaned)
+            hygiene += lines
+            return cleaned
+
+        # The stored answer lost its unresolved markers, context lines and planted copies before
+        # it was persisted; one written before RMD8-T01 or RMD8-T02 loses the first two here.
+        # Counted from the trace when there is one: its context lines, and its instruction-like
+        # sentences the stored answer no longer holds.
+        stored, removed_from_stored = remove_unresolved_markers(
+            query_run.answer_markdown or "", kept, drafted
+        )
+        answer, lines_in_stored = strip_context_lines(stored)
+        if lines_in_stored:
+            answer = f"{answer}\n\n{CONTEXT_NOTICE}" if answer else CONTEXT_NOTICE
+        if decision is not None:
+            decision_text(decision.answer_markdown)
+            drafted_answer, _ = strip_context_lines(
+                conceal_identifiers(decision.answer_markdown, labels)
+            )
+            hygiene += removed_instruction_sentences(drafted_answer, answer)
+        else:
+            unresolved += removed_from_stored
+            hygiene += lines_in_stored
+        run = QueryRunRead.model_validate(query_run).model_dump()
+        if query_run.answer_markdown is not None:
+            run["answer_markdown"] = answer
 
         return QueryRunDetail(
-            **QueryRunRead.model_validate(query_run).model_dump(),
+            **run,
             citations=[CitationRead.model_validate(citation) for citation in citations],
             agent_runs=[AgentRunRead.model_validate(run) for run in agent_runs],
             evaluation=(
@@ -506,10 +547,10 @@ class QueryService:
             risks=[
                 RiskItemRead(
                     category=risk.category,
-                    description=conceal_identifiers(risk.description, labels),
+                    description=decision_text(risk.description),
                     severity=risk.severity,
                     likelihood=risk.likelihood,
-                    mitigation=conceal_identifiers(risk.mitigation, labels),
+                    mitigation=decision_text(risk.mitigation),
                 )
                 for risk in _risks_of(agent_runs)
             ],
@@ -518,6 +559,8 @@ class QueryService:
                 if decision is not None
                 else []
             ),
+            unresolved_citation_markers=unresolved,
+            hygiene_removals=hygiene,
         )
 
     async def get_evaluation(self, query_run_id: uuid.UUID) -> EvaluationRead:
@@ -625,49 +668,6 @@ def _decision_of(agent_runs: Sequence[AgentRun]) -> FinalDecisionOutput | None:
             except ValidationError:
                 return None
     return None
-
-
-# A bracket, whose members `_relabel_dropped` reads, as the orchestrator's FR-016 relabelling does.
-_BRACKET = re.compile(r"\[([^\[\]\n]+)\]")
-
-
-def _dropped_keys(
-    decision: FinalDecisionOutput | None, citations: Sequence[Citation]
-) -> frozenset[str]:
-    """The keys the decision drafted that no persisted citation carries, lower-cased (DV-RX-06)."""
-    if decision is None:
-        return frozenset()
-    kept = {citation.citation_key.strip().lower() for citation in citations}
-    drafted = {draft.citation_key.strip().lower() for draft in decision.citations}
-    return frozenset(drafted - kept)
-
-
-def _relabel_dropped(text: str, dropped: frozenset[str]) -> str:
-    """Relabel each bracket member naming a dropped key as ``source`` (FR-016, DV-RX-06).
-
-    A bracket holding only such keys becomes ``UNLABELLED_SOURCE``; in a group, only the dropped
-    members change and the others, with their separators, stay as written -- the rule
-    ``orchestrator.relabel_keys_outside_context`` applies to the answer.
-    """
-    if not dropped:
-        return text
-
-    def bracket(match: re.Match[str]) -> str:
-        parts = re.split(r"([,;])", match.group(1))
-        members = parts[0::2]
-        if not any(member.strip().lower() in dropped for member in members):
-            return match.group(0)
-        if len(members) == 1:
-            return UNLABELLED_SOURCE
-        rebuilt = [
-            part.replace(part.strip(), "source")
-            if index % 2 == 0 and part.strip().lower() in dropped
-            else part
-            for index, part in enumerate(parts)
-        ]
-        return f"[{''.join(rebuilt)}]"
-
-    return _BRACKET.sub(bracket, text)
 
 
 def _risks_of(agent_runs: Sequence[AgentRun]) -> list[RiskItem]:

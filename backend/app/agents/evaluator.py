@@ -47,7 +47,8 @@ class EvaluatorAgent:
             f"Question: {format_question(normalized_question)}\n\n"
             f"Answer:\n{format_answer(answer_markdown)}\n\n"
             f"Citations present: {citation_keys}\n\n"
-            f"Evidence:\n{format_evidence(evidence)}\n\n"
+            # Keyed as the decision's was (RMD8-T01), so its [C<n>] can be checked by key.
+            f"Evidence:\n{format_evidence(evidence, keyed=True)}\n\n"
             'Return JSON: {"answer_relevance": float, "faithfulness": float, '
             '"citation_accuracy": float, "context_sufficiency": float, '
             '"hallucination_risk": float, "explanation": str}'

@@ -159,6 +159,12 @@ export const queryRunDetailSchema = queryRunSchema.extend({
   // list is what the answer screen then says it has.
   risks: z.array(riskItemSchema).default([]),
   contradictory_evidence: z.array(z.string()).default([]),
+  // RMD8-T01 (RE2E-DEF-031): the citation markers removed because they named no returned source.
+  // A backend that predates the field sends nothing, which the answer view reads as none.
+  unresolved_citation_markers: z.number().int().nonnegative().optional(),
+  // RMD8-T02 (RE2E-DEF-043, RE2E-DEF-044): the evidence context lines and quoted planted
+  // instructions left out of the answer, whose own notice says so. Optional, like the field above.
+  hygiene_removals: z.number().int().nonnegative().optional(),
   // Pharmaceutical runs only (REQ-API-04): the policy-checked nine-section response. General runs
   // send null, and a backend that predates the profile sends nothing.
   pharma: pharmaRunSchema.nullish(),

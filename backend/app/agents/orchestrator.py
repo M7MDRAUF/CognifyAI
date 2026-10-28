@@ -54,11 +54,14 @@ from app.schemas.agents import (
     FinalDecisionOutput,
     PlannerOutput,
 )
+from app.services.answer_hygiene import clean_answer
 from app.services.citation_service import (
     UNLABELLED_SOURCE,
     CitationReport,
     conceal_raw_identifiers,
+    resolve_keyed_citations,
     validate_citations,
+    without_unresolved_markers,
 )
 from app.services.event_bus import TERMINAL_QUERY_RUN_STATUSES
 from app.services.event_emitter import EventEmitter
@@ -219,6 +222,9 @@ class Orchestrator:
         # go through `_step`, so `self._last_provider`/`self._last_model` still hold the
         # final-decision agent's values here.
         decision_provider, decision_model = self._last_provider, self._last_model
+        # RMD8-T01: the evidence keys decide which passage a citation names, before concealment
+        # renames any raw-id key.
+        decision = resolve_keyed_citations(decision, evidence)
         # L-2: the decision as the reader will see it, before anything is persisted or
         # validated -- anchoring then checks the answer the reader actually gets. The agent's
         # own output stays on its `agent_runs` row, which is the trace, not the answer.
@@ -232,6 +238,33 @@ class Orchestrator:
                 key,
                 query_run.id,
                 extra={"event_type": "citation_key_relabelled"},
+            )
+        # RE2E-DEF-043, RE2E-DEF-044 (RMD8-T02): the answer repeats no line of its evidence
+        # context and no instruction planted in a passage, and says what it left out. Before
+        # anchoring, so a citation counts only if the cleaned answer still holds its marker;
+        # GET /queries/{id} counts the removals again from the trace (DV-RMD-56).
+        answer, lines, copies = clean_answer(
+            decision.answer_markdown, [item.text for item in evidence]
+        )
+        if lines or copies:
+            decision = decision.model_copy(update={"answer_markdown": answer})
+            logger.info(
+                "Removed %d evidence context lines and %d quoted instructions from run %s",
+                lines,
+                copies,
+                query_run.id,
+                extra={"event_type": "answer_hygiene_applied"},
+            )
+        # RE2E-DEF-031: no marker that names no kept citation is shown; GET /queries/{id} counts
+        # them again from the trace (DV-RMD-52).
+        kept, _report = validate_citations(decision.citations, evidence, decision.answer_markdown)
+        decision, unresolved = without_unresolved_markers(decision, [c.citation_key for c in kept])
+        if unresolved:
+            logger.info(
+                "Removed %d citation markers naming no returned source from run %s",
+                unresolved,
+                query_run.id,
+                extra={"event_type": "citation_markers_removed"},
             )
 
         # N-006 / P2-T14: the answer is persisted **before** the artefacts derived from it.

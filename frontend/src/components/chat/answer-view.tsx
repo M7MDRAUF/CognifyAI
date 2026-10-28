@@ -11,6 +11,17 @@ interface AnswerViewProps {
   nextSteps?: readonly string[];
   /** The run's citation keys: `[key]` markers in the answer link to their entries (FE-036). */
   citationKeys?: readonly string[];
+  /**
+   * RMD8-T01 (RE2E-DEF-031): how many references in the answer named no returned source and were
+   * removed by the backend, which used to show each as "[source]".
+   */
+  unresolvedCitationMarkers?: number;
+}
+
+function unresolvedText(count: number): string {
+  return count === 1
+    ? "1 reference in this answer named no returned source and was removed."
+    : `${String(count)} references in this answer named no returned source and were removed.`;
 }
 
 /** Plain text whose citation markers link to their entries, as the answer's do (FE-036). */
@@ -49,6 +60,7 @@ export function AnswerView({
   uncertainty,
   nextSteps = [],
   citationKeys,
+  unresolvedCitationMarkers = 0,
 }: AnswerViewProps) {
   const keys = new Set(citationKeys);
   return (
@@ -61,6 +73,11 @@ export function AnswerView({
         <Markdown citationKeys={citationKeys} headingOffset={3}>
           {markdown}
         </Markdown>
+        {unresolvedCitationMarkers > 0 && (
+          <p className="text-sm text-muted-foreground">
+            {unresolvedText(unresolvedCitationMarkers)}
+          </p>
+        )}
         {/* Model output, rendered as text rather than Markdown: these two fields are never
             formatted by the agent, and text keeps them inert. */}
         {uncertainty !== undefined && (

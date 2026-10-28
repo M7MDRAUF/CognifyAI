@@ -224,6 +224,15 @@ class QueryRunDetail(QueryRunRead):
     # like the two fields above; an empty list when the step produced nothing readable. Additive.
     risks: list[RiskItemRead] = []
     contradictory_evidence: list[str] = []
+    # RMD8-T01 (RE2E-DEF-031): how many citation markers naming no returned source were removed
+    # from the texts above and the answer, counted from the decision's trace against the stored
+    # citations (there is no column for it, DV-RMD-52). Additive; 0 for a pharmaceutical run.
+    unresolved_citation_markers: int = 0
+    # RMD8-T02 (RE2E-DEF-043, RE2E-DEF-044): how many evidence context lines and quoted planted
+    # instructions were left out of the answer and the texts above, counted on read from the
+    # decision's trace as the field above is (DV-RMD-56). Additive; 0 for a pharmaceutical run,
+    # whose response states its removals in its limitations.
+    hygiene_removals: int = 0
     # REQ-API-04, REQ-API-05: a pharmaceutical run's section, read from its policy-checked record;
     # `None` for a General run and for a pharmaceutical run with no checked result yet. For a
     # pharmaceutical run the four fields above come from the same record, never from the model's

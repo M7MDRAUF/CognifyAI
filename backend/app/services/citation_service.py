@@ -10,9 +10,10 @@ No raw chunk identifier, whole (L-2) or shortened (FR-013), reaches the reader: 
 import logging
 import re
 import uuid
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
+from app.agents.prompts import evidence_key
 from app.schemas.agents import CitationDraft, FinalDecisionOutput
 from app.services.retrieval_types import RetrievedChunk
 
@@ -127,6 +128,112 @@ def _is_anchored(citation_key: str, normalized_answer: str) -> bool:
     if not key:
         return False
     return key in normalized_answer or f"[{key}]" in normalized_answer
+
+
+# --- RMD8-T01: keys decide, and no unresolved marker is shown (RE2E-DEF-031) -------------------
+
+# A bracket, with the space before it, that is not a Markdown link's text.
+_MARKER_BRACKET = re.compile(r"(?P<space>[ \t]?)\[(?P<body>[^\[\]\n]+)\](?!\()")
+# The members a citation marker is made of besides a drafted key: the placeholder concealment
+# writes for an unnamed identifier, and the evidence keys of a keyed block.
+_EVIDENCE_KEY = re.compile(r"C\d+", re.IGNORECASE)
+
+
+def _is_marker(member: str, drafted: Collection[str]) -> bool:
+    word = member.strip().lower()
+    return word == "source" or _EVIDENCE_KEY.fullmatch(word) is not None or word in drafted
+
+
+def remove_unresolved_markers(
+    text: str, kept: Collection[str], drafted: Collection[str]
+) -> tuple[str, int]:
+    """``text`` without the citation markers that name no kept citation, and how many it removed.
+
+    A marker is a member of a bracket, outside a Markdown link, that is ``source`` (what
+    concealment writes for an unnamed identifier), an evidence key ``C<n>``, or a drafted citation
+    key. It is unresolved when no kept citation has that key, compared without case. A bracket
+    left with no member is removed with the space before it; one left with some keeps those,
+    joined by ", ". Any other bracket -- prose, a checkbox, a key that is kept -- is untouched.
+    Removing beats showing ``[source]``: that read as a reference and led nowhere (RE2E-DEF-031).
+    """
+    kept_keys = {key.strip().lower() for key in kept}
+    drafted_keys = {key.strip().lower() for key in drafted}
+    removed = 0
+
+    def bracket(match: re.Match[str]) -> str:
+        nonlocal removed
+        members = re.split(r"[,;]", match.group("body"))
+        unresolved = [
+            member
+            for member in members
+            if _is_marker(member, drafted_keys) and member.strip().lower() not in kept_keys
+        ]
+        if not unresolved:
+            return match.group(0)
+        removed += len(unresolved)
+        remaining = [member.strip() for member in members if member not in unresolved]
+        if not any(remaining):
+            return ""
+        return f"{match.group('space')}[{', '.join(part for part in remaining if part)}]"
+
+    return _MARKER_BRACKET.sub(bracket, text), removed
+
+
+def without_unresolved_markers(
+    decision: FinalDecisionOutput, kept: Collection[str]
+) -> tuple[FinalDecisionOutput, int]:
+    """The decision with every unresolved marker removed from each reader-facing field."""
+    drafted = [citation.citation_key for citation in decision.citations]
+    total = 0
+
+    def clean(text: str) -> str:
+        nonlocal total
+        cleaned, removed = remove_unresolved_markers(text, kept, drafted)
+        total += removed
+        return cleaned
+
+    cleaned = decision.model_copy(
+        update={
+            "answer_markdown": clean(decision.answer_markdown),
+            "recommendation": clean(decision.recommendation),
+            "uncertainty": clean(decision.uncertainty),
+            "contradictory_evidence": [clean(item) for item in decision.contradictory_evidence],
+            "next_steps": [clean(step) for step in decision.next_steps],
+        }
+    )
+    return cleaned, total
+
+
+def resolve_keyed_citations(
+    decision: FinalDecisionOutput, evidence: Sequence[RetrievedChunk]
+) -> FinalDecisionOutput:
+    """Citations as the evidence keys say: the key decides which passage a citation names.
+
+    ``evidence`` is the keyed block the decision read (``format_evidence(keyed=True)``), so
+    ``C<n>`` is its n-th passage. A draft whose key is one of those takes that passage's chunk id,
+    whatever chunk id the model wrote beside it; a ``[C<n>]`` in the answer with no citation entry
+    becomes a citation of that passage, its snippet left for ``validate_citations`` to fill. A key
+    that names no passage is left alone, to be dropped or removed downstream.
+    """
+    by_key = {evidence_key(position).lower(): item for position, item in enumerate(evidence)}
+    citations: list[CitationDraft] = []
+    seen: set[str] = set()
+    for draft in decision.citations:
+        passage = by_key.get(draft.citation_key.strip().lower())
+        citations.append(
+            draft if passage is None else draft.model_copy(update={"chunk_id": passage.chunk_id})
+        )
+        seen.add(draft.citation_key.strip().lower())
+    for match in _MARKER_BRACKET.finditer(decision.answer_markdown):
+        for member in re.split(r"[,;]", match.group("body")):
+            key = member.strip()
+            passage = by_key.get(key.lower())
+            if passage is not None and key.lower() not in seen:
+                citations.append(CitationDraft(citation_key=key, chunk_id=passage.chunk_id))
+                seen.add(key.lower())
+    if citations == decision.citations:
+        return decision
+    return decision.model_copy(update={"citations": citations})
 
 
 # --- L-2: no raw chunk identifier reaches the reader ------------------------------------------

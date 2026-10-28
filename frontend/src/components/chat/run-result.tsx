@@ -34,6 +34,7 @@ export const RunResult = memo(function RunResult({ result, markdown }: RunResult
         uncertainty={result.uncertainty}
         nextSteps={result.next_steps}
         citationKeys={citationKeys}
+        unresolvedCitationMarkers={result.unresolved_citation_markers}
       />
       {/* FR-010: the risks and contradictory evidence the run recorded, beside its answer. */}
       <RisksPanel risks={result.risks} citationKeys={citationKeys} />

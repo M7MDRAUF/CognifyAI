@@ -11,9 +11,12 @@ from app.services.retrieval_types import RetrievedChunk
 
 _SYSTEM = (
     "You are the final decision agent. Using only the evidence, write a clear recommendation in "
-    "Markdown, cite each supporting source by its citation_key in square brackets, surface "
-    "contradictory evidence, state uncertainty, and list next steps. Do not present unsupported "
-    "claims as facts.\n" + SAFETY_RULES
+    "Markdown, cite each supporting passage by its key in square brackets (the key= on its "
+    "evidence line, for example [C1]) and give that key as the citation_key of its citations "
+    "entry, surface contradictory evidence, state uncertainty, and list next steps. Do not "
+    "present unsupported claims as facts. When the question can refer to more than one activity, "
+    "item or value in the evidence, say that it is ambiguous and name each reading first, then "
+    "answer each reading from the evidence or ask which one is meant.\n" + SAFETY_RULES
 )
 
 
@@ -39,7 +42,7 @@ class FinalDecisionAgent:
             f"Findings:\n{findings_json}\n\n"
             f"Critic notes: {compact_json(critic.model_dump(mode='json'))}\n\n"
             f"Risks: {compact_json(risk.model_dump(mode='json'))}\n\n"
-            f"Evidence:\n{format_evidence(evidence)}\n\n"
+            f"Evidence:\n{format_evidence(evidence, keyed=True)}\n\n"
             'Return JSON: {"recommendation": str, "answer_markdown": str, '
             '"citations": [{"citation_key": str, "chunk_id": uuid, "snippet": str}], '
             '"contradictory_evidence": [str], "uncertainty": str, "next_steps": [str]}'

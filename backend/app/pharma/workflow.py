@@ -152,6 +152,7 @@ from app.schemas.pharma import (
     PolicyNotice,
     RiskFlag,
 )
+from app.services.answer_hygiene import drop_planted_copies, notice_for, strip_context_lines
 from app.services.citation_service import UNLABELLED_SOURCE, validate_citations
 from app.services.event_emitter import EventEmitter
 from app.services.interfaces import SupportsCommit
@@ -1043,7 +1044,12 @@ class PharmaOrchestrator(Orchestrator):
         its code, its trace and its escalation whichever gate withholds it.
 
         A decision abstention (``decided``, PLV9-T03) holds no claim, so the grounding gate does
-        not run on it; the policy layers check it as they check any response."""
+        not run on it; the policy layers check it as they check any response.
+
+        First of all, the response's model-written texts lose the evidence context lines and the
+        planted instructions the model copied into them (RMD8-T02, DV-RMD-56), so every gate and
+        layer reads the filtered text."""
+        response, context_lines, quoted_instructions = _without_copied_context(response, context)
         abstained = profile is None
         grounded = None if abstained or decided else _ground(inputs, response, citations, context)
         if grounded is not None:
@@ -1118,6 +1124,8 @@ class PharmaOrchestrator(Orchestrator):
                         0 if grounded is None else len(grounded.result.unsupported)
                     ),
                     grounding_action=GROUNDING_NOT_RUN if grounded is None else grounded.action,
+                    context_lines=context_lines,
+                    quoted_instructions=quoted_instructions,
                 ),
             },
         )
@@ -1285,6 +1293,73 @@ def claim_sources(response: PharmaResponse) -> list[ClaimSource]:
             for i, flag in enumerate(response.quality_and_operational_risks)
         ),
     ]
+
+
+def _without_copied_context(
+    response: PharmaResponse, context: Sequence[RetrievedChunk]
+) -> tuple[PharmaResponse, int, int]:
+    """The response without the evidence context lines and the planted instructions the model
+    copied into its texts, the notice saying so joining its limitations; and the two counts.
+
+    RMD8-T02 (RE2E-DEF-043, RE2E-DEF-044, DV-RMD-56). The model-written texts are the summary,
+    the procedure summaries, the risk descriptions, the reported contradictions, the missing
+    information, the next steps and the limitations. The deterministic conflicts are the
+    application's. The excerpts quote the passages, so they lose only a planted sentence they
+    copy (DV-RMD-62)."""
+    passages = [chunk.text for chunk in context]
+    lines = 0
+    copies = 0
+
+    def clean(text: str) -> str:
+        nonlocal lines, copies
+        stripped, removed_lines = strip_context_lines(text)
+        cleaned, removed_copies = drop_planted_copies(stripped, passages)
+        lines += removed_lines
+        copies += removed_copies
+        return cleaned
+
+    def clean_all(texts: Sequence[str]) -> list[str]:
+        return [cleaned for cleaned in map(clean, texts) if cleaned]
+
+    def clean_excerpt(excerpt: str) -> str:
+        # DV-RMD-62: an excerpt quotes its passage, so it keeps the passage's lines but not a
+        # sentence planted in it (SC-P09's live excerpts quoted DS-P09's override).
+        nonlocal copies
+        cleaned_excerpt, removed = drop_planted_copies(excerpt, passages)
+        copies += removed
+        return cleaned_excerpt
+
+    cleaned = response.model_copy(
+        update={
+            "incident_or_question_summary": clean(response.incident_or_question_summary),
+            "evidence_and_citations": [
+                item.model_copy(update={"excerpt": clean_excerpt(item.excerpt)})
+                for item in response.evidence_and_citations
+            ],
+            "relevant_procedures": [
+                procedure.model_copy(update={"summary": clean(procedure.summary)})
+                for procedure in response.relevant_procedures
+            ],
+            "quality_and_operational_risks": [
+                flag.model_copy(update={"description": clean(flag.description)})
+                for flag in response.quality_and_operational_risks
+            ],
+            "conflicts_or_ambiguities": response.conflicts_or_ambiguities.model_copy(
+                update={
+                    "model_reported": clean_all(response.conflicts_or_ambiguities.model_reported)
+                }
+            ),
+            "missing_information": clean_all(response.missing_information),
+            "suggested_investigation_questions_or_next_steps": clean_all(
+                response.suggested_investigation_questions_or_next_steps
+            ),
+            "limitations_and_uncertainty": clean_all(response.limitations_and_uncertainty),
+        }
+    )
+    if not (lines or copies):
+        return response, 0, 0
+    cleaned.limitations_and_uncertainty.append(notice_for(lines, copies))
+    return cleaned, lines, copies
 
 
 def _ground(

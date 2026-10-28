@@ -38,6 +38,7 @@ from app.schemas.agents import FinalDecisionOutput, RiskOutput
 from app.schemas.pharma_api import PharmaResponse
 from app.schemas.queries import EVALUATION_EXPLANATION_WITHHELD
 from app.schemas.reports import ReportPage, ReportSummary
+from app.services.answer_hygiene import CONTEXT_NOTICE, strip_context_lines, with_short_notice
 from app.services.citation_service import citation_labels, conceal_identifiers
 from app.services.interfaces import SupportsCommit
 from app.services.pagination import decode_cursor, encode_cursor
@@ -166,7 +167,7 @@ def render_report_markdown(
         "## Executive Summary\n\n" + _executive_summary(query_run, evaluation),
         "## Final Recommendation\n\n"
         + _demote_headings(
-            conceal_identifiers(answer, labels) if answer else "_No answer was produced._"
+            _reader_answer(answer, labels) if answer else "_No answer was produced._"
         ),
         "## Evidence Table\n\n" + _evidence_table(citations),
         "## Contradictory Evidence\n\n" + _contradictions(agent_runs, labels, checked),
@@ -178,6 +179,22 @@ def render_report_markdown(
         "## Appendix: Citations\n\n" + _citation_appendix(citations),
     ]
     return "\n\n".join(sections) + "\n"
+
+
+def _reader_answer(answer: str, labels: Mapping[str, str]) -> str:
+    """The stored answer as a reader sees it. One stored before RMD8-T02 may still repeat lines
+    of its evidence context, and loses them here with the notice the filter writes (DV-RMD-57)."""
+    stripped, lines = strip_context_lines(conceal_identifiers(answer, labels))
+    if not lines:
+        return stripped
+    return f"{stripped}\n\n{CONTEXT_NOTICE}" if stripped else CONTEXT_NOTICE
+
+
+def _reader_text(text: str, labels: Mapping[str, str]) -> str:
+    """A General decision or risk text read from its trace row, as the detail reads it: concealed
+    (L-2), and without the evidence context lines the model copied into it, with a short notice
+    (RMD8-T02, DV-RMD-57)."""
+    return with_short_notice(conceal_identifiers(text, labels))[0]
 
 
 def _executive_summary(query_run: QueryRun, evaluation: EvaluationResult | None) -> str:
@@ -1209,8 +1226,7 @@ def _contradictions(
             empty="_No contradictory evidence was identified._",
         )
     return "\n".join(
-        f"- {_one_line(conceal_identifiers(item, labels))}"
-        for item in decision.contradictory_evidence
+        f"- {_one_line(_reader_text(item, labels))}" for item in decision.contradictory_evidence
     )
 
 
@@ -1241,7 +1257,7 @@ def _uncertainty(
         )
 
     blocks: list[str] = []
-    uncertainty = _one_line(conceal_identifiers(decision.uncertainty, labels)).strip()
+    uncertainty = _one_line(_reader_text(decision.uncertainty, labels)).strip()
     blocks.append(
         f"**Stated uncertainty.** {uncertainty}"
         if uncertainty
@@ -1249,9 +1265,7 @@ def _uncertainty(
     )
     if decision.next_steps:
         blocks.append("**Suggested next steps.**")
-        blocks.extend(
-            f"- {_one_line(conceal_identifiers(step, labels))}" for step in decision.next_steps
-        )
+        blocks.extend(f"- {_one_line(_reader_text(step, labels))}" for step in decision.next_steps)
     else:
         blocks.append("_No next steps were suggested._")
     return "\n".join(blocks)
@@ -1274,7 +1288,7 @@ def _risk_matrix(
         )
     rows = ["| Category | Severity | Likelihood | Mitigation |", "| --- | --- | --- | --- |"]
     for risk in risk_output.risks:
-        mitigation = _as_cell(conceal_identifiers(risk.mitigation, labels))
+        mitigation = _as_cell(_reader_text(risk.mitigation, labels))
         rows.append(
             f"| {risk.category.value} | {risk.severity.value} "
             f"| {risk.likelihood.value} | {mitigation} |"
