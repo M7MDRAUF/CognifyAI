@@ -35,12 +35,8 @@ export function DocumentDetailsDialog({ document }: DocumentDetailsDialogProps) 
           {document.original_filename}
         </button>
       </DialogTrigger>
-      {/* A controlled document's sixteen fields can outgrow a short viewport (320 px wide is held). */}
-      <DialogContent
-        className={
-          document.controlled_metadata != null ? "max-h-[90vh] overflow-y-auto" : undefined
-        }
-      >
+      {/* A controlled document's sixteen fields can outgrow a short viewport; the shared dialog bounds and scrolls. */}
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>{document.original_filename}</DialogTitle>
         </DialogHeader>

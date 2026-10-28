@@ -4,10 +4,12 @@ import { useQuery } from "@tanstack/react-query";
 
 import { CreateProjectDialog } from "@/components/projects/create-project-dialog";
 import { ProjectCard } from "@/components/projects/project-card";
+import { Button } from "@/components/ui/button";
+import { StatusAnnouncer } from "@/components/ui/status-announcer";
 import { listProjects } from "@/lib/api/projects";
 
 export function ProjectsView() {
-  const { data, isLoading, isError, error } = useQuery({
+  const { data, isLoading, isError, error, isFetching, refetch } = useQuery({
     queryKey: ["projects"],
     queryFn: listProjects,
   });
@@ -28,10 +30,24 @@ export function ProjectsView() {
           ))}
         </div>
       )}
+      {/* RE2E-DEF-016: the message says to try again, so the page offers the means. */}
       {isError && (
-        <p role="alert" className="text-destructive">
-          {error instanceof Error ? error.message : "Failed to load projects."}
-        </p>
+        <div role="alert" className="space-y-3">
+          <p className="text-destructive">
+            {error instanceof Error ? error.message : "Failed to load projects."}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isFetching}
+            onClick={() => {
+              void refetch();
+            }}
+          >
+            {isFetching ? "Retrying…" : "Try again"}
+          </Button>
+        </div>
       )}
       {data?.length === 0 && (
         <p className="text-muted-foreground">No projects yet. Create your first one.</p>
@@ -43,6 +59,9 @@ export function ProjectsView() {
           ))}
         </div>
       )}
+      {/* Where "Project created." and "Project deleted." are said (RE2E-DEF-017). Mounted by the view
+          whose actions speak, not the layout, so the chat page keeps its one status (DV-RMD-77). */}
+      <StatusAnnouncer />
     </div>
   );
 }

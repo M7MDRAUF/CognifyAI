@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 
 import type { CapabilityStatus } from "@/lib/hooks/use-llm-config";
 import { type LlmConfig, providerLabel } from "@/lib/types/llm";
+import { cn } from "@/lib/utils";
 
 const STORAGE_KEY = "cognify_privacy_dismissed";
 
@@ -98,6 +99,18 @@ interface Notice {
   badge: string;
 }
 
+/**
+ * What holds the chat notice's place while the lookup is in flight (RE2E-DEF-021), so the form
+ * below does not jump when it answers. It is the longest notice `chatNotice` can return, and the
+ * one the captured live deployment shows: a configured chat model, an unnamed embedding
+ * destination. A shorter answer moves the form up by the difference; this one moves nothing.
+ * It is rendered invisible and hidden from assistive technology, so it claims nothing.
+ */
+const CHAT_HELD: Notice = {
+  text: `${CHAT_EGRESS} ${embeddingEgress(null)}`,
+  badge: "External LLM active",
+};
+
 export interface DataProcessingNoticeProps {
   /** Undefined until the capability lookup succeeds. */
   llmConfig?: LlmConfig;
@@ -167,22 +180,43 @@ function getStorageServerSnapshot() {
   return false;
 }
 
-function NoticeBadge({ label }: { label: string }) {
+/** `held`: the element only keeps its place; it is invisible and hidden from assistive technology. */
+function NoticeBadge({ label, held = false }: { label: string; held?: boolean }) {
   return (
-    <span className="inline-flex items-center rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-xs text-amber-700">
+    <span
+      aria-hidden={held ? true : undefined}
+      className={cn(
+        "inline-flex items-center rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-xs text-amber-700",
+        held && "invisible",
+      )}
+    >
       {label}
     </span>
   );
 }
 
-function NoticeBox({ text, onDismiss }: { text: string; onDismiss?: () => void }) {
+function NoticeBox({
+  text,
+  onDismiss,
+  held = false,
+}: {
+  text: string;
+  onDismiss?: () => void;
+  held?: boolean;
+}) {
   return (
     <div
-      role="note"
-      className="flex items-start justify-between gap-4 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-700"
+      role={held ? undefined : "note"}
+      aria-hidden={held ? true : undefined}
+      className={cn(
+        "flex items-start justify-between gap-4 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-700",
+        held && "invisible",
+      )}
     >
       <p>{text}</p>
-      {onDismiss !== undefined && (
+      {/* The dismiss control's place, not the control: nothing in a held box can be reached. */}
+      {held && <span className="shrink-0">✕</span>}
+      {!held && onDismiss !== undefined && (
         <button
           type="button"
           onClick={onDismiss}
@@ -213,6 +247,13 @@ export function ChatPrivacyNotice({ llmConfig, capabilityStatus }: DataProcessin
 
   const notice = chatNotice(llmConfig, capabilityStatus);
   if (notice === null) {
+    if (llmConfig === undefined && capabilityStatus === "pending") {
+      return dismissed ? (
+        <NoticeBadge label={CHAT_HELD.badge} held />
+      ) : (
+        <NoticeBox text={CHAT_HELD.text} held />
+      );
+    }
     return null;
   }
 

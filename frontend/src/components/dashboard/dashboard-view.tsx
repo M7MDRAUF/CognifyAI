@@ -8,10 +8,11 @@ import { QualityLineChart } from "@/components/dashboard/quality-line-chart";
 import { RecentQueriesTable } from "@/components/dashboard/recent-queries-table";
 import { RiskDonutChart } from "@/components/dashboard/risk-donut-chart";
 import { StageLatencyBarChart } from "@/components/dashboard/stage-latency-bar-chart";
+import { Button } from "@/components/ui/button";
 import { getEvaluationSummary } from "@/lib/api/evaluations";
 
 export function DashboardView({ projectId }: { projectId: string }) {
-  const { data, isLoading, isError, error } = useQuery({
+  const { data, isLoading, isError, error, isFetching, refetch } = useQuery({
     queryKey: ["evaluation-summary", projectId],
     queryFn: () => getEvaluationSummary(projectId),
   });
@@ -19,11 +20,25 @@ export function DashboardView({ projectId }: { projectId: string }) {
   if (isLoading) {
     return <p className="text-muted-foreground">Loading dashboard…</p>;
   }
+  // RE2E-DEF-016: the message says to try again, so the page offers the means.
   if (isError || data === undefined) {
     return (
-      <p role="alert" className="text-destructive">
-        {error instanceof Error ? error.message : "Failed to load the dashboard."}
-      </p>
+      <div role="alert" className="space-y-3">
+        <p className="text-destructive">
+          {error instanceof Error ? error.message : "Failed to load the dashboard."}
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={isFetching}
+          onClick={() => {
+            void refetch();
+          }}
+        >
+          {isFetching ? "Retrying…" : "Try again"}
+        </Button>
+      </div>
     );
   }
 

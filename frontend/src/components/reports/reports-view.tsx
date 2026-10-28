@@ -31,16 +31,19 @@ interface PagedList {
 /**
  * "Showing N of M …" with "Show more", or the failed next page with "Try again"; the loaded rows
  * stay either way. "Show more" is disabled while its page loads, which can move focus away, so
- * focus is handed back once the page is in.
+ * focus is handed back once the page is in: to "Show more", or, when that page was the last and the
+ * paging row is gone, to the last loaded item's control (RE2E-DEF-036), never to the page body.
  */
 function PagingFooter({
   list,
+  listRef,
   shown,
   total,
   noun,
   failure,
 }: {
   list: PagedList;
+  listRef: React.RefObject<HTMLUListElement | null>;
   shown: number;
   total: number;
   noun: string;
@@ -49,12 +52,16 @@ function PagingFooter({
   const rowRef = useRef<HTMLDivElement>(null);
   const refocus = useRef(false);
   const { isFetchingNextPage } = list;
+  // Keyed on the row count too: a fast page can turn isFetchingNextPage on and off in one render.
   useEffect(() => {
     if (!isFetchingNextPage && refocus.current) {
       refocus.current = false;
-      rowRef.current?.querySelector("button")?.focus();
+      const target =
+        rowRef.current?.querySelector("button") ??
+        listRef.current?.querySelector<HTMLElement>("li:last-child button, li:last-child a[href]");
+      target?.focus();
     }
-  }, [isFetchingNextPage]);
+  }, [isFetchingNextPage, shown, listRef]);
 
   if (!list.hasNextPage) {
     return null;
@@ -110,6 +117,17 @@ export function ReportsView({ projectId }: { projectId: string }) {
   const ids = useId();
   const reportsTitleId = `${ids}-generated-reports`;
   const previewTitleId = `${ids}-preview`;
+  const completedListRef = useRef<HTMLUListElement>(null);
+  const reportsListRef = useRef<HTMLUListElement>(null);
+  // RE2E-DEF-014: Open and Generate hand focus to the preview's heading once it shows that report,
+  // so a keyboard or screen-reader user lands on what opened instead of staying on the button.
+  const focusPreview = useRef(false);
+  const [previewRequest, setPreviewRequest] = useState(0);
+  const showPreview = (reportId: string) => {
+    focusPreview.current = true;
+    setPreviewRequest((n) => n + 1);
+    setSelectedReportId(reportId);
+  };
 
   const completed = useRunSummaries(projectId, "completed", COMPLETED_PAGE_SIZE);
   const reports = useInfiniteQuery({
@@ -127,6 +145,13 @@ export function ReportsView({ projectId }: { projectId: string }) {
     enabled: selectedReportId !== null,
     staleTime: Infinity,
   });
+  const shownReportId = preview.data?.id;
+  useEffect(() => {
+    if (focusPreview.current && shownReportId !== undefined && shownReportId === selectedReportId) {
+      focusPreview.current = false;
+      document.getElementById(previewTitleId)?.focus();
+    }
+  }, [previewRequest, shownReportId, selectedReportId, previewTitleId]);
 
   const mutation = useMutation({
     mutationFn: generateReport,
@@ -135,7 +160,7 @@ export function ReportsView({ projectId }: { projectId: string }) {
       // The response is the whole report: it previews without a second request, and the list
       // refetches so the report is found again after a reload (SE-001).
       queryClient.setQueryData(["report", generated.id], generated);
-      setSelectedReportId(generated.id);
+      showPreview(generated.id);
       void queryClient.invalidateQueries({ queryKey: ["reports", projectId] });
     },
     onError: (cause: unknown) => {
@@ -190,32 +215,41 @@ export function ReportsView({ projectId }: { projectId: string }) {
     }
     return (
       <>
-        <ul className="space-y-2">
-          {runs.map((run) => (
-            <li key={run.id} className="flex items-center justify-between gap-4 text-sm">
-              <span>
-                {run.question}{" "}
-                <span className="text-muted-foreground">
-                  (<LocalTime iso={run.created_at} />)
+        <ul ref={completedListRef} className="space-y-2">
+          {runs.map((run) => {
+            // RE2E-DEF-015: the pressed button says the report is being made.
+            const generating = mutation.isPending && mutation.variables === run.id;
+            return (
+              <li key={run.id} className="flex items-center justify-between gap-4 text-sm">
+                <span>
+                  {run.question}{" "}
+                  <span className="text-muted-foreground">
+                    (<LocalTime iso={run.created_at} />)
+                  </span>
                 </span>
-              </span>
-              <Button
-                size="sm"
-                disabled={mutation.isPending}
-                onClick={() => {
-                  if (!submitLock.acquire()) {
-                    return;
+                {/* RE2E-DEF-007: named for its question; the visible text stays. */}
+                <Button
+                  size="sm"
+                  aria-label={
+                    generating ? "Generating report…" : `Generate report for ${run.question}`
                   }
-                  mutation.mutate(run.id);
-                }}
-              >
-                Generate report
-              </Button>
-            </li>
-          ))}
+                  disabled={mutation.isPending}
+                  onClick={() => {
+                    if (!submitLock.acquire()) {
+                      return;
+                    }
+                    mutation.mutate(run.id);
+                  }}
+                >
+                  {generating ? "Generating report…" : "Generate report"}
+                </Button>
+              </li>
+            );
+          })}
         </ul>
         <PagingFooter
           list={completed}
+          listRef={completedListRef}
           shown={runs.length}
           total={pages[pages.length - 1]?.total ?? runs.length}
           noun="completed queries"
@@ -262,7 +296,7 @@ export function ReportsView({ projectId }: { projectId: string }) {
     }
     return (
       <>
-        <ul aria-labelledby={reportsTitleId} className="space-y-2">
+        <ul ref={reportsListRef} aria-labelledby={reportsTitleId} className="space-y-2">
           {items.map((item) => {
             const titleId = `${ids}-report-${item.id}`;
             return (
@@ -277,13 +311,14 @@ export function ReportsView({ projectId }: { projectId: string }) {
                   </span>
                 </span>
                 <span className="flex items-center gap-2">
+                  {/* RE2E-DEF-007: named for its report; the visible text stays. */}
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
-                    aria-describedby={titleId}
+                    aria-label={`Open ${item.title}`}
                     onClick={() => {
-                      setSelectedReportId(item.id);
+                      showPreview(item.id);
                     }}
                   >
                     Open
@@ -303,6 +338,7 @@ export function ReportsView({ projectId }: { projectId: string }) {
         </ul>
         <PagingFooter
           list={reports}
+          listRef={reportsListRef}
           shown={items.length}
           total={pages[pages.length - 1]?.total ?? items.length}
           noun="reports"
@@ -346,7 +382,10 @@ export function ReportsView({ projectId }: { projectId: string }) {
       <section aria-labelledby={previewTitleId}>
         <Card>
           <CardHeader>
-            <CardTitle id={previewTitleId}>{report.title}</CardTitle>
+            {/* Focused by script after Open or Generate (RE2E-DEF-014); not a control, so no ring. */}
+            <CardTitle id={previewTitleId} tabIndex={-1} className="focus:outline-none">
+              {report.title}
+            </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <a

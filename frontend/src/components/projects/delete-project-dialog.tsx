@@ -13,6 +13,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { announce } from "@/components/ui/status-announcer";
 import { ApiError } from "@/lib/api/client";
 import { deleteProject } from "@/lib/api/projects";
 
@@ -30,6 +31,7 @@ export function DeleteProjectDialog({ projectId, projectName }: DeleteProjectDia
     mutationFn: () => deleteProject(projectId),
     onSuccess: () => {
       setOpen(false);
+      announce("Project deleted.");
     },
     onError: (cause: unknown) => {
       setError(cause instanceof ApiError ? cause.message : "Could not delete the project.");
@@ -42,6 +44,11 @@ export function DeleteProjectDialog({ projectId, projectName }: DeleteProjectDia
     <Dialog
       open={open}
       onOpenChange={(next) => {
+        // A pending delete keeps the dialog open: Escape, the close button and a click outside would
+        // otherwise hide the request's outcome (RE2E-DEF-018).
+        if (!next && mutation.isPending) {
+          return;
+        }
         // Every opening starts clean; a failure from an earlier attempt is not this one's (FE-027).
         if (next) {
           setError(null);
@@ -73,6 +80,16 @@ export function DeleteProjectDialog({ projectId, projectName }: DeleteProjectDia
           </p>
         )}
         <DialogFooter>
+          {/* RE2E-DEF-006: a way out besides Escape and the corner button, as the document dialog has. */}
+          <Button
+            variant="outline"
+            disabled={mutation.isPending}
+            onClick={() => {
+              setOpen(false);
+            }}
+          >
+            Cancel
+          </Button>
           <Button
             variant="destructive"
             disabled={mutation.isPending}

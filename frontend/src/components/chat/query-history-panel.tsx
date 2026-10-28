@@ -24,16 +24,23 @@ export function QueryHistoryPanel({
 }: QueryHistoryPanelProps) {
   const history = useRunSummaries(projectId, "all", HISTORY_PAGE_SIZE);
   const pagingRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
   // Set when "Show more" is pressed: the button is disabled while its page loads, which can move
-  // focus away, so it is handed back once the page is in.
+  // focus away, so it is handed back once the page is in: to "Show more", or, when that page was
+  // the last and the paging row is gone, to the last loaded row (RE2E-DEF-036), never the body.
   const refocusShowMore = useRef(false);
   const { isFetchingNextPage } = history;
+  // Keyed on the row count too: a fast page can turn isFetchingNextPage on and off in one render.
+  const loadedRows = history.data?.pages.reduce((count, page) => count + page.items.length, 0);
   useEffect(() => {
     if (!isFetchingNextPage && refocusShowMore.current) {
       refocusShowMore.current = false;
-      pagingRef.current?.querySelector("button")?.focus();
+      const target =
+        pagingRef.current?.querySelector("button") ??
+        listRef.current?.querySelector<HTMLElement>("li:last-child button");
+      target?.focus();
     }
-  }, [isFetchingNextPage]);
+  }, [isFetchingNextPage, loadedRows]);
 
   const heading = <h2 className="text-sm font-medium text-muted-foreground">Previous queries</h2>;
 
@@ -91,7 +98,7 @@ export function QueryHistoryPanel({
   return (
     <section aria-label="Query history" className="space-y-2">
       {heading}
-      <ul className="space-y-1">
+      <ul ref={listRef} className="space-y-1">
         {pastQueries.map((query) => (
           <li key={query.id}>
             <button

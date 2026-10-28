@@ -158,9 +158,20 @@ export function UploadDropzone({ projectId, disabled = false }: UploadDropzonePr
   };
 
   const handleFiles = (files: FileList | null) => {
+    if (files === null || files.length === 0) {
+      return;
+    }
     // Checked here rather than only on the button: a drop lands on the region, which has no
     // disabled state of its own, so the button alone would leave the drag-and-drop path open.
-    if (disabled || files === null || files.length === 0) {
+    // The drop is refused out loud (RE2E-DEF-008): silence read as an upload that never came.
+    if (disabled) {
+      const names = Array.from(files, (file) => file.name);
+      const one = names.length === 1;
+      setNotice(
+        `${names.join(", ")} ${one ? "was" : "were"} not uploaded: uploads are paused until this ` +
+          `page can say where document text is sent. Add ${one ? "it" : "them"} again when ` +
+          "Choose files is available.",
+      );
       return;
     }
     // A drop lands on the region whatever the button's state, so the lock is what refuses a

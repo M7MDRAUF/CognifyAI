@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { announce } from "@/components/ui/status-announcer";
 import { Textarea } from "@/components/ui/textarea";
 import { createProject } from "@/lib/api/projects";
 import { ApiError } from "@/lib/api/client";
@@ -45,6 +46,7 @@ export function CreateProjectDialog() {
       setForm(EMPTY_FORM);
       setProfile("general");
       setError(null);
+      announce("Project created.");
       await queryClient.invalidateQueries({ queryKey: ["projects"] });
     },
     onError: (cause: unknown) => {

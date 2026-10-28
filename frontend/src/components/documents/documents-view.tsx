@@ -5,6 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import { DocumentTable } from "@/components/documents/document-table";
 import { UploadDropzone } from "@/components/documents/upload-dropzone";
 import { IngestionPrivacyNotice } from "@/components/privacy/data-processing-notice";
+import { Button } from "@/components/ui/button";
+import { StatusAnnouncer } from "@/components/ui/status-announcer";
 import { listDocuments } from "@/lib/api/documents";
 import { getProject } from "@/lib/api/projects";
 import { useLlmConfig } from "@/lib/hooks/use-llm-config";
@@ -16,7 +18,7 @@ export function DocumentsView({ projectId }: { projectId: string }) {
   // Uploading is the moment a user decides to hand over a document, so it is where the
   // destination of its text belongs — the chat notice arrives far too late.
   const capability = useLlmConfig();
-  const { data, isLoading, isError, error } = useQuery({
+  const { data, isLoading, isError, error, isFetching, refetch } = useQuery({
     queryKey: ["documents", projectId],
     queryFn: () => listDocuments(projectId),
     // Poll while any document is still being processed so the table updates live.
@@ -47,14 +49,30 @@ export function DocumentsView({ projectId }: { projectId: string }) {
           locking on error would disable uploads for the life of the page. */}
       <UploadDropzone projectId={projectId} disabled={capability.status === "pending"} />
       {isLoading && <p className="text-muted-foreground">Loading documents…</p>}
+      {/* RE2E-DEF-016: the message says to try again, so the page offers the means. */}
       {isError && (
-        <p role="alert" className="text-destructive">
-          {error instanceof Error ? error.message : "Failed to load documents."}
-        </p>
+        <div role="alert" className="space-y-3">
+          <p className="text-destructive">
+            {error instanceof Error ? error.message : "Failed to load documents."}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isFetching}
+            onClick={() => {
+              void refetch();
+            }}
+          >
+            {isFetching ? "Retrying…" : "Try again"}
+          </Button>
+        </div>
       )}
       {data !== undefined && (
         <DocumentTable projectId={projectId} documents={data} controlled={controlled} />
       )}
+      {/* Where "Document deleted." and "Reindex started." are said (RE2E-DEF-017, DV-RMD-77). */}
+      <StatusAnnouncer />
     </section>
   );
 }

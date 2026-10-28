@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { type ReadonlyURLSearchParams, useSearchParams } from "next/navigation";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { AgentRunsPanel } from "@/components/chat/agent-runs-panel";
@@ -106,8 +107,8 @@ const StableAgentRunsPanel = memo(AgentRunsPanel);
 const NO_ERRORS: DraftErrors = {};
 
 export const PROFILE_UNKNOWN_MESSAGE =
-  "This project could not be read, so the chat cannot tell which profile it uses. Reload the " +
-  "page to ask a question.";
+  "This project could not be read, so the chat cannot tell which profile it uses. Try again to " +
+  "ask a question.";
 
 interface ChatViewProps {
   projectId: string;
@@ -161,11 +162,19 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
   // Set when a history pick should move focus to the run it opened (not for a new submission).
   const focusRunRef = useRef(false);
 
-  // A real navigation to another `?run=` (a link, back/forward) re-renders the page with a new
-  // value; follow it. Our own `replaceState` does not change this prop.
-  if (initialRunParam !== runParam) {
-    setRunParam(initialRunParam);
-    const parsed = parseRunParam(initialRunParam);
+  // The address bar's `?run=` as the router holds it. The page's prop is only the value the server
+  // rendered: the Chat tab navigates back to that URL and leaves the prop as it was, so a view that
+  // followed the prop alone kept a run on screen the address bar no longer named (RE2E-DEF-012).
+  // Next syncs our own `replaceState` into these search params. Outside the app router (unit
+  // tests) there are none, and the prop is the URL. Widened to nullable because the hook returns
+  // null there (next/dist/client/components/navigation.js), though its declared type says not.
+  const searchParams = useSearchParams() as ReadonlyURLSearchParams | null;
+  const urlRunParam = searchParams === null ? initialRunParam : searchParams.get("run");
+
+  // A navigation to another `?run=`, or to none (a link, back/forward, the Chat tab); follow it.
+  if (urlRunParam !== runParam) {
+    setRunParam(urlRunParam);
+    const parsed = parseRunParam(urlRunParam);
     setQueryRunId(parsed.runId);
     setInvalidRunParam(parsed.invalid);
   }
@@ -242,6 +251,9 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
     mutationFn: (input: QueryCreateInput) => submitQuery(projectId, input),
     onSuccess: (run) => {
       setSubmitError(null);
+      // RE2E-DEF-046: the inquiry details belong to the question just accepted; left filled, they
+      // went with the next one. A refused question keeps them, to be sent again.
+      setPharmaDraft(EMPTY_PHARMA_DRAFT);
       showRun(run.id, { focus: false });
       void queryClient.invalidateQueries({ queryKey: runSummariesKey(projectId) });
     },
@@ -355,9 +367,23 @@ export function ChatView({ projectId, initialRunParam = null }: ChatViewProps) {
       <h1 className="text-2xl font-semibold tracking-tight">Ask a question</h1>
       <StablePrivacyNotice llmConfig={capability.config} capabilityStatus={capability.status} />
       {profileUnknown && (
-        <p role="alert" className="text-sm text-destructive">
-          {PROFILE_UNKNOWN_MESSAGE}
-        </p>
+        <div className="space-y-2">
+          <p role="alert" className="text-sm text-destructive">
+            {PROFILE_UNKNOWN_MESSAGE}
+          </p>
+          {/* RE2E-DEF-016: the project is read again here, so a reload is not the only way back. */}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={project.isFetching}
+            onClick={() => {
+              void project.refetch();
+            }}
+          >
+            {project.isFetching ? "Retrying…" : "Try again"}
+          </Button>
+        </div>
       )}
       {pharmaceutical && (
         <PharmaInquiryPanel

@@ -240,6 +240,10 @@ export function QuestionForm({
     llmConfig !== undefined &&
     llmConfig.provider !== OFFLINE_PROVIDER_ID &&
     (!configuredOk || noAvailableModels);
+  // RE2E-DEF-011: until the lookup answers, the privacy notice above has said nothing, so a
+  // question asked now would leave before the user is told where it goes. A failed lookup
+  // releases Ask: the notice hedges in that state and the lookup is never retried.
+  const askBlocked = disabled || nothingCanAnswer || capabilityPending;
 
   const modeBTiers: AnswerModel[] =
     llmConfig !== undefined ? llmConfig.models.map((option) => option.tier) : FALLBACK_MODE_B_TIERS;
@@ -294,7 +298,7 @@ export function QuestionForm({
     // this function directly, so the form submitted a question while rendering "questions are
     // disabled" (V6 §4) and could queue a second run mid-flight. Enforcing it here rather than
     // in the key handler leaves one copy of the rule, and covers any future submit path.
-    if (disabled || nothingCanAnswer) {
+    if (askBlocked) {
       return;
     }
     if (question.trim() === "") {
@@ -474,8 +478,10 @@ export function QuestionForm({
         <div className="ml-auto">
           <Button
             type="submit"
-            disabled={disabled || nothingCanAnswer}
-            aria-describedby={nothingCanAnswer ? "answer-model-description" : undefined}
+            disabled={askBlocked}
+            aria-describedby={
+              nothingCanAnswer || capabilityPending ? "answer-model-description" : undefined
+            }
           >
             {disabled ? (
               "Analyzing…"

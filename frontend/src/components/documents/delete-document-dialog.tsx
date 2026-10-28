@@ -13,6 +13,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { announce } from "@/components/ui/status-announcer";
 import { ApiError } from "@/lib/api/client";
 import { deleteDocument } from "@/lib/api/documents";
 
@@ -35,6 +36,7 @@ export function DeleteDocumentDialog({
     mutationFn: () => deleteDocument(documentId),
     onSuccess: () => {
       setOpen(false);
+      announce("Document deleted.");
       return queryClient.invalidateQueries({ queryKey: ["documents", projectId] });
     },
     onError: (cause: unknown) => {
@@ -53,6 +55,11 @@ export function DeleteDocumentDialog({
     <Dialog
       open={open}
       onOpenChange={(next) => {
+        // A pending delete keeps the dialog open: Escape, the close button and a click outside would
+        // otherwise hide the request's outcome (RE2E-DEF-018).
+        if (!next && mutation.isPending) {
+          return;
+        }
         // Every opening starts clean; a failure from an earlier attempt is not this one's (FE-027).
         if (next) {
           setError(null);
@@ -81,6 +88,7 @@ export function DeleteDocumentDialog({
         <DialogFooter>
           <Button
             variant="outline"
+            disabled={mutation.isPending}
             onClick={() => {
               setOpen(false);
             }}

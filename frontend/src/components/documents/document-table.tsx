@@ -9,6 +9,7 @@ import { StatusBadge } from "@/components/documents/status-badge";
 import { LifecycleBadge } from "@/components/pharma/lifecycle-badge";
 import { MetadataIssues } from "@/components/pharma/metadata-issues";
 import { Button } from "@/components/ui/button";
+import { announce } from "@/components/ui/status-announcer";
 import { ApiError } from "@/lib/api/client";
 import { reindexDocument } from "@/lib/api/documents";
 import type { ProjectDocument } from "@/lib/types/document";
@@ -36,7 +37,10 @@ export function DocumentTable({ projectId, documents, controlled = false }: Docu
     onMutate: () => {
       setReindexError(null);
     },
-    onSuccess: invalidate,
+    onSuccess: () => {
+      announce("Reindex started.");
+      return invalidate();
+    },
     onError: (cause: unknown, documentId: string) => {
       setReindexError({
         documentId,
@@ -76,7 +80,8 @@ export function DocumentTable({ projectId, documents, controlled = false }: Docu
         <tbody>
           {documents.map((document) => (
             <tr key={document.id} className="border-b">
-              <td className="py-2 pr-4 max-w-[200px]">
+              {/* RE2E-DEF-019: a long name without spaces breaks inside its cell, not under the next. */}
+              <td className="py-2 pr-4 max-w-[200px] wrap-anywhere">
                 <DocumentDetailsDialog document={document} />
                 {document.error_message !== null && (
                   <span className="block text-xs text-destructive">{document.error_message}</span>
@@ -97,9 +102,11 @@ export function DocumentTable({ projectId, documents, controlled = false }: Docu
               </td>
               <td className="py-2">
                 <div className="flex gap-2">
+                  {/* RE2E-DEF-007: named for its document, as Delete is; the visible text stays. */}
                   <Button
                     variant="outline"
                     size="sm"
+                    aria-label={`Reindex ${document.original_filename}`}
                     disabled={
                       (reindex.isPending && reindex.variables === document.id) ||
                       document.status === "processing"
