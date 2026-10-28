@@ -4,6 +4,7 @@ import logging
 import re
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
+from typing import Any
 
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
@@ -12,8 +13,12 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.api.deps import AppResources
 from app.api.routes import api_router
-from app.core.config import AppEnv, Settings, get_settings
-from app.core.errors import build_unexpected_error_handler, register_exception_handlers
+from app.core.config import Settings, get_settings
+from app.core.errors import (
+    build_unexpected_error_handler,
+    describe_validation_envelope,
+    register_exception_handlers,
+)
 from app.core.logging import configure_logging, correlation_id_var, redact_url_credentials
 from app.integrations.llm.router import LLMRouter
 from app.integrations.postgres.database import build_engine, build_session_factory, check_postgres
@@ -161,8 +166,7 @@ async def add_correlation_id(request: Request, call_next: RequestResponseEndpoin
             # which runs outside this middleware and after the identifier has been reset, so a
             # 500 carried no header, a `null` envelope `correlation_id` and an uncorrelated log
             # record. Answered here, while the identifier is still bound, it carries all three.
-            settings: Settings = request.app.state.settings
-            response = await build_unexpected_error_handler(settings.app_env)(request, exc)
+            response = await build_unexpected_error_handler()(request, exc)
     finally:
         correlation_id_var.reset(token)
     response.headers["X-Correlation-ID"] = correlation_id
@@ -183,9 +187,8 @@ class UnexpectedErrorMiddleware:
     the exception is re-raised exactly as before. Lifespan and websocket scopes pass through.
     """
 
-    def __init__(self, app: ASGIApp, *, app_env: AppEnv) -> None:
+    def __init__(self, app: ASGIApp) -> None:
         self.app = app
-        self.app_env = app_env
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -204,18 +207,28 @@ class UnexpectedErrorMiddleware:
         except Exception as exc:
             if started:
                 raise
-            response = await build_unexpected_error_handler(self.app_env)(Request(scope), exc)
+            response = await build_unexpected_error_handler()(Request(scope), exc)
             await response(scope, receive, send)
+
+
+class CognifyApp(FastAPI):
+    """The application, with its OpenAPI document describing the 422 body it actually serves
+    (RMD7-T03, ``errors.describe_validation_envelope``)."""
+
+    def openapi(self) -> dict[str, Any]:
+        if self.openapi_schema is None:
+            describe_validation_envelope(super().openapi())
+        return super().openapi()
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     resolved = settings if settings is not None else get_settings()
     configure_logging(resolved.app_log_level)
-    app = FastAPI(title="CognifyAI", version="0.1.0", lifespan=lifespan)
+    app = CognifyApp(title="CognifyAI", version="0.1.0", lifespan=lifespan)
     app.state.settings = resolved
     # Starlette makes the last-added middleware outermost, so the order is: `add_correlation_id`,
     # then CORS, then the error layer, innermost. See `UnexpectedErrorMiddleware`.
-    app.add_middleware(UnexpectedErrorMiddleware, app_env=resolved.app_env)
+    app.add_middleware(UnexpectedErrorMiddleware)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(resolved.cors_allowed_origins),
@@ -225,6 +238,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         expose_headers=["X-Correlation-ID"],
     )
     app.add_middleware(BaseHTTPMiddleware, dispatch=add_correlation_id)
-    register_exception_handlers(app, app_env=resolved.app_env)
+    register_exception_handlers(app)
     app.include_router(api_router, prefix="/api/v1")
     return app

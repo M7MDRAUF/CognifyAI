@@ -21,7 +21,8 @@ from app.integrations.llm.providers import DIALECTS
 from app.integrations.llm.registry import (
     ProviderCredentials,
     UnavailableReason,
-    availability_for,
+    embedding_allow_list,
+    embedding_availability_for,
     resolve_credentials,
     without_ambient_openai_env,
 )
@@ -92,7 +93,7 @@ def embedding_destination(settings: Settings) -> tuple[LLMProviderName | None, b
     if settings.llm_provider is LLMProviderName.FAKE:
         return None, False
     provider = settings.llm_embedding_provider
-    availability = availability_for(settings, provider)
+    availability = embedding_availability_for(settings, provider)
     if provider not in _EMBEDDING_CAPABLE or availability is None or not availability.available:
         return None, False
     credentials = resolve_credentials(settings, provider)
@@ -110,15 +111,16 @@ def build_embedding_provider(settings: Settings) -> OpenAICompatibleEmbeddingPro
     Called both by ``LLMRouter.require_embeddings`` (wired into the lifespan, so this becomes a
     startup failure) and by ``LLMRouter.embeddings`` (the request-time accessor).
 
-    Resolvable credentials are not enough: the provider must also be one this deployment reports
-    as *available* (``registry.availability_for``, the same computation ``/llm/config`` renders).
-    Ingestion is the largest disclosure in the product — every chunk of every uploaded document
-    is sent to this client — so an operator who excludes a vendor with ``LLM_ENABLED_PROVIDERS``
-    must not keep having documents embedded by it while the API reports nothing is configured.
-    Fake mode never reaches here at all: ``LLMRouter.embeddings`` resolves ``FAKE`` first.
+    Resolvable credentials are not enough: the provider must also be one this deployment allows
+    to embed (``registry.embedding_availability_for``, the same computation ``/llm/config``'s
+    embedding destination renders). Ingestion is the largest disclosure in the product — every
+    chunk of every uploaded document is sent to this client — so an operator who excludes a
+    vendor with ``LLM_ENABLED_EMBEDDING_PROVIDERS`` (or, when that is unset,
+    ``LLM_ENABLED_PROVIDERS``) must not keep having documents embedded by it. Fake mode never
+    reaches here at all: ``LLMRouter.embeddings`` resolves ``FAKE`` first.
     """
     provider = settings.llm_embedding_provider
-    availability = availability_for(settings, provider)
+    availability = embedding_availability_for(settings, provider)
     credentials: ProviderCredentials | None = None
     if provider in _EMBEDDING_CAPABLE and availability is not None and availability.available:
         credentials = resolve_credentials(settings, provider)
@@ -127,12 +129,8 @@ def build_embedding_provider(settings: Settings) -> OpenAICompatibleEmbeddingPro
             availability is not None
             and availability.unavailable_reason is UnavailableReason.PROVIDER_DISABLED
         )
-        allow_list = (
-            f" It is currently excluded by LLM_ENABLED_PROVIDERS="
-            f"{settings.llm_enabled_providers!r}."
-            if disabled
-            else ""
-        )
+        list_name, list_value = embedding_allow_list(settings)
+        allow_list = f" It is currently excluded by {list_name}={list_value!r}." if disabled else ""
         msg = (
             f"No usable embeddings provider is configured (LLM_EMBEDDING_PROVIDER="
             f"{provider.value!r}). Only {sorted(p.value for p in _EMBEDDING_CAPABLE)} "

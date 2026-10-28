@@ -33,6 +33,21 @@ from app.integrations.llm.providers import DIALECTS
 _FAST_DESCRIPTION = "Quicker and cheaper synthesis"
 _POWERFUL_DESCRIPTION = "Highest quality synthesis (recommended)"
 
+# The values `backend/.env.example` ships as keys (lines 11 and 68-74). Each is syntactically a
+# key, so copied verbatim it made its provider available: `/llm/config` offered its options and
+# every query to them failed at the vendor (RE2E-DEF-003). Exact values only: a local
+# OpenAI-compatible server accepts any key, and the live profiles key theirs `local`.
+PLACEHOLDER_API_KEYS: Final = frozenset({"sk-replace-me", "nvapi-replace-me", "replace-me"})
+
+# Context windows with a recorded source, by provider and model id. DeepSeek's Models & Pricing
+# page documents 1M tokens for `deepseek-flash` (DeepSeek-V4.1-Flash-1017), as
+# DEEPSEEK_V41_FLASH_1017_PROVIDER_PREFLIGHT.md records it, read the way the DeepSeek dialect
+# reads "384K" of output as 384,000. Any other model is unknown and published as null: a guess
+# would be shown to the user as a fact (DV-RMD-48).
+_DOCUMENTED_CONTEXT_WINDOW_TOKENS: Final = {
+    (LLMProviderName.DEEPSEEK, "deepseek-flash"): 1_000_000,
+}
+
 # Every environment variable `openai.AsyncOpenAI.__init__` consults when the corresponding
 # argument is unset (`openai==2.41.1`, `_client.py:173-224`). Enumerated rather than matched by
 # an `OPENAI_*` prefix so adding one is a deliberate edit against the pinned SDK, not a guess.
@@ -142,15 +157,17 @@ def resolve_credentials(
     deliberately left open: that URL is configured *for the very provider* whose key resolved, so
     no vendor mixing can occur, and it is how an operator points the legacy configuration at a
     proxy for that same vendor.
+
+    A ``.env.example`` placeholder (``PLACEHOLDER_API_KEYS``) is read as no key wherever a key is
+    read, exactly like a blank one, so it never makes a provider available (RE2E-DEF-003).
     """
     dialect = DIALECTS[provider]
     is_legacy_provider = provider is settings.llm_provider
 
-    api_key = settings.provider_setting(provider, "api_key")
+    api_key = _explicit_key(settings, provider)
     used_legacy_key = False
     if api_key is None and is_legacy_provider:
-        legacy_key = settings.llm_api_key.get_secret_value().strip()
-        api_key = legacy_key or None
+        api_key = _usable_key(settings.llm_api_key.get_secret_value())
         used_legacy_key = api_key is not None
     if api_key is None:
         return None
@@ -187,7 +204,18 @@ def resolve_credentials(
     )
 
 
-def _enabled_provider_names(settings: Settings) -> frozenset[str] | None:
+def _usable_key(raw: str | None) -> str | None:
+    """``raw`` stripped, or ``None`` when it is blank or a ``.env.example`` placeholder."""
+    key = (raw or "").strip()
+    return key if key and key not in PLACEHOLDER_API_KEYS else None
+
+
+def _explicit_key(settings: Settings, provider: LLMProviderName) -> str | None:
+    """The usable key set in ``provider``'s own ``LLM_<PROVIDER>_API_KEY``, if any."""
+    return _usable_key(settings.provider_setting(provider, "api_key"))
+
+
+def _allow_list(raw: str | None) -> frozenset[str] | None:
     """None means "no allow-list configured"; otherwise the lower-cased names it permits.
 
     Blank or whitespace-only (``LLM_ENABLED_PROVIDERS=``) is treated the same as unset, consistent
@@ -195,10 +223,53 @@ def _enabled_provider_names(settings: Settings) -> frozenset[str] | None:
     line (``.env.example`` ships it commented out) gets an allow-list that permits nothing, and
     every provider becomes unavailable.
     """
-    raw = settings.llm_enabled_providers
     if raw is None or not raw.strip():
         return None
     return frozenset(name.strip().lower() for name in raw.split(",") if name.strip())
+
+
+def _enabled_provider_names(settings: Settings) -> frozenset[str] | None:
+    """The chat allow-list, ``LLM_ENABLED_PROVIDERS`` (see ``_allow_list``)."""
+    return _allow_list(settings.llm_enabled_providers)
+
+
+def embedding_allow_list(settings: Settings) -> tuple[str, str | None]:
+    """The setting that decides which providers may embed document text, and its raw value.
+
+    ``LLM_ENABLED_EMBEDDING_PROVIDERS``, or the chat list ``LLM_ENABLED_PROVIDERS`` when it is
+    unset or blank, so a configuration without it behaves as it did before it existed.
+    """
+    own = settings.llm_enabled_embedding_providers
+    if own is not None and own.strip():
+        return "LLM_ENABLED_EMBEDDING_PROVIDERS", own
+    return "LLM_ENABLED_PROVIDERS", settings.llm_enabled_providers
+
+
+def _configured_availability(
+    settings: Settings,
+    provider: LLMProviderName,
+    enabled: frozenset[str] | None,
+    *,
+    is_default: bool,
+) -> ProviderAvailability:
+    """One real provider's row outside fake mode: the allow-list ``enabled``, then its key."""
+    label = DIALECTS[provider].label
+    if enabled is not None and provider.value.lower() not in enabled:
+        return ProviderAvailability(
+            provider=provider,
+            label=label,
+            available=False,
+            unavailable_reason=UnavailableReason.PROVIDER_DISABLED,
+            is_default=is_default,
+        )
+    resolved = resolve_credentials(settings, provider) is not None
+    return ProviderAvailability(
+        provider=provider,
+        label=label,
+        available=resolved,
+        unavailable_reason=None if resolved else UnavailableReason.MISSING_API_KEY,
+        is_default=is_default,
+    )
 
 
 def provider_availability(settings: Settings) -> tuple[ProviderAvailability, ...]:
@@ -249,39 +320,13 @@ def provider_availability(settings: Settings) -> tuple[ProviderAvailability, ...
         )
 
     enabled = _enabled_provider_names(settings)
-    availabilities: list[ProviderAvailability] = []
-    for provider in LLMProviderName:
-        if provider is LLMProviderName.FAKE:
-            continue
-        is_default = provider is settings.llm_provider
-
-        dialect = DIALECTS[provider]
-
-        if enabled is not None and provider.value.lower() not in enabled:
-            availabilities.append(
-                ProviderAvailability(
-                    provider=provider,
-                    label=dialect.label,
-                    available=False,
-                    unavailable_reason=UnavailableReason.PROVIDER_DISABLED,
-                    is_default=is_default,
-                )
-            )
-            continue
-
-        credentials = resolve_credentials(settings, provider)
-        availabilities.append(
-            ProviderAvailability(
-                provider=provider,
-                label=dialect.label,
-                available=credentials is not None,
-                unavailable_reason=(
-                    None if credentials is not None else UnavailableReason.MISSING_API_KEY
-                ),
-                is_default=is_default,
-            )
+    return tuple(
+        _configured_availability(
+            settings, provider, enabled, is_default=provider is settings.llm_provider
         )
-    return tuple(availabilities)
+        for provider in LLMProviderName
+        if provider is not LLMProviderName.FAKE
+    )
 
 
 def availability_for(settings: Settings, provider: LLMProviderName) -> ProviderAvailability | None:
@@ -304,6 +349,33 @@ def availability_for(settings: Settings, provider: LLMProviderName) -> ProviderA
         if availability.provider is provider:
             return availability
     return None
+
+
+def embedding_availability_for(
+    settings: Settings, provider: LLMProviderName
+) -> ProviderAvailability | None:
+    """Whether ``provider`` may embed document text: ``availability_for``'s rule, with the
+    embedding allow-list (``embedding_allow_list``) in place of the chat one (RE2E-DEF-002).
+
+    The chat list used to decide both, so limiting chat to DeepSeek disabled an OpenAI-dialect
+    embedding server too and the backend refused to start; leaving it unset was the only working
+    configuration, and it offered that embedding server as an OpenAI chat model. Fake mode and
+    ``FAKE`` itself keep ``availability_for``'s answer.
+    """
+    if settings.llm_provider is LLMProviderName.FAKE or provider is LLMProviderName.FAKE:
+        return availability_for(settings, provider)
+    _, raw = embedding_allow_list(settings)
+    return _configured_availability(
+        settings,
+        provider,
+        _allow_list(raw),
+        is_default=provider is settings.llm_embedding_provider,
+    )
+
+
+def context_window_tokens(provider: LLMProviderName, model: str) -> int | None:
+    """``model``'s documented context window on ``provider``, or ``None`` when none is recorded."""
+    return _DOCUMENTED_CONTEXT_WINDOW_TOKENS.get((provider, model))
 
 
 def _model_entry(
@@ -443,15 +515,16 @@ def default_option_id(settings: Settings) -> str | None:
     Closing that last gap means resolving this id once, at request time, and persisting it on the
     run (``QueryService.create``), not widening what execution infers.
 
-    The second branch exists because the legacy key cannot be told apart from a copy-pasted
-    ``.env.example`` placeholder (``LLM_API_KEY=sk-replace-me`` is syntactically a key). Without
-    it, that placeholder would silently outrank a provider the operator genuinely configured via
-    its own ``LLM_<PROVIDER>_API_KEY`` -- selecting it by default, 401ing on every query, while
-    the operator's real key sits unused on another provider. It only fires when the default
-    provider is *not* itself explicitly configured and *is* available (resolved via the legacy
-    fallback) -- when the default provider has no entry at all, the existing "first available"
-    fallback below already picks the right thing, and this must not override an operator who did
-    explicitly configure the default provider.
+    The second branch exists because a legacy key nobody set on purpose cannot be told apart
+    from a real one. ``.env.example``'s own placeholders now resolve as no key at all
+    (``PLACEHOLDER_API_KEYS``, RE2E-DEF-003), but a key left over from an older setup is still
+    syntactically a key. Without this branch it would silently outrank a provider the operator
+    genuinely configured via its own ``LLM_<PROVIDER>_API_KEY`` -- selecting it by default,
+    401ing on every query, while the operator's real key sits unused on another provider. It
+    only fires when the default provider is *not* itself explicitly configured and *is*
+    available (resolved via the legacy fallback) -- when the default provider has no entry at
+    all, the existing "first available" fallback below already picks the right thing, and this
+    must not override an operator who did explicitly configure the default provider.
     """
     models = available_models(settings)
     if not models:
@@ -463,15 +536,13 @@ def default_option_id(settings: Settings) -> str | None:
                 return entry.option_id
 
     default_provider_available = any(entry.provider is settings.llm_provider for entry in models)
-    default_provider_is_explicit = (
-        settings.provider_setting(settings.llm_provider, "api_key") is not None
-    )
+    default_provider_is_explicit = _explicit_key(settings, settings.llm_provider) is not None
     if default_provider_available and not default_provider_is_explicit:
         for entry in models:
             if (
                 entry.provider is not settings.llm_provider
                 and entry.tier is AnswerModel.POWERFUL
-                and settings.provider_setting(entry.provider, "api_key") is not None
+                and _explicit_key(settings, entry.provider) is not None
             ):
                 return entry.option_id
 

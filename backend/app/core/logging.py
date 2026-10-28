@@ -17,10 +17,13 @@ from collections.abc import Generator, Mapping, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar, Token
 from datetime import UTC, datetime
-from enum import StrEnum
+from enum import Enum, StrEnum
+from functools import cache
 from typing import Final, cast
 
+from app.domain import enums as domain_enums
 from app.domain.enums import EventType
+from app.pharma import enums as pharma_enums
 from app.pharma.enums import (
     ConflictKind,
     EscalationRole,
@@ -146,9 +149,43 @@ _URL = re.compile(r"https?://\S+")
 _URI_USERINFO = re.compile(r"(?P<scheme>[A-Za-z][A-Za-z0-9+.-]{0,31}://)\S*@")
 
 
+@cache
+def _application_names() -> frozenset[str]:
+    """The exact names this application spells, which the opaque-token rule spares (RMD7-T02,
+    RE2E-DEF-001): every setting's field name and the environment name it is read from
+    (``config.py`` reads ``FIELD.upper()``), the event types and step codes above, and the values
+    of the application's own enumerations.
+
+    A startup failure tells the operator which setting to fix, and the 20-character rule turned
+    ``LLM_EMBEDDING_PROVIDER`` into ``[redacted]`` while the rejected values stayed readable. Only
+    exact strings are spared, never a pattern, and nothing read from the environment is in here:
+    a value is a value whatever name it was set under. Built on first use, because ``config``
+    imports this module.
+    """
+    # Imported here, not at the top: `config` imports this module at its own top, so either order
+    # of the two top-level imports fails.
+    from app.core.config import Settings  # noqa: PLC0415 -- an import cycle with config
+
+    names: set[str] = {*KNOWN_EVENT_TYPES, *KNOWN_STEP_CODES}
+    for field_name in Settings.model_fields:
+        names.update((field_name, field_name.upper()))
+    for module in (domain_enums, pharma_enums):
+        for member in vars(module).values():
+            if (
+                isinstance(member, type)
+                and issubclass(member, Enum)
+                and member.__module__ == module.__name__
+            ):
+                names.update(str(item.value) for item in member)
+    return frozenset(names)
+
+
 def _mask_secret_like(match: re.Match[str]) -> str:
     kept = match.group("keep")
-    return kept if kept is not None else "[redacted]"
+    if kept is not None:
+        return kept
+    token = match.group(0)
+    return token if token in _application_names() else "[redacted]"
 
 
 def redact_url_credentials(url: str) -> str:

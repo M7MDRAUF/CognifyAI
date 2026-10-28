@@ -7,7 +7,8 @@ logging, so they are trivial to unit test without a network or a client.
 """
 
 import secrets
-from typing import TypeGuard
+from collections.abc import Mapping
+from typing import Final, TypeGuard
 
 from openai import APIConnectionError, APIStatusError, APITimeoutError
 
@@ -346,13 +347,55 @@ def classify(exc: Exception, provider: LLMProviderName) -> LLMFailureKind:
     return LLMFailureKind.UNKNOWN
 
 
-def user_safe_message(provider: LLMProviderName, kind: LLMFailureKind) -> str:
-    """A message safe to show a user: names the provider and the failure kind, nothing else.
+# What each failure kind means for the person reading it, and what they or the owner can do
+# (RMD7-T04, RE2E-DEF-042). The page used to show only "LLM request failed (deepseek, auth).":
+# internal values, which could not tell a misconfiguration only the owner can fix from an outage
+# that passes. NOT_FOUND and NVIDIA's AUTH are worded in ``user_safe_message`` itself.
+_TRY_AGAIN = "Try again in a moment."
+_OWNER_LOG = "This is a configuration or software problem: the owner should check the server log."
+_MEANING: Final[Mapping[LLMFailureKind, tuple[str, str]]] = {
+    LLMFailureKind.AUTH: (
+        "The AI model provider rejected the application's API key.",
+        "The owner must check the provider key in the server configuration.",
+    ),
+    LLMFailureKind.BILLING: (
+        "The AI model provider refused the request for a billing reason: no credit left, or a "
+        "spending limit reached.",
+        "The owner must check the provider account.",
+    ),
+    LLMFailureKind.RATE_LIMIT: (
+        "The AI model provider is limiting how many requests it accepts right now.",
+        "Wait a minute, then try again.",
+    ),
+    LLMFailureKind.OVERLOADED: (
+        "The AI model provider is overloaded.",
+        "Try again in a few minutes.",
+    ),
+    LLMFailureKind.TIMEOUT: ("The AI model provider did not answer in time.", _TRY_AGAIN),
+    LLMFailureKind.CONNECTION: (
+        "The AI model provider could not be reached.",
+        "Check the server's network connection, then try again.",
+    ),
+    LLMFailureKind.SERVER: (
+        "The AI model provider had an internal error.",
+        "Try again in a moment; if it keeps happening, the provider may be having an outage.",
+    ),
+    LLMFailureKind.CONTENT_FILTER: (
+        "The AI model provider declined the request under its content policy.",
+        "Rephrase the question, then try again.",
+    ),
+    LLMFailureKind.BAD_REQUEST: (
+        "The AI model provider rejected the request as invalid.",
+        _OWNER_LOG,
+    ),
+    LLMFailureKind.UNKNOWN: (
+        "The AI model provider request failed for a reason the application could not identify.",
+        "Try again; if it keeps happening, the owner should check the server log.",
+    ),
+}
 
-    Never the API key, the base URL, or the raw response body -- vendor SDK exceptions can carry
-    request context including the base URL, and Kimi/GLM error bodies are not guaranteed to be
-    free of account-identifying detail.
-    """
+
+def _meaning(provider: LLMProviderName, kind: LLMFailureKind) -> tuple[str, str]:
     if provider is LLMProviderName.NVIDIA and kind is LLMFailureKind.AUTH:
         # See providers/nvidia.py: a 401 and a genuinely entitlement-shaped 404 from NVIDIA NIM's
         # chat endpoint are both folded into AUTH here because they are indistinguishable
@@ -362,9 +405,9 @@ def user_safe_message(provider: LLMProviderName, kind: LLMFailureKind) -> str:
         # NOT_FOUND instead (see `_nvidia_404_is_entitlement_gap`) and falls through to the case
         # below.
         return (
-            f"LLM request failed ({provider.value}, {kind.value}): this usually means the "
-            "account is missing the 'Public API Endpoints' entitlement, not that the key is "
-            "wrong."
+            "The AI model provider rejected the request; this usually means the account is "
+            "missing the 'Public API Endpoints' entitlement, not that the key is wrong.",
+            "The owner must enable that entitlement for the provider account.",
         )
     if kind is LLMFailureKind.NOT_FOUND:
         # Covers both a plain unknown/misspelled model id (404) and a retired one (410 Gone,
@@ -375,12 +418,33 @@ def user_safe_message(provider: LLMProviderName, kind: LLMFailureKind) -> str:
         # 410 fell through to a bare, unexplained "bad_request".
         env_prefix = f"LLM_{provider.value.upper()}"
         return (
-            f"LLM request failed ({provider.value}, {kind.value}): the configured model id was "
-            "not found. It may be misspelled, or the vendor may have retired it (a 410 response "
-            f"names an explicit end-of-life date) -- set {env_prefix}_MODEL_FAST and/or "
-            f"{env_prefix}_MODEL_POWERFUL to a model id the vendor currently supports."
+            "The configured model was not found at the AI model provider. Its id may be "
+            "misspelled, or the provider may have retired it (a 410 response names an explicit "
+            "end-of-life date).",
+            f"The owner must set {env_prefix}_MODEL_FAST and/or {env_prefix}_MODEL_POWERFUL to a "
+            "model id the provider currently supports.",
         )
-    return f"LLM request failed ({provider.value}, {kind.value})."
+    return _MEANING[kind]
+
+
+def user_safe_message(
+    provider: LLMProviderName, kind: LLMFailureKind, *, detail: str | None = None
+) -> str:
+    """A message safe to show a user: what happened, what to do, then the operator reference
+    ``(provider: kind)`` -- the application's own values, so an operator can say what failed.
+
+    ``detail`` is a sentence the provider adapter observed itself (an empty or cut-off reply),
+    placed between the meaning and the next step. Never the API key, the base URL, or the raw
+    response body -- vendor SDK exceptions can carry request context including the base URL, and
+    Kimi/GLM error bodies are not guaranteed to be free of account-identifying detail.
+    """
+    meaning, next_step = _meaning(provider, kind)
+    parts = [meaning]
+    if detail:
+        sentence = detail.strip()
+        parts.append(sentence[:1].upper() + sentence[1:])
+    parts.append(next_step)
+    return f"{' '.join(parts)} ({provider.value}: {kind.value})"
 
 
 def retry_after_seconds(exc: Exception) -> float | None:

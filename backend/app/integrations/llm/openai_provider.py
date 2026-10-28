@@ -350,7 +350,8 @@ class OpenAIProvider:
         detail: str,
         usage: CompletionUsage | None = None,
     ) -> LLMProviderError:
-        """An ``LLMProviderError`` in the same shape ``user_safe_message`` produces.
+        """An ``LLMProviderError`` whose message is ``user_safe_message``'s, with ``detail`` in it
+        (RMD7-T04: the meaning and next step first, then the reference).
 
         ``detail`` must be safe to show a user: never a response body, a base URL or a key.
 
@@ -359,7 +360,7 @@ class OpenAIProvider:
         metering decorator several frames up, not this adapter.
         """
         return LLMProviderError(
-            f"LLM request failed ({self._provider_name.value}, {kind.value}): {detail}",
+            user_safe_message(self._provider_name, kind, detail=detail),
             retryable=retryable,
             kind=kind,
             provider=self._provider_name.value,

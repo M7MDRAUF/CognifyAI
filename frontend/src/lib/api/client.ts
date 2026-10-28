@@ -78,22 +78,24 @@ async function toApiError(response: Response): Promise<ApiError> {
   try {
     const body: unknown = await response.json();
     const envelope = errorEnvelopeSchema.safeParse(body);
+    // A 422 carries `detail[]` beside the envelope (RMD7-T03); a backend that predates it sends
+    // `detail[]` alone. Either way the field, its rule and its limit come from the first item.
+    const validation = validationErrorSchema.safeParse(body);
+    const first = validation.success ? validation.data.detail[0] : undefined;
     if (envelope.success) {
       facts.code = envelope.data.code;
       facts.serverMessage = envelope.data.message;
       facts.correlationId = envelope.data.correlation_id ?? facts.correlationId;
-    } else {
-      const validation = validationErrorSchema.safeParse(body);
-      const first = validation.success ? validation.data.detail[0] : undefined;
-      if (first !== undefined) {
-        facts.code = "validation_error";
-        facts.serverMessage = first.msg;
-        facts.validation = {
-          type: first.type ?? "unknown",
-          loc: first.loc ?? [],
-          ctx: first.ctx ?? null,
-        };
-      }
+    } else if (first !== undefined) {
+      facts.code = "validation_error";
+      facts.serverMessage = first.msg;
+    }
+    if (first !== undefined && facts.code === "validation_error") {
+      facts.validation = {
+        type: first.type ?? "unknown",
+        loc: first.loc ?? [],
+        ctx: first.ctx ?? null,
+      };
     }
   } catch {
     // Non-JSON error body; the generic wording for the status applies.

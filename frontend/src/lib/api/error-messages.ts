@@ -3,8 +3,9 @@
  *
  * The backend's envelope `{code, message, correlation_id}` is the contract (plan section 10); the
  * wording shown to people is owned here, keyed by `code`. Three kinds of raw text never reach the
- * page: the browser's "Failed to fetch", pydantic's validation sentences, and the development-only
- * `Detail:` suffix of an unexpected 500. A domain message the backend wrote for users and that tells
+ * page: the browser's "Failed to fetch", pydantic's validation sentences, and the `Detail:` suffix an
+ * unexpected 500 carried in development before RMD7-T01 (a backend that predates it may still send
+ * it). A domain message the backend wrote for users and that tells
  * them what to change (a refused file, a full admission queue) is kept verbatim, because replacing
  * it would hide the one fact they need.
  */
@@ -68,6 +69,10 @@ const COPY: Readonly<Record<string, Copy>> = {
   ),
   qdrant_operation_failed:
     "The search index could not be updated. The change may still have been saved; refresh to check.",
+  // RMD7-T01 (RE2E-DEF-004): the database could not be reached. Nothing the person did caused it,
+  // and it is usually over in moments.
+  service_unavailable:
+    "The service is temporarily unavailable: a system it depends on could not be reached. Try again in a moment.",
   internal_error: "The server hit an unexpected error.",
   validation_error: validationMessage,
   // The pharmaceutical profile (REQ-API-06). The server's sentences name the request field and the
