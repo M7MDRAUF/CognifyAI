@@ -149,7 +149,8 @@ TRUSTED_TEXTS: tuple[str, ...] = (
     *(rule.notice for rule in POLICY_RULES.values()),
 )
 
-_KEY_IN_TEXT = re.compile(r"\[([A-Za-z0-9_-]{1,20})\]")
+# A marker holds one key or a list of them (``[E5, E8]``, as the live model writes; RMD-DEF-025).
+_KEY_IN_TEXT = re.compile(r"\[([A-Za-z0-9_-]{1,20}(?:\s*,\s*[A-Za-z0-9_-]{1,20})*)\]")
 # CommonMark treats every ASCII punctuation character after a backslash as a literal; these are
 # the ones that open structure inline (emphasis, code, links, images, HTML, entities, tables).
 _INLINE_SPECIALS = re.compile(r"([\\`*_\[\]<>!|~&])")
@@ -206,6 +207,12 @@ def assemble_response(inputs: ResponseInputs) -> PharmaResponse:
     if uncited:
         limitations.append(
             f"{uncited} procedure statement(s) without a citation to the evidence were left out."
+        )
+    if decision.cut_items:
+        # RMD-DEF-023: a list cut at its limit is never shown as the whole answer.
+        limitations.append(
+            f"{decision.cut_items} further item(s) of the answer's lists were not shown; ask about "
+            "one part of the question at a time to see them."
         )
     if decision.answerability is Answerability.CONFLICT:
         limitations.append(CONFLICT_LIMITATION)
@@ -402,6 +409,11 @@ def _require(escalation: HumanEscalationRead, code: str) -> None:
     escalation.reasons.append(EscalationReason(code=code, text=rule.text, source="rule"))
 
 
+def cited_keys(text: str) -> list[str]:
+    """Every key the markers of ``text`` name, in order, each key of a list included."""
+    return [key.strip() for keys in _KEY_IN_TEXT.findall(text) for key in keys.split(",")]
+
+
 def _procedures(
     evidence: Sequence[EvidenceItem], points: Sequence[str]
 ) -> tuple[list[RelevantProcedure], int]:
@@ -428,7 +440,7 @@ def _procedures(
     summaries: dict[tuple[str, str], list[str]] = {version: [] for version in groups}
     uncited = 0
     for point in points:
-        versions = [owner[key] for key in _KEY_IN_TEXT.findall(point) if key in owner]
+        versions = [owner[key] for key in cited_keys(point) if key in owner]
         if not versions:
             uncited += 1
             continue

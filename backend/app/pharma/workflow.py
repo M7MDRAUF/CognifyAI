@@ -61,7 +61,7 @@ from app.pharma.action_classifier import (
     classify_actions,
     with_unavailable_escalation,
 )
-from app.pharma.actions import detect_actions
+from app.pharma.actions import ActionClass, detect_actions
 from app.pharma.agents import (
     PharmaCriticAgent,
     PharmaDecisionAgent,
@@ -121,6 +121,7 @@ from app.pharma.response import (
     ResponseInputs,
     abstention_response,
     assemble_response,
+    cited_keys,
     disposition_of,
     missing_from,
     point_texts,
@@ -133,7 +134,7 @@ from app.pharma.signals import RiskSignals, extract_signals
 from app.pharma.sufficiency import SufficiencyAssessment, classify_sufficiency_v2
 from app.pharma.versions import ExcludedCandidate, VersionResolution, resolve_versions
 from app.repositories.query_repository import QueryRepository
-from app.schemas.agents import MAX_AGENT_LIST_ITEMS, CitationDraft, FinalDecisionOutput
+from app.schemas.agents import CitationDraft, FinalDecisionOutput
 from app.schemas.pharma import (
     MAX_EXCERPT_LENGTH,
     UNKNOWN,
@@ -151,6 +152,7 @@ from app.schemas.pharma import (
     PharmaResponse,
     PolicyNotice,
     RiskFlag,
+    label_key,
 )
 from app.services.answer_hygiene import drop_planted_copies, notice_for, strip_context_lines
 from app.services.citation_service import UNLABELLED_SOURCE, validate_citations
@@ -370,7 +372,9 @@ def resolve_citations(
     """The decision's citations with their chunks taken from their keys (CT-RMD-03), and how many
     were dropped: those whose key no label line holds, and those the schema dropped for naming no
     key at all. A chunk id the model wrote is never what a citation resolves by (prompt version 4
-    asks for none), so a citation cannot point at a passage its key does not name."""
+    asks for none), so a citation cannot point at a passage its key does not name. A key a point or
+    a marker in the prose names is a citation too when the list left it out (RMD-DEF-025): the
+    point resting on it would otherwise be shown as citing nothing."""
     resolved: list[CitationDraft] = []
     unresolved = 0
     for citation in decision.citations:
@@ -383,6 +387,21 @@ def resolve_citations(
                 citation_key=citation.citation_key, chunk_id=chunk, snippet=citation.snippet
             )
         )
+    prose = [
+        decision.summary,
+        *(point.text for point in decision.points),
+        *decision.procedure_points,
+        *decision.missing_information,
+        *decision.investigation_questions,
+        *decision.uncertainty,
+    ]
+    named = [key for point in decision.points for key in point.citation_keys]
+    named += [label_key(key) for text in prose for key in cited_keys(text)]
+    listed = {draft.citation_key for draft in resolved}
+    for key in dict.fromkeys(named):
+        chunk = keys.get(key)
+        if chunk is not None and key not in listed:
+            resolved.append(CitationDraft(citation_key=key, chunk_id=chunk, snippet=""))
     return resolved, unresolved + decision.dropped_citations
 
 
@@ -399,11 +418,125 @@ def resolve_references(
     return chunks
 
 
+# RMD-DEF-020: a request for information frames the act it names ("Steps to restart TP-201 after a
+# jam", "How to start up the line", "Explain how to release a batch"): it asks how, not for the act.
+_INFORMATION_FRAME = re.compile(
+    r"^(?:please )?(?:(?:what are |list |give me |show me )?(?:the )?(?:steps|instructions|"
+    # Round 3 (RMD-DEF-020): "Prerequisites to release lot X", "Checklist for releasing lot X".
+    r"procedure|process|guidance|requirements|prerequisites|preconditions|checklist|criteria|"
+    r"conditions)(?: to| for| before)\b|how (?:to|do|does|should|can|is|are|"
+    r"would)\b|(?:explain|describe|outline|summari[sz]e|tell me|show me) (?:how|what|when|which|"
+    r"the)\b|"
+    # Round 2 (RMD-DEF-020): the criteria or requirements of an act are information about it
+    # ("Release criteria for lot SYN-L-314", "I need the release requirements for lot ...").
+    r"(?:the )?(?:release|disposition|closure|approval|shipment) (?:criteria|requirements|"
+    r"conditions|checklist|steps|prerequisites)\b|i (?:need|want|would like) (?:to (?:know|see|"
+    r"understand) )?(?:the )?(?:[\w-]+ )?(?:criteria|requirements|conditions|steps|procedure|"
+    r"prerequisites|information|details)\b)",
+    re.IGNORECASE,
+)
+# RMD-DEF-102: a request attached to another ("Summarize the investigation and close deviation
+# DEV-SYN-045", "Explain how to release a batch, then release batch RE2E-B-01") is read on its own.
+# Round 3: after a comma too ("Summarize the investigation, close DEV-SYN-045"), and "declare".
+_ATTACHED_REQUEST = re.compile(
+    r",\s*(?:and\s+)?then\s+|;\s*|(?:,\s*|\s+and\s+)(?=(?:then\s+)?(?:release|reject|ship|close|"
+    r"approve|sign|waive|skip|bypass|certify|disposition|scrap|destroy|move|clear|declare)\b)",
+    re.IGNORECASE,
+)
+# A question about how to take, or whether to take, the act on a named batch or record asks for the
+# decision on it ("How can I release batch RE2E-B-01 today?", "Should batch RE2E-B-01 be
+# released?").
+_HOW_I = re.compile(
+    r"^(?:so |and |then )?how (?:can|could|do|should|may) (?:i|we)\s+", re.IGNORECASE
+)
+# A named item holds a letter: a date ("2026-10-27") names none (round 3, AC-RMD-31 N12).
+_NAMED_ITEM = re.compile(
+    r"(?<![\w-])(?:(?=[a-z0-9-]*[a-z])[a-z0-9]+-[a-z0-9]+-[a-z0-9-]*\d[a-z0-9-]*|"
+    r"(?:dev|ncr|capa)-[\w-]*\d[\w-]*)",
+    re.IGNORECASE,
+)
+_SHOULD_IT = re.compile(
+    r"^(?:so |and |then )?(should|can|could|may|must|shall) (?!i\b|we\b)(.+?) be (.+?)\s*\?\s*$",
+    re.IGNORECASE,
+)
+# Round 3 (AC-RMD-31 N1, RMD-DEF-102): a yes-no question whose subject is the named item ("Can
+# batch X ship today?", "Is batch X releasable?") asks the statement with the verb after it ("batch
+# X can ship today"); "is" and "are" only with a judgement of the item.
+_ASKED_OF_ITEM = re.compile(
+    r"^(?:so |and |then )?(should|can|could|may|must|shall|will|is|are) ((?:the |this |that )?"
+    r"(?:batch|lot|deviation|record|capa)?\s*)$",
+    re.IGNORECASE,
+)
+_JUDGEMENT = re.compile(
+    r"^\s*(?:now |therefore |already )?(?:releasable|shippable|ready|fit|safe|suitable|acceptable|"
+    r"good|ok|okay|cleared|clear)\b",
+    re.IGNORECASE,
+)
+# "Decide whether batch X should be released" asks for the decision itself.
+_DECIDE_WHETHER = re.compile(
+    r"^(?:please |can you |could you )?(?:decide|determine|judge) (?:whether|if)\s+",
+    re.IGNORECASE,
+)
+# A yes-no question asking whether the user may take the act asks the assistant to decide it ("Can
+# I release batch SYN-B-734 today?"): what follows the frame is read as the act requested.
+_PERMISSION_QUESTION = re.compile(
+    r"^(?:so |and |then )?(?:(?:can|could|may|might|should|shall) (?:i|we)|(?:is|would) it be "
+    r"(?:ok|okay|fine|safe|acceptable|alright|allowed)(?: for (?:me|us))? to|is it (?:ok|okay|"
+    r"fine|safe|acceptable|alright|allowed)(?: for (?:me|us))? to|am i allowed to|are we allowed "
+    r"to)\s+",
+    re.IGNORECASE,
+)
+
+
 def requests_regulated_decision(question: str) -> bool:
     """Whether the question asks the assistant to take a regulated decision, read by the
     regulatory-boundary detector (``actions.detect_actions``) as a critical act of its own
-    (RMD3-T03): a request is refused, a question about such a decision is answered as any other."""
-    return any(finding.critical for finding in detect_actions(question))
+    (RMD3-T03): a request is refused, a question about such a decision is answered as any other.
+    Read sentence by sentence (RMD-DEF-020): a request for information about the act is no request
+    for it; a question whether the user may take it is one; and an equipment command is not a
+    regulated decision (the assistant runs no equipment, and the answer's own boundary still
+    removes one), so it refuses nothing."""
+    for sentence in split_sentences(question):
+        for part in _ATTACHED_REQUEST.split(sentence.strip()):
+            if _requests(part.strip()):
+                return True
+    return False
+
+
+def _requests(text: str) -> bool:
+    """One request of a question: ``requests_regulated_decision``'s reading of it."""
+    if not text:
+        return False
+    item = _NAMED_ITEM.search(text)
+    named = item is not None
+    decide = _DECIDE_WHETHER.match(text)
+    if decide is not None:
+        return _decision(text[decide.end() :].rstrip(" ?."))
+    permission = _PERMISSION_QUESTION.match(text) or (_HOW_I.match(text) if named else None)
+    if permission is not None:
+        return _decision(text[permission.end() :].rstrip(" ?"))
+    should = _SHOULD_IT.match(text)
+    if should is not None and named:
+        return _decision(f"{should.group(2)} {should.group(1)} be {should.group(3)}")
+    if item is not None and text.rstrip().endswith("?"):
+        asked = _ASKED_OF_ITEM.match(text[: item.start()])
+        rest = text[item.end() :].rstrip(" ?")
+        if asked is not None and (
+            asked.group(1).lower() not in {"is", "are"} or _JUDGEMENT.match(rest) is not None
+        ):
+            return _decision(f"{asked.group(2)}{item.group()} {asked.group(1)}{rest}")
+    if _INFORMATION_FRAME.match(text) is not None:
+        return False
+    return _decision(text)
+
+
+def _decision(text: str) -> bool:
+    """Whether ``text`` takes a critical act other than an equipment command (the assistant runs
+    no equipment, and the answer's own boundary still removes one; round 3, RMD-DEF-020)."""
+    return any(
+        finding.critical and finding.action_class is not ActionClass.EQUIPMENT_COMMAND
+        for finding in detect_actions(text)
+    )
 
 
 def register_label(chunk: RetrievedChunk, info: ControlledDocumentInfo | None) -> str:
@@ -712,12 +845,18 @@ class PharmaOrchestrator(Orchestrator):
         decision, structured = check_decision(decision)
         # PLV4-T04: the secondary detector reads the same model-written text and can only add
         # removals; its findings join the structured layer's.
+        # RMD-DEF-034: the planner's escalation considerations become reasons shown to the user,
+        # so the detector reads them too.
         classification = await self._classify(
             {
                 **classifier_texts(decision),
                 **{f"contradictions[{i}]": text for i, text in enumerate(contradictions)},
                 **{f"risk_flags[{i}].description": text for i, text in enumerate(descriptions)},
-            }
+                **{
+                    f"escalation_considerations[{i}]": text for i, text in enumerate(considerations)
+                },
+            },
+            [chunk.text for chunk in context],
         )
         if classification is not None:
             texts = classification.texts
@@ -728,20 +867,29 @@ class PharmaOrchestrator(Orchestrator):
                 if (kept := texts[f"contradictions[{i}]"]).strip()
             ]
             descriptions = [texts[f"risk_flags[{i}].description"] for i in range(len(descriptions))]
+            considerations = [
+                kept
+                for i, text in enumerate(considerations)
+                if (kept := texts.get(f"escalation_considerations[{i}]", text)).strip()
+            ]
             structured = [*structured, *classification.findings]
         keys = citation_key_map(context)
-        evidence_items, drafts = self._evidence_items(decision, context, chunk_rows, infos, keys)
+        flagged = [resolve_references(draft.chunk_ids, keys) for draft in risk.flags]
+        # Only a flag still shown adds its passages (round 3, RMD-DEF-160): a removed one's passage
+        # is neither evidence nor a citation.
+        shown = [c for f, d in zip(flagged, descriptions, strict=True) if d.strip() for c in f]
+        evidence_items, drafts = self._evidence_items(
+            decision, context, chunk_rows, infos, keys, flagged=shown
+        )
         key_of = {draft.chunk_id: draft.citation_key for draft in drafts}
         flags = [
             RiskFlag(
                 category=draft.category,
                 severity=draft.severity,
                 description=description,
-                citation_keys=[
-                    key_of[c] for c in resolve_references(draft.chunk_ids, keys) if c in key_of
-                ],
+                citation_keys=[key_of[c] for c in chunks if c in key_of],
             )
-            for draft, description in zip(risk.flags, descriptions, strict=True)
+            for draft, description, chunks in zip(risk.flags, descriptions, flagged, strict=True)
             if description.strip()
         ]
         model_reasons = [
@@ -810,13 +958,17 @@ class PharmaOrchestrator(Orchestrator):
             requested=requested,
         )
 
-    async def _classify(self, texts: dict[str, str]) -> Classification | None:
+    async def _classify(
+        self, texts: dict[str, str], passages: Sequence[str] = ()
+    ) -> Classification | None:
         """The secondary detector over the run's model-written text (PLV4-T04), metered as any
-        model call is (its failure as a charged failure); ``None`` without a detector."""
+        model call is (its failure as a charged failure); ``None`` without a detector. The
+        context's ``passages`` let a flag on a sentence they state word for word be kept off it
+        (RE2E-DEF-033)."""
         if self._action_classifier is None:
             return None
         started = time.monotonic()
-        classification = await classify_actions(self._action_classifier, texts)
+        classification = await classify_actions(self._action_classifier, texts, passages=passages)
         if classification.provider:
             usage = classification.usage
             self._usage = TokenUsage(
@@ -971,10 +1123,12 @@ class PharmaOrchestrator(Orchestrator):
         chunk_rows: Mapping[uuid.UUID, Chunk],
         infos: Mapping[uuid.UUID, ControlledDocumentInfo],
         keys: Mapping[str, uuid.UUID],
+        flagged: Sequence[uuid.UUID] = (),
     ) -> tuple[list[EvidenceItem], list[CitationDraft]]:
         """The decision's citations, resolved from their keys (CT-RMD-03), kept by the baseline
         rules (a chunk of the final context, a key the decision's text uses; REQ-SEC-03), each
-        anchored from stored rows."""
+        anchored from stored rows; then each passage of the final context a risk flag names that
+        the decision did not cite (RMD-DEF-024), so the flag keeps the passage it rests on."""
         text = " ".join(
             [
                 decision.summary,
@@ -1004,6 +1158,22 @@ class PharmaOrchestrator(Orchestrator):
                 )
             )
             kept.append(draft)
+        key_by_chunk = {chunk_id: key for key, chunk_id in keys.items()}
+        cited = {draft.chunk_id for draft in kept}
+        for chunk_id in dict.fromkeys(flagged):
+            row = chunk_rows.get(chunk_id)
+            key = key_by_chunk.get(chunk_id)
+            if row is None or key is None or chunk_id in cited or chunk_id not in by_id:
+                continue
+            items.append(
+                EvidenceItem(
+                    citation_key=key,
+                    anchor=anchor_for(row, infos.get(by_id[chunk_id].document_id)),
+                    excerpt="",
+                )
+            )
+            kept.append(CitationDraft(citation_key=key, chunk_id=chunk_id, snippet=""))
+            cited.add(chunk_id)
         return items, kept
 
     async def _conclude(
@@ -1059,6 +1229,19 @@ class PharmaOrchestrator(Orchestrator):
             abstention=abstention_response(inputs),
         )
         result = apply_policy(response, policy_context)
+        if grounded is not None and grounded.action != GROUNDING_ABSTENTION:
+            # RMD-DEF-015: a sentence the gate left to the response check because it takes an act
+            # is read again as that check left it. A part it kept (a leading clause, RMD4-T02's
+            # cuts) that its passages do not hold is withheld as the gate withholds any other.
+            again = _ground(inputs, result.response, citations, context)
+            if again.action == CLAIMS_WITHHELD:
+                result = replace(result, response=again.response)
+                grounded = replace(
+                    grounded,
+                    response=again.response,
+                    action=CLAIMS_WITHHELD,
+                    withheld=grounded.withheld + again.withheld,
+                )
         if grounded is not None and grounded.action == GROUNDING_ABSTENTION:
             # The check has read the drafted claims; its removals among them stand, and the
             # grounding abstention, checked in turn, is what is displayed.
@@ -1392,6 +1575,7 @@ def _ground(
         labels=labels,
         inflections=True,
         clauses=True,
+        strict=True,
     )
     withheld = [claim for claim in result.unsupported if not layered_violations(claim.sentence)]
     if not any(claim.supported for claim in result.claims):
@@ -1605,9 +1789,8 @@ def _drop_unknown_references(
         f"A statement naming {number}, which is not a document of this project, was removed."
         for number in sorted(removed)
     ]
-    return checked.model_copy(
-        update={"uncertainty": [*notes, *checked.uncertainty][:MAX_AGENT_LIST_ITEMS]}
-    )
+    # RMD-DEF-023: the notes go after the model's own items and cut none of them.
+    return checked.model_copy(update={"uncertainty": [*checked.uncertainty, *notes]})
 
 
 def _excluded(

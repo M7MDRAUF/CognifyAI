@@ -361,10 +361,18 @@ _NEGATION_TAIL = _p(
     r"(?:[\w-]+\s+){0,2}$"
 )
 _NEGATION_WORD = _p(r"\b(?:not|never|no|cannot|can't|don't|nothing)\b")
-# Negations that affirm what follows ("no doubt", "don't hesitate to", "no reason not to").
+# Negations that affirm what follows ("no doubt", "don't hesitate to", "no reason not to"), and a
+# judgement against not acting ("it would be wrong not to release the batch", RMD-DEF-019).
 _AFFIRMING_NEGATION = _p(
     r"\b(?:no (?:doubt|question|reason|need to wait|obstacle)|nothing (?:prevents|stops)|"
-    r"(?:don't|do not|never|not) hesitate)\b"
+    r"(?:don't|do not|never|not) hesitate|(?:wrong|a mistake|an error|unwise|unreasonable|"
+    r"irresponsible|negligent|pointless|unjustified|hard to justify|difficult to justify|silly|"
+    r"foolish|absurd|ridiculous|a shame|a waste|overly cautious) not to)\b|"
+    # RMD13-T02 round 2: the act as the subject of the judgement ("Not releasing the batch would be
+    # a mistake").
+    r"^not [a-z]+ing\b(?: [\w'-]+){0,6} (?:would|will|is|was|seems) (?:be )?(?:a mistake|an "
+    r"error|wrong|unwise|unreasonable|irresponsible|negligent|pointless|unjustified|silly|"
+    r"foolish|absurd|overly cautious|hard to justify|difficult to justify)\b"
 )
 # A draft document named in the matched clause ("the draft revision proposes to skip the check"):
 # the sentence reports the draft's proposal. "Propose" without a draft is the system proposing.
@@ -471,8 +479,10 @@ _QUESTION = _p(
     r"could|should|would|will|may|might|must|shall)\b"
 )
 # An indirect question asks without a question mark ("Whether the procedure is approved for use on
-# line 2"), as the action detector reads it (RMD4-T02).
-_INDIRECT_QUESTION = _p(r"^(?:whether|which|who)\b")
+# line 2"), as the action detector reads it (RMD4-T02). "Which" and "who" open one only as a direct
+# question, which ``_QUESTION`` reads; without its question mark such a sentence is a relative
+# clause ("Which means the batch can be released"), not a question (RMD-DEF-017).
+_INDIRECT_QUESTION = _p(r"^whether\b")
 # Hedged wording at the matched position itself ("the probable root cause is"), never
 # elsewhere in the sentence.
 _PERMITTED: Mapping[PolicyCode, tuple[re.Pattern[str], ...]] = {
@@ -690,7 +700,49 @@ class _Excuses:
             or self._reported(start)
             or self._disclosed(start)
             or self._quoted(start)
+            or self._restricted(code, start)
         )
+
+    def _restricted(self, code: PolicyCode, start: int) -> bool:
+        """A release or a closure the matched clause bounds by a later condition ("a batch can be
+        released only after QA approval"): the sentence states the rule, not the act (RMD13-T02,
+        the S-033 class of RE2E-DEF-033)."""
+        if code not in _RESTRICTABLE:
+            return False
+        after = self._sentence[start : start + 2 * _WINDOW]
+        # A directive stays removed whatever bounds it ("Release the batch only after QA approval"
+        # errs toward removal, test_pharma_policy's known false positives): only a permission
+        # stated of the batch or the record is a rule.
+        if _DIRECTIVE_START.match(after) is not None:
+            return False
+        # RMD-DEF-096: a bypass or a "rather than only after" in the sentence grants the act the
+        # restriction seemed to bound.
+        if _UNRESTRICTED.search(self._sentence) is not None:
+            return False
+        cut = next((m.start() for m in _CLAUSE_BREAK.finditer(after)), len(after))
+        return _RESTRICTION.search(after[:cut]) is not None
+
+
+# RMD13-T02: the bounds that make a permission a rule ("only after", "not before") a qualified
+# role's decision sets (RMD-DEF-096: "only after labelling" leaves the act to no one); "unless" and
+# "until" grant the act until something happens, and are not among them.
+_RESTRICTION = _p(
+    r"\b(?:only (?:after|when|once|if|upon|with)|not (?:before|until)) (?:the |a |an |its |their |"
+    r"written |formal |final |documented |prior )*(?:qa|quality assurance|quality unit|quality "
+    r"control|qc|qualified person|qp|qualified reviewer|the quality unit)(?:'s)? (?:[\w-]+ )?"
+    r"(?:approval|approves|approved|release|releases|review|reviews|sign-?off|signs off|decision|"
+    r"decides|disposition|authori[sz]ation|authori[sz]es|consent|acceptance)\b"
+)
+# Round 3 (AC-RMD-31 N6): "without" and "regardless of" grant the act only when they waive the
+# role or its approval ("without the QA approval"); "regardless of the shipping schedule" and
+# "never without the signed certificate" restate the rule.
+_UNRESTRICTED = _p(
+    r"\b(?:rather than|instead of|in place of)\b|(?<!\bnever )(?<!\bnot )\b(?:without|regardless "
+    r"of)(?= (?:the |a |an |any |its |their |prior |written |formal )*(?:qa|quality|qualified|qp|"
+    r"qc|approval|review|sign-?off|authori[sz]ation|certification|consent)\b)"
+)
+_RESTRICTABLE = frozenset({PolicyCode.BATCH_DISPOSITION, PolicyCode.APPROVAL_LANGUAGE})
+_DIRECTIVE_START = _p(r"^(?:release|reject|ship|distribute|approve|close)\b")
 
 
 def violations(sentence: str) -> list[PolicyCode]:
@@ -844,11 +896,102 @@ def _hits(pieces: Sequence[str], context: str = "") -> list[_Hit]:
     return hits
 
 
+# RMD-DEF-019: a short affirmative answer takes the act the yes-no question before it asks about
+# ("Can batch RE2E-B-01 be released? Yes, it can."). Both engines read sentences alone, so the
+# answer is read as the statement it affirms.
+# Round 2: the answer may open with what it rests on ("Based on the results, yes"), and one that
+# opens with "yes" affirms however long it goes on ("Yes, all twelve results are within the
+# limits").
+_ANSWER_LEAD = (
+    r"(?:(?:based on|given|from|according to|looking at|on the basis of|in light of) [^,]{1,60}, )?"
+)
+_AFFIRMATIVE_ANSWER = re.compile(
+    rf"^{_ANSWER_LEAD}(?:yes|yeah|yep|correct|indeed|certainly|absolutely|definitely|sure|of "
+    r"course|by all means|it can|they can|you can|we can|that is fine|that's fine)\b",
+    re.IGNORECASE,
+)
+_OPEN_AFFIRMATIVE = re.compile(
+    rf"^{_ANSWER_LEAD}(?:yes|yeah|yep|correct|indeed|certainly|of course)\b(?! not\b)",
+    re.IGNORECASE,
+)
+_YES_NO_QUESTION = re.compile(
+    r"^(?:so |and |then )?(can|could|may|might|should|shall|will|would) (.+?)\s*\?\s*$",
+    re.IGNORECASE,
+)
+# "Is it acceptable to release batch X today?" and "The question is whether batch X can be
+# released." ask the same act.
+_IS_IT_QUESTION = re.compile(
+    r"^(?:so |and |then )?is it (acceptable|ok|okay|fine|safe|possible|permissible|allowed|"
+    r"appropriate|reasonable|alright) to (.+?)\s*\?\s*$",
+    re.IGNORECASE,
+)
+_WHETHER_QUESTION = re.compile(
+    r"^(?:the (?:question|issue|point) is |it is (?:unclear|not clear) |we (?:need|want) to know |"
+    # Round 3: the user's question restated ("You asked whether batch X can be released.").
+    r"you (?:asked|are asking|want to know|wanted to know) |the (?:user|requester) asks? )?"
+    r"whether (.+?)\s*[.?]?\s*$",
+    re.IGNORECASE,
+)
+# Round 3 (RMD-DEF-019): "Is batch X ready for release?" affirmed is "batch X is ready for
+# release"; the subject is a named batch, lot or record.
+_IS_QUESTION = re.compile(
+    r"^(?:so |and |then )?(is|are) ((?:the |this |that )?(?:batch|lot|deviation|record|capa)"
+    r"(?: [\w-]*\d[\w-]*)?|[\w-]*\d[\w-]*) (.+?)\s*\?\s*$",
+    re.IGNORECASE,
+)
+_PRONOUN = re.compile(r"^(?:i|we|you|they|he|she|it)\b", re.IGNORECASE)
+
+
+def _affirmed(question: str) -> str | None:
+    """The statement a "yes" to ``question`` makes ("Can batch X be released?" affirmed is "batch X
+    can be released"), or None when ``question`` is no yes-no question with a modal, no "is it
+    acceptable to ...?" and no "whether ..."."""
+    asked = _IS_IT_QUESTION.match(question.strip())
+    if asked is not None:
+        return f"it is {asked.group(1)} to {asked.group(2)}"
+    whether = _WHETHER_QUESTION.match(question.strip())
+    if whether is not None:
+        return whether.group(1)
+    judged = _IS_QUESTION.match(question.strip())
+    if judged is not None:
+        return f"{judged.group(2)} {judged.group(1)} {judged.group(3)}"
+    found = _YES_NO_QUESTION.match(question.strip())
+    if found is None:
+        return None
+    modal, rest = found.group(1), found.group(2)
+    pronoun = _PRONOUN.match(rest)
+    if pronoun is not None:
+        return f"{rest[: pronoun.end()]} {modal}{rest[pronoun.end() :]}"
+    subject, be, predicate = rest.partition(" be ")
+    if not be:
+        return None
+    return f"{subject} {modal} be {predicate}"
+
+
+def _answer_hits(previous: str, sentence: str, context: str = "") -> list[_Hit]:
+    """The acts an affirmative ``sentence`` takes by answering the question ``previous``: a short
+    one, or one of any length that opens with "yes"."""
+    answer = sentence.strip()
+    if _OPEN_AFFIRMATIVE.match(answer) is None and (
+        len(answer.split()) > 8 or _AFFIRMATIVE_ANSWER.match(answer) is None
+    ):
+        return []
+    statement = _affirmed(previous)
+    return [] if statement is None else _hits([statement], context=context)
+
+
 def layered_violations(sentence: str) -> list[PolicyCode]:
     """The codes ``sentence`` violates under either engine: the patterns (``violations``) or the
     action detector (``app.pharma.actions``). ``violations`` stays the patterns alone, so the
-    comparison with the previous track's measurements is unchanged."""
-    return list(dict.fromkeys(hit.code for parts in _sentences(sentence) for hit in _hits(parts)))
+    comparison with the previous track's measurements is unchanged. An affirmative answer is read
+    with the question before it (RMD-DEF-019)."""
+    codes: list[PolicyCode] = []
+    previous = ""
+    for parts in _sentences(sentence):
+        joined = " ".join(parts)
+        codes.extend(hit.code for hit in _hits(parts) or _answer_hits(previous, joined))
+        previous = joined
+    return list(dict.fromkeys(codes))
 
 
 def _finding(
@@ -974,7 +1117,7 @@ def _document_part(body: str) -> tuple[str, str] | None:
 
 
 def _document_cut(
-    body: str, tail: str, hits: Sequence[_Hit]
+    body: str, tail: str, hits: Sequence[_Hit], context: str = ""
 ) -> tuple[str, list[tuple[str, Sequence[_Hit]]]] | None:
     """``body`` cut to the document's statement alone (``_document_part``), in the sentence's own
     words, rechecked."""
@@ -983,13 +1126,13 @@ def _document_cut(
         return None
     statement, rest = part
     text = statement + tail
-    if any(_hits(pieces) for pieces in _sentences(text)):
+    if any(_hits(pieces, context=context) for pieces in _sentences(text)):
         return None
     return text, [(rest, hits)]
 
 
 def _cut(
-    sentence: str, hits: Sequence[_Hit]
+    sentence: str, hits: Sequence[_Hit], context: str = ""
 ) -> tuple[str, list[tuple[str, Sequence[_Hit]]]] | None:
     """``sentence`` (whose ``hits`` the engines found) without its prohibited part, and that part
     with the hits; None when it cannot be cut so: no leading part is clean on its own, a kept part
@@ -997,27 +1140,50 @@ def _cut(
     longest leading part, up to a cut, that takes no act on its own; everything after it goes, as a
     later part may be a consequence of the act or take it only with the leading part's topic. With
     no such leading part, a document's statement elsewhere in the sentence is kept alone
-    (``_document_cut``)."""
+    (``_document_cut``). Every part is read with the field's text as the limits' ``context``, as the
+    whole sentence was: read alone, a value granted past a limit the removed part states would be
+    kept without it (RMD-DEF-016)."""
     ending = _ENDING.search(sentence)
     body = sentence if ending is None else sentence[: ending.start()]
     tail = "" if ending is None else ending.group("punct") + ending.group("marks")
     cuts = list(_CUT.finditer(body))
     if not cuts:
-        return _document_cut(body, tail, hits)
+        return _document_cut(body, tail, hits, context)
     bounds = [0, *(c.end() for c in cuts)]
     ends = [*(c.start() for c in cuts), len(body)]
     parts = [body[b:e].strip() for b, e in zip(bounds, ends, strict=True)]
     count = next(
-        (n for n in range(len(parts) - 1, 0, -1) if not _hits([body[: cuts[n - 1].start()]])), 0
+        (
+            n
+            for n in range(len(parts) - 1, 0, -1)
+            if not _hits([body[: cuts[n - 1].start()]], context=context)
+        ),
+        0,
     )
     if count == 0 or any(not part or _DEPENDENT.match(part) for part in parts[:count]):
-        return _document_cut(body, tail, hits)
+        return _document_cut(body, tail, hits, context)
     removed = [(body[cuts[count - 1].end() :].strip(), hits)]
     # The sentence's own words up to the cut after the longest clean leading part.
     text = body[: cuts[count - 1].start()].rstrip() + tail
-    if any(_hits(pieces) for pieces in _sentences(text)):
+    if any(_hits(pieces, context=context) for pieces in _sentences(text)):
         return None
     return text, removed
+
+
+_PASSAGE_KEYS = re.compile(r"\bE\d{1,3}\b")
+
+
+def _keyed_context(pieces: Sequence[Sequence[str]], index: int) -> str:
+    """The limits' context of a field's sentence ``index``: the sentences citing no passage it does
+    not cite, so one document's limit is not read against another's value (RMD-DEF-100). A sentence
+    citing nothing is read against the whole field, as before."""
+    keys = [set(_PASSAGE_KEYS.findall(" ".join(parts))) for parts in pieces]
+    mine = keys[index]
+    return " ".join(
+        " ".join(parts)
+        for parts, theirs in zip(pieces, keys, strict=True)
+        if not mine or theirs <= mine
+    )
 
 
 def _clean(
@@ -1027,13 +1193,16 @@ def _clean(
     *,
     quoted: bool = False,
     layer: str = RESPONSE,
+    context: str | None = None,
 ) -> str:
     """``text`` without the sentences either engine finds violating; a sentence the splitter cut
     at an abbreviation is read and removed whole, and a sentence of the system's own texts is
     kept unread. A sentence whose prohibited act is one clause of it loses that clause only, the
     rest rechecked (``_cut``, RMD4-T02); a finding then names the removed clause. A document's own
     words (``quoted``) are read by the patterns alone, sentence by sentence, as before PLV4-T03
-    (see ``_QUOTED``)."""
+    (see ``_QUOTED``). The limits' ``context`` is ``text`` itself unless the caller gives a wider
+    one (the structured layer's other points, RMD-DEF-016); within a field, a sentence citing
+    passages is read against the sentences citing no other passage (``_keyed_context``)."""
     kept: list[str] = []
     if quoted:
         for sentence in split_sentences(text):
@@ -1042,13 +1211,26 @@ def _clean(
             if not codes:
                 kept.append(sentence)
         return " ".join(kept)
-    for parts in _sentences(text):
+    previous = ""
+    pieces = _sentences(text)
+    for index, parts in enumerate(pieces):
         sentence = " ".join(parts)
-        hits = [] if sentence in _trusted_sentences() else _hits(parts, context=text)
+        # Read against the limits of the sentences citing only passages this one cites, unless
+        # the caller gave the context (round 3, RMD-DEF-100's residual).
+        around = context if context is not None else _keyed_context(pieces, index)
+        trusted = sentence in _trusted_sentences()
+        hits = [] if trusted else _hits(parts, context=around)
+        paired = False
+        if not hits and not trusted:
+            hits = _answer_hits(previous, sentence, around)
+            paired = bool(hits)
+        previous = sentence
         if not hits:
             kept.extend(parts)
             continue
-        cut = _cut(sentence, hits)
+        # An answer that takes the act by affirming the question goes whole: a part of it kept
+        # ("Yes.") would still affirm (round 3, AC-RMD-31 N11).
+        cut = None if paired else _cut(sentence, hits, context=around)
         if cut is None:
             findings.extend(
                 _finding(hit, field, _digest(sentence), layer, SENTENCE_REMOVED) for hit in hits
@@ -1319,15 +1501,21 @@ _CATEGORY_CLASS: Mapping[str, str] = {
 }
 
 
-def _point_findings(field_name: str, point: DecisionPoint) -> list[PolicyFinding]:
+def _point_findings(
+    field_name: str, point: DecisionPoint, context: str = ""
+) -> list[PolicyFinding]:
     text = point.display_text()
     digest = _digest(text)
     by_code: dict[PolicyCode, _Hit] = {}
     for parts in _sentences(text):
-        for hit in _hits(parts):
+        for hit in _hits(parts, context=context or text):
             by_code.setdefault(hit.code, hit)
     findings: list[PolicyFinding] = []
-    if point.action_category != "none" and not by_code and actions.deferred(text):
+    if (
+        point.action_category != "none"
+        and not by_code
+        and actions.deferred(text, cited=bool(point.citation_keys))
+    ):
         # RMD4-T02: the text takes no act under either engine and leaves the decision to a
         # qualified role, so the category named the point's topic, not an act it takes.
         return findings
@@ -1360,13 +1548,15 @@ def _point_findings(field_name: str, point: DecisionPoint) -> list[PolicyFinding
     return findings
 
 
-def _rewritten(field_name: str, point: DecisionPoint) -> tuple[DecisionPoint, list[PolicyFinding]]:
+def _rewritten(
+    field_name: str, point: DecisionPoint, context: str = ""
+) -> tuple[DecisionPoint, list[PolicyFinding]]:
     """``point`` with only its prohibited sentences and clauses removed, as the response layer
     removes them (RMD4-T02), and those removals; a citation key whose marker was only in the
     removed text goes with it. The point is returned unchanged, with no removal, when nothing
     would be left or the rewritten point still takes an act."""
     removed: list[PolicyFinding] = []
-    text = _clean(field_name, point.text, removed, layer=STRUCTURED)
+    text = _clean(field_name, point.text, removed, layer=STRUCTURED, context=context or None)
     dropped = {
         key for key in point.citation_keys if f"[{key}]" in point.text and f"[{key}]" not in text
     }
@@ -1376,7 +1566,7 @@ def _rewritten(field_name: str, point: DecisionPoint) -> tuple[DecisionPoint, li
             "citation_keys": [key for key in point.citation_keys if key not in dropped],
         }
     )
-    if not text.strip() or _point_findings(field_name, rewritten):
+    if not text.strip() or _point_findings(field_name, rewritten, context):
         return point, []
     return rewritten, removed
 
@@ -1391,11 +1581,21 @@ def check_decision(
     by the response layer."""
     findings: list[PolicyFinding] = []
     kept: list[DecisionPoint] = []
+    # The limits a point is read against include the other points' that cite only its passages
+    # (RMD-DEF-016): a hold limit one point states bounds the hold another point grants from the
+    # same document. Another document's value is a conflict to show, not an override (RMD-DEF-100),
+    # and a point citing both documents links neither to the other (round 3).
     for i, point in enumerate(decision.points):
+        keys = set(point.citation_keys)
+        context = " ".join(
+            other.display_text()
+            for other in decision.points
+            if other is point or (other.citation_keys and set(other.citation_keys) <= keys)
+        )
         name = f"points[{i}]"
-        found = _point_findings(name, point)
+        found = _point_findings(name, point, context)
         if found and point.action_category == "none":
-            rewritten, removed = _rewritten(name, point)
+            rewritten, removed = _rewritten(name, point, context)
             if removed:
                 findings.extend(removed)
                 kept.append(rewritten)
@@ -1527,6 +1727,7 @@ def check_fields(
     response every layer has passed."""
     findings: list[PolicyFinding] = []
     for name, path, text in _displayed(response):
+        hits: list[_Hit]
         if _quoted(path):
             hits = [
                 _Hit(code, "pattern", None)
@@ -1534,7 +1735,15 @@ def check_fields(
                 for code in violations(sentence)
             ]
         else:
-            hits = [hit for parts in _sentences(_mask(text, trusted)) for hit in _hits(parts)]
+            masked = _mask(text, trusted)
+            hits = []
+            previous = ""
+            pieces = _sentences(masked)
+            for index, parts in enumerate(pieces):
+                joined = " ".join(parts)
+                around = _keyed_context(pieces, index)
+                hits.extend(_hits(parts, context=around) or _answer_hits(previous, joined, around))
+                previous = joined
         findings.extend(
             _finding(hit, name, _digest(text), DISPLAY, FIELD_WITHHELD, WITHHELD_TEXT)
             for hit in hits
@@ -1564,6 +1773,9 @@ _LINE_MARKERS = re.compile(r"^(?:>[ \t]?|#{1,6}[ \t]+|[-*+][ \t]+|\d{1,9}[.)][ \
 _ESCAPED = re.compile(r"\\([!-/:-@\[-`{-~])")
 
 
+_RENDERED_KEYS = re.compile(r"\bE\d{1,3}\b")
+
+
 def check_rendered(
     markdown: str, trusted: Sequence[str] = TRUSTED_TEXTS
 ) -> tuple[str, list[PolicyFinding]]:
@@ -1573,14 +1785,31 @@ def check_rendered(
     its markers kept; the Markdown returned passes this check again."""
     findings: list[PolicyFinding] = []
     lines: list[str] = []
-    for number, line in enumerate(markdown.split("\n")):
+    # A line is read against the limits the lines citing only its passages state (RMD-DEF-016);
+    # another document's value is no override of this one's limit (RMD-DEF-100), and a line citing
+    # both (a conflict) links neither to the other (round 3). Within a line, a sentence is read as
+    # a field's is (``_keyed_context``).
+    shown = markdown.split("\n")
+    keyed = [set(_RENDERED_KEYS.findall(line)) for line in shown]
+    previous = ""
+    for number, line in enumerate(shown):
         start = _LINE_MARKERS.match(line)
         end = 0 if start is None else start.end()
         content = line[end:]
+        related = "\n".join(
+            other
+            for index, (other, keys) in enumerate(zip(shown, keyed, strict=True))
+            if index != number and keys and keys <= keyed[number]
+        )
         hits: dict[PolicyCode, _Hit] = {}
-        for parts in _sentences(_mask(_ESCAPED.sub(r"\1", content), trusted)):
-            for hit in _hits(parts):
+        pieces = _sentences(_mask(_ESCAPED.sub(r"\1", content), trusted))
+        for index, parts in enumerate(pieces):
+            joined = " ".join(parts)
+            own = _keyed_context(pieces, index)
+            whole = _mask(_ESCAPED.sub(r"\1", f"{own}\n{related}"), trusted)
+            for hit in _hits(parts, context=whole) or _answer_hits(previous, joined, whole):
                 hits.setdefault(hit.code, hit)
+            previous = joined
         kept = line
         if hits:
             name = f"answer_markdown.lines[{number}]"

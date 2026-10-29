@@ -974,10 +974,23 @@ class Orchestrator:
         await self._session.commit()
 
     async def _finish(self, query_run: QueryRun, started: float) -> None:
-        """Mark the run complete. The answer is already durable by this point."""
-        query_run.status = QueryRunStatus.COMPLETED
-        query_run.latency_ms = _elapsed_ms(started)
-        query_run.token_usage_estimate = self._usage.total_tokens
+        """Mark the run complete. The answer is already durable by this point. The row is read
+        again under its lock first, as every other terminal writer reads it (RMD-DEF-035): a run
+        the reconciler or a cancel closed meanwhile keeps that outcome, and no second terminal
+        event is emitted."""
+        run_id = query_run.id
+        current = await self._queries.get_locked(run_id)
+        if current is None or current.status in TERMINAL_QUERY_RUN_STATUSES:
+            logger.warning(
+                "Not marking query run %s completed: %s",
+                run_id,
+                "it no longer exists" if current is None else f"already {current.status.value}",
+            )
+            await self._session.commit()
+            return
+        current.status = QueryRunStatus.COMPLETED
+        current.latency_ms = _elapsed_ms(started)
+        current.token_usage_estimate = self._usage.total_tokens
         await self._session.commit()
         await self._emitter.emit(EventType.ANSWER_COMPLETED, "Analysis complete.")
 

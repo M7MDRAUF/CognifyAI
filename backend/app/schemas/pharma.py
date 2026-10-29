@@ -149,6 +149,14 @@ PASSAGE_KEY = re.compile(r"E[0-9]{1,3}")
 PassageKey = Annotated[str, StringConstraints(pattern=r"^E[0-9]{1,3}$")]
 
 
+def _flag_reference(item: object) -> object:
+    """A risk flag's reference with a passage key in its label form; a chunk id is left as it
+    is."""
+    if isinstance(item, str) and PASSAGE_KEY.fullmatch(item.strip().strip("[]").strip().upper()):
+        return item.strip().strip("[]").strip().upper()
+    return item
+
+
 def _is_reference(item: object) -> bool:
     """Whether a risk flag's reference is a passage key or a chunk id."""
     if isinstance(item, uuid.UUID):
@@ -241,7 +249,13 @@ class PharmaRiskFlagDraft(BaseModel):
     def _clamp_refs(cls, value: object) -> object:
         listed = _listed(value)
         if isinstance(listed, list):
-            items = cast("list[object]", listed)
+            # Round 3 (AC-RMD-33 N5): a key written as a marker, with spaces or in lower case
+            # ("[E2]", " E2", "e2") is the key, once.
+            items: list[object] = []
+            for item in cast("list[object]", listed):
+                reference = _flag_reference(item)
+                if reference not in items:
+                    items.append(reference)
             usable = [item for item in items if _is_reference(item)]
             if len(usable) < len(items):
                 logger.warning(
@@ -302,7 +316,13 @@ class DecisionPoint(BaseModel):
     @field_validator("citation_keys", mode="before")
     @classmethod
     def _clamp_keys(cls, value: object) -> object:
-        return _clamp_items(_listed(value), MAX_POINT_KEYS, "DecisionPoint.citation_keys")
+        listed = _listed(value)
+        if isinstance(listed, list):
+            listed = _split_keys(cast("list[object]", listed))
+        keys = _clamp_items(listed, MAX_POINT_KEYS, "DecisionPoint.citation_keys")
+        if not isinstance(keys, list):
+            return keys
+        return [_written_key(key) for key in cast("list[object]", keys)]
 
     @field_validator("action_category", mode="before")
     @classmethod
@@ -311,8 +331,13 @@ class DecisionPoint(BaseModel):
 
     def display_text(self) -> str:
         """The point as it is shown: its text, then the marker of each citation key the text does
-        not already carry."""
-        markers = [f"[{key}]" for key in self.citation_keys if f"[{key}]" not in self.text]
+        not already carry, in any marker form ("[E5, E8]", "[e1]"; round 3, AC-RMD-33 N11)."""
+        carried = {
+            label_key(key)
+            for marker in _TEXT_MARKER.finditer(self.text)
+            for key in marker.group(1).split(",")
+        }
+        markers = [f"[{key}]" for key in self.citation_keys if key not in carried]
         return " ".join([self.text.strip(), *markers]).strip()
 
 
@@ -324,6 +349,11 @@ class DecisionCitation(BaseModel):
     citation_key: str
     chunk_id: uuid.UUID | None = None
     snippet: str = ""
+
+    @field_validator("citation_key", mode="before")
+    @classmethod
+    def _as_label_key(cls, value: object) -> object:
+        return _written_key(value)
 
     @field_validator("chunk_id", mode="before")
     @classmethod
@@ -379,6 +409,9 @@ class PharmaDecisionOutput(BaseModel):
     # Citation entries the model wrote that name no key (not an object, or a key that is not a
     # string): dropped here and counted, never the whole output (CT-RMD-03).
     _dropped_citations: int = PrivateAttr(default=0)
+    # Items past a list's limit, cut by the validators below and counted so the response can say
+    # so (RMD-DEF-023).
+    _cut_items: int = PrivateAttr(default=0)
 
     @model_validator(mode="wrap")
     @classmethod
@@ -392,22 +425,39 @@ class PharmaDecisionOutput(BaseModel):
             if entries is None:
                 none: list[object] = []
                 payload["citations"] = none
-            elif isinstance(entries, list):
-                items = cast("list[object]", entries)
+            elif isinstance(entries, (str, dict)):
+                # RMD-DEF-025: one citation written alone is that one citation.
+                alone: list[object] = [entries]
+                entries = alone
+            if isinstance(entries, list):
+                items = [_as_entry(item) for item in _split_keys(cast("list[object]", entries))]
                 kept: list[object] = [item for item in items if _is_keyed(item)]
                 dropped = len(items) - len(kept)
                 payload["citations"] = kept
             if "answerability" not in payload and payload.get("answers_question") is False:
                 payload["answerability"] = Answerability.NONE.value
+            lengths = [
+                len(cast("list[object]", listed))
+                for name in _CUT_LISTS
+                if isinstance(listed := payload.get(name), list)
+            ]
+            cut = sum(n - MAX_AGENT_LIST_ITEMS for n in lengths if n > MAX_AGENT_LIST_ITEMS)
             data = payload
+        else:
+            cut = 0
         output = handler(data)
         output._dropped_citations = dropped
+        output._cut_items = cut
         output.answers_question = output.answerability is not Answerability.NONE
         return output
 
     @property
     def dropped_citations(self) -> int:
         return self._dropped_citations
+
+    @property
+    def cut_items(self) -> int:
+        return self._cut_items
 
     @field_validator("escalate_to", mode="before")
     @classmethod
@@ -441,6 +491,49 @@ class PharmaDecisionOutput(BaseModel):
     @classmethod
     def _clamp_lists(cls, value: object) -> object:
         return _clamp_text_items(_listed(value), "PharmaDecisionOutput list")
+
+
+_CUT_LISTS = (
+    "points",
+    "procedure_points",
+    "missing_information",
+    "investigation_questions",
+    "uncertainty",
+)
+
+
+def label_key(written: str) -> str:
+    """RMD-DEF-025: a passage key as its label line writes it (``E1``), from the key as the model
+    wrote it: without its marker's brackets, the spaces around it or lower case."""
+    return written.strip().strip("[]").strip().upper()
+
+
+# A text's marker of one passage key or several ("[E1]", "[E5, E8]", "[ e1 ]").
+_TEXT_MARKER = re.compile(r"\[\s*([Ee]\d{1,3}(?:\s*,\s*[Ee]\d{1,3})*)\s*\]")
+_KEY_LIST = re.compile(r"\[?\s*[Ee]\d{1,3}(?:\s*[,;\s]\s*[Ee]\d{1,3})+\s*\]?")
+_KEY_SEPARATOR = re.compile(r"[\s,;]+")
+
+
+def _split_keys(items: list[object]) -> list[object]:
+    """Round 3 (AC-RMD-33 N4): a key list the model wrote as one string ("E1, E2", "[E1, E3]") is
+    those keys; any other string is left whole."""
+    split: list[object] = []
+    for item in items:
+        if isinstance(item, str) and _KEY_LIST.fullmatch(item.strip()):
+            split.extend(key for key in _KEY_SEPARATOR.split(item.strip().strip("[]")) if key)
+        else:
+            split.append(item)
+    return split
+
+
+def _written_key(value: object) -> object:
+    return label_key(value) if isinstance(value, str) else value
+
+
+def _as_entry(entry: object) -> object:
+    """A citation the model wrote as its key alone (``"E1"``, RMD-DEF-025) is that key's
+    citation."""
+    return {"citation_key": entry} if isinstance(entry, str) else entry
 
 
 def _is_keyed(entry: object) -> bool:

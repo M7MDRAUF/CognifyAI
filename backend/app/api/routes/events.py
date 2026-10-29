@@ -9,13 +9,14 @@ the stream, from the status the 404 guard already loaded.
 """
 
 import asyncio
+import contextlib
 import uuid
 from collections.abc import AsyncIterator
 
 from fastapi import APIRouter
 from sse_starlette.sse import EventSourceResponse
 
-from app.api.deps import EventRepositoryDep, QueryServiceDep, ResourcesDep
+from app.api.deps import EventRepositoryDep, QueryServiceDep, ResourcesDep, SessionDep
 from app.domain.enums import QueryRunStatus
 from app.domain.models import QueryRun
 from app.schemas.events import AgentEventRead
@@ -75,6 +76,7 @@ async def stream_events(
     service: QueryServiceDep,
     events: EventRepositoryDep,
     resources: ResourcesDep,
+    session: SessionDep,
 ) -> EventSourceResponse:
     bus = resources.event_bus
     # Subscribe before either read. `EventBus.publish` only reaches queues that exist when it
@@ -85,6 +87,11 @@ async def stream_events(
     # this handler returns, and the request-scoped session behind `events`/`service` is gone by
     # then. The `seen` dedupe below is what makes the resulting history/queue overlap harmless.
     queue = bus.subscribe(str(query_run_id))
+    # RMD-DEF-021: the stream reads the database no more after these reads, and FastAPI closes a
+    # request-scoped session only after the response has been sent, which for a stream is its
+    # whole life. Closed here, the connection goes back to the pool instead of sitting idle in
+    # transaction for as long as the client stays connected (``events``, ``service`` and
+    # ``session`` are one request's one session). The rows read stay loaded.
     try:
         history = await events.list_for_query_run(query_run_id)
         # Read last so it reflects the latest possible state. Doubles as the 404 guard, and is
@@ -93,6 +100,16 @@ async def stream_events(
         # emits, so a crash or a cancellation in between leaves exactly that.
         query_run = await service.get_query_run(query_run_id)
     except BaseException:
+        bus.unsubscribe(str(query_run_id), queue)
+        # RMD-DEF-118: a close that fails here must not hide why the reads failed (a missing run
+        # stays a 404); FastAPI's own teardown closes the session again.
+        with contextlib.suppress(Exception):
+            await session.close()
+        raise
+    try:
+        await session.close()
+    except BaseException:
+        # RMD-DEF-118: no stream will run to release the subscription.
         bus.unsubscribe(str(query_run_id), queue)
         raise
 

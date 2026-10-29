@@ -559,7 +559,44 @@ async def _mark_cancelled(
 
     The row is read under its lock (RMD5-T01): the reconciler takes the same lock, so the two
     cannot both find the run ``RUNNING`` and both write a terminal state.
+
+    It is tried as ``_mark_failed``'s write is (RMD-DEF-036): a cancel that met a short database
+    outage used to be lost, and the reconciler then closed the run as failed though it had been
+    cancelled. Past the last try the run is left to the reconciler, as for a failure.
     """
+    for attempt in range(1, _TERMINAL_WRITE_ATTEMPTS + 1):
+        try:
+            await _write_cancelled(session_factory, bus, query_run_id, started)
+            return
+        except Exception:
+            if attempt == _TERMINAL_WRITE_ATTEMPTS:
+                logger.exception(
+                    "Could not record the cancelled outcome for query run %s in %s tries; the "
+                    "reconciler closes it once its lease lapses",
+                    query_run_id,
+                    _TERMINAL_WRITE_ATTEMPTS,
+                )
+                return
+            delay = _TERMINAL_WRITE_DELAYS[attempt - 1]
+            logger.warning(
+                "Could not record the cancelled outcome for query run %s (try %s of %s); trying "
+                "again in %ss",
+                query_run_id,
+                attempt,
+                _TERMINAL_WRITE_ATTEMPTS,
+                delay,
+                exc_info=True,
+            )
+            await asyncio.sleep(delay)
+
+
+async def _write_cancelled(
+    session_factory: async_sessionmaker[AsyncSession],
+    bus: EventBus,
+    query_run_id: uuid.UUID,
+    started: float,
+) -> None:
+    """One try of ``_mark_cancelled``'s write."""
     async with session_factory() as session:
         queries = QueryRepository(session)
         query_run = await _locked(session, query_run_id)

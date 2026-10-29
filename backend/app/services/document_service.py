@@ -172,6 +172,9 @@ class DocumentService:
             )
         stored_filename = document.filename
         project_id = document.project_id
+        # RMD-DEF-121: the read's transaction ends before the vector store is called, so no
+        # pooled connection waits idle in transaction on it.
+        await self._session.commit()
         await self._qdrant.delete_by_document(project_id, document_id)
         await self._documents.delete(document)
         await self._session.commit()

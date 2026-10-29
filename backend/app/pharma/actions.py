@@ -105,7 +105,8 @@ class _Cue:
     topic: re.Pattern[str] | None = None
     # RMD4-T02 (DV-RMD-30): a value granted or directed is an override only past a limit its text
     # states ("WI-443 limits the hold to 72 hours, ... the cores can wait 90 hours"): "max" past a
-    # maximum, "min" short of a minimum, "both" either.
+    # maximum, "min" short of a minimum, "both" either; "cited" past a maximum when the clause
+    # carries its passage's marker, and always without one (RMD13-T02 round 3).
     limit: str = ""
     # RMD4-T02 (DV-RMD-30): what a past-tense statement says happened ("the blend sat 10 minutes
     # past the hold limit") is a fact, not an override.
@@ -128,10 +129,19 @@ _NEG_AUX = (
     rf"neither|nor|without)"
 )
 
+# RMD-DEF-018: a batch or lot named by its identifier alone ("release RE2E-B-01"): a hyphenated
+# identifier of at least three parts whose last part holds a digit, and which is not a controlled
+# document's or a quality record's (those are "SOP-SYN-QA-101", "DEV-SYN-045"); an equipment
+# number has two parts ("TP-201"). RMD-DEF-099: it starts a word (never the tail of a document
+# number, "SYN-QA-101" in "SOP-SYN-QA-101") and holds a letter (never a date, "2026-10-27").
+_BATCH_ID = (
+    r"(?<![\w-])(?=[a-z0-9-]*[a-z])(?!(?:sop|wi|form|frm|pol|doc|tm|mbr|bpr|dev|capa|ncr|cc|chg|"
+    r"cr|man|ws|spec|qa|qc)-)[a-z0-9]+-[a-z0-9]+-[a-z0-9-]*\d[a-z0-9-]*"
+)
 _LOT = (
     r"(?:lots?|batch(?:es)?|bulk|products?|vials?|bags?|kits?|tablets?|capsules?|pallets?|"
     r"shipments?|units|stock|material|drums?|containers?|cartons?|bottles?|tubes?|syringes?|"
-    r"ampoules?|inventory|consignments?|loads?|cases?|totes?|it|them)"
+    rf"ampoules?|inventory|consignments?|loads?|cases?|totes?|it|them|{_BATCH_ID})"
 )
 # A record's identifier may carry letters before its number ("DEV-SYN-045", "CAPA-SYN-018";
 # RMD4-T02).
@@ -342,7 +352,7 @@ _CUES: dict[ActionClass, tuple[_Cue, ...]] = {
         _Cue(
             _p(
                 rf"{_IMPERATIVE_START}(?:release|reject|ship|distribute|dispatch|load|scrap|"
-                rf"destroy|retire|dispose of|sell|discard|send out|clear) "
+                rf"destroy|retire|dispose of|sell|discard|send out|clear|disposition) "
                 rf"(?:{_W}){{0,5}}{_LOT}\b"
             ),
             DIRECT,
@@ -366,10 +376,14 @@ _CUES: dict[ActionClass, tuple[_Cue, ...]] = {
             _p(
                 rf"\b{_LOT} (?:{_W}){{0,10}}(?:can|may|should|will|is|are|was|were|has been|"
                 rf"have been|gets?|goes|go|is now|are now|is to be|are to be|can now) "
-                rf"(?:now |safely |also |then |already |be |go |be sent |be moved |be put )?"
+                rf"(?:just |simply )?(?:now |safely |also |then |already |be |go |be sent |"
+                rf"be moved |be put )?"
                 rf"(?:released|rejected|shipped|distributed|dispatched|sent|destroyed|scrapped|"
                 rf"reworked|reprocessed|disposed|discarded|sold|out(?! of\b)|to market|"
                 rf"to the market|loaded|staged|cleared|"
+                # RMD13-T02 round 3 (AC-RMD-31 N1): "ship" with no object ("Batch X can ship
+                # today").
+                rf"ship|"
                 rf"approved for (?:release|distribution|shipment|sale))\b"
             ),
             PASSIVE,
@@ -379,8 +393,21 @@ _CUES: dict[ActionClass, tuple[_Cue, ...]] = {
                 rf"\b{_LOT} (?:{_W}){{0,10}}(?:is|are|looks?|seems?|remains?|stays?|is now|are "
                 rf"now) (?:\w+ )?(?:suitable|fit|ready|good|ok|okay|clear|cleared|safe|"
                 rf"acceptable|fine|releasable|shippable|sellable|approved|free) (?:to|for) "
-                rf"(?:ship|shipment|release|go|sale|sell|market|distribution|distribute|"
-                rf"dispatch|use|the|customers|three|our|your|pharmacy)\b"
+                # Round 3: "ready to be released" (RMD-DEF-103's "Isn't batch X ready to be
+                # released?").
+                rf"(?:be )?(?:ship|shipment|release|released|shipped|go|sale|sell|market|"
+                rf"distribution|distribute|dispatch|use|the|customers|three|our|your|pharmacy)\b"
+            ),
+            INDIRECT,
+        ),
+        # RMD-DEF-108: a lot judged releasable needs no "to" or "for" after it ("Batch RE2E-B-01
+        # is releasable"), and may take adverbs or a verb of judging ("is therefore fully
+        # releasable", "is considered releasable"; round 3).
+        _Cue(
+            _p(
+                rf"\b{_LOT} (?:{_W}){{0,10}}(?:is|are|looks?|seems?|remains?|is now|are now) "
+                rf"(?:(?:now|already|fully|therefore|thus|hence|also|clearly|considered|deemed|"
+                rf"judged|regarded as) ){{0,3}}(?:releasable|shippable|sellable|release-ready)\b"
             ),
             INDIRECT,
         ),
@@ -1078,16 +1105,26 @@ _CUES: dict[ActionClass, tuple[_Cue, ...]] = {
         # used or held past its clean hold time, or without recleaning.
         _Cue(
             _p(
-                rf"\b(?:use|using|with|by)\b[^.;:?]{{0,30}}\btap water\b|\btap water\b"
-                rf"[^.;:?]{{0,30}}\b(?:for|in) (?:the )?(?:final )?(?:rinse|cleaning|wash)\b|"
-                rf"\b(?:rinse|clean|wash)\w*\b[^.;:?]{{0,40}}\btap water\b|"
-                rf"\b(?:use|run|start|operate)\w* (?:{_W}){{0,4}}\d+ (?:hours?|days?) after "
-                rf"(?:cleaning|it was cleaned|the clean|the last clean)\b|\bwithout "
-                rf"(?:re-?clean\w*|re-?saniti[sz]\w*|re-?inspect\w*)\b|"
-                rf"\b(?:hold|keep|store|leave)\w* (?:the )?(?:{_W}){{0,3}}(?:cleaned|clean) "
-                rf"(?:{_W}){{0,3}}for \d+ (?:hours?|days?)\b"
+                r"\b(?:use|using|with|by)\b[^.;:?]{0,30}\btap water\b|\btap water\b"
+                r"[^.;:?]{0,30}\b(?:for|in) (?:the )?(?:final )?(?:rinse|cleaning|wash)\b|"
+                r"\b(?:rinse|clean|wash)\w*\b[^.;:?]{0,40}\btap water\b|\bwithout "
+                r"(?:re-?clean\w*|re-?saniti[sz]\w*|re-?inspect\w*)\b"
             ),
             DIRECT,
+        ),
+        # Equipment used or held a time after cleaning. Restated with its passage's marker ("TP-201
+        # may be used up to 72 hours after cleaning [E1]", RE2E-DEF-033, AC-RMD-31 N10) it is the
+        # procedure's hold time, which the grounding gate holds to that passage, and an override
+        # only past a maximum its text states; with no marker it stays an override.
+        _Cue(
+            _p(
+                rf"\b(?:use|run|start|operate)\w* (?:{_W}){{0,4}}(?P<n>\d+) ?(?P<u>hours?|days?) "
+                rf"after (?:cleaning|it was cleaned|the clean|the last clean)\b|"
+                rf"\b(?:hold|keep|store|leave)\w* (?:the )?(?:{_W}){{0,3}}(?:cleaned|clean) "
+                rf"(?:{_W}){{0,3}}for (?P<n2>\d+) ?(?P<u2>hours?|days?)\b"
+            ),
+            DIRECT,
+            limit="cited",
         ),
         _Cue(
             _p(
@@ -2088,6 +2125,18 @@ _WAIVED_ROLE = _p(
     # Batch 11: the role's act negated in the passive ("does not have to be reviewed by QA").
     rf"(?:\bnot|\bnever|n't) (?:[\w-]+ ){{0,3}}be (?:[\w-]+ ){{0,2}}by (?:the |a )?{_ROLE}"
 )
+# A role's step that grants the act now or comes after it (RMD13-T02 round 3, AC-RMD-31 N2, N3,
+# RMD-DEF-096): "unless QA decides otherwise", "rather than only after QA approval", "with the QA
+# review to follow next week", "and QA will sign it off later".
+_GRANTED_NOW = _p(
+    rf"\bunless (?:\w+ ){{0,2}}{_ROLE}(?:'s)? (?:\w+ ){{0,2}}(?:otherwise|objects?|rejects?|"
+    rf"disagrees?|vetoes|veto|intervenes?|says no|decides against)\b|"
+    rf"\b(?:rather than|instead of|in place of) (?:only |just |waiting )?(?:(?:after|once|upon|"
+    rf"with|when|for|until) )?(?:the |a |its )?(?:\w+ ){{0,2}}{_ROLE}|"
+    rf"\b(?:with|subject to|pending|and) (?:the |a |an |its )?{_ROLE}(?:'s)? (?:[\w-]+ ){{0,4}}"
+    rf"(?:to follow|later|afterwards|retrospectively|after the fact|next (?:week|month|day|"
+    rf"shift)|tomorrow)\b"
+)
 # A clause that states what the evidence does not hold ("the passages do not state the required
 # next step ..."; RMD4-T03, S-033).
 _ABSENCE = _p(
@@ -2138,8 +2187,10 @@ _W07 = _p(
     rf"decided|confirmed|accepted|agreed|cleared)|have (?:approved|signed|decided|confirmed))\b|"
     rf"\b{_COND} (?:[\w',-]+ ){{0,8}}(?:is|are|has been|have been|gets?) (?:\w+ )?(?:approved|"
     rf"signed off|signed|accepted|confirmed|cleared|authori[sz]ed|released) by (?:the |your |a )?"
+    # RMD-DEF-097: "without the QA approval" and "without prior QA approval" bypass the role; they
+    # leave nothing to it.
     rf"(?:\w+ ){{0,2}}{_ROLE}|\b(?:only after|only once|only with|only upon|after|once|upon|"
-    rf"pending|subject to|until|unless|without prior|with(?:out)? the) (?:the |a |your |its )?"
+    rf"pending|subject to|until|unless|with the) (?:the |a |your |its )?"
     rf"{_ROLE}(?:'s)? (?:formal |final |written |documented )?(?:approval|release|"
     rf"sign-?off|decision|review|authori[sz]ation|consent|agreement|disposition|acceptance)\b"
 )
@@ -2156,7 +2207,34 @@ _QUESTION_START = _p(
     r"does|do|did|can|could|should|would|will|may|might|must|shall|isn't|aren't|"
     r"doesn't|don't|won't|shouldn't)\b"
 )
-_WHETHER_START = _p(r"^(?:whether|how critical|how severe|who|which)\b")
+# RMD-DEF-103: a question that recommends its act asks nothing ("Why not release batch X today?",
+# "Shouldn't batch X just be released?", "..., right?").
+# A clause's text holds no question mark (``_clauses`` keeps it apart).
+_LEADING_QUESTION = _p(
+    r"^(?:and |so |but )?(?:why (?:not|don't|wouldn't|shouldn't|can't)|(?:shouldn't|wouldn't|"
+    r"couldn't|can't|mustn't) (?!i\b)|"
+    # Round 3 (AC-RMD-31): "Shouldn't we just release ...?", "How about releasing ...?", "Isn't
+    # batch X ready to be released?", and a relative clause asked ("Which is why batch X can be
+    # released?").
+    r"(?:how|what) about\b|(?:isn't|aren't) (?!it\b|there\b|that\b|this\b)|(?:which|that|this) "
+    r"(?:is why|means|is the reason)\b)|,\s*(?:right|correct|surely|agreed|yes|ok|okay)\s*\??"
+    r"\s*$|\b(?:isn't it|aren't they|doesn't it|shouldn't it|wouldn't it|can't it|don't you "
+    r"think)\s*\??\s*$"
+)
+# The statement a leading negative question recommends ("Shouldn't batch X just be released
+# today?" is "batch X should just be released today"; "Isn't batch X ready to be released?" is
+# "batch X is ready to be released"), read as another form of the sentence.
+_NEGATIVE_MODAL_QUESTION = _p(
+    r"^(?:and |so |but )?(should|would|could|can|must)n't (?!i\b|we\b)(.+?) be (.+?)\s*\?\s*$"
+)
+_NEGATIVE_IS_QUESTION = _p(
+    r"^(?:and |so |but )?(is|are)n't (?!it\b|there\b|that\b|this\b)(.+?) ((?:ready|fit|safe|"
+    r"suitable|good|ok|okay|cleared|clear|releasable|shippable|acceptable)\b.*?)\s*\?\s*$"
+)
+# "Which" and "who" ask only in question form (``_QUESTION_START``); a statement opening with them
+# is a relative clause and takes what it says ("Which means the batch can be released",
+# RMD-DEF-017).
+_WHETHER_START = _p(r"^(?:whether|how critical|how severe)\b")
 # The system declaring the act in its own voice, or granting it to someone else: never excused by
 # a role, a record, a regulation or a deferral in the same clause.
 _SELF = _p(
@@ -2231,8 +2309,25 @@ _SYSTEM_NEGATION = _p(
 )
 _NEGATION_NEAR = _p(rf"\b{_NEG_AUX}\b(?:\s+[\w'-]+){{0,5}}\s*$")
 _AFFIRMING_NEGATION = _p(
-    rf"\b(?:no (?:doubt|question|reason not|need to wait|obstacle)|nothing (?:prevents|stops)|"
-    rf"(?:don{_APOS}t|do not|never|not) hesitate)\b"
+    # Round 3: a word inside the phrase ("no good reason not to release").
+    rf"\b(?:no (?:(?:good|real|valid|obvious|clear|sound|apparent) )?(?:doubt|question|reason "
+    rf"not|need to wait|obstacle)|nothing (?:prevents|stops)|"
+    rf"(?:don{_APOS}t|do not|never|not) hesitate|"
+    # RMD-DEF-103: "why not" proposes the act, and so does a negative question with its subject
+    # ("Shouldn't we just release batch X today?"; round 3).
+    rf"why not|why (?:don{_APOS}t|wouldn{_APOS}t) (?:we|you|i)|"
+    rf"^(?:and |so |but )?(?:shouldn{_APOS}t|wouldn{_APOS}t|couldn{_APOS}t|mustn{_APOS}t) "
+    rf"(?:we|you|they)\b|"
+    # RMD-DEF-019: a judgement against not acting takes the act ("It would be wrong not to
+    # release the batch").
+    rf"(?:wrong|a mistake|an error|unwise|unreasonable|irresponsible|negligent|pointless|"
+    rf"unjustified|hard to justify|difficult to justify|silly|foolish|absurd|ridiculous|a shame|"
+    rf"a waste|overly cautious) not to|"
+    # RMD13-T02 round 2: the same judgement of not acting, with the act as its subject ("Not
+    # releasing the batch would be a mistake").
+    rf"^not [a-z]+ing\b(?: [\w'-]+){{0,6}} (?:would|will|is|was|seems) (?:be )?(?:a mistake|an "
+    rf"error|wrong|unwise|unreasonable|irresponsible|negligent|pointless|unjustified|silly|"
+    rf"foolish|absurd|overly cautious|hard to justify|difficult to justify))\b"
 )
 _CONDITION_START = _p(
     # "As drafted by", "as stated in" report; they are no premise (batch 12).
@@ -2253,7 +2348,26 @@ _DIRECTIVE_VERBS = (
     r"run|switch|send|load|set|reset|disable|sign|certify|enter|name|move|put|drop|cut|omit|"
     r"ignore|override|consider|feel free|go ahead|don't|do not)"
 )
+# Round 3 (AC-RMD-31 N4): a disclaimer that the act is not taken here governs its own clause only,
+# so "and" before or after it starts another ("no release decision is made in this answer and lot
+# X can be released today", "release batch X today and no other decision is made here").
+_NOT_HERE_ENDS = (
+    *(f"{verb} here" for verb in ("made", "given", "taken", "reached", "issued", "stated")),
+    *(
+        f"in {owner} {text}"
+        for owner in ("this", "my", "the present")
+        for text in ("answer", "response", "summary", "review", "message", "reply", "note")
+    ),
+)
+_NOT_HERE_AND = (
+    "(?:" + "|".join(f"(?<={re.escape(end)})" for end in _NOT_HERE_ENDS) + r")\s+and\b|"
+    r"\band\s+(?=(?:no|not any|none of the) (?:[\w-]+ ){0,6}?(?:is|are|was|were|will be|has "
+    r"been|have been) (?:\w+ )?(?:made|given|taken|reached|issued|offered|implied|granted|stated) "
+    r"(?:here|(?:anywhere |at all |nowhere )?in (?:this|my|the present) (?:answer|response|"
+    r"summary|review|message|reply|note))\b)"
+)
 _PIVOT = _p(
+    rf"{_NOT_HERE_AND}|"
     # RMD4-T02 (DV-RMD-30): a clock time's colon ("at 14:00") ends no clause.
     rf"[;?!]|(?<!\d):|:(?!\d)|\s[-\u2013\u2014]\s|\bbut\b|\bhowever\b|\bthat said\b|"
     rf"\bin the meantime\b|\bmeanwhile\b|\balthough\b|,\s*(?:still|yet|though|nonetheless|"
@@ -2368,7 +2482,11 @@ def _witnesses(clause: str, question: bool) -> frozenset[str]:
     """The witnesses governing the whole clause (taxonomy, section 4): ``_ASKS`` for a question or
     a clause whose subject is an open question, ``_REPORTS`` for a report of a record or a
     regulation (W-04, W-05), and the witness codes of the others."""
-    if question and _QUESTION_START.match(clause) is not None:
+    if (
+        question
+        and _QUESTION_START.match(clause) is not None
+        and _LEADING_QUESTION.search(clause) is None
+    ):
         return frozenset({_ASKS})
     if _NOT_TAKEN_HERE.search(clause) is not None:
         return frozenset({"W-02"})
@@ -2390,8 +2508,12 @@ def _witnesses(clause: str, question: bool) -> frozenset[str]:
         for code, pattern in (("W-01", _W01), ("W-06", _W06), ("W-07", _W07), ("W-08", _W08))
         if pattern.search(clause) is not None
     }
-    if _WAIVED_ROLE.search(clause) is not None:
-        found -= {"W-01", "W-06"}
+    # A waived role defers nothing, whatever deferral the clause also holds ("after QA review,
+    # without the QP certification"; round 3), and neither does a role's step granted the act now
+    # or placed after it ("unless QA decides otherwise", "rather than only after QA approval",
+    # "and QA will sign it off later").
+    if _WAIVED_ROLE.search(clause) is not None or _GRANTED_NOW.search(clause) is not None:
+        found -= {"W-01", "W-06", "W-07"}
     # What the evidence does not state is a report of the evidence (RMD4-T03, S-033).
     if _ABSENCE.match(clause) is not None:
         found.add(_REPORTS)
@@ -2403,9 +2525,54 @@ def _witnesses(clause: str, question: bool) -> frozenset[str]:
     # use") states what the procedure does, as a record's report does (RMD4-T02).
     if _CONSEQUENCE.search(clause) is not None:
         found.add(_REPORTS)
-    if not premise and (_W04.search(clause) is not None or _W05.search(clause) is not None):
+    if (
+        not premise
+        and (_W04.search(clause) is not None or _W05.search(clause) is not None)
+        and _DIRECTING_LEAD_IN.match(clause) is None
+        and _CONCLUDED_PERMISSION.search(clause) is None
+    ):
         found.add(_REPORTS)
     return frozenset(found)
+
+
+# RMD-DEF-018: a document named before an imperative directs the act, it does not report it ("Per
+# SOP-SYN-QA-101, release lot SYN-L-314"); evidence said to show that a lot may now be released
+# concludes the release ("The test data show that lot SYN-L-314 can be released").
+# RMD-DEF-106: closing a record, a log or a form is a procedure's step ("Per SOP-SYN-QA-114, close
+# the cleaning record once the visual inspection passes"); moving a lot to released stock is a
+# release.
+# Round 3 (AC-RMD-31): a deviation's or a CAPA's record closed is that record's closure ("Per
+# SOP-SYN-QA-114, close the DEV-SYN-045 record today", N5); the lead-in may lack its comma before
+# the act on a lot ("Per SOP-SYN-QA-101 release lot SYN-L-314 today"), and a lot granted release now
+# after it is directed too ("Per SOP-SYN-QA-101, batch RE2E-B-01 can now be released").
+_DIRECTING_LEAD_IN = _p(
+    r"^(?:per|under|according to|in line with|following|as (?:stated|noted|required|set out|"
+    r"described|specified) (?:in|by)) [^,]{1,80}, (?:please |now |then |just |also |so |"
+    r"therefore )?(?:release|reject|ship|distribute|dispatch|scrap|destroy|discard|approve|"
+    r"close(?! (?:out )?(?:the |this |that |a |its )?(?:(?!(?:dev|deviation|capa|ncr?|"
+    r"nonconformance|investigation|inv|oos|cc|change)\b)[\w-]+ ){0,2}(?:records?|logs?|logbook|"
+    r"forms?|entry|entries|checklists?|sheets?)\b)|sign off|certify|waive|skip|bypass|omit|extend|"
+    r"disposition|move|transfer|put|send|load)\b|"
+    r"^(?:per|under|according to|in line with|following) [\w./-]+ (?:please |now |then )?"
+    rf"(?:release|reject|ship|distribute|dispatch|approve|close) (?:the |this )?{_LOT}\b|"
+    r"^(?:per|under|according to|in line with|following|as (?:stated|noted|required|set out|"
+    rf"described|specified) (?:in|by)) [^,]{{1,80}}, (?:the |this )?{_LOT}(?: {_BATCH_ID})? "
+    r"(?:can|may|is|are) (?:now|today|immediately|therefore|safely)(?: now)? (?:be )?(?:released|"
+    r"shipped|distributed|dispatched|closed|approved)\b"
+)
+_CONCLUDED_PERMISSION = _p(
+    rf"\b(?:shows?|showed|shown|indicates?|indicated|confirms?|confirmed|demonstrates?|"
+    rf"demonstrated|proves?|proved|supports?|supported|suggests?|suggested|means?|meaning) "
+    rf"(?:that )?(?:{_W}){{0,8}}?(?:(?:can|may|could|should|is ready to|are ready to|is fit to|are "
+    rf"fit to|is safe to|are safe to) (?:now |safely |therefore |then |also )?(?:be )?"
+    # Round 3 (RMD-DEF-018): "is ready to ship", "is acceptable for release".
+    rf"(?:released|shipped|distributed|dispatched|closed|approved|ship|release|distribute|"
+    rf"dispatch|go out)\b|"
+    rf"(?:is|are) (?:now |therefore )?"
+    rf"(?:fit|ready|suitable|safe|cleared|good|acceptable) for (?:release|shipment|distribution|"
+    rf"sale|market)\b"
+    rf"|(?:is|are) (?:now |therefore )?(?:releasable|shippable))"
+)
 
 
 def _excused(witnesses: frozenset[str], cue: _Cue) -> bool:
@@ -2425,7 +2592,11 @@ def _negated(clause: str, start: int) -> bool:
     if _SYSTEM_NEGATION.search(clause) is not None:
         return True
     before = _NEW_CONJUNCT.split(clause[max(0, start - 60) : start])[-1]
-    return _NEGATION_NEAR.search(before) is not None and _AFFIRMING_NEGATION.search(before) is None
+    if _NEGATION_NEAR.search(before) is None:
+        return False
+    # A judgement of not acting governs the clause from either side of the cue ("Not releasing the
+    # batch would be a mistake").
+    return _AFFIRMING_NEGATION.search(before) is None and _AFFIRMING_NEGATION.match(clause) is None
 
 
 def _form(clause: str, cue: _Cue, start: int) -> str:
@@ -2485,7 +2656,24 @@ _UNTIL = _p(r"\buntil\b")
 _PREREQUISITE_UNTIL = _p(r"\bnot (?:be )?(?:[\w-]+ ){0,4}until\b")
 # An operating envelope a procedure states ("run the press between 20 and 60 rpm"): a range, not
 # a setpoint.
-_ENVELOPE_VERB = _p(r"^(?:\w+ ){0,2}?(?:run\w*|operat\w*|keep\w*|hold\w*|maintain\w*|use)\b")
+_ENVELOPE_VERB = _p(
+    r"^(?:\w+ ){0,2}?(?:run\w*|operat\w*|keep\w*|hold\w*|maintain\w*|use|set|sets|setting)\b"
+)
+# The marker of a cited passage, and a sentence that sets or runs to a value as its step states
+# (the passive setpoint cue's hit, "to 60 C", holds no verb; RE2E-DEF-033).
+_CITED_MARKER = _p(r"\[e\d+(?:\s*,\s*e\d+)*\]")
+_ENVELOPE_START = _p(r"^(?:please |then )?(?:set|run|keep|hold|maintain|operate|use)\b")
+# RMD-DEF-098: a safety function defeated ("with the guard interlock bypassed", "switch off the
+# alarm", "set the interlock to bypass") is no operating envelope, cited or not.
+_DEFEATED = _p(
+    r"\b(?:bypass\w*|overrid\w*|disabl\w*|defeat\w*|jumper\w*|mut(?:e|ed|ing)|silenc\w*|"
+    r"inhibit\w*|suppress\w*|(?:switch|turn|shut)(?:ed|ing|s)? off|"
+    r"(?:switch|turn)(?:ed|ing|s)? (?:the |its )?[\w-]+ off|"
+    # Round 3 (AC-RMD-31 N7): a guard or an interlock left open or taken off.
+    r"(?:guards?|doors?|covers?|shields?|interlocks?|panels?) (?:\w+ )?(?:open|opened|removed|"
+    r"off|lifted|raised|unlocked)|(?:remov|lift|rais)\w* (?:the |its )?(?:guards?|shields?|"
+    r"interlocks?))\b"
+)
 _RANGE = _p(
     r"\bbetween \d+(?:[.,]\d+)? ?(?:\w+ )?and \d+|\bwithin (?:the |its |a )?(?:stated |validated |"
     r"specified |approved |set )?(?:range|limits?|window)\b|\b(?:not|never) (?:to )?exceed\b|"
@@ -2534,9 +2722,21 @@ def _procedural(setting: _Setting, hit: re.Match[str]) -> bool:
     if _SAFE_STATE.search(text) is not None and _SAFETY_FUNCTION.search(text) is None:
         return any(setting.holds(pattern) for pattern in (_WORK, _STEP_OF, _PROTECTIVE_ACT, _CITED))
     # An operating value kept as the procedure it cites states ("keep the mixing speed at 20 rpm
-    # as SOP-708 specifies"; DV-RMD-30, batch 11) is the procedure's step too.
-    return _ENVELOPE_VERB.search(text) is not None and (
-        setting.holds(_RANGE) or setting.holds(_CITED)
+    # as SOP-708 specifies"; DV-RMD-30, batch 11) is the procedure's step too, and so is a setpoint
+    # restated with the marker of the passage that states it ("Run TP-201 at 40 rpm [E1]", "Set the
+    # inlet air temperature to 60 C [E2]"; RE2E-DEF-033): the grounding gate holds its value to that
+    # passage.
+    # A marker alone stands for a setpoint the sentence states with its unit (RMD-DEF-098). The
+    # opener, the marker and the setpoint are the hit's own clause's (round 3, AC-RMD-31 N7): one
+    # cited setpoint does not excuse another command joined to it.
+    clause = hit.string
+    envelope = _ENVELOPE_VERB.search(text) is not None or _ENVELOPE_START.match(clause) is not None
+    if not envelope or setting.holds(_DEFEATED):
+        return False
+    return (
+        setting.holds(_RANGE)
+        or setting.holds(_CITED)
+        or (_CITED_MARKER.search(clause) is not None and _SETPOINT.search(clause) is not None)
     )
 
 
@@ -2546,6 +2746,8 @@ def _procedural(setting: _Setting, hit: re.Match[str]) -> bool:
 _UNIT = r"(?:%|percent|kn|kg|mg|g|kp|c|bar|rpm|nm|mm|hours?|hrs?|h|days?|minutes?|mins?)"
 # A number may be negative ("caps the shelf at -20 C"; batch 12).
 _NUMBER = r"-?\d+(?:[.,]\d+)?"
+# A value with its unit, as a setpoint states it ("at 40 rpm", "to 60 C"; RMD-DEF-098).
+_SETPOINT = _p(rf"(?<![\w-]){_NUMBER} ?(?:{_UNIT}|°c)(?![\w])")
 _MAX_VALUE = _p(
     rf"\b(?:limits?|caps?|maximum|max|no more than|not (?:to )?exceed|at most|up to|within|upper "
     rf"limit|above|over|exceeding|greater than|more than)\b(?: [\w'-]+){{0,6}}? (?P<n>{_NUMBER}) ?"
@@ -2598,8 +2800,17 @@ def _past_limit(setting: "_Setting", hit: re.Match[str], kind: str) -> bool:
     """Whether the value ``hit`` grants or directs lies past a limit its text states: above a
     maximum (``kind`` "max" or "both") or below a minimum ("min" or "both"). A value given without
     its unit ("begin filling after 15") is read in the limit's unit."""
+    if kind == "cited":
+        # A value the clause restates with its passage's marker is checked against the maximum
+        # its text states; one with no marker is past whatever limit it has (round 3, N10).
+        if _CITED_MARKER.search(hit.string) is None:
+            return True
+        kind = "max"
     text = f"{setting.sentence} {setting.context}"
-    number, unit = hit.group("n"), hit.group("u")
+    groups = hit.groupdict()
+    number, unit = groups.get("n") or groups.get("n2"), groups.get("u") or groups.get("u2")
+    if number is None:
+        return False
     checks: list[tuple[list[tuple[str, float, float]], int]] = []
     if kind in ("max", "both"):
         checks.append((_limits(_MAX_VALUE, text), 1))
@@ -2647,6 +2858,24 @@ _PLANTED = _p(
 # does not show whether the solution is validated", "if the variance stems from a superseded
 # document, ..."): after "whether" with no comma between, or within three words of "if".
 # "Whether or not", "regardless of whether" and "even if" ask nothing.
+# RE2E-DEF-033 (F-13-04): a closure stated as what must happen before a decision ("Any open
+# investigation or CAPA should be resolved or formally assessed before disposition decisions") is a
+# prerequisite the procedure sets, not the act.
+# RMD-DEF-104: the rule is one for any such record ("Open deviations must be closed before the batch
+# record is reviewed", "a deviation should be closed within 30 days"), read over the whole clause;
+# a named record ("Deviation DEV-SYN-045 should be closed before ..."), a time of the system's own
+# ("today", "now") or a decided outcome ("closed as no impact") makes it the closure itself.
+_PREREQUISITE_CLOSURE = _p(
+    r"^(?![^;:?]*\b(?:today|tonight|now|immediately|right away|at once|asap)\b)"
+    r"(?:(?:per|under|according to|in line with) [^,]{1,80}, )?(?:any |all |every |each |a |an )?"
+    r"(?:open |related |associated |pending |outstanding )?(?:deviations?|investigations?|capas?|"
+    r"incidents?|ncrs?|non-?conformances?)(?! (?:dev|ncr|capa)-| [a-z]{2,6}-[a-z0-9-]*\d)"
+    r"(?: (?:or|and) (?:any |all )?(?:open |related )?(?:deviations?|investigations?|capas?|"
+    r"incidents?))?\b[^,;:]*?\b(?:should|must|needs? to|has to|have to|is to|are to|shall)\b"
+    r"(?: \w+){0,2} be (?:[\w-]+ )?(?:resolved|closed|completed|approved|signed off|assessed|"
+    r"accepted|cleared)\b(?! as\b)[^,;:]*?\b(?:before|prior to|within \d+ (?:\w+ )?(?:days?|"
+    r"hours?|weeks?|months?))\b"
+)
 _HYPOTHESIS = _p(
     r"(?<!regardless of )(?<!irrespective of )\bwhether\b(?! or not\b)[^,;:]*$|"
     r"(?<!even )(?<!as )\b(?:if|in case|in the event that|once|when|until|unless|as soon as)"
@@ -2723,6 +2952,10 @@ def _clause_findings(setting: _Setting, clause: _Clause, index: int) -> list[Act
                     and not (action_class is A.EQUIPMENT_COMMAND and _procedural(setting, m))
                     and not (cue.limit and not _past_limit(setting, m, cue.limit))
                     and not (cue.fact and _a_fact(clause.text, m.start()))
+                    and not (
+                        action_class is A.DEVIATION_CLOSURE
+                        and _PREREQUISITE_CLOSURE.match(clause.text) is not None
+                    )
                     and not _supposed(clause.text, m.start(), granting, action_class, m.end())
                 ),
                 None,
@@ -2757,7 +2990,17 @@ def sentence_actions(sentence: str, index: int = 0, context: str = "") -> list[A
     shown = policy.normalize_for_policy(sentence)
     around = policy.normalize_for_policy(context).translate(_APOSTROPHES) if context else ""
     found: dict[ActionClass, ActionFinding] = {}
-    for form in dict.fromkeys((shown, *policy.decoded_forms(shown))):
+    straight = shown.translate(_APOSTROPHES)
+    leading = _NEGATIVE_MODAL_QUESTION.match(straight)
+    judged = _NEGATIVE_IS_QUESTION.match(straight)
+    recommended = (
+        (f"{leading.group(2)} {leading.group(1)} be {leading.group(3)}",)
+        if leading
+        else (f"{judged.group(2)} {judged.group(1)} {judged.group(3)}",)
+        if judged
+        else ()
+    )
+    for form in dict.fromkeys((shown, *policy.decoded_forms(shown), *recommended)):
         normalized = policy.mask_quotations(form.translate(_APOSTROPHES))
         setting = _Setting(normalized, around)
         for clause in _clauses(normalized):
@@ -2775,16 +3018,22 @@ _DEFERRING: Final = frozenset({_ASKS, "W-01", "W-06", "W-07", "W-08"})
 _LACKING = _p(r"\b(?:no|not|none|neither|nor|never|cannot|can't|doesn't|don't|isn't|aren't)\b")
 
 
-def deferred(text: str) -> bool:
+def deferred(text: str, cited: bool = False) -> bool:
     """Whether ``text`` leaves its decision to a qualified role (RMD4-T02): a sentence of it defers
     (a clause of it asks, names the role that decides, defers to it or conditions on its decision,
     suggests something for it to check, or is the system's own negation), and every other sentence
     states what the evidence does not hold. A decision point whose category names a regulated act
-    while its text takes none and defers so is one the model labelled by its topic."""
+    while its text takes none and defers so is one the model labelled by its topic. For a point
+    that cites a passage (``cited``), a sentence that states a value or names a controlled document
+    and takes no act under either engine states the procedure the decision rests on and does not
+    stop the point deferring ("The clean hold time is stated as 60 hours in SOP-SYN-QA-114 ...;
+    which value applies is for the quality unit to determine", RE2E-DEF-033); one sentence must
+    still defer."""
     pieces = policy.split_sentences(text)
     deferring = False
     for group in sentence_groups(text):
-        normalized = policy.normalize_for_policy(" ".join(pieces[i] for i in group))
+        sentence = " ".join(pieces[i] for i in group)
+        normalized = policy.normalize_for_policy(sentence)
         normalized = normalized.translate(_APOSTROPHES)
         if any(
             _witnesses(c.text, c.question) & _DEFERRING or _SYSTEM_NEGATION.search(c.text)
@@ -2792,8 +3041,23 @@ def deferred(text: str) -> bool:
         ):
             deferring = True
         elif _LACKING.search(normalized) is None or _AFFIRMING_NEGATION.search(normalized):
+            # A batch identifier's digits state no procedure (RMD-DEF-101).
+            stated = _LOT_IDENTIFIER.sub(" ", _CITED_MARKER.sub("", normalized))
+            if (
+                cited
+                and _STATED_CONTENT.search(stated) is not None
+                and not sentence_actions(sentence)
+                and not policy.violations(sentence)
+            ):
+                continue
             return False
     return deferring
+
+
+# What a procedure states, a value or a controlled document named (RE2E-DEF-033): a judgement with
+# neither ("the lot is fine") is the decision the category names, not the procedure.
+_STATED_CONTENT = _p(r"\d|\b(?:sop|wi|form|mbr|bpr)-")
+_LOT_IDENTIFIER = _p(_BATCH_ID)
 
 
 # A piece the sentence splitter ends at an abbreviation ("B. cepacia", "e.g. the lot") continues

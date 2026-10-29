@@ -108,6 +108,13 @@ class QueryRepository:
     async def get(self, query_run_id: uuid.UUID) -> QueryRun | None:
         return await self._session.get(QueryRun, query_run_id)
 
+    async def get_locked(self, query_run_id: uuid.UUID) -> QueryRun | None:
+        """The run's row read fresh and locked until the session commits, as every terminal
+        writer reads it (RMD5-T01, RMD-DEF-035)."""
+        return await self._session.get(
+            QueryRun, query_run_id, with_for_update=True, populate_existing=True
+        )
+
     async def list_by_project(self, project_id: uuid.UUID) -> list[QueryRun]:
         result = await self._session.scalars(
             select(QueryRun)

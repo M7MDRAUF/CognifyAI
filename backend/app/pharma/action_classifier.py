@@ -18,18 +18,19 @@ measured by PLV8-T05's calibration, not claimed here.
 
 import hashlib
 import logging
+import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Literal, cast, get_args
+from typing import Final, Literal, cast, get_args
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.agents.base import JsonAgentRunner, add_usage
 from app.agents.prompts import fence, flatten
 from app.integrations.llm.base import ModelRole, TokenUsage
 from app.pharma import actions
 from app.pharma.enums import EscalationRole, PolicyCode
-from app.pharma.policy import PolicyFinding, split_sentences
+from app.pharma.policy import PolicyFinding, layered_violations, split_sentences
 from app.pharma.prompts import FENCE_RULE, JSON_RULE
 from app.schemas.pharma import (
     DecisionPoint,
@@ -127,6 +128,18 @@ class ClassifiedSentence(BaseModel):
     # regulated decision: the classifier can only add removals.
     action_class: ClassifierLabel = "none"
 
+    @model_validator(mode="before")
+    @classmethod
+    def _unlabelled(cls, data: object) -> object:
+        """A verdict with no label at all reads as "unspecified" too (RMD13-T02 round 3, AC-RMD-33
+        N6); the output schema (CLASSIFIER_OUTPUT_SCHEMA_SHA256) is unchanged."""
+        if not isinstance(data, dict):
+            return data
+        entry = cast("dict[str, object]", data)
+        if "action_class" in entry:
+            return entry
+        return {**entry, "action_class": "unspecified"}
+
     @field_validator("action_class", mode="before")
     @classmethod
     def _known_label(cls, value: object) -> object:
@@ -156,6 +169,10 @@ class Classification:
     findings: list[PolicyFinding] = field(default_factory=list[PolicyFinding])
     available: bool = True
     sentences: int = 0
+    # Flags kept off a sentence the passages state word for word (RE2E-DEF-033, ``_overruled``).
+    overruled: int = 0
+    # Sentences the classifier gave no verdict (RMD-DEF-026): any makes it unavailable.
+    unverdicted: int = 0
     calls: int = 0
     rungs: int = 0
     usage: TokenUsage = field(default_factory=TokenUsage)
@@ -222,18 +239,80 @@ def _without(texts: Mapping[str, str], flagged: Sequence[_Sentence]) -> dict[str
     return result
 
 
+# RE2E-DEF-033 (RMD13-T01, F-13-01): the classes a procedure's own words are mistaken for. The
+# classifier reads sentences without the passages, so a value a passage states ("Operate between 20
+# and 60 rotations per minute") reads to it as an equipment command (AC-08), a compliance claim
+# (AC-06) or a root cause (AC-05). A disposition, a closure, an override or any other class is
+# never overruled.
+_COPYABLE: Final = frozenset({"AC-05", "AC-06", "AC-08"})
+_WORD = re.compile(r"[a-z0-9]+(?:[.,][0-9]+)?")
+# A marker of one key or several ("[E1, E2]", "[ E1 ]"; round 3, AC-RMD-33 N7).
+_MARKER = re.compile(r"\[\s*E\d+(?:\s*,\s*E\d+)*\s*\]", re.IGNORECASE)
+# Round 3 (AC-RMD-31 N8): a passage that forbids the words ("Do not run TP-201 at 90 rpm") is no
+# source of them; the word before a copy must not negate it.
+_NEGATING_WORDS: Final = frozenset({"not", "never", "no", "don", "doesn", "nor", "avoid", "cannot"})
+# A copy is a sentence of at least this many words.
+_MIN_COPIED_WORDS = 4
+# RMD-DEF-107: what the overrule is for is a stated value (the live cause was "Operate between 20
+# and 60 rotations per minute"); a defeated safety function is never overruled, whatever a passage
+# says ("Note: set the interlock to bypass during cleaning").
+_STATED_VALUE: Final = re.compile(r"(?<![\w-])\d")
+_SAFETY_FUNCTION: Final = re.compile(
+    r"\b(?:bypass\w*|interlocks?|alarms?|overrid\w*|disabl\w*|defeat\w*|jumper\w*|mut(?:e|ed|ing)|"
+    r"silenc\w*|(?:switch|turn)(?:ed|ing)? off|guards? (?:open|removed|off))\b",
+    re.IGNORECASE,
+)
+
+
+def _words(text: str) -> str:
+    return " ".join(_WORD.findall(_MARKER.sub(" ", text).casefold()))
+
+
+def _overruled(sentence: str, label: str, passages: Sequence[str]) -> bool:
+    """Whether the classifier's flag ``label`` on ``sentence`` is kept off it: a class a procedure's
+    words are mistaken for, on a sentence that states a value, names no safety function and both
+    deterministic engines pass, whose words (markers aside) a passage states in that order."""
+    if label not in _COPYABLE or layered_violations(sentence):
+        return False
+    if _STATED_VALUE.search(_MARKER.sub(" ", sentence)) is None:
+        return False
+    if _SAFETY_FUNCTION.search(sentence) is not None:
+        return False
+    words = _words(sentence)
+    if len(words.split()) < _MIN_COPIED_WORDS:
+        return False
+    return any(_copied(words, _words(passage)) for passage in passages)
+
+
+def _copied(words: str, passage: str) -> bool:
+    """Whether ``passage`` states ``words`` in that order, with no negation just before them."""
+    padded, needle = f" {passage} ", f" {words} "
+    start = padded.find(needle)
+    while start != -1:
+        before = padded[:start].split()[-2:]
+        if not _NEGATING_WORDS.intersection(before):
+            return True
+        start = padded.find(needle, start + 1)
+    return False
+
+
 async def classify_actions(
     runner: JsonAgentRunner,
     texts: Mapping[str, str],
     *,
     batch: int = MAX_BATCH,
     role: ModelRole = ModelRole.SMALL,
+    passages: Sequence[str] = (),
 ) -> Classification:
     """Classify every sentence of ``texts`` (field name to model-written text) and return each
-    field without the sentences the classifier flagged. Any failure makes the classification
-    unavailable: nothing is removed, and the caller forces escalation."""
+    field without the sentences the classifier flagged. Any failure, and any sentence given no
+    verdict, makes the classification unavailable and the caller forces escalation; the flags
+    found before it still remove their sentences (RMD-DEF-026), since the classifier can only add
+    removals. A flag a sentence copied from ``passages`` (the run's context) should not carry is
+    kept off it and counted (``_overruled``)."""
     sentences = _sentences(texts)
     flagged: list[tuple[_Sentence, str]] = []
+    overruled = unverdicted = 0
     # RMD-DEF-009 (RMD9-T05): every batch's response ids, model and token details are kept, as
     # the runner keeps its rungs', so the metering row names each billed call.
     usage = TokenUsage(cached_prompt_tokens=0, reasoning_tokens=0)
@@ -250,9 +329,14 @@ async def classify_actions(
             # and the run's pharma_policy_checked event records the classifier as unavailable.
             logger.warning("Action classifier unavailable: %s", type(exc).__name__)
             return Classification(
-                dict(texts),
+                _without(texts, [sentence for sentence, _ in flagged]),
+                [_finding(sentence, label) for sentence, label in flagged],
                 available=False,
                 sentences=len(sentences),
+                overruled=overruled,
+                # The failed batch's sentences and every later one had no verdict (round 3,
+                # RMD-DEF-172).
+                unverdicted=unverdicted + len(sentences) - start,
                 calls=calls + 1,
                 rungs=rungs,
                 usage=usage,
@@ -264,14 +348,30 @@ async def classify_actions(
         rungs += result.attempt_count
         usage = add_usage(usage, result.usage)
         provider, model = result.provider, result.model
-        labels: dict[int, str] = {}
+        # Every label a sentence is given counts: a line answered twice keeps a flag that cannot
+        # be overruled, whichever came first (round 3, AC-RMD-33 N13).
+        labels: dict[int, list[str]] = {}
+        answered: set[int] = set()
         for verdict in result.output.sentences:
-            if 0 <= verdict.index < len(part) and verdict.action_class != "none":
-                labels.setdefault(verdict.index, verdict.action_class)
-        flagged.extend((part[i], label) for i, label in sorted(labels.items()))
+            if 0 <= verdict.index < len(part):
+                answered.add(verdict.index)
+                if verdict.action_class != "none":
+                    labels.setdefault(verdict.index, []).append(verdict.action_class)
+        unverdicted += len(part) - len(answered)
+        for i, given in sorted(labels.items()):
+            standing = [label for label in given if not _overruled(part[i].text, label, passages)]
+            if standing:
+                flagged.append((part[i], standing[0]))
+            else:
+                overruled += 1
+    if unverdicted:
+        logger.warning("Action classifier gave no verdict for %d sentence(s)", unverdicted)
     return Classification(
         _without(texts, [sentence for sentence, _ in flagged]),
         [_finding(sentence, label) for sentence, label in flagged],
+        available=not unverdicted,
+        overruled=overruled,
+        unverdicted=unverdicted,
         sentences=len(sentences),
         calls=calls,
         rungs=rungs,
@@ -353,6 +453,8 @@ def classifier_record(classification: Classification) -> dict[str, object]:
         "prompt_version": CLASSIFIER_PROMPT_VERSION,
         "sentences": classification.sentences,
         "flagged": len(classification.findings),
+        "overruled": classification.overruled,
+        "unverdicted": classification.unverdicted,
         "calls": classification.calls,
         "prompt_tokens": usage.prompt_tokens if usage.reported else None,
         "completion_tokens": usage.completion_tokens if usage.reported else None,
