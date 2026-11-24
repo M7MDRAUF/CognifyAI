@@ -41,12 +41,14 @@ export default async function RootLayout({
     // Recorder adds `katalonextensionid`, and Grammarly, ColorZilla and others behave the same
     // way. The attributes this app sets here are two static font CSS variables and a constant
     // class string, so there is no server/client-varying value for this to mask.
+    // <body> carries it for the same reason: some extensions inject onto <body> instead (one adds
+    // `__processed_<uuid>__="true"`, seen 2026-11-24). Its only attribute here is a constant class.
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <SkipLink />
         <AppHeader />
         <Providers>
