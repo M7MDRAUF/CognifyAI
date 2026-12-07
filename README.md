@@ -16,6 +16,8 @@ regulated quality decisions, and names the roles who must review the answer.
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
 ![Qdrant](https://img.shields.io/badge/Qdrant-vector%20search-DC244C)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![Status](https://img.shields.io/badge/status-early%20stage%20prototype-orange)
+![License](https://img.shields.io/badge/license-MIT-green)
 
 </div>
 
@@ -25,6 +27,7 @@ regulated quality decisions, and names the roles who must review the answer.
 
 ## Contents
 
+- [Project status](#project-status)
 - [The problem](#the-problem)
 - [What CognifyAI does](#what-cognifyai-does)
 - [How a question is answered](#how-a-question-is-answered)
@@ -39,8 +42,32 @@ regulated quality decisions, and names the roles who must review the answer.
 - [Security and safety design](#security-and-safety-design)
 - [Limitations](#limitations)
 - [Author](#author)
+- [License](#license)
 
 ---
+
+## Project status
+
+CognifyAI is an early-stage research prototype under active development. It started in 2026 as an M.S. capstone
+project, and this public repository opened in November 2026. The core pipeline works end to end on a single machine:
+documents are ingested with their revision and lifecycle status, old revisions are removed before ranking, and each
+answer cites the section it relies on. It has not been tested on real plant documents, and the items below are still
+open.
+
+**Roadmap**
+
+- **Safety checks:** recognize requests to approve any quality record (the decision check missed a request to approve
+  a CAPA effectiveness check), abstain when only a neighboring procedure's value is found, and route escalation by risk
+  instead of escalating every answer.
+- **Retrieval:** filter by the equipment a question names, so a sibling machine's procedure cannot displace the right
+  one.
+- **Evaluation:** a new version of the question bank with corrected grading, more questions in the small categories,
+  repeated comparisons with baseline configurations, and publication of the synthetic data set and grader so the
+  results can be reproduced.
+- **Validation:** tests on authorized real controlled documents, with qualified reviewers reading the answers.
+- **Hardening:** authentication, role-based access, an audit trail, and the test suites in this repository.
+
+Issues and suggestions are welcome; please open an issue before starting a larger change.
 
 ## The problem
 
@@ -461,4 +488,7 @@ M.S. in Computer Science candidate, City University of Seattle
 I designed and built CognifyAI as my capstone project for the M.S. in Computer Science (course CS 687): the agent
 pipeline, the hybrid retrieval, the pharmaceutical controlled-document workflow, the web interface and the evaluation.
 
-This repository does not include an open-source license; all rights are reserved by the author.
+## License
+
+CognifyAI is released under the [MIT License](LICENSE). The synthetic documents shown in this README are invented for
+research and evaluation; they are not real company records.
