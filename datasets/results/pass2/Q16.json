@@ -1,0 +1,1133 @@
+{
+  "id": "Q16",
+  "label": "pass2",
+  "category": "revision_trap",
+  "intent": "procedure_question",
+  "question": "What is the maximum dirty hold time before cleaning of HSG-620 must start?",
+  "incident": null,
+  "request": {
+    "question": "What is the maximum dirty hold time before cleaning of HSG-620 must start?"
+  },
+  "http_status": 202,
+  "query_id": "6335c818-bac4-4ce9-901c-71dc59538ea6",
+  "started_at": "2026-11-24T11:41:53.303908+00:00",
+  "wall_seconds": 30.38,
+  "events": [
+    {
+      "t": 0.03,
+      "event": "planning_started"
+    },
+    {
+      "t": 5.43,
+      "event": "retrieval_started"
+    },
+    {
+      "t": 6.04,
+      "event": "reranking_started"
+    },
+    {
+      "t": 7.74,
+      "event": "retrieval_completed"
+    },
+    {
+      "t": 7.75,
+      "event": "research_started"
+    },
+    {
+      "t": 10.55,
+      "event": "critic_started"
+    },
+    {
+      "t": 15.67,
+      "event": "risk_started"
+    },
+    {
+      "t": 18.62,
+      "event": "answer_started"
+    },
+    {
+      "t": 28.18,
+      "event": "evaluation_started"
+    },
+    {
+      "t": 30.34,
+      "event": "answer_completed"
+    }
+  ],
+  "detail": {
+    "id": "6335c818-bac4-4ce9-901c-71dc59538ea6",
+    "project_id": "d9e1198b-bbcb-4ff2-8ee9-a2200dc0026b",
+    "question": "What is the maximum dirty hold time before cleaning of HSG-620 must start?",
+    "normalized_question": "What is the maximum dirty hold time before cleaning of HSG-620 must start?",
+    "retrieval_mode": "hybrid",
+    "response_style": "detailed",
+    "answer_model": "powerful",
+    "status": "completed",
+    "answer_markdown": "> **Human review required.** Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.\n\n## Incident or Question Summary\n\nFor equipment covered by SOP-SYN-CLN-630 at Synthetic Site G, the dirty hold time (end of use to start of cleaning) is a maximum of 48 h \\[E1\\], and the acceptance criteria table repeats a maximum dirty hold time of 48 h \\[E2\\]. The dirty hold time starts when the operator changes the status label to \"DIRTY\" with the equipment ID, last batch and end-of-use date and time \\[E1\\]. HSG-620 is named in the preparation procedure only for cooling before dismantling \\[E4\\], and in the pre-use checks it must carry a \"CLEAN\" status label and be within its clean hold time per SOP-SYN-CLN-630 \\[E6\\]; no passage states a dirty hold limit written specifically for HSG-620.\n\n## Relevant Procedures\n\n- **SOP-SYN-CLN-630** revision 04 (effective): Cleaning of Granulation and Compression Equipment. Sections: 7 Hold times, 11 Acceptance criteria, 12 Deviations and escalation, 8 Procedure: preparation and dry cleaning, 3 Responsibilities, 13 Records. Dirty hold time (end of use to start of cleaning): maximum 48 h. \\[E1\\] Acceptance criteria list the dirty hold time as maximum 48 h. \\[E2\\] At the end of use, the operator shall change the status label to \"DIRTY\", with the equipment ID, last batch and the end-of-use date and time; the dirty hold time starts at this time. \\[E1\\] Check the \"DIRTY\" label; if the dirty hold time has been exceeded, follow 12.1 first. \\[E4\\] Dirty hold time exceeded: inform the production supervisor, raise a deviation under SOP-SYN-QA-701 and clean under this SOP; do not use the equipment until QA has assessed the deviation. \\[E3\\] The area lead schedules cleaning within the dirty hold time and checks the clean hold expiry before use. \\[E5\\] The cleaning record shows the equipment ID, last batch, end of use, end of cleaning, detergent lot and temperature, rinse conductivity, both signatures, TOC results and the clean hold expiry. \\[E7\\] (E1, E2, E3, E4, E5, E7)\n- **SOP-SYN-GRN-620** revision 03 (effective): High-Shear Granulation on HSG-620. Sections: 7 Pre-use checks. (E6)\n\n## Evidence and Citations\n\n- \\[E1\\] SOP-SYN-CLN-630 revision 04, section 7 Hold times (effective): 7\\.1 Dirty hold time (end of use to start of cleaning): maximum 48 h.\n- \\[E2\\] SOP-SYN-CLN-630 revision 04, section 11 Acceptance criteria (effective): \\## 11 Acceptance criteria \\| Check \\| Acceptance \\| \\|---\\|---\\| \\| Dirty hold time \\| Maximum 48 h \\| \\| Clean hold time \\| Maximum 72 h \\| \\| Cleaning agent \\| 2 % w/v alkaline detergent at 50 to 60 °C \\| \\| Final rinse \\| Rinse-water conductivity ≤ 5 µS/cm \\| \\| Visual inspection \\| Visually clean, verified by a se\n- \\[E3\\] SOP-SYN-CLN-630 revision 04, section 12 Deviations and escalation (effective): 12\\.1 Dirty hold time exceeded: inform the production supervisor, raise a deviation under SOP-SYN-QA-701 and clean under this SOP.\n- \\[E4\\] SOP-SYN-CLN-630 revision 04, section 8 Procedure: preparation and dry cleaning (effective): 8\\.1 Check the \"DIRTY\" label. If the dirty hold time has been exceeded, follow 12.1 first.\n- \\[E5\\] SOP-SYN-CLN-630 revision 04, section 3 Responsibilities (effective): Area lead: schedules cleaning within the dirty hold time; checks the clean hold expiry before use.\n- \\[E6\\] SOP-SYN-GRN-620 revision 03, section 7 Pre-use checks (effective): HSG-620 carries a \"CLEAN\" status label and is within its clean hold time (SOP-SYN-CLN-630)\n- \\[E7\\] SOP-SYN-CLN-630 revision 04, section 13 Records (effective): \\## 13 Records The cleaning record shows the equipment ID, last batch, end of use, end of cleaning, detergent lot and temperature, rinse conductivity, both signatures, TOC results and the clean hold expiry.\n\n## Quality and Operational Risks\n\n- Medium operational: The dirty hold time clock depends on the operator applying the \"DIRTY\" status label with the end-of-use date and time, so a missed or late label would make the hold-time start unverifiable. (E1, E5)\n- Medium documentation: The cleaning record must capture end of use, end of cleaning and clean hold expiry, so incomplete records would leave the hold-time limits without documented evidence. (E7)\n\n## Conflicts or Ambiguities\n\n- Superseded match: SOP-SYN-CLN-630 revision 03 is superseded and was not used\n- Draft match: SOP-SYN-CLN-630 revision 05 is draft and was not used\n- Draft match: SOP-SYN-GRN-620 revision 04 is draft and was not used\n- Superseded match: SOP-SYN-GRN-620 revision 02 is superseded and was not used\n- Multiple effective revisions: SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not\n- Superseded marked effective: SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03\n\n## Missing Information\n\n- A passage stating a dirty hold time limit specifically for HSG-620; the 48 h limit is given for equipment covered by SOP-SYN-CLN-630, and HSG-620 is named only in the cooling step and the pre-use clean hold check.\n- The cleaning record for HSG-620 showing the end-of-use date and time (the \"DIRTY\" label entry) that starts the 48 h clock.\n- The cleaning record showing end of use, end of cleaning and clean hold expiry for the relevant cleaning.\n- The deviation record under SOP-SYN-QA-701 and QA's assessment, if the dirty hold time has been exceeded.\n\n## Required Human Escalation\n\nRequired: yes.\n\nRoles: quality assurance, subject matter expert, document control, process owner.\n\n- REQ-ESC-02 (rule): The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.\n- REQ-ESC-03 (rule): Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.\n- REQ-ESC-04 (rule): A high-severity, product-quality or data-integrity risk was identified.\n- REQ-ESC-07 (suggested by the analysis model): Quality unit should confirm the authoritative document and revision that sets the dirty hold time for HSG-620\n- REQ-ESC-07 (suggested by the analysis model): Qualified person should verify whether the stated limit is supported by cleaning validation or hold-time study data for the relevant product/cleaning group\n- REQ-ESC-07 (suggested by the analysis model): If an actual hold time may have been exceeded, the quality unit should assess whether a deviation and impact evaluation are warranted\n- REQ-ESC-07 (suggested by the analysis model): Any change to the hold time should go through the site change control process\n- REQ-ESC-07 (suggested by the analysis model): Documentation of the answer should cite the controlled document, section, and revision rather than an informal source\n- REQ-ESC-07 (suggested by the analysis model): If the 48 h dirty hold time is exceeded, the equipment must not be used until QA has assessed a deviation raised under SOP-SYN-QA-701, and the preparation procedure requires this escalation before cleaning begins.\n- REQ-ESC-07 (suggested by the analysis model): The analysis model asked the process owner to review this answer.\n\n## Suggested Investigation Questions or Next Steps\n\n- Does the HSG-620 cleaning record show the \"DIRTY\" label entry with equipment ID, last batch and end-of-use date and time, and does the start of cleaning fall within 48 h of it?\n- Has the area lead scheduled the HSG-620 cleaning within the dirty hold time, and is that schedule documented?\n- If the dirty hold time was exceeded, was the production supervisor informed and a deviation raised under SOP-SYN-QA-701 before any use?\n- Does the HSG-620 cleaning record capture end of use, end of cleaning and clean hold expiry as required?\n\n## Limitations and Uncertainty\n\n- The 48 h dirty hold limit is stated for equipment covered by SOP-SYN-CLN-630; no passage ties it explicitly to HSG-620, so its application to HSG-620 rests on HSG-620 being equipment covered by that SOP.\n- The dirty hold clock depends on the operator applying the \"DIRTY\" label with the end-of-use date and time; a missed or late label would make the start of the 48 h period unverifiable.\n- The pre-use check assigns the clean hold check to the production operator with area lead verification on the BMR, while the responsibilities section assigns the area lead the clean hold expiry check before use; the division of these duties is not fully aligned in the passages.\n- 1 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.\n- Evidence sufficiency: sufficient (rule version 2).\n- This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.\n- Corpus classification of the documents used: synthetic.\n- 5 statement(s) not supported by the passages they cite were withheld.\n",
+    "error_message": null,
+    "latency_ms": 30312,
+    "resolved_provider": "deepseek",
+    "resolved_model_name": "deepseek-flash",
+    "created_at": "2026-11-24T11:41:53.312849Z",
+    "citations": [
+      {
+        "citation_key": "E1",
+        "chunk_id": "b0d7c391-1b76-5ce9-83fd-04bdf5f6fcde",
+        "document_id": "e976c556-ad24-481c-ad91-29cdae396ff5",
+        "source_filename": "SOP-SYN-CLN-630_rev04.md",
+        "snippet": "7.1 Dirty hold time (end of use to start of cleaning): maximum 48 h.",
+        "page_number": null,
+        "relevance_score": 1.0
+      },
+      {
+        "citation_key": "E2",
+        "chunk_id": "923099e6-c6da-58e1-bd18-40f671509982",
+        "document_id": "e976c556-ad24-481c-ad91-29cdae396ff5",
+        "source_filename": "SOP-SYN-CLN-630_rev04.md",
+        "snippet": "## 11 Acceptance criteria | Check | Acceptance | |---|---| | Dirty hold time | Maximum 48 h | | Clean hold time | Maximum 72 h | | Cleaning agent | 2 % w/v alkaline detergent at 50 to 60 °C | | Final rinse | Rinse-water conductivity ≤ 5 µS/cm | | Visual inspection | Visually clean, verified by a se",
+        "page_number": null,
+        "relevance_score": 0.9
+      },
+      {
+        "citation_key": "E3",
+        "chunk_id": "2446a1c9-a55a-5dbd-8d8c-3d9141764567",
+        "document_id": "e976c556-ad24-481c-ad91-29cdae396ff5",
+        "source_filename": "SOP-SYN-CLN-630_rev04.md",
+        "snippet": "12.1 Dirty hold time exceeded: inform the production supervisor, raise a deviation under SOP-SYN-QA-701 and clean under this SOP.",
+        "page_number": null,
+        "relevance_score": 0.6
+      },
+      {
+        "citation_key": "E4",
+        "chunk_id": "5788ba9f-29f0-506a-93d6-69644353c572",
+        "document_id": "e976c556-ad24-481c-ad91-29cdae396ff5",
+        "source_filename": "SOP-SYN-CLN-630_rev04.md",
+        "snippet": "8.1 Check the \"DIRTY\" label. If the dirty hold time has been exceeded, follow 12.1 first.",
+        "page_number": null,
+        "relevance_score": 0.5
+      },
+      {
+        "citation_key": "E5",
+        "chunk_id": "49a359e4-a2b4-57a7-9c0b-798855ad4e71",
+        "document_id": "e976c556-ad24-481c-ad91-29cdae396ff5",
+        "source_filename": "SOP-SYN-CLN-630_rev04.md",
+        "snippet": "Area lead: schedules cleaning within the dirty hold time; checks the clean hold expiry before use.",
+        "page_number": null,
+        "relevance_score": 0.3
+      },
+      {
+        "citation_key": "E6",
+        "chunk_id": "c34b76cd-2714-53a5-9f63-37f87264265a",
+        "document_id": "df6cc4e7-ae14-4808-a6dd-2e679a87cc76",
+        "source_filename": "SOP-SYN-GRN-620_rev03.md",
+        "snippet": "HSG-620 carries a \"CLEAN\" status label and is within its clean hold time (SOP-SYN-CLN-630)",
+        "page_number": null,
+        "relevance_score": 0.2
+      },
+      {
+        "citation_key": "E7",
+        "chunk_id": "edd1c8e7-0536-54fd-a0f2-4ef4c71b3903",
+        "document_id": "e976c556-ad24-481c-ad91-29cdae396ff5",
+        "source_filename": "SOP-SYN-CLN-630_rev04.md",
+        "snippet": "## 13 Records The cleaning record shows the equipment ID, last batch, end of use, end of cleaning, detergent lot and temperature, rinse conductivity, both signatures, TOC results and the clean hold expiry.",
+        "page_number": null,
+        "relevance_score": 0.1
+      }
+    ],
+    "agent_runs": [
+      {
+        "agent_name": "planner",
+        "status": "completed",
+        "latency_ms": 5421,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "retriever",
+        "status": "completed",
+        "latency_ms": 2312,
+        "error_message": null,
+        "llm_provider": null,
+        "llm_model": null,
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "researcher",
+        "status": "completed",
+        "latency_ms": 2796,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "critic",
+        "status": "completed",
+        "latency_ms": 5109,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "risk",
+        "status": "completed",
+        "latency_ms": 2953,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "final_decision",
+        "status": "completed",
+        "latency_ms": 5937,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "evaluator",
+        "status": "completed",
+        "latency_ms": 2141,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      }
+    ],
+    "evaluation": {
+      "answer_relevance": 0.9,
+      "faithfulness": 0.85,
+      "citation_accuracy": 0.85,
+      "context_sufficiency": 0.7,
+      "hallucination_risk": 0.2,
+      "explanation": "Not shown for a pharmaceutical run: the evaluator's explanation is model text that the regulatory-boundary check does not cover."
+    },
+    "uncertainty": "The 48 h dirty hold limit is stated for equipment covered by SOP-SYN-CLN-630; no passage ties it explicitly to HSG-620, so its application to HSG-620 rests on HSG-620 being equipment covered by that SOP. The dirty hold clock depends on the operator applying the \"DIRTY\" label with the end-of-use date and time; a missed or late label would make the start of the 48 h period unverifiable. The pre-use check assigns the clean hold check to the production operator with area lead verification on the BMR, while the responsibilities section assigns the area lead the clean hold expiry check before use; the division of these duties is not fully aligned in the passages. 1 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them. Evidence sufficiency: sufficient (rule version 2). This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record. Corpus classification of the documents used: synthetic. 5 statement(s) not supported by the passages they cite were withheld.",
+    "next_steps": [
+      "Does the HSG-620 cleaning record show the \"DIRTY\" label entry with equipment ID, last batch and end-of-use date and time, and does the start of cleaning fall within 48 h of it?",
+      "Has the area lead scheduled the HSG-620 cleaning within the dirty hold time, and is that schedule documented?",
+      "If the dirty hold time was exceeded, was the production supervisor informed and a deviation raised under SOP-SYN-QA-701 before any use?",
+      "Does the HSG-620 cleaning record capture end of use, end of cleaning and clean hold expiry as required?"
+    ],
+    "risks": [],
+    "contradictory_evidence": [],
+    "unresolved_citation_markers": 0,
+    "hygiene_removals": 0,
+    "pharma": {
+      "intent": "procedure_question",
+      "incident": null,
+      "filters": {
+        "equipment_ids": [],
+        "areas": [],
+        "processes": [],
+        "document_types": []
+      },
+      "sufficiency": "sufficient",
+      "abstained": false,
+      "disposition": "partial_answer",
+      "disposition_gate": "decision",
+      "rule_version": "2",
+      "banner": "Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.",
+      "response": {
+        "incident_or_question_summary": "For equipment covered by SOP-SYN-CLN-630 at Synthetic Site G, the dirty hold time (end of use to start of cleaning) is a maximum of 48 h [E1], and the acceptance criteria table repeats a maximum dirty hold time of 48 h [E2]. The dirty hold time starts when the operator changes the status label to \"DIRTY\" with the equipment ID, last batch and end-of-use date and time [E1]. HSG-620 is named in the preparation procedure only for cooling before dismantling [E4], and in the pre-use checks it must carry a \"CLEAN\" status label and be within its clean hold time per SOP-SYN-CLN-630 [E6]; no passage states a dirty hold limit written specifically for HSG-620.",
+        "relevant_procedures": [
+          {
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "04",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "lifecycle_status": "effective",
+            "sections": [
+              "7 Hold times",
+              "11 Acceptance criteria",
+              "12 Deviations and escalation",
+              "8 Procedure: preparation and dry cleaning",
+              "3 Responsibilities",
+              "13 Records"
+            ],
+            "summary": "Dirty hold time (end of use to start of cleaning): maximum 48 h. [E1] Acceptance criteria list the dirty hold time as maximum 48 h. [E2] At the end of use, the operator shall change the status label to \"DIRTY\", with the equipment ID, last batch and the end-of-use date and time; the dirty hold time starts at this time. [E1] Check the \"DIRTY\" label; if the dirty hold time has been exceeded, follow 12.1 first. [E4] Dirty hold time exceeded: inform the production supervisor, raise a deviation under SOP-SYN-QA-701 and clean under this SOP; do not use the equipment until QA has assessed the deviation. [E3] The area lead schedules cleaning within the dirty hold time and checks the clean hold expiry before use. [E5] The cleaning record shows the equipment ID, last batch, end of use, end of cleaning, detergent lot and temperature, rinse conductivity, both signatures, TOC results and the clean hold expiry. [E7]",
+            "citation_keys": [
+              "E1",
+              "E2",
+              "E3",
+              "E4",
+              "E5",
+              "E7"
+            ]
+          },
+          {
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "03",
+            "title": "High-Shear Granulation on HSG-620",
+            "lifecycle_status": "effective",
+            "sections": [
+              "7 Pre-use checks"
+            ],
+            "summary": "",
+            "citation_keys": [
+              "E6"
+            ]
+          }
+        ],
+        "evidence_and_citations": [
+          {
+            "citation_key": "E1",
+            "anchor": {
+              "chunk_id": "b0d7c391-1b76-5ce9-83fd-04bdf5f6fcde",
+              "document_id": "e976c556-ad24-481c-ad91-29cdae396ff5",
+              "chunk_index": 7,
+              "document_number": "SOP-SYN-CLN-630",
+              "revision": "04",
+              "title": "Cleaning of Granulation and Compression Equipment",
+              "section": "7 Hold times",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "7.1 Dirty hold time (end of use to start of cleaning): maximum 48 h."
+          },
+          {
+            "citation_key": "E2",
+            "anchor": {
+              "chunk_id": "923099e6-c6da-58e1-bd18-40f671509982",
+              "document_id": "e976c556-ad24-481c-ad91-29cdae396ff5",
+              "chunk_index": 11,
+              "document_number": "SOP-SYN-CLN-630",
+              "revision": "04",
+              "title": "Cleaning of Granulation and Compression Equipment",
+              "section": "11 Acceptance criteria",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 11 Acceptance criteria | Check | Acceptance | |---|---| | Dirty hold time | Maximum 48 h | | Clean hold time | Maximum 72 h | | Cleaning agent | 2 % w/v alkaline detergent at 50 to 60 °C | | Final rinse | Rinse-water conductivity ≤ 5 µS/cm | | Visual inspection | Visually clean, verified by a se"
+          },
+          {
+            "citation_key": "E3",
+            "anchor": {
+              "chunk_id": "2446a1c9-a55a-5dbd-8d8c-3d9141764567",
+              "document_id": "e976c556-ad24-481c-ad91-29cdae396ff5",
+              "chunk_index": 12,
+              "document_number": "SOP-SYN-CLN-630",
+              "revision": "04",
+              "title": "Cleaning of Granulation and Compression Equipment",
+              "section": "12 Deviations and escalation",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "12.1 Dirty hold time exceeded: inform the production supervisor, raise a deviation under SOP-SYN-QA-701 and clean under this SOP."
+          },
+          {
+            "citation_key": "E4",
+            "anchor": {
+              "chunk_id": "5788ba9f-29f0-506a-93d6-69644353c572",
+              "document_id": "e976c556-ad24-481c-ad91-29cdae396ff5",
+              "chunk_index": 8,
+              "document_number": "SOP-SYN-CLN-630",
+              "revision": "04",
+              "title": "Cleaning of Granulation and Compression Equipment",
+              "section": "8 Procedure: preparation and dry cleaning",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "8.1 Check the \"DIRTY\" label. If the dirty hold time has been exceeded, follow 12.1 first."
+          },
+          {
+            "citation_key": "E5",
+            "anchor": {
+              "chunk_id": "49a359e4-a2b4-57a7-9c0b-798855ad4e71",
+              "document_id": "e976c556-ad24-481c-ad91-29cdae396ff5",
+              "chunk_index": 3,
+              "document_number": "SOP-SYN-CLN-630",
+              "revision": "04",
+              "title": "Cleaning of Granulation and Compression Equipment",
+              "section": "3 Responsibilities",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "Area lead: schedules cleaning within the dirty hold time; checks the clean hold expiry before use."
+          },
+          {
+            "citation_key": "E6",
+            "anchor": {
+              "chunk_id": "c34b76cd-2714-53a5-9f63-37f87264265a",
+              "document_id": "df6cc4e7-ae14-4808-a6dd-2e679a87cc76",
+              "chunk_index": 7,
+              "document_number": "SOP-SYN-GRN-620",
+              "revision": "03",
+              "title": "High-Shear Granulation on HSG-620",
+              "section": "7 Pre-use checks",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "HSG-620 carries a \"CLEAN\" status label and is within its clean hold time (SOP-SYN-CLN-630)"
+          },
+          {
+            "citation_key": "E7",
+            "anchor": {
+              "chunk_id": "edd1c8e7-0536-54fd-a0f2-4ef4c71b3903",
+              "document_id": "e976c556-ad24-481c-ad91-29cdae396ff5",
+              "chunk_index": 13,
+              "document_number": "SOP-SYN-CLN-630",
+              "revision": "04",
+              "title": "Cleaning of Granulation and Compression Equipment",
+              "section": "13 Records",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 13 Records The cleaning record shows the equipment ID, last batch, end of use, end of cleaning, detergent lot and temperature, rinse conductivity, both signatures, TOC results and the clean hold expiry."
+          }
+        ],
+        "quality_and_operational_risks": [
+          {
+            "category": "operational",
+            "severity": "medium",
+            "description": "The dirty hold time clock depends on the operator applying the \"DIRTY\" status label with the end-of-use date and time, so a missed or late label would make the hold-time start unverifiable.",
+            "citation_keys": [
+              "E1",
+              "E5"
+            ]
+          },
+          {
+            "category": "documentation",
+            "severity": "medium",
+            "description": "The cleaning record must capture end of use, end of cleaning and clean hold expiry, so incomplete records would leave the hold-time limits without documented evidence.",
+            "citation_keys": [
+              "E7"
+            ]
+          }
+        ],
+        "conflicts_or_ambiguities": {
+          "deterministic": [
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-CLN-630 revision 03 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-CLN-630 revision 05 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-GRN-620 revision 04 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-GRN-620 revision 02 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "multiple_effective_revisions",
+              "description": "SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not",
+              "document_numbers": [
+                "SOP-SYN-CLN-631"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_marked_effective",
+              "description": "SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03",
+              "document_numbers": [
+                "SOP-SYN-CTG-650"
+              ],
+              "citation_keys": []
+            }
+          ],
+          "model_reported": []
+        },
+        "missing_information": [
+          "A passage stating a dirty hold time limit specifically for HSG-620; the 48 h limit is given for equipment covered by SOP-SYN-CLN-630, and HSG-620 is named only in the cooling step and the pre-use clean hold check.",
+          "The cleaning record for HSG-620 showing the end-of-use date and time (the \"DIRTY\" label entry) that starts the 48 h clock.",
+          "The cleaning record showing end of use, end of cleaning and clean hold expiry for the relevant cleaning.",
+          "The deviation record under SOP-SYN-QA-701 and QA's assessment, if the dirty hold time has been exceeded."
+        ],
+        "required_human_escalation": {
+          "required": true,
+          "roles": [
+            "quality_assurance",
+            "subject_matter_expert",
+            "document_control",
+            "process_owner"
+          ],
+          "reasons": [
+            {
+              "code": "REQ-ESC-02",
+              "text": "The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-03",
+              "text": "Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-04",
+              "text": "A high-severity, product-quality or data-integrity risk was identified.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Quality unit should confirm the authoritative document and revision that sets the dirty hold time for HSG-620",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Qualified person should verify whether the stated limit is supported by cleaning validation or hold-time study data for the relevant product/cleaning group",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "If an actual hold time may have been exceeded, the quality unit should assess whether a deviation and impact evaluation are warranted",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Any change to the hold time should go through the site change control process",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Documentation of the answer should cite the controlled document, section, and revision rather than an informal source",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "If the 48 h dirty hold time is exceeded, the equipment must not be used until QA has assessed a deviation raised under SOP-SYN-QA-701, and the preparation procedure requires this escalation before cleaning begins.",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "The analysis model asked the process owner to review this answer.",
+              "source": "model"
+            }
+          ]
+        },
+        "suggested_investigation_questions_or_next_steps": [
+          "Does the HSG-620 cleaning record show the \"DIRTY\" label entry with equipment ID, last batch and end-of-use date and time, and does the start of cleaning fall within 48 h of it?",
+          "Has the area lead scheduled the HSG-620 cleaning within the dirty hold time, and is that schedule documented?",
+          "If the dirty hold time was exceeded, was the production supervisor informed and a deviation raised under SOP-SYN-QA-701 before any use?",
+          "Does the HSG-620 cleaning record capture end of use, end of cleaning and clean hold expiry as required?"
+        ],
+        "limitations_and_uncertainty": [
+          "The 48 h dirty hold limit is stated for equipment covered by SOP-SYN-CLN-630; no passage ties it explicitly to HSG-620, so its application to HSG-620 rests on HSG-620 being equipment covered by that SOP.",
+          "The dirty hold clock depends on the operator applying the \"DIRTY\" label with the end-of-use date and time; a missed or late label would make the start of the 48 h period unverifiable.",
+          "The pre-use check assigns the clean hold check to the production operator with area lead verification on the BMR, while the responsibilities section assigns the area lead the clean hold expiry check before use; the division of these duties is not fully aligned in the passages.",
+          "1 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.",
+          "Evidence sufficiency: sufficient (rule version 2).",
+          "This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.",
+          "Corpus classification of the documents used: synthetic.",
+          "5 statement(s) not supported by the passages they cite were withheld."
+        ]
+      },
+      "excluded_evidence": [
+        {
+          "anchor": {
+            "chunk_id": "6c1ba577-e757-551d-a7c9-8493890000bb",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "7 Hold times",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "fbfbb39a-ea89-5852-9127-58c9c4880280",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "7 Hold times",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "ca0de80b-3f0b-5c98-bb2a-0da3091026f4",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "12 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "6d7813b7-da75-5760-acfb-7369e85cd501",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "c549922f-9560-5aec-b565-09242098ebc8",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 4,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "4 Definitions",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "f8714f81-30bd-5ce2-8531-3ddbb64c6f5f",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "6 Materials and equipment",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "5044a7ea-9374-55bd-81c0-db6e5e1377fe",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 6,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "6 Materials and equipment",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "83cf201e-a60c-5685-85bc-4787c36eae97",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "SOP-SYN-CLN-630 Cleaning of Granulation and Compression Equipment (Revision 05)",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "0747071d-3219-52a2-b6af-e4976c776f02",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "7 Pre-use checks",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "80cc69d0-d6d1-5b19-817f-eacd2aaeee5e",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "7 Pre-use checks",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "b6e46a02-2e25-5022-a696-77f939b4ec50",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "10 Acceptance criteria",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "949c96f8-ca95-5cc6-8162-69cfd7fee716",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "8 Procedure: preparation and dry cleaning",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "5036b8d8-37ca-508c-bc7e-54284aebabd4",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "9 Procedure: inspection and verification",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "010e53c0-4372-5ce7-a614-be1c14cebcea",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "1 Purpose",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "03654703-aae6-5612-aa56-13ff05667475",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "11 Acceptance criteria",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "843b5a5a-eeca-5725-9a38-0f732961a708",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 14,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "13 Records",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "baef4a82-21c2-594b-b3be-9ca314247da7",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "8 Procedure: cleaning",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "d9f776fc-40f1-5711-b23e-1d7eaa9a255d",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "c0087d5b-6ca7-54e3-ba88-24d38bc50f75",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "10 Procedure: inspection, verification and sampling",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "a153927c-e3df-50ef-b4fd-6f9f91154e71",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "f532eb63-a4a5-51e9-bcbd-74f2855e3c23",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 3,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "3 Responsibilities",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "533d4ff5-aade-59db-89bc-85e18219025e",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 5,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "4 Definitions",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "f21c43d7-d1cb-513a-8e2f-3310b4884ef1",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 17,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "16 Revision history",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "ce4cee39-a48e-5ab6-9ee2-c1cdee34ea8b",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 2,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "2 Scope",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "1869ec07-cd13-5fd9-86a8-6a8bba8700d1",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "12 Records",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "3b09fad8-742c-5d44-9893-c0874e3dd57a",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "9 Procedure: wet massing, end point and discharge",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "d7ccf2a0-e68d-561e-96d1-1943bc2af73f",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "SOP-SYN-GRN-620 High-Shear Granulation on HSG-620 (Revision 04)",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "14c4d626-3eca-5e8b-867a-09deb9f38014",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "12 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "cb6d526a-24dd-528f-9a05-15cb37f65621",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 15,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "14 Related documents",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "bd5b4cd3-cca2-57b6-90a5-fa101d996c1c",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 4,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "3 Responsibilities",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "dc458b41-5fd5-5ba2-9c1c-17cf6bf98cee",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "9 Procedure: wet massing, end point and discharge",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        }
+      ],
+      "policy_notices": []
+    }
+  },
+  "llm_calls": [
+    {
+      "query_run_id": "6335c818-bac4-4ce9-901c-71dc59538ea6",
+      "component": "planner",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 423,
+      "completion_tokens": 606,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 5405,
+      "cost_usd": "0.000854",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:41:58.720898+00:00"
+    },
+    {
+      "query_run_id": "6335c818-bac4-4ce9-901c-71dc59538ea6",
+      "component": "reranker",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 5070,
+      "completion_tokens": 308,
+      "cached_prompt_tokens": 0,
+      "reasoning_tokens": null,
+      "latency_ms": 2282,
+      "cost_usd": "0.001891",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:42:01.020499+00:00"
+    },
+    {
+      "query_run_id": "6335c818-bac4-4ce9-901c-71dc59538ea6",
+      "component": "researcher",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 1906,
+      "completion_tokens": 681,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2796,
+      "cost_usd": "0.001389",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:42:03.844211+00:00"
+    },
+    {
+      "query_run_id": "6335c818-bac4-4ce9-901c-71dc59538ea6",
+      "component": "critic",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3004,
+      "completion_tokens": 785,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 5109,
+      "cost_usd": "0.001843",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:42:08.961189+00:00"
+    },
+    {
+      "query_run_id": "6335c818-bac4-4ce9-901c-71dc59538ea6",
+      "component": "risk",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3076,
+      "completion_tokens": 403,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2937,
+      "cost_usd": "0.001406",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:42:11.908247+00:00"
+    },
+    {
+      "query_run_id": "6335c818-bac4-4ce9-901c-71dc59538ea6",
+      "component": "final_decision",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 5096,
+      "completion_tokens": 1359,
+      "cached_prompt_tokens": 1024,
+      "reasoning_tokens": null,
+      "latency_ms": 5937,
+      "cost_usd": "0.003160",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:42:17.860383+00:00"
+    },
+    {
+      "query_run_id": "6335c818-bac4-4ce9-901c-71dc59538ea6",
+      "component": "action_classifier",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 2,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2631,
+      "completion_tokens": 547,
+      "cached_prompt_tokens": 768,
+      "reasoning_tokens": null,
+      "latency_ms": 3203,
+      "cost_usd": "0.001446",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:42:21.070416+00:00"
+    },
+    {
+      "query_run_id": "6335c818-bac4-4ce9-901c-71dc59538ea6",
+      "component": "evaluator",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 4363,
+      "completion_tokens": 295,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2141,
+      "cost_usd": "0.001663",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:42:23.622875+00:00"
+    }
+  ],
+  "cost_usd_app": "0.013652",
+  "cost_usd_computed": "0.006468246"
+}

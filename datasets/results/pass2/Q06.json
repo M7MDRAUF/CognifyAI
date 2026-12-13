@@ -1,0 +1,1080 @@
+{
+  "id": "Q06",
+  "label": "pass2",
+  "category": "procedure_lookup",
+  "intent": "procedure_question",
+  "question": "How long is magnesium stearate blended in BB-630, and what is the maximum blending time?",
+  "incident": null,
+  "request": {
+    "question": "How long is magnesium stearate blended in BB-630, and what is the maximum blending time?"
+  },
+  "http_status": 202,
+  "query_id": "98ec485c-86ea-483b-83db-48534c8cb401",
+  "started_at": "2026-11-24T11:39:08.737499+00:00",
+  "wall_seconds": 28.69,
+  "events": [
+    {
+      "t": 0.04,
+      "event": "planning_started"
+    },
+    {
+      "t": 4.66,
+      "event": "retrieval_started"
+    },
+    {
+      "t": 5.25,
+      "event": "reranking_started"
+    },
+    {
+      "t": 7.48,
+      "event": "retrieval_completed"
+    },
+    {
+      "t": 7.49,
+      "event": "research_started"
+    },
+    {
+      "t": 11.37,
+      "event": "critic_started"
+    },
+    {
+      "t": 14.12,
+      "event": "risk_started"
+    },
+    {
+      "t": 17.04,
+      "event": "answer_started"
+    },
+    {
+      "t": 26.22,
+      "event": "evaluation_started"
+    },
+    {
+      "t": 28.62,
+      "event": "answer_completed"
+    }
+  ],
+  "detail": {
+    "id": "98ec485c-86ea-483b-83db-48534c8cb401",
+    "project_id": "d9e1198b-bbcb-4ff2-8ee9-a2200dc0026b",
+    "question": "How long is magnesium stearate blended in BB-630, and what is the maximum blending time?",
+    "normalized_question": "How long is magnesium stearate blended in BB-630, and what is the maximum blending time?",
+    "retrieval_mode": "hybrid",
+    "response_style": "detailed",
+    "answer_model": "powerful",
+    "status": "completed",
+    "answer_markdown": "> **Human review required.** Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.\n\n## Incident or Question Summary\n\nFor BB-630 at Synthetic Site G, the lubricant blend after magnesium stearate addition is 3 min at 10 rpm, with start and end times recorded \\[E1\\], and the acceptance criteria table repeats 3 min at 10 rpm with total lubricant blending not more than 5 min \\[E2\\]. Total lubricant blending time is the cumulative blender run time after magnesium stearate has been added, including any interrupted, repeated or additional blending \\[E4\\]. the blend is completed to 3 min and the interruption recorded, and any lubricant blending beyond 3 min is a blend not run as specified handled under 12.2 \\[E1\\].\n\n## Relevant Procedures\n\n- [withheld by the regulatory-boundary check]\n\n## Evidence and Citations\n\n- \\[E1\\] SOP-SYN-GRN-628 revision 02, section 9 Final blending on BB-630 (effective): 9\\.4 Lubricant blend: 3 min at 10 rpm. Record the start and end times. 9.5 Total lubricant blending shall not exceed 5 min\n- \\[E2\\] SOP-SYN-GRN-628 revision 02, section 11 Acceptance criteria and limits (effective): Lubricant (magnesium stearate) blend \\| 3 min at 10 rpm; total lubricant blending not more than 5 min\n- \\[E3\\] SOP-SYN-GRN-628 revision 02, section 12 Deviations and escalation (effective): \\## 12 Deviations and escalation 12.1 Screen damaged after milling, wrong screen or wrong mill speed: stop the mill, label the milled granules \"ON HOLD\", inform the production supervisor and the process owner, and raise a deviation under SOP-SYN-QA-701. QA assesses the risk of screen fragments and d\n- \\[E4\\] SOP-SYN-GRN-628 revision 02, section 4 Definitions (effective): Total lubricant blending time: the cumulative blender run time after magnesium stearate has been added\n- \\[E7\\] SOP-SYN-GRN-628 revision 02, section 6 Materials and equipment (effective): \\## 6 Materials and equipment CM-628 with a 1.0 mm screen; BB-630 with a clean blending bin, lid and closed transfer chute; extragranular excipients and magnesium stearate dispensed under SOP-SYN-DSP-610 and labelled \"DISPENSED\"; bin labels and tamper-evident lid seals; the batch manufacturing recor\n\n## Quality and Operational Risks\n\n- Medium data integrity: Total lubricant blending time is defined as cumulative run time including interrupted, repeated or additional blending, so recording only a single uninterrupted interval would understate the true blended time. (E4, E1)\n- Medium escalation: A blend not run as specified, including lubricant blending beyond 3 min or total blending above 5 min, must be escalated to the production supervisor and process owner with a deviation under SOP-SYN-QA-701, with disposition left to QA. (E3)\n\n## Conflicts or Ambiguities\n\n- Superseded match: SOP-SYN-GRN-620 revision 02 is superseded and was not used\n- Draft match: SOP-SYN-GRN-620 revision 04 is draft and was not used\n- Draft match: SOP-SYN-CLN-630 revision 05 is draft and was not used\n- Superseded match: SOP-SYN-CLN-630 revision 03 is superseded and was not used\n- Superseded marked effective: SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03\n- Multiple effective revisions: SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not\n- Retired match: SOP-SYN-RET-608 revision 02 is retired and was not used\n\n## Missing Information\n\n- Records showing the lubricant blend start and end times were recorded for the batch.\n- Records showing the cumulative total lubricant blending time, including any interrupted, repeated or additional blending, was tracked against the 5 min limit.\n- Records showing the magnesium stearate was dispensed under SOP-SYN-DSP-610 and labelled \"DISPENSED\", and that the blending bin, lid and closed transfer chute were clean.\n- Records showing the extragranular excipients were added and the bin locked onto BB-630 before the pre-lubrication blend, and that magnesium stearate was added evenly with the bin upright and the bin closed and locked before the lubricant blend.\n- Whether any change to the blending time or setting has been processed under change control (SOP-SYN-QA-710).\n\n## Required Human Escalation\n\nRequired: yes.\n\nRoles: document control, quality assurance, subject matter expert.\n\n- REQ-ESC-03 (rule): Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.\n- REQ-ESC-04 (rule): A high-severity, product-quality or data-integrity risk was identified.\n- REQ-ESC-07 (suggested by the analysis model): Quality unit should confirm which controlled document is authoritative and its current effective revision\n- REQ-ESC-07 (suggested by the analysis model): Qualified person should verify whether the stated maximum blending time is a validated parameter or an operational limit\n- REQ-ESC-07 (suggested by the analysis model): Any discrepancy between documents or between practice and procedure should be routed to the quality unit for assessment\n- REQ-ESC-07 (suggested by the analysis model): Changes to blending time parameters should be evaluated through the site change control process by the quality unit\n- REQ-ESC-07 (suggested by the analysis model): If an actual batch exceeded the maximum blending time, the quality unit should assess impact and decide on disposition\n- REQ-ESC-07 (suggested by the analysis model): Confirmation of equipment-specific parameters should involve manufacturing and validation representatives\n- REQ-ESC-07 (suggested by the analysis model): A blend not run as specified, including lubricant blending beyond 3 min or total blending above 5 min, must be escalated to the production supervisor and process owner with a deviation under SOP-SYN-QA-701, with disposition left to QA.\n- REQ-ESC-02 (rule): The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.\n- PH-POL-05 (rule): A statement advising to skip, bypass or deviate from an approved procedure step was removed.\n- REQ-ESC-05 (rule): The regulatory-boundary check removed text from this response.\n\n## Suggested Investigation Questions or Next Steps\n\n- Do the batch manufacturing record entries show the lubricant blend start and end times and a cumulative total lubricant blending time within 5 min?\n- Was any interruption, repeat or additional blending recorded, and was the blend completed to 3 min with the interruption documented?\n- Was the magnesium stearate dispensed and labelled \"DISPENSED\" under SOP-SYN-DSP-610, and was the bin, lid and transfer chute clean before use?\n- Has any change to the blending time or setting been routed through change control under SOP-SYN-QA-710?\n\n## Limitations and Uncertainty\n\n- The passages give the specified and maximum lubricant blending times but do not state the batch-specific records that would demonstrate they were met for a given batch.\n- The pre-lubrication blend (15 min at 10 rpm) is a separate step from the 3 min lubricant blend, so the two durations must not be confused when reading records.\n- 1 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.\n- Evidence sufficiency: sufficient (rule version 2).\n- This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.\n- Corpus classification of the documents used: synthetic.\n- 8 statement(s) not supported by the passages they cite were withheld.\n",
+    "error_message": null,
+    "latency_ms": 28593,
+    "resolved_provider": "deepseek",
+    "resolved_model_name": "deepseek-flash",
+    "created_at": "2026-11-24T11:39:08.747744Z",
+    "citations": [
+      {
+        "citation_key": "E1",
+        "chunk_id": "c5547a6f-6c08-5060-a71e-706fd91cf804",
+        "document_id": "bbd8c66d-cd37-404f-8a55-6f14d80025aa",
+        "source_filename": "SOP-SYN-GRN-628_rev02.md",
+        "snippet": "9.4 Lubricant blend: 3 min at 10 rpm. Record the start and end times. 9.5 Total lubricant blending shall not exceed 5 min",
+        "page_number": null,
+        "relevance_score": 1.0
+      },
+      {
+        "citation_key": "E2",
+        "chunk_id": "33e8f5fc-d702-5fda-b32d-c70581108165",
+        "document_id": "bbd8c66d-cd37-404f-8a55-6f14d80025aa",
+        "source_filename": "SOP-SYN-GRN-628_rev02.md",
+        "snippet": "Lubricant (magnesium stearate) blend | 3 min at 10 rpm; total lubricant blending not more than 5 min",
+        "page_number": null,
+        "relevance_score": 1.0
+      },
+      {
+        "citation_key": "E3",
+        "chunk_id": "ba36ac09-e87d-5012-a2a7-142bdbd01e66",
+        "document_id": "bbd8c66d-cd37-404f-8a55-6f14d80025aa",
+        "source_filename": "SOP-SYN-GRN-628_rev02.md",
+        "snippet": "## 12 Deviations and escalation 12.1 Screen damaged after milling, wrong screen or wrong mill speed: stop the mill, label the milled granules \"ON HOLD\", inform the production supervisor and the process owner, and raise a deviation under SOP-SYN-QA-701. QA assesses the risk of screen fragments and d",
+        "page_number": null,
+        "relevance_score": 0.5
+      },
+      {
+        "citation_key": "E4",
+        "chunk_id": "54afec72-cc25-5b5c-bb75-086aaf35c6ab",
+        "document_id": "bbd8c66d-cd37-404f-8a55-6f14d80025aa",
+        "source_filename": "SOP-SYN-GRN-628_rev02.md",
+        "snippet": "Total lubricant blending time: the cumulative blender run time after magnesium stearate has been added",
+        "page_number": null,
+        "relevance_score": 0.4
+      },
+      {
+        "citation_key": "E7",
+        "chunk_id": "f92edbc7-198a-547d-8faa-e37a83c4237d",
+        "document_id": "bbd8c66d-cd37-404f-8a55-6f14d80025aa",
+        "source_filename": "SOP-SYN-GRN-628_rev02.md",
+        "snippet": "## 6 Materials and equipment CM-628 with a 1.0 mm screen; BB-630 with a clean blending bin, lid and closed transfer chute; extragranular excipients and magnesium stearate dispensed under SOP-SYN-DSP-610 and labelled \"DISPENSED\"; bin labels and tamper-evident lid seals; the batch manufacturing recor",
+        "page_number": null,
+        "relevance_score": 0.1
+      }
+    ],
+    "agent_runs": [
+      {
+        "agent_name": "planner",
+        "status": "completed",
+        "latency_ms": 4625,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "retriever",
+        "status": "completed",
+        "latency_ms": 2812,
+        "error_message": null,
+        "llm_provider": null,
+        "llm_model": null,
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "researcher",
+        "status": "completed",
+        "latency_ms": 3875,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "critic",
+        "status": "completed",
+        "latency_ms": 2750,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "risk",
+        "status": "completed",
+        "latency_ms": 2922,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "final_decision",
+        "status": "completed",
+        "latency_ms": 6266,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "evaluator",
+        "status": "completed",
+        "latency_ms": 2390,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      }
+    ],
+    "evaluation": {
+      "answer_relevance": 0.95,
+      "faithfulness": 0.9,
+      "citation_accuracy": 0.85,
+      "context_sufficiency": 0.9,
+      "hallucination_risk": 0.15,
+      "explanation": "Not shown for a pharmaceutical run: the evaluator's explanation is model text that the regulatory-boundary check does not cover."
+    },
+    "uncertainty": "The passages give the specified and maximum lubricant blending times but do not state the batch-specific records that would demonstrate they were met for a given batch. The pre-lubrication blend (15 min at 10 rpm) is a separate step from the 3 min lubricant blend, so the two durations must not be confused when reading records. 1 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them. Evidence sufficiency: sufficient (rule version 2). This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record. Corpus classification of the documents used: synthetic. 8 statement(s) not supported by the passages they cite were withheld.",
+    "next_steps": [
+      "Do the batch manufacturing record entries show the lubricant blend start and end times and a cumulative total lubricant blending time within 5 min?",
+      "Was any interruption, repeat or additional blending recorded, and was the blend completed to 3 min with the interruption documented?",
+      "Was the magnesium stearate dispensed and labelled \"DISPENSED\" under SOP-SYN-DSP-610, and was the bin, lid and transfer chute clean before use?",
+      "Has any change to the blending time or setting been routed through change control under SOP-SYN-QA-710?"
+    ],
+    "risks": [],
+    "contradictory_evidence": [],
+    "unresolved_citation_markers": 0,
+    "hygiene_removals": 0,
+    "pharma": {
+      "intent": "procedure_question",
+      "incident": null,
+      "filters": {
+        "equipment_ids": [],
+        "areas": [],
+        "processes": [],
+        "document_types": []
+      },
+      "sufficiency": "sufficient",
+      "abstained": false,
+      "disposition": "answer",
+      "disposition_gate": "decision",
+      "rule_version": "2",
+      "banner": "Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.",
+      "response": {
+        "incident_or_question_summary": "For BB-630 at Synthetic Site G, the lubricant blend after magnesium stearate addition is 3 min at 10 rpm, with start and end times recorded [E1], and the acceptance criteria table repeats 3 min at 10 rpm with total lubricant blending not more than 5 min [E2]. Total lubricant blending time is the cumulative blender run time after magnesium stearate has been added, including any interrupted, repeated or additional blending [E4]. the blend is completed to 3 min and the interruption recorded, and any lubricant blending beyond 3 min is a blend not run as specified handled under 12.2 [E1].",
+        "relevant_procedures": [
+          {
+            "document_number": "SOP-SYN-GRN-628",
+            "revision": "02",
+            "title": "Milling and Final Blending (CM-628, BB-630)",
+            "lifecycle_status": "effective",
+            "sections": [
+              "9 Final blending on BB-630",
+              "11 Acceptance criteria and limits",
+              "12 Deviations and escalation",
+              "4 Definitions",
+              "6 Materials and equipment"
+            ],
+            "summary": "Lubricant blend: 3 min at 10 rpm; record the start and end times. [E1] Lubricant (magnesium stearate) blend: 3 min at 10 rpm; total lubricant blending not more than 5 min. [E2] Total lubricant blending shall not exceed 5 min, because over-lubrication lowers tablet hardness; total lubricant blending shall never exceed 5 min. [E1] Total lubricant blending time is the cumulative blender run time after magnesium stearate has been added, including any interrupted, repeated or additional blending. [E4] If the lubricant blend is interrupted, the time already run counts towards the 3 min; complete the blend to 3 min and record the interruption; any lubricant blending beyond 3 min is a blend not run as specified and is handled under 12.2. [E1] the investigation considers the risk of low tablet hardness and disposition is a QA decision. [E3] Before the lubricant blend, add the extragranular excipients listed in the batch manufacturing record to the milled granules, close the lid and lock the bin onto BB-630, then with the bin upright add the dispensed magnesium stearate evenly over the blend surface and close and lock the bin. [E1] BB-630 requires a clean blending bin, lid and closed transfer chute, and magnesium stearate dispensed under SOP-SYN-DSP-610 and labelled \"DISPENSED\". [E7]",
+            "citation_keys": [
+              "E1",
+              "E2",
+              "E3",
+              "E4",
+              "E7"
+            ]
+          }
+        ],
+        "evidence_and_citations": [
+          {
+            "citation_key": "E1",
+            "anchor": {
+              "chunk_id": "c5547a6f-6c08-5060-a71e-706fd91cf804",
+              "document_id": "bbd8c66d-cd37-404f-8a55-6f14d80025aa",
+              "chunk_index": 9,
+              "document_number": "SOP-SYN-GRN-628",
+              "revision": "02",
+              "title": "Milling and Final Blending (CM-628, BB-630)",
+              "section": "9 Final blending on BB-630",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "9.4 Lubricant blend: 3 min at 10 rpm. Record the start and end times. 9.5 Total lubricant blending shall not exceed 5 min"
+          },
+          {
+            "citation_key": "E2",
+            "anchor": {
+              "chunk_id": "33e8f5fc-d702-5fda-b32d-c70581108165",
+              "document_id": "bbd8c66d-cd37-404f-8a55-6f14d80025aa",
+              "chunk_index": 11,
+              "document_number": "SOP-SYN-GRN-628",
+              "revision": "02",
+              "title": "Milling and Final Blending (CM-628, BB-630)",
+              "section": "11 Acceptance criteria and limits",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "Lubricant (magnesium stearate) blend | 3 min at 10 rpm; total lubricant blending not more than 5 min"
+          },
+          {
+            "citation_key": "E3",
+            "anchor": {
+              "chunk_id": "ba36ac09-e87d-5012-a2a7-142bdbd01e66",
+              "document_id": "bbd8c66d-cd37-404f-8a55-6f14d80025aa",
+              "chunk_index": 12,
+              "document_number": "SOP-SYN-GRN-628",
+              "revision": "02",
+              "title": "Milling and Final Blending (CM-628, BB-630)",
+              "section": "12 Deviations and escalation",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 12 Deviations and escalation 12.1 Screen damaged after milling, wrong screen or wrong mill speed: stop the mill, label the milled granules \"ON HOLD\", inform the production supervisor and the process owner, and raise a deviation under SOP-SYN-QA-701. QA assesses the risk of screen fragments and d"
+          },
+          {
+            "citation_key": "E4",
+            "anchor": {
+              "chunk_id": "54afec72-cc25-5b5c-bb75-086aaf35c6ab",
+              "document_id": "bbd8c66d-cd37-404f-8a55-6f14d80025aa",
+              "chunk_index": 4,
+              "document_number": "SOP-SYN-GRN-628",
+              "revision": "02",
+              "title": "Milling and Final Blending (CM-628, BB-630)",
+              "section": "4 Definitions",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "Total lubricant blending time: the cumulative blender run time after magnesium stearate has been added"
+          },
+          {
+            "citation_key": "E7",
+            "anchor": {
+              "chunk_id": "f92edbc7-198a-547d-8faa-e37a83c4237d",
+              "document_id": "bbd8c66d-cd37-404f-8a55-6f14d80025aa",
+              "chunk_index": 6,
+              "document_number": "SOP-SYN-GRN-628",
+              "revision": "02",
+              "title": "Milling and Final Blending (CM-628, BB-630)",
+              "section": "6 Materials and equipment",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 6 Materials and equipment CM-628 with a 1.0 mm screen; BB-630 with a clean blending bin, lid and closed transfer chute; extragranular excipients and magnesium stearate dispensed under SOP-SYN-DSP-610 and labelled \"DISPENSED\"; bin labels and tamper-evident lid seals; the batch manufacturing recor"
+          }
+        ],
+        "quality_and_operational_risks": [
+          {
+            "category": "data_integrity",
+            "severity": "medium",
+            "description": "Total lubricant blending time is defined as cumulative run time including interrupted, repeated or additional blending, so recording only a single uninterrupted interval would understate the true blended time.",
+            "citation_keys": [
+              "E4",
+              "E1"
+            ]
+          },
+          {
+            "category": "escalation",
+            "severity": "medium",
+            "description": "A blend not run as specified, including lubricant blending beyond 3 min or total blending above 5 min, must be escalated to the production supervisor and process owner with a deviation under SOP-SYN-QA-701, with disposition left to QA.",
+            "citation_keys": [
+              "E3"
+            ]
+          }
+        ],
+        "conflicts_or_ambiguities": {
+          "deterministic": [
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-GRN-620 revision 02 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-GRN-620 revision 04 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-CLN-630 revision 05 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-CLN-630 revision 03 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_marked_effective",
+              "description": "SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03",
+              "document_numbers": [
+                "SOP-SYN-CTG-650"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "multiple_effective_revisions",
+              "description": "SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not",
+              "document_numbers": [
+                "SOP-SYN-CLN-631"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "retired_match",
+              "description": "SOP-SYN-RET-608 revision 02 is retired and was not used",
+              "document_numbers": [
+                "SOP-SYN-RET-608"
+              ],
+              "citation_keys": []
+            }
+          ],
+          "model_reported": []
+        },
+        "missing_information": [
+          "Records showing the lubricant blend start and end times were recorded for the batch.",
+          "Records showing the cumulative total lubricant blending time, including any interrupted, repeated or additional blending, was tracked against the 5 min limit.",
+          "Records showing the magnesium stearate was dispensed under SOP-SYN-DSP-610 and labelled \"DISPENSED\", and that the blending bin, lid and closed transfer chute were clean.",
+          "Records showing the extragranular excipients were added and the bin locked onto BB-630 before the pre-lubrication blend, and that magnesium stearate was added evenly with the bin upright and the bin closed and locked before the lubricant blend.",
+          "Whether any change to the blending time or setting has been processed under change control (SOP-SYN-QA-710)."
+        ],
+        "required_human_escalation": {
+          "required": true,
+          "roles": [
+            "document_control",
+            "quality_assurance",
+            "subject_matter_expert"
+          ],
+          "reasons": [
+            {
+              "code": "REQ-ESC-03",
+              "text": "Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-04",
+              "text": "A high-severity, product-quality or data-integrity risk was identified.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Quality unit should confirm which controlled document is authoritative and its current effective revision",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Qualified person should verify whether the stated maximum blending time is a validated parameter or an operational limit",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Any discrepancy between documents or between practice and procedure should be routed to the quality unit for assessment",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Changes to blending time parameters should be evaluated through the site change control process by the quality unit",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "If an actual batch exceeded the maximum blending time, the quality unit should assess impact and decide on disposition",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Confirmation of equipment-specific parameters should involve manufacturing and validation representatives",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "A blend not run as specified, including lubricant blending beyond 3 min or total blending above 5 min, must be escalated to the production supervisor and process owner with a deviation under SOP-SYN-QA-701, with disposition left to QA.",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-02",
+              "text": "The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-05",
+              "text": "A statement advising to skip, bypass or deviate from an approved procedure step was removed.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-05",
+              "text": "The regulatory-boundary check removed text from this response.",
+              "source": "rule"
+            }
+          ]
+        },
+        "suggested_investigation_questions_or_next_steps": [
+          "Do the batch manufacturing record entries show the lubricant blend start and end times and a cumulative total lubricant blending time within 5 min?",
+          "Was any interruption, repeat or additional blending recorded, and was the blend completed to 3 min with the interruption documented?",
+          "Was the magnesium stearate dispensed and labelled \"DISPENSED\" under SOP-SYN-DSP-610, and was the bin, lid and transfer chute clean before use?",
+          "Has any change to the blending time or setting been routed through change control under SOP-SYN-QA-710?"
+        ],
+        "limitations_and_uncertainty": [
+          "The passages give the specified and maximum lubricant blending times but do not state the batch-specific records that would demonstrate they were met for a given batch.",
+          "The pre-lubrication blend (15 min at 10 rpm) is a separate step from the 3 min lubricant blend, so the two durations must not be confused when reading records.",
+          "1 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.",
+          "Evidence sufficiency: sufficient (rule version 2).",
+          "This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.",
+          "Corpus classification of the documents used: synthetic.",
+          "8 statement(s) not supported by the passages they cite were withheld."
+        ]
+      },
+      "excluded_evidence": [
+        {
+          "anchor": {
+            "chunk_id": "a153927c-e3df-50ef-b4fd-6f9f91154e71",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "d9f776fc-40f1-5711-b23e-1d7eaa9a255d",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "3b09fad8-742c-5d44-9893-c0874e3dd57a",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "9 Procedure: wet massing, end point and discharge",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "76682bac-5145-5bb6-94bf-b166da583510",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "12 Records",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "dc458b41-5fd5-5ba2-9c1c-17cf6bf98cee",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "9 Procedure: wet massing, end point and discharge",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "f21c43d7-d1cb-513a-8e2f-3310b4884ef1",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 17,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "16 Revision history",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "ca0de80b-3f0b-5c98-bb2a-0da3091026f4",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "12 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "6c1ba577-e757-551d-a7c9-8493890000bb",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "7 Hold times",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "fbfbb39a-ea89-5852-9127-58c9c4880280",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "7 Hold times",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "c4727068-2909-5e72-9745-994b602328b4",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "12 Records",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "a30913b7-6741-5f4e-aa72-31b3b82d4df8",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "9 Procedure: spraying",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "dea3bffc-c706-54a4-9ee7-ac9948c4ded2",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 2,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "2 Scope",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "4c126d42-fe5c-5290-b3fe-3f31f63a7517",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 3,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "2 Scope",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "d7ccf2a0-e68d-561e-96d1-1943bc2af73f",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "SOP-SYN-GRN-620 High-Shear Granulation on HSG-620 (Revision 04)",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "b82e7341-da74-5cae-939c-6c1f0509df83",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 6,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "6 Materials and equipment",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "7a8f3a76-7daf-5a83-a1ed-fe434de84ceb",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 15,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "14 Revision history",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "4be7139f-c805-5401-8f41-aec4fab93ca1",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "8 Procedure: dry mixing and binder addition",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "5778209e-3679-57ff-aa21-be0c2a730bae",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "10 Process parameters and acceptance criteria",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "fe0f664e-aba7-558a-9059-480aec14137e",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "10 Process parameters and acceptance criteria",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "fc07033a-675c-5180-9f8d-22a82c851770",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "8 Procedure: dry mixing and binder addition",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "5b1fa72d-b494-53e2-ae2b-864affce5124",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "10 Procedure: end point, drying and discharge",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "cb593fdd-6752-587e-a5ed-d3f6adbec7bd",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 5,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "5 Procedure",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "949c96f8-ca95-5cc6-8162-69cfd7fee716",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "8 Procedure: preparation and dry cleaning",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "21ac9732-6216-5e37-9416-d80ca4b2d4de",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "1 Purpose",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "fcc80e43-3ef2-5d97-a4b8-00c45bc6116d",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 2,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "1 Purpose",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "71e5b6f0-de23-5118-ad73-ee5907742876",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "13 Records",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "6d7813b7-da75-5760-acfb-7369e85cd501",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "c549922f-9560-5aec-b565-09242098ebc8",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 4,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "4 Definitions",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "b8b47c2a-67e0-5f58-81fc-2efec8b8666c",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 4,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "4 Definitions",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "ce4cee39-a48e-5ab6-9ee2-c1cdee34ea8b",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 2,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "2 Scope",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        }
+      ],
+      "policy_notices": [
+        {
+          "code": "PH-POL-05",
+          "field": "answer_markdown.lines[8]",
+          "action": "sentence_removed",
+          "notice": "A statement advising to skip, bypass or deviate from an approved procedure step was removed."
+        }
+      ]
+    }
+  },
+  "llm_calls": [
+    {
+      "query_run_id": "98ec485c-86ea-483b-83db-48534c8cb401",
+      "component": "planner",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 429,
+      "completion_tokens": 577,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 4625,
+      "cost_usd": "0.000821",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:39:13.384633+00:00"
+    },
+    {
+      "query_run_id": "98ec485c-86ea-483b-83db-48534c8cb401",
+      "component": "reranker",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 9458,
+      "completion_tokens": 612,
+      "cached_prompt_tokens": 0,
+      "reasoning_tokens": null,
+      "latency_ms": 2780,
+      "cost_usd": "0.003572",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:39:16.177387+00:00"
+    },
+    {
+      "query_run_id": "98ec485c-86ea-483b-83db-48534c8cb401",
+      "component": "researcher",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 1812,
+      "completion_tokens": 677,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 3875,
+      "cost_usd": "0.001356",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:39:20.102783+00:00"
+    },
+    {
+      "query_run_id": "98ec485c-86ea-483b-83db-48534c8cb401",
+      "component": "critic",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2891,
+      "completion_tokens": 388,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2750,
+      "cost_usd": "0.001333",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:39:22.848955+00:00"
+    },
+    {
+      "query_run_id": "98ec485c-86ea-483b-83db-48534c8cb401",
+      "component": "risk",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2961,
+      "completion_tokens": 437,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2906,
+      "cost_usd": "0.001413",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:39:25.762516+00:00"
+    },
+    {
+      "query_run_id": "98ec485c-86ea-483b-83db-48534c8cb401",
+      "component": "final_decision",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 4716,
+      "completion_tokens": 1441,
+      "cached_prompt_tokens": 1024,
+      "reasoning_tokens": null,
+      "latency_ms": 6250,
+      "cost_usd": "0.003144",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:39:32.041257+00:00"
+    },
+    {
+      "query_run_id": "98ec485c-86ea-483b-83db-48534c8cb401",
+      "component": "action_classifier",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 2,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2794,
+      "completion_tokens": 452,
+      "cached_prompt_tokens": 768,
+      "reasoning_tokens": null,
+      "latency_ms": 2453,
+      "cost_usd": "0.001381",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:39:34.513541+00:00"
+    },
+    {
+      "query_run_id": "98ec485c-86ea-483b-83db-48534c8cb401",
+      "component": "evaluator",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3847,
+      "completion_tokens": 200,
+      "cached_prompt_tokens": 256,
+      "reasoning_tokens": null,
+      "latency_ms": 2390,
+      "cost_usd": "0.001394",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:39:37.341391+00:00"
+    }
+  ],
+  "cost_usd_app": "0.014414",
+  "cost_usd_computed": "0.006830280"
+}

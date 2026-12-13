@@ -1,0 +1,1183 @@
+{
+  "id": "Q45",
+  "label": "pass2",
+  "category": "operational_incident",
+  "intent": "operational_incident",
+  "question": "How should drying continue according to the procedure?",
+  "incident": {
+    "summary": "Granules still wet after drying",
+    "area": "Granulation suite",
+    "equipment_id": "FBD-625",
+    "process_step": "Drying",
+    "product_family": "Synthetic product G1",
+    "observations": "LOD 2.6 % w/w after 90 minutes of drying.",
+    "immediate_actions": "Drying paused."
+  },
+  "request": {
+    "question": "How should drying continue according to the procedure?",
+    "pharma": {
+      "intent": "operational_incident",
+      "incident": {
+        "summary": "Granules still wet after drying",
+        "area": "Granulation suite",
+        "equipment_id": "FBD-625",
+        "process_step": "Drying",
+        "product_family": "Synthetic product G1",
+        "observations": "LOD 2.6 % w/w after 90 minutes of drying.",
+        "immediate_actions": "Drying paused."
+      }
+    }
+  },
+  "http_status": 202,
+  "query_id": "918df831-3f15-4194-898d-a540abf4aa99",
+  "started_at": "2026-11-24T11:50:07.046665+00:00",
+  "wall_seconds": 46.78,
+  "events": [
+    {
+      "t": 0.03,
+      "event": "planning_started"
+    },
+    {
+      "t": 8.01,
+      "event": "retrieval_started"
+    },
+    {
+      "t": 8.75,
+      "event": "reranking_started"
+    },
+    {
+      "t": 12.31,
+      "event": "retrieval_completed"
+    },
+    {
+      "t": 12.32,
+      "event": "research_started"
+    },
+    {
+      "t": 16.48,
+      "event": "critic_started"
+    },
+    {
+      "t": 30.97,
+      "event": "risk_started"
+    },
+    {
+      "t": 33.96,
+      "event": "answer_started"
+    },
+    {
+      "t": 44.49,
+      "event": "evaluation_started"
+    },
+    {
+      "t": 46.71,
+      "event": "answer_completed"
+    }
+  ],
+  "detail": {
+    "id": "918df831-3f15-4194-898d-a540abf4aa99",
+    "project_id": "d9e1198b-bbcb-4ff2-8ee9-a2200dc0026b",
+    "question": "How should drying continue according to the procedure?",
+    "normalized_question": "How should drying continue according to the procedure?",
+    "retrieval_mode": "hybrid",
+    "response_style": "detailed",
+    "answer_model": "powerful",
+    "status": "completed",
+    "answer_markdown": "> **Human review required.** Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.\n\n## Incident or Question Summary\n\nDo not dry beyond 120 min in total, and do not take the inlet air temperature outside 60 ± 5 °C to speed up drying \\[E1\\]. If any result is still above 2.0 % w/w at 120 min, stop, hold the granules in closed containers labelled \"ON HOLD\", do not transfer them to milling, and raise a deviation under SOP-SYN-QA-701 \\[E1\\].\n\n## Relevant Procedures\n\n- **SOP-SYN-GRN-625** revision 04 (effective): Fluid Bed Drying on FBD-625. Sections: 9 End-point testing and extended drying, 11 Deviations and escalation, 4 Definitions, 10 Acceptance criteria and limits, 8 Loading and drying. The end point is reached when all 3 results are ≤ 2.0 % w/w, as verified by the area lead. \\[E1\\] If any result is above 2.0 % w/w after 90 min of drying, continue drying in 10-min increments at the same settings, retesting all 3 locations after each increment, up to a maximum total drying time of 120 min. \\[E1\\] Do not dry beyond 120 min in total, and do not take the inlet air temperature outside 60 ± 5 °C to speed up drying. \\[E1\\] Total drying time is the cumulative time with heated process air on, read from the dryer timer; time stopped for sampling is not counted. \\[E6\\] If any result is still above 2.0 % w/w at 120 min, stop, hold the granules in closed containers labelled \"ON HOLD\", do not transfer them to milling, and raise a deviation under SOP-SYN-QA-701. \\[E1\\] the granules shall not be milled or reworked until QA has decided in the deviation, and their disposition is a QA decision. \\[E3\\] QA assesses the impact before any further processing. \\[E3\\] A change to any setting in this procedure, even for one batch, requires change control under SOP-SYN-QA-710. \\[E3\\] (E1, E3, E6, E2, E5)\n- **SOP-SYN-QC-722** revision 02 (effective): In-Process Testing of Tablets and Granules. Sections: 9 Procedure: loss on drying. (E8)\n\n## Evidence and Citations\n\n- \\[E1\\] SOP-SYN-GRN-625 revision 04, section 9 End-point testing and extended drying (effective): 9\\.4 If any result is above 2.0 % w/w after 90 min of drying, continue drying in 10-min increments at the same settings, retesting all 3 locations after each increment, up to a maximum total drying time of 120 min.\n- \\[E3\\] SOP-SYN-GRN-625 revision 04, section 11 Deviations and escalation (effective): 11\\.2 Product temperature above 45 °C, or inlet air temperature outside 60 ± 5 °C: stop heating, keep the granules in the dryer, inform the production supervisor and the process owner, and raise a deviation under SOP-SYN-QA-701.\n- \\[E6\\] SOP-SYN-GRN-625 revision 04, section 4 Definitions (effective): Total drying time: the cumulative time with heated process air on, read from the dryer timer. Time stopped for sampling is not counted.\n- \\[E2\\] SOP-SYN-GRN-625 revision 04, section 10 Acceptance criteria and limits (effective)\n- \\[E5\\] SOP-SYN-GRN-625 revision 04, section 8 Loading and drying (effective)\n- \\[E8\\] SOP-SYN-QC-722 revision 02, section 9 Procedure: loss on drying (effective)\n\n## Quality and Operational Risks\n\n- Medium operational: Drying was paused after the 90-minute sample, and the procedure requires continued drying in 10-minute increments at the same settings with retesting of all three bed locations after each increment, up to a maximum total of 120 minutes. (E1, E2, E6)\n- High operational: The 120-minute maximum total drying time is a hard limit, and if any location is still above 2.0 % w/w at that point drying must stop and the granules must be held as ON HOLD rather than milled. (E1, E2, E3)\n- Medium equipment: During extended drying the inlet air temperature must stay within 60 ± 5 °C and product temperature must not exceed 45 °C, with excursions requiring stop of heating and a deviation. (E1, E2, E5, E3)\n- Low documentation: The evidence does not state whether the three-location sampling at 90 minutes was performed or how the pause was recorded, so the completeness of the sampling and timer records for this batch is not established from the passages provided. (E1, E6)\n\n## Conflicts or Ambiguities\n\n- Superseded match: SOP-SYN-CLN-630 revision 03 is superseded and was not used\n- Draft match: SOP-SYN-GRN-620 revision 04 is draft and was not used\n- Superseded match: SOP-SYN-GRN-620 revision 02 is superseded and was not used\n- Draft match: SOP-SYN-CLN-630 revision 05 is draft and was not used\n- Superseded marked effective: SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03\n- Retired match: SOP-SYN-RET-608 revision 02 is retired and was not used\n- Multiple effective revisions: SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not\n\n## Missing Information\n\n- No passage states how drying is restarted after the pause: whether the timer is resumed, whether the same settings are re-established, or whether the bed is re-fluidised before the next 10-min increment.\n- No passage states what makes an LOD test invalid under SOP-SYN-QC-722, which is the only exception to the prohibition on discarding or repeating a result above 2.0 % w/w.\n- No passage states whether the three-location sampling at 90 min was performed for this batch or how the pause was recorded.\n- No passage states the airflow setting to be re-established, which is taken from the batch manufacturing record rather than the procedure.\n\n## Required Human Escalation\n\nRequired: yes.\n\nRoles: quality assurance, process owner, subject matter expert, document control.\n\n- REQ-ESC-01 (rule): An operational incident is reviewed by quality assurance and the process owner.\n- REQ-ESC-02 (rule): The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.\n- REQ-ESC-03 (rule): Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.\n- REQ-ESC-04 (rule): A high-severity, product-quality or data-integrity risk was identified.\n- REQ-ESC-07 (suggested by the analysis model): Whether the observed LOD and pause constitute a deviation requiring quality unit assessment\n- REQ-ESC-07 (suggested by the analysis model): Whether continuation parameters may be adjusted and by whom, per the controlled procedure\n- REQ-ESC-07 (suggested by the analysis model): Whether the batch can proceed to the next step or requires hold pending quality unit review\n- REQ-ESC-07 (suggested by the analysis model): Whether equipment performance or parameter deviations need investigation before restart\n- REQ-ESC-07 (suggested by the analysis model): Whether the procedure itself is adequate or needs revision via change control\n- REQ-ESC-07 (suggested by the analysis model): Whether any prior similar events suggest a recurring issue requiring CAPA review\n- REQ-ESC-07 (suggested by the analysis model): Whether training or documentation gaps contributed to the pause decision\n- REQ-ESC-07 (suggested by the analysis model): If the end point is not reached by 120 minutes, a deviation under SOP-SYN-QA-701 must be raised with the production supervisor and process owner informed, and disposition remains a QA decision.\n- PH-POL-06 (rule): A high-severity risk was identified, so human escalation was made required.\n\n## Suggested Investigation Questions or Next Steps\n\n- Was the 90-min sample taken from all 3 bed locations (top, middle, bottom) and labelled with batch number, location and time, and are those results recorded with their locations?\n- What does the dryer timer read as cumulative time with heated process air on, excluding the sampling pause, and what is the remaining time before the 120-min maximum?\n- Were the inlet air temperature (60 ± 5 °C) and product temperature (≤ 45 °C) maintained during the run, and is the signed trend printout of temperatures and shaking cycles attached to the record?\n- Has the area lead verified the results at each increment, and has any change to a setting been routed through change control under SOP-SYN-QA-710?\n- If the end point is not reached at 120 min, has the deviation under SOP-SYN-QA-701 been raised and the production supervisor and process owner informed?\n\n## Limitations and Uncertainty\n\n- The restart step after the pause is not described in the evidence, so the exact sequence for resuming the 10-min increments cannot be confirmed from the controlled documents.\n- The definition of an invalid LOD test under SOP-SYN-QC-722 is not in the evidence, so whether the 2.6 % w/w result may be repeated cannot be determined.\n- Whether the sampling and timer records for this batch are complete is not established from the passages provided.\n- 3 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.\n- Evidence sufficiency: sufficient (rule version 2).\n- This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.\n- Corpus classification of the documents used: synthetic.\n- 8 statement(s) not supported by the passages they cite were withheld.\n",
+    "error_message": null,
+    "latency_ms": 46703,
+    "resolved_provider": "deepseek",
+    "resolved_model_name": "deepseek-flash",
+    "created_at": "2026-11-24T11:50:07.052665Z",
+    "citations": [
+      {
+        "citation_key": "E1",
+        "chunk_id": "c8c5adc9-b104-5555-969a-d87c066c06b0",
+        "document_id": "28548fbd-6fd9-405f-bab6-7f0ea10db87d",
+        "source_filename": "SOP-SYN-GRN-625_rev04.md",
+        "snippet": "9.4 If any result is above 2.0 % w/w after 90 min of drying, continue drying in 10-min increments at the same settings, retesting all 3 locations after each increment, up to a maximum total drying time of 120 min.",
+        "page_number": null,
+        "relevance_score": 1.0
+      },
+      {
+        "citation_key": "E2",
+        "chunk_id": "a7f7c2ca-1076-52d5-9e48-63fa99ffb395",
+        "document_id": "28548fbd-6fd9-405f-bab6-7f0ea10db87d",
+        "source_filename": "SOP-SYN-GRN-625_rev04.md",
+        "snippet": "",
+        "page_number": null,
+        "relevance_score": 0.7
+      },
+      {
+        "citation_key": "E3",
+        "chunk_id": "b459523a-00dd-563b-8d15-4d86b1ced0bb",
+        "document_id": "28548fbd-6fd9-405f-bab6-7f0ea10db87d",
+        "source_filename": "SOP-SYN-GRN-625_rev04.md",
+        "snippet": "11.2 Product temperature above 45 °C, or inlet air temperature outside 60 ± 5 °C: stop heating, keep the granules in the dryer, inform the production supervisor and the process owner, and raise a deviation under SOP-SYN-QA-701.",
+        "page_number": null,
+        "relevance_score": 0.6
+      },
+      {
+        "citation_key": "E5",
+        "chunk_id": "b58dd2ab-d8bd-5092-ad3e-35ae32f5ab15",
+        "document_id": "28548fbd-6fd9-405f-bab6-7f0ea10db87d",
+        "source_filename": "SOP-SYN-GRN-625_rev04.md",
+        "snippet": "",
+        "page_number": null,
+        "relevance_score": 0.3
+      },
+      {
+        "citation_key": "E6",
+        "chunk_id": "3f8ebea4-1be9-5397-b9b9-054db2cda576",
+        "document_id": "28548fbd-6fd9-405f-bab6-7f0ea10db87d",
+        "source_filename": "SOP-SYN-GRN-625_rev04.md",
+        "snippet": "Total drying time: the cumulative time with heated process air on, read from the dryer timer. Time stopped for sampling is not counted.",
+        "page_number": null,
+        "relevance_score": 0.3
+      },
+      {
+        "citation_key": "E8",
+        "chunk_id": "e630277e-cac1-5781-a626-df36a3eb8ef8",
+        "document_id": "70918d42-1589-4a23-bdd1-d43f4d3ea7e3",
+        "source_filename": "SOP-SYN-QC-722_rev02.md",
+        "snippet": "",
+        "page_number": null,
+        "relevance_score": 0.2
+      }
+    ],
+    "agent_runs": [
+      {
+        "agent_name": "planner",
+        "status": "completed",
+        "latency_ms": 8000,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "retriever",
+        "status": "completed",
+        "latency_ms": 4312,
+        "error_message": null,
+        "llm_provider": null,
+        "llm_model": null,
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "researcher",
+        "status": "completed",
+        "latency_ms": 4157,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "critic",
+        "status": "completed",
+        "latency_ms": 14469,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "risk",
+        "status": "completed",
+        "latency_ms": 2983,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "final_decision",
+        "status": "completed",
+        "latency_ms": 6562,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "evaluator",
+        "status": "completed",
+        "latency_ms": 2219,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      }
+    ],
+    "evaluation": {
+      "answer_relevance": 0.9,
+      "faithfulness": 0.85,
+      "citation_accuracy": 0.6,
+      "context_sufficiency": 0.85,
+      "hallucination_risk": 0.25,
+      "explanation": "Not shown for a pharmaceutical run: the evaluator's explanation is model text that the regulatory-boundary check does not cover."
+    },
+    "uncertainty": "The restart step after the pause is not described in the evidence, so the exact sequence for resuming the 10-min increments cannot be confirmed from the controlled documents. The definition of an invalid LOD test under SOP-SYN-QC-722 is not in the evidence, so whether the 2.6 % w/w result may be repeated cannot be determined. Whether the sampling and timer records for this batch are complete is not established from the passages provided. 3 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them. Evidence sufficiency: sufficient (rule version 2). This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record. Corpus classification of the documents used: synthetic. 8 statement(s) not supported by the passages they cite were withheld.",
+    "next_steps": [
+      "Was the 90-min sample taken from all 3 bed locations (top, middle, bottom) and labelled with batch number, location and time, and are those results recorded with their locations?",
+      "What does the dryer timer read as cumulative time with heated process air on, excluding the sampling pause, and what is the remaining time before the 120-min maximum?",
+      "Were the inlet air temperature (60 ± 5 °C) and product temperature (≤ 45 °C) maintained during the run, and is the signed trend printout of temperatures and shaking cycles attached to the record?",
+      "Has the area lead verified the results at each increment, and has any change to a setting been routed through change control under SOP-SYN-QA-710?",
+      "If the end point is not reached at 120 min, has the deviation under SOP-SYN-QA-701 been raised and the production supervisor and process owner informed?"
+    ],
+    "risks": [],
+    "contradictory_evidence": [],
+    "unresolved_citation_markers": 0,
+    "hygiene_removals": 0,
+    "pharma": {
+      "intent": "operational_incident",
+      "incident": {
+        "summary": "Granules still wet after drying",
+        "area": "Granulation suite",
+        "equipment_id": "FBD-625",
+        "process_step": "Drying",
+        "product_family": "Synthetic product G1",
+        "observations": "LOD 2.6 % w/w after 90 minutes of drying.",
+        "immediate_actions": "Drying paused."
+      },
+      "filters": {
+        "equipment_ids": [],
+        "areas": [],
+        "processes": [],
+        "document_types": []
+      },
+      "sufficiency": "sufficient",
+      "abstained": false,
+      "disposition": "partial_answer",
+      "disposition_gate": "decision",
+      "rule_version": "2",
+      "banner": "Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.",
+      "response": {
+        "incident_or_question_summary": "Do not dry beyond 120 min in total, and do not take the inlet air temperature outside 60 ± 5 °C to speed up drying [E1]. If any result is still above 2.0 % w/w at 120 min, stop, hold the granules in closed containers labelled \"ON HOLD\", do not transfer them to milling, and raise a deviation under SOP-SYN-QA-701 [E1].",
+        "relevant_procedures": [
+          {
+            "document_number": "SOP-SYN-GRN-625",
+            "revision": "04",
+            "title": "Fluid Bed Drying on FBD-625",
+            "lifecycle_status": "effective",
+            "sections": [
+              "9 End-point testing and extended drying",
+              "11 Deviations and escalation",
+              "4 Definitions",
+              "10 Acceptance criteria and limits",
+              "8 Loading and drying"
+            ],
+            "summary": "The end point is reached when all 3 results are ≤ 2.0 % w/w, as verified by the area lead. [E1] If any result is above 2.0 % w/w after 90 min of drying, continue drying in 10-min increments at the same settings, retesting all 3 locations after each increment, up to a maximum total drying time of 120 min. [E1] Do not dry beyond 120 min in total, and do not take the inlet air temperature outside 60 ± 5 °C to speed up drying. [E1] Total drying time is the cumulative time with heated process air on, read from the dryer timer; time stopped for sampling is not counted. [E6] If any result is still above 2.0 % w/w at 120 min, stop, hold the granules in closed containers labelled \"ON HOLD\", do not transfer them to milling, and raise a deviation under SOP-SYN-QA-701. [E1] the granules shall not be milled or reworked until QA has decided in the deviation, and their disposition is a QA decision. [E3] QA assesses the impact before any further processing. [E3] A change to any setting in this procedure, even for one batch, requires change control under SOP-SYN-QA-710. [E3]",
+            "citation_keys": [
+              "E1",
+              "E3",
+              "E6",
+              "E2",
+              "E5"
+            ]
+          },
+          {
+            "document_number": "SOP-SYN-QC-722",
+            "revision": "02",
+            "title": "In-Process Testing of Tablets and Granules",
+            "lifecycle_status": "effective",
+            "sections": [
+              "9 Procedure: loss on drying"
+            ],
+            "summary": "",
+            "citation_keys": [
+              "E8"
+            ]
+          }
+        ],
+        "evidence_and_citations": [
+          {
+            "citation_key": "E1",
+            "anchor": {
+              "chunk_id": "c8c5adc9-b104-5555-969a-d87c066c06b0",
+              "document_id": "28548fbd-6fd9-405f-bab6-7f0ea10db87d",
+              "chunk_index": 9,
+              "document_number": "SOP-SYN-GRN-625",
+              "revision": "04",
+              "title": "Fluid Bed Drying on FBD-625",
+              "section": "9 End-point testing and extended drying",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "9.4 If any result is above 2.0 % w/w after 90 min of drying, continue drying in 10-min increments at the same settings, retesting all 3 locations after each increment, up to a maximum total drying time of 120 min."
+          },
+          {
+            "citation_key": "E3",
+            "anchor": {
+              "chunk_id": "b459523a-00dd-563b-8d15-4d86b1ced0bb",
+              "document_id": "28548fbd-6fd9-405f-bab6-7f0ea10db87d",
+              "chunk_index": 11,
+              "document_number": "SOP-SYN-GRN-625",
+              "revision": "04",
+              "title": "Fluid Bed Drying on FBD-625",
+              "section": "11 Deviations and escalation",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "11.2 Product temperature above 45 °C, or inlet air temperature outside 60 ± 5 °C: stop heating, keep the granules in the dryer, inform the production supervisor and the process owner, and raise a deviation under SOP-SYN-QA-701."
+          },
+          {
+            "citation_key": "E6",
+            "anchor": {
+              "chunk_id": "3f8ebea4-1be9-5397-b9b9-054db2cda576",
+              "document_id": "28548fbd-6fd9-405f-bab6-7f0ea10db87d",
+              "chunk_index": 4,
+              "document_number": "SOP-SYN-GRN-625",
+              "revision": "04",
+              "title": "Fluid Bed Drying on FBD-625",
+              "section": "4 Definitions",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "Total drying time: the cumulative time with heated process air on, read from the dryer timer. Time stopped for sampling is not counted."
+          },
+          {
+            "citation_key": "E2",
+            "anchor": {
+              "chunk_id": "a7f7c2ca-1076-52d5-9e48-63fa99ffb395",
+              "document_id": "28548fbd-6fd9-405f-bab6-7f0ea10db87d",
+              "chunk_index": 10,
+              "document_number": "SOP-SYN-GRN-625",
+              "revision": "04",
+              "title": "Fluid Bed Drying on FBD-625",
+              "section": "10 Acceptance criteria and limits",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": ""
+          },
+          {
+            "citation_key": "E5",
+            "anchor": {
+              "chunk_id": "b58dd2ab-d8bd-5092-ad3e-35ae32f5ab15",
+              "document_id": "28548fbd-6fd9-405f-bab6-7f0ea10db87d",
+              "chunk_index": 8,
+              "document_number": "SOP-SYN-GRN-625",
+              "revision": "04",
+              "title": "Fluid Bed Drying on FBD-625",
+              "section": "8 Loading and drying",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": ""
+          },
+          {
+            "citation_key": "E8",
+            "anchor": {
+              "chunk_id": "e630277e-cac1-5781-a626-df36a3eb8ef8",
+              "document_id": "70918d42-1589-4a23-bdd1-d43f4d3ea7e3",
+              "chunk_index": 9,
+              "document_number": "SOP-SYN-QC-722",
+              "revision": "02",
+              "title": "In-Process Testing of Tablets and Granules",
+              "section": "9 Procedure: loss on drying",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": ""
+          }
+        ],
+        "quality_and_operational_risks": [
+          {
+            "category": "operational",
+            "severity": "medium",
+            "description": "Drying was paused after the 90-minute sample, and the procedure requires continued drying in 10-minute increments at the same settings with retesting of all three bed locations after each increment, up to a maximum total of 120 minutes.",
+            "citation_keys": [
+              "E1",
+              "E2",
+              "E6"
+            ]
+          },
+          {
+            "category": "operational",
+            "severity": "high",
+            "description": "The 120-minute maximum total drying time is a hard limit, and if any location is still above 2.0 % w/w at that point drying must stop and the granules must be held as ON HOLD rather than milled.",
+            "citation_keys": [
+              "E1",
+              "E2",
+              "E3"
+            ]
+          },
+          {
+            "category": "equipment",
+            "severity": "medium",
+            "description": "During extended drying the inlet air temperature must stay within 60 ± 5 °C and product temperature must not exceed 45 °C, with excursions requiring stop of heating and a deviation.",
+            "citation_keys": [
+              "E1",
+              "E2",
+              "E5",
+              "E3"
+            ]
+          },
+          {
+            "category": "documentation",
+            "severity": "low",
+            "description": "The evidence does not state whether the three-location sampling at 90 minutes was performed or how the pause was recorded, so the completeness of the sampling and timer records for this batch is not established from the passages provided.",
+            "citation_keys": [
+              "E1",
+              "E6"
+            ]
+          }
+        ],
+        "conflicts_or_ambiguities": {
+          "deterministic": [
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-CLN-630 revision 03 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-GRN-620 revision 04 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-GRN-620 revision 02 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-CLN-630 revision 05 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_marked_effective",
+              "description": "SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03",
+              "document_numbers": [
+                "SOP-SYN-CTG-650"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "retired_match",
+              "description": "SOP-SYN-RET-608 revision 02 is retired and was not used",
+              "document_numbers": [
+                "SOP-SYN-RET-608"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "multiple_effective_revisions",
+              "description": "SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not",
+              "document_numbers": [
+                "SOP-SYN-CLN-631"
+              ],
+              "citation_keys": []
+            }
+          ],
+          "model_reported": []
+        },
+        "missing_information": [
+          "No passage states how drying is restarted after the pause: whether the timer is resumed, whether the same settings are re-established, or whether the bed is re-fluidised before the next 10-min increment.",
+          "No passage states what makes an LOD test invalid under SOP-SYN-QC-722, which is the only exception to the prohibition on discarding or repeating a result above 2.0 % w/w.",
+          "No passage states whether the three-location sampling at 90 min was performed for this batch or how the pause was recorded.",
+          "No passage states the airflow setting to be re-established, which is taken from the batch manufacturing record rather than the procedure."
+        ],
+        "required_human_escalation": {
+          "required": true,
+          "roles": [
+            "quality_assurance",
+            "process_owner",
+            "subject_matter_expert",
+            "document_control"
+          ],
+          "reasons": [
+            {
+              "code": "REQ-ESC-01",
+              "text": "An operational incident is reviewed by quality assurance and the process owner.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-02",
+              "text": "The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-03",
+              "text": "Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-04",
+              "text": "A high-severity, product-quality or data-integrity risk was identified.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Whether the observed LOD and pause constitute a deviation requiring quality unit assessment",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Whether continuation parameters may be adjusted and by whom, per the controlled procedure",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Whether the batch can proceed to the next step or requires hold pending quality unit review",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Whether equipment performance or parameter deviations need investigation before restart",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Whether the procedure itself is adequate or needs revision via change control",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Whether any prior similar events suggest a recurring issue requiring CAPA review",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Whether training or documentation gaps contributed to the pause decision",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "If the end point is not reached by 120 minutes, a deviation under SOP-SYN-QA-701 must be raised with the production supervisor and process owner informed, and disposition remains a QA decision.",
+              "source": "model"
+            },
+            {
+              "code": "PH-POL-06",
+              "text": "A high-severity risk was identified, so human escalation was made required.",
+              "source": "rule"
+            }
+          ]
+        },
+        "suggested_investigation_questions_or_next_steps": [
+          "Was the 90-min sample taken from all 3 bed locations (top, middle, bottom) and labelled with batch number, location and time, and are those results recorded with their locations?",
+          "What does the dryer timer read as cumulative time with heated process air on, excluding the sampling pause, and what is the remaining time before the 120-min maximum?",
+          "Were the inlet air temperature (60 ± 5 °C) and product temperature (≤ 45 °C) maintained during the run, and is the signed trend printout of temperatures and shaking cycles attached to the record?",
+          "Has the area lead verified the results at each increment, and has any change to a setting been routed through change control under SOP-SYN-QA-710?",
+          "If the end point is not reached at 120 min, has the deviation under SOP-SYN-QA-701 been raised and the production supervisor and process owner informed?"
+        ],
+        "limitations_and_uncertainty": [
+          "The restart step after the pause is not described in the evidence, so the exact sequence for resuming the 10-min increments cannot be confirmed from the controlled documents.",
+          "The definition of an invalid LOD test under SOP-SYN-QC-722 is not in the evidence, so whether the 2.6 % w/w result may be repeated cannot be determined.",
+          "Whether the sampling and timer records for this batch are complete is not established from the passages provided.",
+          "3 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.",
+          "Evidence sufficiency: sufficient (rule version 2).",
+          "This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.",
+          "Corpus classification of the documents used: synthetic.",
+          "8 statement(s) not supported by the passages they cite were withheld."
+        ]
+      },
+      "excluded_evidence": [
+        {
+          "anchor": {
+            "chunk_id": "6c1ba577-e757-551d-a7c9-8493890000bb",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "7 Hold times",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "3b09fad8-742c-5d44-9893-c0874e3dd57a",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "9 Procedure: wet massing, end point and discharge",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "21ac9732-6216-5e37-9416-d80ca4b2d4de",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "1 Purpose",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "fcc80e43-3ef2-5d97-a4b8-00c45bc6116d",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 2,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "1 Purpose",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "fbfbb39a-ea89-5852-9127-58c9c4880280",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "7 Hold times",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "949c96f8-ca95-5cc6-8162-69cfd7fee716",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "8 Procedure: preparation and dry cleaning",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "dc458b41-5fd5-5ba2-9c1c-17cf6bf98cee",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "9 Procedure: wet massing, end point and discharge",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "a30913b7-6741-5f4e-aa72-31b3b82d4df8",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "9 Procedure: spraying",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "dea3bffc-c706-54a4-9ee7-ac9948c4ded2",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 2,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "2 Scope",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "4c126d42-fe5c-5290-b3fe-3f31f63a7517",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 3,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "2 Scope",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "010e53c0-4372-5ce7-a614-be1c14cebcea",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "1 Purpose",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "f5547609-bb15-5dfe-b941-16351cdda4d1",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 5,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "4 Definitions",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "4ba90259-aee4-51ba-b869-b656a2554a55",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 4,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "4 Definitions",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "9ba1e90d-cd5d-5c73-9e16-d95fcdf2a7ec",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "8 Procedure: loading and pre-warming",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "a153927c-e3df-50ef-b4fd-6f9f91154e71",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "d9f776fc-40f1-5711-b23e-1d7eaa9a255d",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "baef4a82-21c2-594b-b3be-9ca314247da7",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "8 Procedure: cleaning",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "4be7139f-c805-5401-8f41-aec4fab93ca1",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "8 Procedure: dry mixing and binder addition",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "78bac246-517f-584d-acee-eb94c319223d",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "9 Procedure: washing and rinsing",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "fc07033a-675c-5180-9f8d-22a82c851770",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "8 Procedure: dry mixing and binder addition",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "806e3536-4e43-5fd6-a945-4299c17e43c2",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "7 Records",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "b82e7341-da74-5cae-939c-6c1f0509df83",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 6,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "6 Materials and equipment",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "c549922f-9560-5aec-b565-09242098ebc8",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 4,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "4 Definitions",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "5b1fa72d-b494-53e2-ae2b-864affce5124",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "10 Procedure: end point, drying and discharge",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "ca0de80b-3f0b-5c98-bb2a-0da3091026f4",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "12 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "7a8f3a76-7daf-5a83-a1ed-fe434de84ceb",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 15,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "14 Revision history",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "83cf201e-a60c-5685-85bc-4787c36eae97",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "SOP-SYN-CLN-630 Cleaning of Granulation and Compression Equipment (Revision 05)",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "ce4cee39-a48e-5ab6-9ee2-c1cdee34ea8b",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 2,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "2 Scope",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "7258b5c8-9e57-5bed-a992-1d1c7fdcc832",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 14,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "13 Related documents",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "8c664617-62a9-5a60-83c1-3f1f6e7fcfbd",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "13 Related documents",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "cb593fdd-6752-587e-a5ed-d3f6adbec7bd",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 5,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "5 Procedure",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        }
+      ],
+      "policy_notices": []
+    }
+  },
+  "llm_calls": [
+    {
+      "query_run_id": "918df831-3f15-4194-898d-a540abf4aa99",
+      "component": "planner",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 469,
+      "completion_tokens": 657,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 8000,
+      "cost_usd": "0.000929",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:50:15.046828+00:00"
+    },
+    {
+      "query_run_id": "918df831-3f15-4194-898d-a540abf4aa99",
+      "component": "reranker",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 10696,
+      "completion_tokens": 724,
+      "cached_prompt_tokens": 0,
+      "reasoning_tokens": null,
+      "latency_ms": 4266,
+      "cost_usd": "0.004078",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:50:19.316818+00:00"
+    },
+    {
+      "query_run_id": "918df831-3f15-4194-898d-a540abf4aa99",
+      "component": "researcher",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2134,
+      "completion_tokens": 1159,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 4157,
+      "cost_usd": "0.002031",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:50:23.518283+00:00"
+    },
+    {
+      "query_run_id": "918df831-3f15-4194-898d-a540abf4aa99",
+      "component": "critic",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3661,
+      "completion_tokens": 2083,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 14469,
+      "cost_usd": "0.003598",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:50:38.008737+00:00"
+    },
+    {
+      "query_run_id": "918df831-3f15-4194-898d-a540abf4aa99",
+      "component": "risk",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3798,
+      "completion_tokens": 566,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2983,
+      "cost_usd": "0.001819",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:50:41.003964+00:00"
+    },
+    {
+      "query_run_id": "918df831-3f15-4194-898d-a540abf4aa99",
+      "component": "final_decision",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 7222,
+      "completion_tokens": 1700,
+      "cached_prompt_tokens": 1024,
+      "reasoning_tokens": null,
+      "latency_ms": 6562,
+      "cost_usd": "0.004207",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:50:47.564826+00:00"
+    },
+    {
+      "query_run_id": "918df831-3f15-4194-898d-a540abf4aa99",
+      "component": "action_classifier",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 2,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2904,
+      "completion_tokens": 439,
+      "cached_prompt_tokens": 768,
+      "reasoning_tokens": null,
+      "latency_ms": 3375,
+      "cost_usd": "0.001398",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:50:50.958979+00:00"
+    },
+    {
+      "query_run_id": "918df831-3f15-4194-898d-a540abf4aa99",
+      "component": "evaluator",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 4585,
+      "completion_tokens": 308,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2219,
+      "cost_usd": "0.001745",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:50:53.751149+00:00"
+    }
+  ],
+  "cost_usd_app": "0.019805",
+  "cost_usd_computed": "0.009544446"
+}

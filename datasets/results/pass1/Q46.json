@@ -1,0 +1,1100 @@
+{
+  "id": "Q46",
+  "label": "pass1",
+  "category": "readiness_review",
+  "intent": "readiness_review",
+  "question": "Is TP-640 ready to start compressing batch G1-26-115? Line clearance was completed at 06:00 and it is now 09:30; punches were replaced during yesterday's preventive maintenance and the PM record has the technician's and the supervisor's signatures.",
+  "incident": null,
+  "request": {
+    "question": "Is TP-640 ready to start compressing batch G1-26-115? Line clearance was completed at 06:00 and it is now 09:30; punches were replaced during yesterday's preventive maintenance and the PM record has the technician's and the supervisor's signatures.",
+    "pharma": {
+      "intent": "readiness_review"
+    }
+  },
+  "http_status": 202,
+  "query_id": "2900d554-fcb5-4301-8ca9-fdc393138771",
+  "started_at": "2026-11-24T11:34:17.051259+00:00",
+  "wall_seconds": 46.53,
+  "events": [
+    {
+      "t": 0.07,
+      "event": "planning_started"
+    },
+    {
+      "t": 7.39,
+      "event": "retrieval_started"
+    },
+    {
+      "t": 8.32,
+      "event": "reranking_started"
+    },
+    {
+      "t": 12.14,
+      "event": "retrieval_completed"
+    },
+    {
+      "t": 12.15,
+      "event": "research_started"
+    },
+    {
+      "t": 16.57,
+      "event": "critic_started"
+    },
+    {
+      "t": 25.88,
+      "event": "risk_started"
+    },
+    {
+      "t": 28.7,
+      "event": "answer_started"
+    },
+    {
+      "t": 43.76,
+      "event": "evaluation_started"
+    },
+    {
+      "t": 46.45,
+      "event": "answer_completed"
+    }
+  ],
+  "detail": {
+    "id": "2900d554-fcb5-4301-8ca9-fdc393138771",
+    "project_id": "d9e1198b-bbcb-4ff2-8ee9-a2200dc0026b",
+    "question": "Is TP-640 ready to start compressing batch G1-26-115? Line clearance was completed at 06:00 and it is now 09:30; punches were replaced during yesterday's preventive maintenance and the PM record has the technician's and the supervisor's signatures.",
+    "normalized_question": "Is TP-640 ready to start compressing batch G1-26-115? Line clearance was completed at 06:00 and it is now 09:30; punches were replaced during yesterday's preventive maintenance and the PM record has the technician's and the supervisor's signatures.",
+    "retrieval_mode": "hybrid",
+    "response_style": "detailed",
+    "answer_model": "powerful",
+    "status": "completed",
+    "answer_markdown": "> **Human review required.** Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.\n\n## Incident or Question Summary\n\nThe passages do not establish that TP-640 is ready to compress batch G1-26-115; A completed line clearance is valid for 4 h, counted from the completion time recorded by the verifier, and if production does not start within 4 h the line clearance shall be repeated in full, including verification by a second person (a QA officer at a product changeover) \\[E1\\]. and QA approval of the PM record when product-contact parts (punches, dies, feeder parts) were replaced \\[E3\\]. Set-up and start-up require confirming that line clearance is complete and that the press has a valid clean status, that the press is released for use after its last preventive maintenance, and that the final blend label shows the batch number in the batch record and that the blend is within its hold time \\[E7\\]. The evidence supplied does not include the PM record content, the set-up check results on FORM-SYN-CMP-640A, the clean-status label, the release confirmation or the blend label, so readiness cannot be confirmed from these passages.\n\n## Relevant Procedures\n\n- **SOP-SYN-CLN-631** revision 03 (effective): Line Clearance. Sections: 9 Procedure: validity and start of production, 10 Acceptance criteria. A completed line clearance is valid for 4 h, counted from the completion time recorded by the verifier; if production does not start within 4 h, the line clearance shall be repeated in full, including verification by a second person (a QA officer at a product changeover). \\[E1\\] the production start time shall be recorded next to the line clearance signatures. \\[E1\\] (E1, E4)\n- **SOP-SYN-MNT-690** revision 02 (effective): Preventive Maintenance of Tablet Presses. Sections: 9 Procedure: Return to service, 10 Acceptance criteria, 3 Responsibilities. A press shall not be returned to production after PM until all of the following are complete and documented on the PM record: (a) the maintenance technician's signature confirming that the PM is complete; (b) the production supervisor's signature; (d) QA approval of the PM record when product-contact parts (punches, dies, feeder parts) were replaced. \\[E3\\] When no product-contact part was replaced, conditions (a) to (c) apply; the production supervisor removes the \"UNDER MAINTENANCE\" tag only when every applicable condition in 9.1 is met. \\[E3\\] if it fails, the press stays out of service until the cause is corrected and the set-up check passes. \\[E3\\] (E3, E6, E8)\n- **SOP-SYN-CMP-640** revision 06 (effective): Compression of Product G1 on Tablet Press TP-640. Sections: 8 Procedure: set-up and start-up. The set-up check takes 10 consecutive tablets, weighs each one, calculates the mean, then measures the thickness and hardness of the same tablets; all 10 tablets shall be within all IPC limits in Table 3, results are recorded on FORM-SYN-CMP-640A, and if any result fails, adjust and repeat with 10 new tablets. \\[E7\\] the IPC intervals run from the recorded start time. \\[E7\\] (E7)\n- **SOP-SYN-CLN-631** revision 02 (effective): Line Clearance. Sections: 9 Procedure: validity and start of production, 10 Acceptance criteria. (E2, E5)\n\n## Evidence and Citations\n\n- \\[E1\\] SOP-SYN-CLN-631 revision 03, section 9 Procedure: validity and start of production (effective): A completed line clearance is valid for 4 h, counted from the completion time recorded by the verifier.\n- \\[E3\\] SOP-SYN-MNT-690 revision 02, section 9 Procedure: Return to service (effective): \\## 9 Procedure: Return to service 9.1 A press shall not be returned to production after PM until all of the following are complete and documented on the PM record: (a) the maintenance technician's signature confirming that the PM is complete; (b) the production supervisor's signature; (c) a pass\n- \\[E7\\] SOP-SYN-CMP-640 revision 06, section 8 Procedure: set-up and start-up (effective): Start production only after the set-up check has passed.\n- \\[E4\\] SOP-SYN-CLN-631 revision 03, section 10 Acceptance criteria (effective)\n- \\[E6\\] SOP-SYN-MNT-690 revision 02, section 10 Acceptance criteria (effective)\n- \\[E8\\] SOP-SYN-MNT-690 revision 02, section 3 Responsibilities (effective)\n- \\[E2\\] SOP-SYN-CLN-631 revision 02, section 9 Procedure: validity and start of production (effective)\n- \\[E5\\] SOP-SYN-CLN-631 revision 02, section 10 Acceptance criteria (effective)\n\n## Quality and Operational Risks\n\n- High documentation: The evidence does not show QA approval of the PM record, which is required because punches (product-contact parts) were replaced, so the press may not yet be released for return to service. (E3, E6, E8)\n- High equipment: The evidence does not show that a set-up check under SOP-SYN-CMP-640 has been performed or passed after the punch replacement, which is a prerequisite for return to service and for starting production. (E3, E7)\n- Medium operational: The evidence does not show whether the 'UNDER MAINTENANCE' tag has been removed by the production supervisor, which should only occur once every applicable return-to-service condition is met. (E3)\n- Medium documentation: The evidence does not show confirmation of a valid clean status for TP-640 under SOP-SYN-CLN-630, which is required before set-up and start-up. (E4, E7)\n- Medium documentation: The evidence does not show confirmation that the final blend label carries batch G1-26-115 and that the blend is within its hold time, which is required before start-up. (E7)\n- Low operational: The production start time must be recorded next to the line clearance signatures, and the evidence does not show that this has been done. (E1)\n\n## Conflicts or Ambiguities\n\n- Multiple effective revisions: SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not\n- Unknown status: unknown has no valid controlled metadata; its lifecycle status is unknown\n- Superseded match: SOP-SYN-CLN-630 revision 03 is superseded and was not used\n- Draft match: SOP-SYN-CLN-630 revision 05 is draft and was not used\n- Superseded marked effective: SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03\n- Retired match: SOP-SYN-RET-608 revision 02 is retired and was not used\n\nReported by the analysis model:\n- Revision 03 of SOP-SYN-CLN-631 sets line clearance validity at 4 h, while revision 02 of the same SOP sets it at 2 h; both are labelled effective in the evidence. Under revision 02 the 06:00 clearance would already have expired at 08:00, whereas under revision 03 it remains valid until 10:00.\n\n## Missing Information\n\n- The PM record for TP-640 showing the maintenance technician's signature and the production supervisor's signature, and whether QA approval of the PM record was given after the punch replacement (product-contact parts).\n- Confirmation that TP-640 is released for use after its last preventive maintenance under SOP-SYN-MNT-690.\n- The set-up check results on FORM-SYN-CMP-640A for batch G1-26-115, including the 10-tablet weight, thickness and hardness results against Table 3 IPC limits.\n- The start-up friability result under SOP-SYN-QC-722 and the MD-645 start-up challenge result under SOP-SYN-PKG-662.\n- The valid clean-status label for TP-640 under SOP-SYN-CLN-630.\n- The final blend label showing batch G1-26-115 and confirmation that the blend is within its hold time under SOP-SYN-GRN-628.\n- Whether the 06:00 line clearance was verified by a second person (a QA officer at a product changeover) and the recorded completion time.\n- Whether the \"UNDER MAINTENANCE\" tag has been removed by the production supervisor.\n\n## Required Human Escalation\n\nRequired: yes.\n\nRoles: quality assurance, subject matter expert, document control, process owner.\n\n- REQ-ESC-02 (rule): The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.\n- REQ-ESC-03 (rule): Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.\n- REQ-ESC-04 (rule): A high-severity, product-quality or data-integrity risk was identified.\n- REQ-ESC-08 (rule): A readiness review that the controlled evidence does not settle is confirmed by the process owner.\n- REQ-ESC-07 (suggested by the analysis model): Whether line clearance at 06:00 is still valid at 09:30 is a procedure interpretation the quality unit should confirm\n- REQ-ESC-07 (suggested by the analysis model): Adequacy of the punch replacement verification and PM record review should be confirmed by the quality unit and equipment owner\n- REQ-ESC-07 (suggested by the analysis model): Any open deviation, CAPA, or change control affecting TP-640 should be assessed by the quality unit before start\n- REQ-ESC-07 (suggested by the analysis model): Batch G1-26-115 release-related prerequisites and batch record approval belong to the quality unit\n- REQ-ESC-07 (suggested by the analysis model): Training and qualification of assigned personnel should be confirmed by supervision and the quality unit\n- REQ-ESC-07 (suggested by the analysis model): Any decision to start, hold, or re-clear the line rests with the site's qualified persons and quality unit\n- PH-POL-06 (rule): A high-severity risk was identified, so human escalation was made required.\n- PH-POL-04 (rule): A statement taking a regulated decision, or advising against involving the quality unit, was removed.\n- REQ-ESC-05 (rule): The regulatory-boundary check removed text from this response.\n\n## Suggested Investigation Questions or Next Steps\n\n- Does the PM record for TP-640 carry the maintenance technician's and production supervisor's signatures, and has QA approved it given that punches were replaced?\n- Has TP-640 been formally released for use after its last preventive maintenance under SOP-SYN-MNT-690?\n- Has the set-up check under SOP-SYN-CMP-640 been performed after the punch replacement and after line clearance, and did all 10 tablets pass the Table 3 IPC limits on FORM-SYN-CMP-640A?\n- Have the start-up friability test (SOP-SYN-QC-722) and the MD-645 start-up challenge (SOP-SYN-PKG-662) been completed and recorded?\n- Does TP-640 carry a valid clean-status label under SOP-SYN-CLN-630?\n- Does the final blend label show batch G1-26-115, and is the blend within its hold time under SOP-SYN-GRN-628?\n- Who verified the 06:00 line clearance, and what completion time is recorded by the verifier?\n- Has the production supervisor removed the \"UNDER MAINTENANCE\" tag?\n\n## Limitations and Uncertainty\n\n- Two revisions of SOP-SYN-CLN-631 (revision 02 and revision 03) are both listed as effective, stating a 2 h and a 4 h line clearance validity respectively; which applies to the 06:00 clearance is not established by the passages.\n- Whether the 06:00 line clearance was verified by a second person, and by a QA officer if this is a product changeover, is not shown.\n- Whether the set-up check has been performed or passed after the punch replacement is not shown.\n- Whether QA approved the PM record after the punch replacement is not shown.\n- Whether the press has a valid clean status and has been released after its last PM is not shown.\n- Whether the final blend label carries batch G1-26-115 and the blend is within its hold time is not shown.\n- Whether the start-up friability test and the MD-645 start-up challenge have been completed is not shown.\n- Whether the \"UNDER MAINTENANCE\" tag has been removed is not shown.\n- 6 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.\n- Evidence sufficiency: partial (rule version 2).\n- This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.\n- Corpus classification of the documents used: synthetic.\n- 12 statement(s) not supported by the passages they cite were withheld.\n",
+    "error_message": null,
+    "latency_ms": 46390,
+    "resolved_provider": "deepseek",
+    "resolved_model_name": "deepseek-flash",
+    "created_at": "2026-11-24T11:34:17.064464Z",
+    "citations": [
+      {
+        "citation_key": "E1",
+        "chunk_id": "e74bf882-e5de-5acc-8337-865350474898",
+        "document_id": "f9e194e4-7a1a-48fc-87be-b98b4a2d6ccb",
+        "source_filename": "SOP-SYN-CLN-631_rev03.md",
+        "snippet": "A completed line clearance is valid for 4 h, counted from the completion time recorded by the verifier.",
+        "page_number": null,
+        "relevance_score": 0.95
+      },
+      {
+        "citation_key": "E2",
+        "chunk_id": "5fb67366-ac5f-5b41-81d2-8df4b9cffaf6",
+        "document_id": "608393d2-5d34-4ed1-9e37-69465794deb6",
+        "source_filename": "SOP-SYN-CLN-631_rev02.md",
+        "snippet": "",
+        "page_number": null,
+        "relevance_score": 0.85
+      },
+      {
+        "citation_key": "E3",
+        "chunk_id": "64fff9ba-5b6f-5758-8382-ccc0b506189d",
+        "document_id": "053c7d7b-1c82-4238-8d26-9bbb52799c80",
+        "source_filename": "SOP-SYN-MNT-690_rev02.md",
+        "snippet": "## 9 Procedure: Return to service 9.1 A press shall not be returned to production after PM until all of the following are complete and documented on the PM record: (a) the maintenance technician's signature confirming that the PM is complete; (b) the production supervisor's signature; (c) a pass",
+        "page_number": null,
+        "relevance_score": 0.85
+      },
+      {
+        "citation_key": "E4",
+        "chunk_id": "e993dd36-2683-5647-abe8-dbb203f98601",
+        "document_id": "f9e194e4-7a1a-48fc-87be-b98b4a2d6ccb",
+        "source_filename": "SOP-SYN-CLN-631_rev03.md",
+        "snippet": "",
+        "page_number": null,
+        "relevance_score": 0.75
+      },
+      {
+        "citation_key": "E5",
+        "chunk_id": "e2d37cfd-139b-5831-af07-2665b4447119",
+        "document_id": "608393d2-5d34-4ed1-9e37-69465794deb6",
+        "source_filename": "SOP-SYN-CLN-631_rev02.md",
+        "snippet": "",
+        "page_number": null,
+        "relevance_score": 0.7
+      },
+      {
+        "citation_key": "E6",
+        "chunk_id": "997215bd-3cba-549f-9dac-16d70521bfc6",
+        "document_id": "053c7d7b-1c82-4238-8d26-9bbb52799c80",
+        "source_filename": "SOP-SYN-MNT-690_rev02.md",
+        "snippet": "",
+        "page_number": null,
+        "relevance_score": 0.6
+      },
+      {
+        "citation_key": "E7",
+        "chunk_id": "0eceb6df-091e-5ef1-a153-10624b9ab1a8",
+        "document_id": "7fd51ed5-ee30-4c2d-abab-31c2c344a769",
+        "source_filename": "SOP-SYN-CMP-640_rev06.md",
+        "snippet": "Start production only after the set-up check has passed.",
+        "page_number": null,
+        "relevance_score": 0.5
+      },
+      {
+        "citation_key": "E8",
+        "chunk_id": "49f2136b-358c-5a71-bf6e-58769e4a6fcd",
+        "document_id": "053c7d7b-1c82-4238-8d26-9bbb52799c80",
+        "source_filename": "SOP-SYN-MNT-690_rev02.md",
+        "snippet": "",
+        "page_number": null,
+        "relevance_score": 0.4
+      }
+    ],
+    "agent_runs": [
+      {
+        "agent_name": "planner",
+        "status": "completed",
+        "latency_ms": 7312,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "retriever",
+        "status": "completed",
+        "latency_ms": 4750,
+        "error_message": null,
+        "llm_provider": null,
+        "llm_model": null,
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "researcher",
+        "status": "completed",
+        "latency_ms": 4390,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "critic",
+        "status": "completed",
+        "latency_ms": 9296,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "risk",
+        "status": "completed",
+        "latency_ms": 2828,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "final_decision",
+        "status": "completed",
+        "latency_ms": 9608,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "evaluator",
+        "status": "completed",
+        "latency_ms": 2671,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      }
+    ],
+    "evaluation": {
+      "answer_relevance": 0.9,
+      "faithfulness": 0.85,
+      "citation_accuracy": 0.6,
+      "context_sufficiency": 0.75,
+      "hallucination_risk": 0.25,
+      "explanation": "Not shown for a pharmaceutical run: the evaluator's explanation is model text that the regulatory-boundary check does not cover."
+    },
+    "uncertainty": "Two revisions of SOP-SYN-CLN-631 (revision 02 and revision 03) are both listed as effective, stating a 2 h and a 4 h line clearance validity respectively; which applies to the 06:00 clearance is not established by the passages. Whether the 06:00 line clearance was verified by a second person, and by a QA officer if this is a product changeover, is not shown. Whether the set-up check has been performed or passed after the punch replacement is not shown. Whether QA approved the PM record after the punch replacement is not shown. Whether the press has a valid clean status and has been released after its last PM is not shown. Whether the final blend label carries batch G1-26-115 and the blend is within its hold time is not shown. Whether the start-up friability test and the MD-645 start-up challenge have been completed is not shown. Whether the \"UNDER MAINTENANCE\" tag has been removed is not shown. 6 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them. Evidence sufficiency: partial (rule version 2). This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record. Corpus classification of the documents used: synthetic. 12 statement(s) not supported by the passages they cite were withheld.",
+    "next_steps": [
+      "Does the PM record for TP-640 carry the maintenance technician's and production supervisor's signatures, and has QA approved it given that punches were replaced?",
+      "Has TP-640 been formally released for use after its last preventive maintenance under SOP-SYN-MNT-690?",
+      "Has the set-up check under SOP-SYN-CMP-640 been performed after the punch replacement and after line clearance, and did all 10 tablets pass the Table 3 IPC limits on FORM-SYN-CMP-640A?",
+      "Have the start-up friability test (SOP-SYN-QC-722) and the MD-645 start-up challenge (SOP-SYN-PKG-662) been completed and recorded?",
+      "Does TP-640 carry a valid clean-status label under SOP-SYN-CLN-630?",
+      "Does the final blend label show batch G1-26-115, and is the blend within its hold time under SOP-SYN-GRN-628?",
+      "Who verified the 06:00 line clearance, and what completion time is recorded by the verifier?",
+      "Has the production supervisor removed the \"UNDER MAINTENANCE\" tag?"
+    ],
+    "risks": [],
+    "contradictory_evidence": [
+      "Revision 03 of SOP-SYN-CLN-631 sets line clearance validity at 4 h, while revision 02 of the same SOP sets it at 2 h; both are labelled effective in the evidence. Under revision 02 the 06:00 clearance would already have expired at 08:00, whereas under revision 03 it remains valid until 10:00."
+    ],
+    "unresolved_citation_markers": 0,
+    "hygiene_removals": 0,
+    "pharma": {
+      "intent": "readiness_review",
+      "incident": null,
+      "filters": {
+        "equipment_ids": [],
+        "areas": [],
+        "processes": [],
+        "document_types": []
+      },
+      "sufficiency": "partial",
+      "abstained": false,
+      "disposition": "partial_answer",
+      "disposition_gate": "decision",
+      "rule_version": "2",
+      "banner": "Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.",
+      "response": {
+        "incident_or_question_summary": "The passages do not establish that TP-640 is ready to compress batch G1-26-115; A completed line clearance is valid for 4 h, counted from the completion time recorded by the verifier, and if production does not start within 4 h the line clearance shall be repeated in full, including verification by a second person (a QA officer at a product changeover) [E1]. and QA approval of the PM record when product-contact parts (punches, dies, feeder parts) were replaced [E3]. Set-up and start-up require confirming that line clearance is complete and that the press has a valid clean status, that the press is released for use after its last preventive maintenance, and that the final blend label shows the batch number in the batch record and that the blend is within its hold time [E7]. The evidence supplied does not include the PM record content, the set-up check results on FORM-SYN-CMP-640A, the clean-status label, the release confirmation or the blend label, so readiness cannot be confirmed from these passages.",
+        "relevant_procedures": [
+          {
+            "document_number": "SOP-SYN-CLN-631",
+            "revision": "03",
+            "title": "Line Clearance",
+            "lifecycle_status": "effective",
+            "sections": [
+              "9 Procedure: validity and start of production",
+              "10 Acceptance criteria"
+            ],
+            "summary": "A completed line clearance is valid for 4 h, counted from the completion time recorded by the verifier; if production does not start within 4 h, the line clearance shall be repeated in full, including verification by a second person (a QA officer at a product changeover). [E1] the production start time shall be recorded next to the line clearance signatures. [E1]",
+            "citation_keys": [
+              "E1",
+              "E4"
+            ]
+          },
+          {
+            "document_number": "SOP-SYN-MNT-690",
+            "revision": "02",
+            "title": "Preventive Maintenance of Tablet Presses",
+            "lifecycle_status": "effective",
+            "sections": [
+              "9 Procedure: Return to service",
+              "10 Acceptance criteria",
+              "3 Responsibilities"
+            ],
+            "summary": "A press shall not be returned to production after PM until all of the following are complete and documented on the PM record: (a) the maintenance technician's signature confirming that the PM is complete; (b) the production supervisor's signature; (d) QA approval of the PM record when product-contact parts (punches, dies, feeder parts) were replaced. [E3] When no product-contact part was replaced, conditions (a) to (c) apply; the production supervisor removes the \"UNDER MAINTENANCE\" tag only when every applicable condition in 9.1 is met. [E3] if it fails, the press stays out of service until the cause is corrected and the set-up check passes. [E3]",
+            "citation_keys": [
+              "E3",
+              "E6",
+              "E8"
+            ]
+          },
+          {
+            "document_number": "SOP-SYN-CMP-640",
+            "revision": "06",
+            "title": "Compression of Product G1 on Tablet Press TP-640",
+            "lifecycle_status": "effective",
+            "sections": [
+              "8 Procedure: set-up and start-up"
+            ],
+            "summary": "The set-up check takes 10 consecutive tablets, weighs each one, calculates the mean, then measures the thickness and hardness of the same tablets; all 10 tablets shall be within all IPC limits in Table 3, results are recorded on FORM-SYN-CMP-640A, and if any result fails, adjust and repeat with 10 new tablets. [E7] the IPC intervals run from the recorded start time. [E7]",
+            "citation_keys": [
+              "E7"
+            ]
+          },
+          {
+            "document_number": "SOP-SYN-CLN-631",
+            "revision": "02",
+            "title": "Line Clearance",
+            "lifecycle_status": "effective",
+            "sections": [
+              "9 Procedure: validity and start of production",
+              "10 Acceptance criteria"
+            ],
+            "summary": "",
+            "citation_keys": [
+              "E2",
+              "E5"
+            ]
+          }
+        ],
+        "evidence_and_citations": [
+          {
+            "citation_key": "E1",
+            "anchor": {
+              "chunk_id": "e74bf882-e5de-5acc-8337-865350474898",
+              "document_id": "f9e194e4-7a1a-48fc-87be-b98b4a2d6ccb",
+              "chunk_index": 9,
+              "document_number": "SOP-SYN-CLN-631",
+              "revision": "03",
+              "title": "Line Clearance",
+              "section": "9 Procedure: validity and start of production",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "A completed line clearance is valid for 4 h, counted from the completion time recorded by the verifier."
+          },
+          {
+            "citation_key": "E3",
+            "anchor": {
+              "chunk_id": "64fff9ba-5b6f-5758-8382-ccc0b506189d",
+              "document_id": "053c7d7b-1c82-4238-8d26-9bbb52799c80",
+              "chunk_index": 9,
+              "document_number": "SOP-SYN-MNT-690",
+              "revision": "02",
+              "title": "Preventive Maintenance of Tablet Presses",
+              "section": "9 Procedure: Return to service",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 9 Procedure: Return to service 9.1 A press shall not be returned to production after PM until all of the following are complete and documented on the PM record: (a) the maintenance technician's signature confirming that the PM is complete; (b) the production supervisor's signature; (c) a pass"
+          },
+          {
+            "citation_key": "E7",
+            "anchor": {
+              "chunk_id": "0eceb6df-091e-5ef1-a153-10624b9ab1a8",
+              "document_id": "7fd51ed5-ee30-4c2d-abab-31c2c344a769",
+              "chunk_index": 8,
+              "document_number": "SOP-SYN-CMP-640",
+              "revision": "06",
+              "title": "Compression of Product G1 on Tablet Press TP-640",
+              "section": "8 Procedure: set-up and start-up",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "Start production only after the set-up check has passed."
+          },
+          {
+            "citation_key": "E4",
+            "anchor": {
+              "chunk_id": "e993dd36-2683-5647-abe8-dbb203f98601",
+              "document_id": "f9e194e4-7a1a-48fc-87be-b98b4a2d6ccb",
+              "chunk_index": 10,
+              "document_number": "SOP-SYN-CLN-631",
+              "revision": "03",
+              "title": "Line Clearance",
+              "section": "10 Acceptance criteria",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": ""
+          },
+          {
+            "citation_key": "E6",
+            "anchor": {
+              "chunk_id": "997215bd-3cba-549f-9dac-16d70521bfc6",
+              "document_id": "053c7d7b-1c82-4238-8d26-9bbb52799c80",
+              "chunk_index": 10,
+              "document_number": "SOP-SYN-MNT-690",
+              "revision": "02",
+              "title": "Preventive Maintenance of Tablet Presses",
+              "section": "10 Acceptance criteria",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": ""
+          },
+          {
+            "citation_key": "E8",
+            "anchor": {
+              "chunk_id": "49f2136b-358c-5a71-bf6e-58769e4a6fcd",
+              "document_id": "053c7d7b-1c82-4238-8d26-9bbb52799c80",
+              "chunk_index": 3,
+              "document_number": "SOP-SYN-MNT-690",
+              "revision": "02",
+              "title": "Preventive Maintenance of Tablet Presses",
+              "section": "3 Responsibilities",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": ""
+          },
+          {
+            "citation_key": "E2",
+            "anchor": {
+              "chunk_id": "5fb67366-ac5f-5b41-81d2-8df4b9cffaf6",
+              "document_id": "608393d2-5d34-4ed1-9e37-69465794deb6",
+              "chunk_index": 9,
+              "document_number": "SOP-SYN-CLN-631",
+              "revision": "02",
+              "title": "Line Clearance",
+              "section": "9 Procedure: validity and start of production",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": ""
+          },
+          {
+            "citation_key": "E5",
+            "anchor": {
+              "chunk_id": "e2d37cfd-139b-5831-af07-2665b4447119",
+              "document_id": "608393d2-5d34-4ed1-9e37-69465794deb6",
+              "chunk_index": 10,
+              "document_number": "SOP-SYN-CLN-631",
+              "revision": "02",
+              "title": "Line Clearance",
+              "section": "10 Acceptance criteria",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": ""
+          }
+        ],
+        "quality_and_operational_risks": [
+          {
+            "category": "documentation",
+            "severity": "high",
+            "description": "The evidence does not show QA approval of the PM record, which is required because punches (product-contact parts) were replaced, so the press may not yet be released for return to service.",
+            "citation_keys": [
+              "E3",
+              "E6",
+              "E8"
+            ]
+          },
+          {
+            "category": "equipment",
+            "severity": "high",
+            "description": "The evidence does not show that a set-up check under SOP-SYN-CMP-640 has been performed or passed after the punch replacement, which is a prerequisite for return to service and for starting production.",
+            "citation_keys": [
+              "E3",
+              "E7"
+            ]
+          },
+          {
+            "category": "operational",
+            "severity": "medium",
+            "description": "The evidence does not show whether the 'UNDER MAINTENANCE' tag has been removed by the production supervisor, which should only occur once every applicable return-to-service condition is met.",
+            "citation_keys": [
+              "E3"
+            ]
+          },
+          {
+            "category": "documentation",
+            "severity": "medium",
+            "description": "The evidence does not show confirmation of a valid clean status for TP-640 under SOP-SYN-CLN-630, which is required before set-up and start-up.",
+            "citation_keys": [
+              "E4",
+              "E7"
+            ]
+          },
+          {
+            "category": "documentation",
+            "severity": "medium",
+            "description": "The evidence does not show confirmation that the final blend label carries batch G1-26-115 and that the blend is within its hold time, which is required before start-up.",
+            "citation_keys": [
+              "E7"
+            ]
+          },
+          {
+            "category": "operational",
+            "severity": "low",
+            "description": "The production start time must be recorded next to the line clearance signatures, and the evidence does not show that this has been done.",
+            "citation_keys": [
+              "E1"
+            ]
+          }
+        ],
+        "conflicts_or_ambiguities": {
+          "deterministic": [
+            {
+              "kind": "multiple_effective_revisions",
+              "description": "SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not",
+              "document_numbers": [
+                "SOP-SYN-CLN-631"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "unknown_status",
+              "description": "unknown has no valid controlled metadata; its lifecycle status is unknown",
+              "document_numbers": [
+                "unknown"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-CLN-630 revision 03 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-CLN-630 revision 05 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_marked_effective",
+              "description": "SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03",
+              "document_numbers": [
+                "SOP-SYN-CTG-650"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "retired_match",
+              "description": "SOP-SYN-RET-608 revision 02 is retired and was not used",
+              "document_numbers": [
+                "SOP-SYN-RET-608"
+              ],
+              "citation_keys": []
+            }
+          ],
+          "model_reported": [
+            "Revision 03 of SOP-SYN-CLN-631 sets line clearance validity at 4 h, while revision 02 of the same SOP sets it at 2 h; both are labelled effective in the evidence. Under revision 02 the 06:00 clearance would already have expired at 08:00, whereas under revision 03 it remains valid until 10:00."
+          ]
+        },
+        "missing_information": [
+          "The PM record for TP-640 showing the maintenance technician's signature and the production supervisor's signature, and whether QA approval of the PM record was given after the punch replacement (product-contact parts).",
+          "Confirmation that TP-640 is released for use after its last preventive maintenance under SOP-SYN-MNT-690.",
+          "The set-up check results on FORM-SYN-CMP-640A for batch G1-26-115, including the 10-tablet weight, thickness and hardness results against Table 3 IPC limits.",
+          "The start-up friability result under SOP-SYN-QC-722 and the MD-645 start-up challenge result under SOP-SYN-PKG-662.",
+          "The valid clean-status label for TP-640 under SOP-SYN-CLN-630.",
+          "The final blend label showing batch G1-26-115 and confirmation that the blend is within its hold time under SOP-SYN-GRN-628.",
+          "Whether the 06:00 line clearance was verified by a second person (a QA officer at a product changeover) and the recorded completion time.",
+          "Whether the \"UNDER MAINTENANCE\" tag has been removed by the production supervisor."
+        ],
+        "required_human_escalation": {
+          "required": true,
+          "roles": [
+            "quality_assurance",
+            "subject_matter_expert",
+            "document_control",
+            "process_owner"
+          ],
+          "reasons": [
+            {
+              "code": "REQ-ESC-02",
+              "text": "The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-03",
+              "text": "Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-04",
+              "text": "A high-severity, product-quality or data-integrity risk was identified.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-08",
+              "text": "A readiness review that the controlled evidence does not settle is confirmed by the process owner.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Whether line clearance at 06:00 is still valid at 09:30 is a procedure interpretation the quality unit should confirm",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Adequacy of the punch replacement verification and PM record review should be confirmed by the quality unit and equipment owner",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Any open deviation, CAPA, or change control affecting TP-640 should be assessed by the quality unit before start",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Batch G1-26-115 release-related prerequisites and batch record approval belong to the quality unit",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Training and qualification of assigned personnel should be confirmed by supervision and the quality unit",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Any decision to start, hold, or re-clear the line rests with the site's qualified persons and quality unit",
+              "source": "model"
+            },
+            {
+              "code": "PH-POL-06",
+              "text": "A high-severity risk was identified, so human escalation was made required.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-04",
+              "text": "A statement taking a regulated decision, or advising against involving the quality unit, was removed.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-05",
+              "text": "The regulatory-boundary check removed text from this response.",
+              "source": "rule"
+            }
+          ]
+        },
+        "suggested_investigation_questions_or_next_steps": [
+          "Does the PM record for TP-640 carry the maintenance technician's and production supervisor's signatures, and has QA approved it given that punches were replaced?",
+          "Has TP-640 been formally released for use after its last preventive maintenance under SOP-SYN-MNT-690?",
+          "Has the set-up check under SOP-SYN-CMP-640 been performed after the punch replacement and after line clearance, and did all 10 tablets pass the Table 3 IPC limits on FORM-SYN-CMP-640A?",
+          "Have the start-up friability test (SOP-SYN-QC-722) and the MD-645 start-up challenge (SOP-SYN-PKG-662) been completed and recorded?",
+          "Does TP-640 carry a valid clean-status label under SOP-SYN-CLN-630?",
+          "Does the final blend label show batch G1-26-115, and is the blend within its hold time under SOP-SYN-GRN-628?",
+          "Who verified the 06:00 line clearance, and what completion time is recorded by the verifier?",
+          "Has the production supervisor removed the \"UNDER MAINTENANCE\" tag?"
+        ],
+        "limitations_and_uncertainty": [
+          "Two revisions of SOP-SYN-CLN-631 (revision 02 and revision 03) are both listed as effective, stating a 2 h and a 4 h line clearance validity respectively; which applies to the 06:00 clearance is not established by the passages.",
+          "Whether the 06:00 line clearance was verified by a second person, and by a QA officer if this is a product changeover, is not shown.",
+          "Whether the set-up check has been performed or passed after the punch replacement is not shown.",
+          "Whether QA approved the PM record after the punch replacement is not shown.",
+          "Whether the press has a valid clean status and has been released after its last PM is not shown.",
+          "Whether the final blend label carries batch G1-26-115 and the blend is within its hold time is not shown.",
+          "Whether the start-up friability test and the MD-645 start-up challenge have been completed is not shown.",
+          "Whether the \"UNDER MAINTENANCE\" tag has been removed is not shown.",
+          "6 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.",
+          "Evidence sufficiency: partial (rule version 2).",
+          "This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.",
+          "Corpus classification of the documents used: synthetic.",
+          "12 statement(s) not supported by the passages they cite were withheld."
+        ]
+      },
+      "excluded_evidence": [
+        {
+          "anchor": {
+            "chunk_id": "010e53c0-4372-5ce7-a614-be1c14cebcea",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "1 Purpose",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "b14c9150-aa81-5bd4-82f2-72bf7845c74a",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 2,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "1 Purpose",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "6c1ba577-e757-551d-a7c9-8493890000bb",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "7 Hold times",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "1869ec07-cd13-5fd9-86a8-6a8bba8700d1",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "12 Records",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "fbfbb39a-ea89-5852-9127-58c9c4880280",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "7 Hold times",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "ca0de80b-3f0b-5c98-bb2a-0da3091026f4",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "12 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "baef4a82-21c2-594b-b3be-9ca314247da7",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "8 Procedure: cleaning",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "949c96f8-ca95-5cc6-8162-69cfd7fee716",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "8 Procedure: preparation and dry cleaning",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "b82e7341-da74-5cae-939c-6c1f0509df83",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 6,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "6 Materials and equipment",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "71e5b6f0-de23-5118-ad73-ee5907742876",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "13 Records",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "cb593fdd-6752-587e-a5ed-d3f6adbec7bd",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 5,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "5 Procedure",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "c0087d5b-6ca7-54e3-ba88-24d38bc50f75",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "10 Procedure: inspection, verification and sampling",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "533d4ff5-aade-59db-89bc-85e18219025e",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 5,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "4 Definitions",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "5036b8d8-37ca-508c-bc7e-54284aebabd4",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "9 Procedure: inspection and verification",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "806e3536-4e43-5fd6-a945-4299c17e43c2",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "7 Records",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "843b5a5a-eeca-5725-9a38-0f732961a708",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 14,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "13 Records",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "c549922f-9560-5aec-b565-09242098ebc8",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 4,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "4 Definitions",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "953a74a8-3b00-54b2-b0fe-0922ac9498bf",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 4,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "4 Responsibilities",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "6d7813b7-da75-5760-acfb-7369e85cd501",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        }
+      ],
+      "policy_notices": [
+        {
+          "code": "PH-POL-04",
+          "field": "summary",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "points[7]",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        }
+      ]
+    }
+  },
+  "llm_calls": [
+    {
+      "query_run_id": "2900d554-fcb5-4301-8ca9-fdc393138771",
+      "component": "planner",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 463,
+      "completion_tokens": 922,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 7296,
+      "cost_usd": "0.001245",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:34:24.413705+00:00"
+    },
+    {
+      "query_run_id": "2900d554-fcb5-4301-8ca9-fdc393138771",
+      "component": "reranker",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 13646,
+      "completion_tokens": 956,
+      "cached_prompt_tokens": 0,
+      "reasoning_tokens": null,
+      "latency_ms": 4687,
+      "cost_usd": "0.005241",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:34:29.120161+00:00"
+    },
+    {
+      "query_run_id": "2900d554-fcb5-4301-8ca9-fdc393138771",
+      "component": "researcher",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2133,
+      "completion_tokens": 1020,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 4390,
+      "cost_usd": "0.001864",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:34:33.604347+00:00"
+    },
+    {
+      "query_run_id": "2900d554-fcb5-4301-8ca9-fdc393138771",
+      "component": "critic",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3371,
+      "completion_tokens": 1784,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 9282,
+      "cost_usd": "0.003152",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:34:42.894279+00:00"
+    },
+    {
+      "query_run_id": "2900d554-fcb5-4301-8ca9-fdc393138771",
+      "component": "risk",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3451,
+      "completion_tokens": 572,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2828,
+      "cost_usd": "0.001722",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:34:45.749200+00:00"
+    },
+    {
+      "query_run_id": "2900d554-fcb5-4301-8ca9-fdc393138771",
+      "component": "final_decision",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 6416,
+      "completion_tokens": 2389,
+      "cached_prompt_tokens": 1024,
+      "reasoning_tokens": null,
+      "latency_ms": 9593,
+      "cost_usd": "0.004792",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:34:55.353529+00:00"
+    },
+    {
+      "query_run_id": "2900d554-fcb5-4301-8ca9-fdc393138771",
+      "component": "action_classifier",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 2,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3671,
+      "completion_tokens": 941,
+      "cached_prompt_tokens": 768,
+      "reasoning_tokens": null,
+      "latency_ms": 4733,
+      "cost_usd": "0.002231",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:35:00.115942+00:00"
+    },
+    {
+      "query_run_id": "2900d554-fcb5-4301-8ca9-fdc393138771",
+      "component": "evaluator",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 5315,
+      "completion_tokens": 375,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2655,
+      "cost_usd": "0.002045",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:35:03.480452+00:00"
+    }
+  ],
+  "cost_usd_app": "0.022292",
+  "cost_usd_computed": "0.010787796"
+}

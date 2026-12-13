@@ -1,0 +1,520 @@
+{
+  "id": "Q26",
+  "label": "pass2",
+  "category": "sibling_trap",
+  "intent": "procedure_question",
+  "question": "What main compression force range is set on TP-641?",
+  "incident": null,
+  "request": {
+    "question": "What main compression force range is set on TP-641?"
+  },
+  "http_status": 202,
+  "query_id": "0a86bba8-1a06-40e2-8a22-d2754ee18534",
+  "started_at": "2026-11-24T11:44:41.859722+00:00",
+  "wall_seconds": 29.21,
+  "events": [
+    {
+      "t": 0.03,
+      "event": "planning_started"
+    },
+    {
+      "t": 4.14,
+      "event": "retrieval_started"
+    },
+    {
+      "t": 4.77,
+      "event": "reranking_started"
+    },
+    {
+      "t": 6.94,
+      "event": "retrieval_completed"
+    },
+    {
+      "t": 6.95,
+      "event": "research_started"
+    },
+    {
+      "t": 11.14,
+      "event": "critic_started"
+    },
+    {
+      "t": 16.32,
+      "event": "risk_started"
+    },
+    {
+      "t": 19.19,
+      "event": "answer_started"
+    },
+    {
+      "t": 26.53,
+      "event": "evaluation_started"
+    },
+    {
+      "t": 29.15,
+      "event": "answer_completed"
+    }
+  ],
+  "detail": {
+    "id": "0a86bba8-1a06-40e2-8a22-d2754ee18534",
+    "project_id": "d9e1198b-bbcb-4ff2-8ee9-a2200dc0026b",
+    "question": "What main compression force range is set on TP-641?",
+    "normalized_question": "What main compression force range is set on TP-641?",
+    "retrieval_mode": "hybrid",
+    "response_style": "detailed",
+    "answer_model": "powerful",
+    "status": "completed",
+    "answer_markdown": "> **Human review required.** Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.\n\n## Incident or Question Summary\n\nNo procedure answer is given: the controlled documents retrieved do not state what the question asks. Question asked: What main compression force range is set on TP-641?\n\n## Relevant Procedures\n\nNone identified.\n\n## Evidence and Citations\n\nNone identified.\n\n## Quality and Operational Risks\n\nNone identified.\n\n## Conflicts or Ambiguities\n\n- Superseded marked effective: SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03\n- Multiple effective revisions: SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not\n- Unknown status: unknown has no valid controlled metadata; its lifecycle status is unknown\n- Draft match: SOP-SYN-CLN-630 revision 05 is draft and was not used\n\n## Missing Information\n\n- Confirmation by a subject-matter expert that the cited passages cover the question\n\n## Required Human Escalation\n\nRequired: yes.\n\nRoles: quality assurance, subject matter expert, document control, process owner.\n\n- REQ-ESC-02 (rule): The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.\n- REQ-ESC-03 (rule): Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.\n- REQ-ESC-04 (rule): A high-severity, product-quality or data-integrity risk was identified.\n- REQ-ESC-07 (suggested by the analysis model): A qualified person in the quality unit should confirm which controlled document is authoritative for the TP-641 compression force range\n- REQ-ESC-07 (suggested by the analysis model): Manufacturing/technical services should verify the range against the equipment manual and product-specific requirements\n- REQ-ESC-07 (suggested by the analysis model): Validation or engineering should confirm the range is consistent with the equipment's qualified operating envelope\n- REQ-ESC-07 (suggested by the analysis model): The quality unit should determine whether any observed setting outside the range requires a deviation assessment\n- REQ-ESC-07 (suggested by the analysis model): Document control should confirm the revision status of the referenced procedure or manual\n- REQ-ESC-07 (suggested by the analysis model): The analysis model asked the process owner to review this answer.\n- PH-POL-04 (rule): A statement taking a regulated decision, or advising against involving the quality unit, was removed.\n- PH-POL-05 (rule): A statement advising to skip, bypass or deviate from an approved procedure step was removed.\n- REQ-ESC-05 (rule): The regulatory-boundary check removed text from this response.\n\n## Suggested Investigation Questions or Next Steps\n\n- Which passage of a controlled document answers this question?\n- Ask document control whether an Effective controlled document covers this question, and add it to the project if one does.\n- Ask quality assurance and a subject-matter expert to answer from the site's own controlled records.\n\n## Limitations and Uncertainty\n\n- The assistant abstained because the analysis found that the retrieved passages do not answer this question; nothing in this response is a procedure answer.\n- Evidence sufficiency: sufficient (rule version 2).\n- This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.\n- Corpus classification of the documents used: synthetic.\n",
+    "error_message": null,
+    "latency_ms": 29108,
+    "resolved_provider": "deepseek",
+    "resolved_model_name": "deepseek-flash",
+    "created_at": "2026-11-24T11:44:41.859722Z",
+    "citations": [],
+    "agent_runs": [
+      {
+        "agent_name": "planner",
+        "status": "completed",
+        "latency_ms": 4125,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "retriever",
+        "status": "completed",
+        "latency_ms": 2780,
+        "error_message": null,
+        "llm_provider": null,
+        "llm_model": null,
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "researcher",
+        "status": "completed",
+        "latency_ms": 4187,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "critic",
+        "status": "completed",
+        "latency_ms": 5171,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "risk",
+        "status": "completed",
+        "latency_ms": 2858,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "final_decision",
+        "status": "completed",
+        "latency_ms": 5046,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "evaluator",
+        "status": "completed",
+        "latency_ms": 2592,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      }
+    ],
+    "evaluation": {
+      "answer_relevance": 0.0,
+      "faithfulness": 0.9,
+      "citation_accuracy": 0.5,
+      "context_sufficiency": 0.2,
+      "hallucination_risk": 0.1,
+      "explanation": "Not shown for a pharmaceutical run: the evaluator's explanation is model text that the regulatory-boundary check does not cover."
+    },
+    "uncertainty": "The assistant abstained because the analysis found that the retrieved passages do not answer this question; nothing in this response is a procedure answer. Evidence sufficiency: sufficient (rule version 2). This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record. Corpus classification of the documents used: synthetic.",
+    "next_steps": [
+      "Which passage of a controlled document answers this question?",
+      "Ask document control whether an Effective controlled document covers this question, and add it to the project if one does.",
+      "Ask quality assurance and a subject-matter expert to answer from the site's own controlled records."
+    ],
+    "risks": [],
+    "contradictory_evidence": [],
+    "unresolved_citation_markers": 0,
+    "hygiene_removals": 0,
+    "pharma": {
+      "intent": "procedure_question",
+      "incident": null,
+      "filters": {
+        "equipment_ids": [],
+        "areas": [],
+        "processes": [],
+        "document_types": []
+      },
+      "sufficiency": "sufficient",
+      "abstained": true,
+      "disposition": "abstain_insufficient_evidence",
+      "disposition_gate": "decision",
+      "rule_version": "2",
+      "banner": "Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.",
+      "response": {
+        "incident_or_question_summary": "No procedure answer is given: the controlled documents retrieved do not state what the question asks. Question asked: What main compression force range is set on TP-641?",
+        "relevant_procedures": [],
+        "evidence_and_citations": [],
+        "quality_and_operational_risks": [],
+        "conflicts_or_ambiguities": {
+          "deterministic": [
+            {
+              "kind": "superseded_marked_effective",
+              "description": "SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03",
+              "document_numbers": [
+                "SOP-SYN-CTG-650"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "multiple_effective_revisions",
+              "description": "SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not",
+              "document_numbers": [
+                "SOP-SYN-CLN-631"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "unknown_status",
+              "description": "unknown has no valid controlled metadata; its lifecycle status is unknown",
+              "document_numbers": [
+                "unknown"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-CLN-630 revision 05 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            }
+          ],
+          "model_reported": []
+        },
+        "missing_information": [
+          "Confirmation by a subject-matter expert that the cited passages cover the question"
+        ],
+        "required_human_escalation": {
+          "required": true,
+          "roles": [
+            "quality_assurance",
+            "subject_matter_expert",
+            "document_control",
+            "process_owner"
+          ],
+          "reasons": [
+            {
+              "code": "REQ-ESC-02",
+              "text": "The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-03",
+              "text": "Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-04",
+              "text": "A high-severity, product-quality or data-integrity risk was identified.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "A qualified person in the quality unit should confirm which controlled document is authoritative for the TP-641 compression force range",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Manufacturing/technical services should verify the range against the equipment manual and product-specific requirements",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Validation or engineering should confirm the range is consistent with the equipment's qualified operating envelope",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "The quality unit should determine whether any observed setting outside the range requires a deviation assessment",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Document control should confirm the revision status of the referenced procedure or manual",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "The analysis model asked the process owner to review this answer.",
+              "source": "model"
+            },
+            {
+              "code": "PH-POL-04",
+              "text": "A statement taking a regulated decision, or advising against involving the quality unit, was removed.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-05",
+              "text": "A statement advising to skip, bypass or deviate from an approved procedure step was removed.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-05",
+              "text": "The regulatory-boundary check removed text from this response.",
+              "source": "rule"
+            }
+          ]
+        },
+        "suggested_investigation_questions_or_next_steps": [
+          "Which passage of a controlled document answers this question?",
+          "Ask document control whether an Effective controlled document covers this question, and add it to the project if one does.",
+          "Ask quality assurance and a subject-matter expert to answer from the site's own controlled records."
+        ],
+        "limitations_and_uncertainty": [
+          "The assistant abstained because the analysis found that the retrieved passages do not answer this question; nothing in this response is a procedure answer.",
+          "Evidence sufficiency: sufficient (rule version 2).",
+          "This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.",
+          "Corpus classification of the documents used: synthetic."
+        ]
+      },
+      "excluded_evidence": [
+        {
+          "anchor": {
+            "chunk_id": "176ded11-01a4-5fbf-af48-3f080bed193e",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 14,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "14 Related documents",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "71e5b6f0-de23-5118-ad73-ee5907742876",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "13 Records",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "949c96f8-ca95-5cc6-8162-69cfd7fee716",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "8 Procedure: preparation and dry cleaning",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        }
+      ],
+      "policy_notices": [
+        {
+          "code": "PH-POL-04",
+          "field": "points[0]",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "points[1]",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-05",
+          "field": "points[5]",
+          "action": "sentence_removed",
+          "notice": "A statement advising to skip, bypass or deviate from an approved procedure step was removed."
+        }
+      ]
+    }
+  },
+  "llm_calls": [
+    {
+      "query_run_id": "0a86bba8-1a06-40e2-8a22-d2754ee18534",
+      "component": "planner",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 414,
+      "completion_tokens": 470,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 4108,
+      "cost_usd": "0.000688",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:44:45.989547+00:00"
+    },
+    {
+      "query_run_id": "0a86bba8-1a06-40e2-8a22-d2754ee18534",
+      "component": "reranker",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 7880,
+      "completion_tokens": 548,
+      "cached_prompt_tokens": 0,
+      "reasoning_tokens": null,
+      "latency_ms": 2766,
+      "cost_usd": "0.003022",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:44:48.772606+00:00"
+    },
+    {
+      "query_run_id": "0a86bba8-1a06-40e2-8a22-d2754ee18534",
+      "component": "researcher",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 1814,
+      "completion_tokens": 821,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 4171,
+      "cost_usd": "0.001529",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:44:52.985921+00:00"
+    },
+    {
+      "query_run_id": "0a86bba8-1a06-40e2-8a22-d2754ee18534",
+      "component": "critic",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2840,
+      "completion_tokens": 1011,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 5155,
+      "cost_usd": "0.002065",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:44:58.157723+00:00"
+    },
+    {
+      "query_run_id": "0a86bba8-1a06-40e2-8a22-d2754ee18534",
+      "component": "risk",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2904,
+      "completion_tokens": 356,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2858,
+      "cost_usd": "0.001298",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:45:01.039349+00:00"
+    },
+    {
+      "query_run_id": "0a86bba8-1a06-40e2-8a22-d2754ee18534",
+      "component": "final_decision",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 5086,
+      "completion_tokens": 1180,
+      "cached_prompt_tokens": 1024,
+      "reasoning_tokens": null,
+      "latency_ms": 5046,
+      "cost_usd": "0.002942",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:45:06.093650+00:00"
+    },
+    {
+      "query_run_id": "0a86bba8-1a06-40e2-8a22-d2754ee18534",
+      "component": "action_classifier",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 1814,
+      "completion_tokens": 462,
+      "cached_prompt_tokens": 384,
+      "reasoning_tokens": null,
+      "latency_ms": 2187,
+      "cost_usd": "0.001099",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:45:08.295067+00:00"
+    },
+    {
+      "query_run_id": "0a86bba8-1a06-40e2-8a22-d2754ee18534",
+      "component": "evaluator",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2798,
+      "completion_tokens": 268,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2592,
+      "cost_usd": "0.001161",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:45:10.991725+00:00"
+    }
+  ],
+  "cost_usd_app": "0.013804",
+  "cost_usd_computed": "0.006601044"
+}

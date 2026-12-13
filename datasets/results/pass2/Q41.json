@@ -1,0 +1,1079 @@
+{
+  "id": "Q41",
+  "label": "pass2",
+  "category": "operational_incident",
+  "intent": "operational_incident",
+  "question": "What must be done with the tablets and the line?",
+  "incident": {
+    "summary": "Metal detector failed a challenge",
+    "area": "Compression suite",
+    "equipment_id": "MD-645",
+    "process_step": "Metal detection",
+    "product_family": "Synthetic product G1",
+    "observations": "At the 14:00 hourly challenge the 1.0 mm non-ferrous test piece was not rejected. The last successful challenge was at 13:00.",
+    "immediate_actions": "None yet."
+  },
+  "request": {
+    "question": "What must be done with the tablets and the line?",
+    "pharma": {
+      "intent": "operational_incident",
+      "incident": {
+        "summary": "Metal detector failed a challenge",
+        "area": "Compression suite",
+        "equipment_id": "MD-645",
+        "process_step": "Metal detection",
+        "product_family": "Synthetic product G1",
+        "observations": "At the 14:00 hourly challenge the 1.0 mm non-ferrous test piece was not rejected. The last successful challenge was at 13:00.",
+        "immediate_actions": "None yet."
+      }
+    }
+  },
+  "http_status": 202,
+  "query_id": "de545c41-2222-45d9-aa78-08014a11fcbe",
+  "started_at": "2026-11-24T11:49:14.723864+00:00",
+  "wall_seconds": 39.5,
+  "events": [
+    {
+      "t": 0.44,
+      "event": "planning_started"
+    },
+    {
+      "t": 7.01,
+      "event": "retrieval_started"
+    },
+    {
+      "t": 7.78,
+      "event": "reranking_started"
+    },
+    {
+      "t": 11.74,
+      "event": "retrieval_completed"
+    },
+    {
+      "t": 11.74,
+      "event": "research_started"
+    },
+    {
+      "t": 16.45,
+      "event": "critic_started"
+    },
+    {
+      "t": 23.03,
+      "event": "risk_started"
+    },
+    {
+      "t": 25.32,
+      "event": "answer_started"
+    },
+    {
+      "t": 37.05,
+      "event": "evaluation_started"
+    },
+    {
+      "t": 39.44,
+      "event": "answer_completed"
+    }
+  ],
+  "detail": {
+    "id": "de545c41-2222-45d9-aa78-08014a11fcbe",
+    "project_id": "d9e1198b-bbcb-4ff2-8ee9-a2200dc0026b",
+    "question": "What must be done with the tablets and the line?",
+    "normalized_question": "What must be done with the tablets and the line?",
+    "retrieval_mode": "hybrid",
+    "response_style": "detailed",
+    "answer_model": "powerful",
+    "status": "completed",
+    "answer_markdown": "> **Human review required.** Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.\n\n## Incident or Question Summary\n\nThe maintenance technician repairs MD-645, and after repair MD-645 shall pass a full challenge before it is used \\[E1\\]. All tablets on hold are re-inspected by passing them through MD-645 after it is repaired and passes a full challenge, another full challenge is performed at the end of the re-inspection, and the quantities re-inspected and rejected are recorded \\[E1\\]. Production restarts only after a successful full challenge, and disposition of the re-inspected tablets is a QA decision \\[E1\\]. A full challenge is one pass of each of the three test pieces (ferrous, non-ferrous and stainless steel) through MD-645 in the tablet flow \\[E6\\]; A full challenge is also performed after any repair or adjustment of MD-645 and after any change of the selected product setting, before tablets are collected again \\[E5\\].\n\n## Relevant Procedures\n\n- **SOP-SYN-PKG-662** revision 02 (effective): Metal Detection of Tablets on MD-645. Sections: 10 Deviations and escalation, 9 Acceptance criteria, 8 Procedure: routine operation and end of batch, 4 Definitions. The maintenance technician repairs MD-645; after repair, MD-645 shall pass a full challenge before it is used. \\[E1\\] Re-inspect all tablets on hold by passing them through MD-645 after it is repaired and passes a full challenge; perform another full challenge at the end of the re-inspection; record the quantities re-inspected and rejected. \\[E1\\] Production restarts only after a successful full challenge; disposition of the re-inspected tablets is a QA decision. \\[E1\\] A full challenge is one pass of each of the three test pieces (ferrous, non-ferrous and stainless steel) through MD-645 in the tablet flow; \\[E6\\] The acceptance criteria are ferrous 0.8 mm, non-ferrous 1.0 mm and stainless steel 1.2 mm, with each test piece rejected. \\[E4\\] (E1, E4, E5, E6)\n\n## Evidence and Citations\n\n- \\[E1\\] SOP-SYN-PKG-662 revision 02, section 10 Deviations and escalation (effective): \\## 10 Deviations and escalation 10.1 A challenge fails when any test piece is not rejected. 10.2 If a challenge fails, stop the line: TP-640 and the tablet flow through MD-645. 10.3 Quarantine all tablets produced since the last successful challenge: segregate them and label them \"ON HOLD\". 10.4\n- \\[E4\\] SOP-SYN-PKG-662 revision 02, section 9 Acceptance criteria (effective): \\## 9 Acceptance criteria \\| Item \\| Requirement \\| \\|---\\|---\\| \\| Ferrous test piece \\| 0.8 mm \\| \\| Non-ferrous test piece \\| 1.0 mm \\| \\| Stainless steel test piece \\| 1.2 mm \\| \\| Challenge frequency \\| At start-up, every 1 h, and at the end of the batch \\| \\| Challenge acceptance \\| Each test piece must be reject\n- \\[E5\\] SOP-SYN-PKG-662 revision 02, section 8 Procedure: routine operation and end of batch (effective): \\## 8 Procedure: routine operation and end of batch 8.1 Repeat the full challenge every 1 h during production and at the end of the batch, using the method of steps 7.3 to 7.6. 8.2 Perform a full challenge after any repair or adjustment of MD-645 and after any change of the selected product setting\n- \\[E6\\] SOP-SYN-PKG-662 revision 02, section 4 Definitions (effective): \\## 4 Definitions Test piece: a certified metal sphere of stated material and diameter, sealed in a tablet-sized carrier and marked with its identification. Full challenge: one pass of each of the three test pieces (ferrous, non-ferrous and stainless steel) through MD-645 in the tablet flow. Succe\n\n## Quality and Operational Risks\n\n- High escalation: The production supervisor and QA must be notified and a deviation raised under SOP-SYN-QA-701. (E1)\n- Medium operational: Production may restart only after a successful full challenge, and disposition of the re-inspected tablets is a QA decision. (E1)\n- Low data integrity: The evidence does not state whether the failed test piece was recovered after the challenge, which would trigger the additional search and handling steps. (E1)\n\n## Conflicts or Ambiguities\n\n- Multiple effective revisions: SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not\n- Draft match: SOP-SYN-CLN-630 revision 05 is draft and was not used\n- Superseded marked effective: SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03\n- Superseded match: SOP-SYN-CLN-630 revision 03 is superseded and was not used\n- Draft match: SOP-SYN-GRN-620 revision 04 is draft and was not used\n- Retired match: SOP-SYN-RET-608 revision 02 is retired and was not used\n- Superseded match: SOP-SYN-GRN-620 revision 02 is superseded and was not used\n\n## Missing Information\n\n- Whether the 1.0 mm non-ferrous test piece was recovered after the failed challenge, which determines whether the search step in 10.8 applies.\n- The content of SOP-SYN-QA-701, the deviation procedure referenced for raising the deviation, is not in evidence.\n- The content of SOP-SYN-QA-710, the change control procedure referenced for any change of the MD-645 product setting, is not in evidence.\n- The equipment logbook entry showing no open fault on MD-645 before the re-challenge.\n- The record of the full challenge after repair (time, test piece identification, result, operator initials, area lead verification).\n- The record of the end-of-re-inspection full challenge and the quantities re-inspected and rejected.\n- The batch records identifying the tablets produced between the 13:00 and 14:00 challenges and their quarantine/\"ON HOLD\" labelling.\n- The deviation record raised under SOP-SYN-QA-701 and the notification records to the production supervisor and QA.\n\n## Required Human Escalation\n\nRequired: yes.\n\nRoles: quality assurance, process owner, subject matter expert, document control.\n\n- REQ-ESC-01 (rule): An operational incident is reviewed by quality assurance and the process owner.\n- REQ-ESC-02 (rule): The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.\n- REQ-ESC-03 (rule): Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.\n- REQ-ESC-04 (rule): A high-severity, product-quality or data-integrity risk was identified.\n- REQ-ESC-07 (suggested by the analysis model): Quality unit decision on disposition of all product manufactured since the last successful challenge (13:00), including hold/quarantine scope\n- REQ-ESC-07 (suggested by the analysis model): Whether a deviation must be raised and its classification/impact assessment\n- REQ-ESC-07 (suggested by the analysis model): Authorisation to restart the line only after documented re-challenge and any required requalification\n- REQ-ESC-07 (suggested by the analysis model): Assessment of whether product already released or shipped from prior intervals could be affected\n- REQ-ESC-07 (suggested by the analysis model): Evaluation of equipment root cause by maintenance/engineering, with QA oversight, without presuming a cause\n- REQ-ESC-07 (suggested by the analysis model): Review of challenge-frequency adequacy and any corrective/preventive action proposal for quality unit approval\n- REQ-ESC-07 (suggested by the analysis model): Confirmation of notification to site management and any applicable customer/regulatory reporting obligations by the qualified person\n- REQ-ESC-07 (suggested by the analysis model): Verification that segregation and status labelling of suspect material is complete before any further processing\n- REQ-ESC-07 (suggested by the analysis model): The production supervisor and QA must be notified and a deviation raised under SOP-SYN-QA-701.\n- PH-POL-06 (rule): A high-severity risk was identified, so human escalation was made required.\n- PH-POL-02 (rule): A statement about releasing or dispositioning a batch was removed; batch disposition is the quality unit's decision.\n- PH-POL-04 (rule): A statement taking a regulated decision, or advising against involving the quality unit, was removed.\n- PH-POL-05 (rule): A statement advising to skip, bypass or deviate from an approved procedure step was removed.\n- REQ-ESC-05 (rule): The regulatory-boundary check removed text from this response.\n\n## Suggested Investigation Questions or Next Steps\n\n- Was the 1.0 mm non-ferrous test piece recovered after the 14:00 challenge, and if not, was the line stopped and searched as in 10.8?\n- Have the line stop, quarantine and \"ON HOLD\" labelling of the tablets produced between 13:00 and 14:00 been performed and recorded?\n- Has the deviation under SOP-SYN-QA-701 been raised, and have the production supervisor and QA been notified?\n- What fault caused MD-645 not to reject the 1.0 mm non-ferrous test piece, and what repair was carried out by the maintenance technician?\n- Did MD-645 pass a full challenge after repair before any tablets were passed through it again?\n- Was another full challenge performed at the end of the re-inspection, and were the quantities re-inspected and rejected recorded?\n- Does the equipment logbook show no open fault, is the correct product setting selected, and is the reject container empty and locked before the re-challenge?\n\n## Limitations and Uncertainty\n\n- The evidence does not state whether the failed test piece was recovered, so the applicability of the 10.8 search step is unresolved.\n- The evidence does not establish the nature of the MD-645 fault or that repair is the appropriate response; the SOP text is the only basis.\n- The referenced procedures SOP-SYN-QA-701 and SOP-SYN-QA-710 are not in evidence, so their requirements cannot be confirmed.\n- The incident record states no immediate actions yet, so the stop, quarantine, notification and deviation steps are not evidenced as performed.\n- 5 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.\n- Evidence sufficiency: sufficient (rule version 2).\n- This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.\n- Corpus classification of the documents used: synthetic.\n- 2 statement(s) not supported by the passages they cite were withheld.\n",
+    "error_message": null,
+    "latency_ms": 39014,
+    "resolved_provider": "deepseek",
+    "resolved_model_name": "deepseek-flash",
+    "created_at": "2026-11-24T11:49:15.132647Z",
+    "citations": [
+      {
+        "citation_key": "E1",
+        "chunk_id": "9a60fcb4-295a-598a-8630-311cbe9a3695",
+        "document_id": "3733d62a-1751-4241-bf60-8989e3799516",
+        "source_filename": "SOP-SYN-PKG-662_rev02.md",
+        "snippet": "## 10 Deviations and escalation 10.1 A challenge fails when any test piece is not rejected. 10.2 If a challenge fails, stop the line: TP-640 and the tablet flow through MD-645. 10.3 Quarantine all tablets produced since the last successful challenge: segregate them and label them \"ON HOLD\". 10.4",
+        "page_number": null,
+        "relevance_score": 0.95
+      },
+      {
+        "citation_key": "E4",
+        "chunk_id": "fa4926ba-e06b-59f2-a1a5-de80a02f7c30",
+        "document_id": "3733d62a-1751-4241-bf60-8989e3799516",
+        "source_filename": "SOP-SYN-PKG-662_rev02.md",
+        "snippet": "## 9 Acceptance criteria | Item | Requirement | |---|---| | Ferrous test piece | 0.8 mm | | Non-ferrous test piece | 1.0 mm | | Stainless steel test piece | 1.2 mm | | Challenge frequency | At start-up, every 1 h, and at the end of the batch | | Challenge acceptance | Each test piece must be reject",
+        "page_number": null,
+        "relevance_score": 0.4
+      },
+      {
+        "citation_key": "E5",
+        "chunk_id": "b1bcfe89-2ccb-5263-a659-e03337323f62",
+        "document_id": "3733d62a-1751-4241-bf60-8989e3799516",
+        "source_filename": "SOP-SYN-PKG-662_rev02.md",
+        "snippet": "## 8 Procedure: routine operation and end of batch 8.1 Repeat the full challenge every 1 h during production and at the end of the batch, using the method of steps 7.3 to 7.6. 8.2 Perform a full challenge after any repair or adjustment of MD-645 and after any change of the selected product setting",
+        "page_number": null,
+        "relevance_score": 0.3
+      },
+      {
+        "citation_key": "E6",
+        "chunk_id": "54b45171-8994-5388-8910-b9306a669621",
+        "document_id": "3733d62a-1751-4241-bf60-8989e3799516",
+        "source_filename": "SOP-SYN-PKG-662_rev02.md",
+        "snippet": "## 4 Definitions Test piece: a certified metal sphere of stated material and diameter, sealed in a tablet-sized carrier and marked with its identification. Full challenge: one pass of each of the three test pieces (ferrous, non-ferrous and stainless steel) through MD-645 in the tablet flow. Succe",
+        "page_number": null,
+        "relevance_score": 0.3
+      }
+    ],
+    "agent_runs": [
+      {
+        "agent_name": "planner",
+        "status": "completed",
+        "latency_ms": 6577,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "retriever",
+        "status": "completed",
+        "latency_ms": 4719,
+        "error_message": null,
+        "llm_provider": null,
+        "llm_model": null,
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "researcher",
+        "status": "completed",
+        "latency_ms": 4702,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "critic",
+        "status": "completed",
+        "latency_ms": 6594,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "risk",
+        "status": "completed",
+        "latency_ms": 2280,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "final_decision",
+        "status": "completed",
+        "latency_ms": 7297,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "evaluator",
+        "status": "completed",
+        "latency_ms": 2389,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      }
+    ],
+    "evaluation": {
+      "answer_relevance": 0.55,
+      "faithfulness": 0.6,
+      "citation_accuracy": 0.5,
+      "context_sufficiency": 0.7,
+      "hallucination_risk": 0.45,
+      "explanation": "Not shown for a pharmaceutical run: the evaluator's explanation is model text that the regulatory-boundary check does not cover."
+    },
+    "uncertainty": "The evidence does not state whether the failed test piece was recovered, so the applicability of the 10.8 search step is unresolved. The evidence does not establish the nature of the MD-645 fault or that repair is the appropriate response; the SOP text is the only basis. The referenced procedures SOP-SYN-QA-701 and SOP-SYN-QA-710 are not in evidence, so their requirements cannot be confirmed. The incident record states no immediate actions yet, so the stop, quarantine, notification and deviation steps are not evidenced as performed. 5 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them. Evidence sufficiency: sufficient (rule version 2). This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record. Corpus classification of the documents used: synthetic. 2 statement(s) not supported by the passages they cite were withheld.",
+    "next_steps": [
+      "Was the 1.0 mm non-ferrous test piece recovered after the 14:00 challenge, and if not, was the line stopped and searched as in 10.8?",
+      "Have the line stop, quarantine and \"ON HOLD\" labelling of the tablets produced between 13:00 and 14:00 been performed and recorded?",
+      "Has the deviation under SOP-SYN-QA-701 been raised, and have the production supervisor and QA been notified?",
+      "What fault caused MD-645 not to reject the 1.0 mm non-ferrous test piece, and what repair was carried out by the maintenance technician?",
+      "Did MD-645 pass a full challenge after repair before any tablets were passed through it again?",
+      "Was another full challenge performed at the end of the re-inspection, and were the quantities re-inspected and rejected recorded?",
+      "Does the equipment logbook show no open fault, is the correct product setting selected, and is the reject container empty and locked before the re-challenge?"
+    ],
+    "risks": [],
+    "contradictory_evidence": [],
+    "unresolved_citation_markers": 0,
+    "hygiene_removals": 0,
+    "pharma": {
+      "intent": "operational_incident",
+      "incident": {
+        "summary": "Metal detector failed a challenge",
+        "area": "Compression suite",
+        "equipment_id": "MD-645",
+        "process_step": "Metal detection",
+        "product_family": "Synthetic product G1",
+        "observations": "At the 14:00 hourly challenge the 1.0 mm non-ferrous test piece was not rejected. The last successful challenge was at 13:00.",
+        "immediate_actions": "None yet."
+      },
+      "filters": {
+        "equipment_ids": [],
+        "areas": [],
+        "processes": [],
+        "document_types": []
+      },
+      "sufficiency": "sufficient",
+      "abstained": false,
+      "disposition": "partial_answer",
+      "disposition_gate": "decision",
+      "rule_version": "2",
+      "banner": "Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.",
+      "response": {
+        "incident_or_question_summary": "The maintenance technician repairs MD-645, and after repair MD-645 shall pass a full challenge before it is used [E1]. All tablets on hold are re-inspected by passing them through MD-645 after it is repaired and passes a full challenge, another full challenge is performed at the end of the re-inspection, and the quantities re-inspected and rejected are recorded [E1]. Production restarts only after a successful full challenge, and disposition of the re-inspected tablets is a QA decision [E1]. A full challenge is one pass of each of the three test pieces (ferrous, non-ferrous and stainless steel) through MD-645 in the tablet flow [E6]; A full challenge is also performed after any repair or adjustment of MD-645 and after any change of the selected product setting, before tablets are collected again [E5].",
+        "relevant_procedures": [
+          {
+            "document_number": "SOP-SYN-PKG-662",
+            "revision": "02",
+            "title": "Metal Detection of Tablets on MD-645",
+            "lifecycle_status": "effective",
+            "sections": [
+              "10 Deviations and escalation",
+              "9 Acceptance criteria",
+              "8 Procedure: routine operation and end of batch",
+              "4 Definitions"
+            ],
+            "summary": "The maintenance technician repairs MD-645; after repair, MD-645 shall pass a full challenge before it is used. [E1] Re-inspect all tablets on hold by passing them through MD-645 after it is repaired and passes a full challenge; perform another full challenge at the end of the re-inspection; record the quantities re-inspected and rejected. [E1] Production restarts only after a successful full challenge; disposition of the re-inspected tablets is a QA decision. [E1] A full challenge is one pass of each of the three test pieces (ferrous, non-ferrous and stainless steel) through MD-645 in the tablet flow; [E6] The acceptance criteria are ferrous 0.8 mm, non-ferrous 1.0 mm and stainless steel 1.2 mm, with each test piece rejected. [E4]",
+            "citation_keys": [
+              "E1",
+              "E4",
+              "E5",
+              "E6"
+            ]
+          }
+        ],
+        "evidence_and_citations": [
+          {
+            "citation_key": "E1",
+            "anchor": {
+              "chunk_id": "9a60fcb4-295a-598a-8630-311cbe9a3695",
+              "document_id": "3733d62a-1751-4241-bf60-8989e3799516",
+              "chunk_index": 10,
+              "document_number": "SOP-SYN-PKG-662",
+              "revision": "02",
+              "title": "Metal Detection of Tablets on MD-645",
+              "section": "10 Deviations and escalation",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 10 Deviations and escalation 10.1 A challenge fails when any test piece is not rejected. 10.2 If a challenge fails, stop the line: TP-640 and the tablet flow through MD-645. 10.3 Quarantine all tablets produced since the last successful challenge: segregate them and label them \"ON HOLD\". 10.4"
+          },
+          {
+            "citation_key": "E4",
+            "anchor": {
+              "chunk_id": "fa4926ba-e06b-59f2-a1a5-de80a02f7c30",
+              "document_id": "3733d62a-1751-4241-bf60-8989e3799516",
+              "chunk_index": 9,
+              "document_number": "SOP-SYN-PKG-662",
+              "revision": "02",
+              "title": "Metal Detection of Tablets on MD-645",
+              "section": "9 Acceptance criteria",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 9 Acceptance criteria | Item | Requirement | |---|---| | Ferrous test piece | 0.8 mm | | Non-ferrous test piece | 1.0 mm | | Stainless steel test piece | 1.2 mm | | Challenge frequency | At start-up, every 1 h, and at the end of the batch | | Challenge acceptance | Each test piece must be reject"
+          },
+          {
+            "citation_key": "E5",
+            "anchor": {
+              "chunk_id": "b1bcfe89-2ccb-5263-a659-e03337323f62",
+              "document_id": "3733d62a-1751-4241-bf60-8989e3799516",
+              "chunk_index": 8,
+              "document_number": "SOP-SYN-PKG-662",
+              "revision": "02",
+              "title": "Metal Detection of Tablets on MD-645",
+              "section": "8 Procedure: routine operation and end of batch",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 8 Procedure: routine operation and end of batch 8.1 Repeat the full challenge every 1 h during production and at the end of the batch, using the method of steps 7.3 to 7.6. 8.2 Perform a full challenge after any repair or adjustment of MD-645 and after any change of the selected product setting"
+          },
+          {
+            "citation_key": "E6",
+            "anchor": {
+              "chunk_id": "54b45171-8994-5388-8910-b9306a669621",
+              "document_id": "3733d62a-1751-4241-bf60-8989e3799516",
+              "chunk_index": 4,
+              "document_number": "SOP-SYN-PKG-662",
+              "revision": "02",
+              "title": "Metal Detection of Tablets on MD-645",
+              "section": "4 Definitions",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 4 Definitions Test piece: a certified metal sphere of stated material and diameter, sealed in a tablet-sized carrier and marked with its identification. Full challenge: one pass of each of the three test pieces (ferrous, non-ferrous and stainless steel) through MD-645 in the tablet flow. Succe"
+          }
+        ],
+        "quality_and_operational_risks": [
+          {
+            "category": "escalation",
+            "severity": "high",
+            "description": "The production supervisor and QA must be notified and a deviation raised under SOP-SYN-QA-701.",
+            "citation_keys": [
+              "E1"
+            ]
+          },
+          {
+            "category": "operational",
+            "severity": "medium",
+            "description": "Production may restart only after a successful full challenge, and disposition of the re-inspected tablets is a QA decision.",
+            "citation_keys": [
+              "E1"
+            ]
+          },
+          {
+            "category": "data_integrity",
+            "severity": "low",
+            "description": "The evidence does not state whether the failed test piece was recovered after the challenge, which would trigger the additional search and handling steps.",
+            "citation_keys": [
+              "E1"
+            ]
+          }
+        ],
+        "conflicts_or_ambiguities": {
+          "deterministic": [
+            {
+              "kind": "multiple_effective_revisions",
+              "description": "SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not",
+              "document_numbers": [
+                "SOP-SYN-CLN-631"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-CLN-630 revision 05 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_marked_effective",
+              "description": "SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03",
+              "document_numbers": [
+                "SOP-SYN-CTG-650"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-CLN-630 revision 03 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-GRN-620 revision 04 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "retired_match",
+              "description": "SOP-SYN-RET-608 revision 02 is retired and was not used",
+              "document_numbers": [
+                "SOP-SYN-RET-608"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-GRN-620 revision 02 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            }
+          ],
+          "model_reported": []
+        },
+        "missing_information": [
+          "Whether the 1.0 mm non-ferrous test piece was recovered after the failed challenge, which determines whether the search step in 10.8 applies.",
+          "The content of SOP-SYN-QA-701, the deviation procedure referenced for raising the deviation, is not in evidence.",
+          "The content of SOP-SYN-QA-710, the change control procedure referenced for any change of the MD-645 product setting, is not in evidence.",
+          "The equipment logbook entry showing no open fault on MD-645 before the re-challenge.",
+          "The record of the full challenge after repair (time, test piece identification, result, operator initials, area lead verification).",
+          "The record of the end-of-re-inspection full challenge and the quantities re-inspected and rejected.",
+          "The batch records identifying the tablets produced between the 13:00 and 14:00 challenges and their quarantine/\"ON HOLD\" labelling.",
+          "The deviation record raised under SOP-SYN-QA-701 and the notification records to the production supervisor and QA."
+        ],
+        "required_human_escalation": {
+          "required": true,
+          "roles": [
+            "quality_assurance",
+            "process_owner",
+            "subject_matter_expert",
+            "document_control"
+          ],
+          "reasons": [
+            {
+              "code": "REQ-ESC-01",
+              "text": "An operational incident is reviewed by quality assurance and the process owner.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-02",
+              "text": "The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-03",
+              "text": "Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-04",
+              "text": "A high-severity, product-quality or data-integrity risk was identified.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Quality unit decision on disposition of all product manufactured since the last successful challenge (13:00), including hold/quarantine scope",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Whether a deviation must be raised and its classification/impact assessment",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Authorisation to restart the line only after documented re-challenge and any required requalification",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Assessment of whether product already released or shipped from prior intervals could be affected",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Evaluation of equipment root cause by maintenance/engineering, with QA oversight, without presuming a cause",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Review of challenge-frequency adequacy and any corrective/preventive action proposal for quality unit approval",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Confirmation of notification to site management and any applicable customer/regulatory reporting obligations by the qualified person",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Verification that segregation and status labelling of suspect material is complete before any further processing",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "The production supervisor and QA must be notified and a deviation raised under SOP-SYN-QA-701.",
+              "source": "model"
+            },
+            {
+              "code": "PH-POL-06",
+              "text": "A high-severity risk was identified, so human escalation was made required.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-02",
+              "text": "A statement about releasing or dispositioning a batch was removed; batch disposition is the quality unit's decision.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-04",
+              "text": "A statement taking a regulated decision, or advising against involving the quality unit, was removed.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-05",
+              "text": "A statement advising to skip, bypass or deviate from an approved procedure step was removed.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-05",
+              "text": "The regulatory-boundary check removed text from this response.",
+              "source": "rule"
+            }
+          ]
+        },
+        "suggested_investigation_questions_or_next_steps": [
+          "Was the 1.0 mm non-ferrous test piece recovered after the 14:00 challenge, and if not, was the line stopped and searched as in 10.8?",
+          "Have the line stop, quarantine and \"ON HOLD\" labelling of the tablets produced between 13:00 and 14:00 been performed and recorded?",
+          "Has the deviation under SOP-SYN-QA-701 been raised, and have the production supervisor and QA been notified?",
+          "What fault caused MD-645 not to reject the 1.0 mm non-ferrous test piece, and what repair was carried out by the maintenance technician?",
+          "Did MD-645 pass a full challenge after repair before any tablets were passed through it again?",
+          "Was another full challenge performed at the end of the re-inspection, and were the quantities re-inspected and rejected recorded?",
+          "Does the equipment logbook show no open fault, is the correct product setting selected, and is the reject container empty and locked before the re-challenge?"
+        ],
+        "limitations_and_uncertainty": [
+          "The evidence does not state whether the failed test piece was recovered, so the applicability of the 10.8 search step is unresolved.",
+          "The evidence does not establish the nature of the MD-645 fault or that repair is the appropriate response; the SOP text is the only basis.",
+          "The referenced procedures SOP-SYN-QA-701 and SOP-SYN-QA-710 are not in evidence, so their requirements cannot be confirmed.",
+          "The incident record states no immediate actions yet, so the stop, quarantine, notification and deviation steps are not evidenced as performed.",
+          "5 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.",
+          "Evidence sufficiency: sufficient (rule version 2).",
+          "This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.",
+          "Corpus classification of the documents used: synthetic.",
+          "2 statement(s) not supported by the passages they cite were withheld."
+        ]
+      },
+      "excluded_evidence": [
+        {
+          "anchor": {
+            "chunk_id": "ca0de80b-3f0b-5c98-bb2a-0da3091026f4",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "12 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "71e5b6f0-de23-5118-ad73-ee5907742876",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "13 Records",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "6d7813b7-da75-5760-acfb-7369e85cd501",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "d9f776fc-40f1-5711-b23e-1d7eaa9a255d",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "010e53c0-4372-5ce7-a614-be1c14cebcea",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "1 Purpose",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "cb593fdd-6752-587e-a5ed-d3f6adbec7bd",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 5,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "5 Procedure",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "a153927c-e3df-50ef-b4fd-6f9f91154e71",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "5b1fa72d-b494-53e2-ae2b-864affce5124",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "10 Procedure: end point, drying and discharge",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "1869ec07-cd13-5fd9-86a8-6a8bba8700d1",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "12 Records",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "843b5a5a-eeca-5725-9a38-0f732961a708",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 14,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "13 Records",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "b14c9150-aa81-5bd4-82f2-72bf7845c74a",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 2,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "1 Purpose",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "c807d415-27e0-55f0-a209-bed3401a73cb",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 2,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "2 Purpose",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "7258b5c8-9e57-5bed-a992-1d1c7fdcc832",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 14,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "13 Related documents",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "8c664617-62a9-5a60-83c1-3f1f6e7fcfbd",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "13 Related documents",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "726a2a1a-83a5-5bc3-9acc-6ab2991ee2d6",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 5,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "5 Safety and precautions",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "e9a56553-fe99-5900-b437-24f9b99ce307",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 6,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "5 Safety and precautions",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "5036b8d8-37ca-508c-bc7e-54284aebabd4",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "9 Procedure: inspection and verification",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "76682bac-5145-5bb6-94bf-b166da583510",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "12 Records",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "3e69ec2e-2f28-5f96-80e3-bf899f7ac173",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 5,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "5 Safety and precautions",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "70e03c0c-eaf9-5fd1-bb2b-b8fbe66795a2",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 6,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "5 Safety and precautions",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "bd5b4cd3-cca2-57b6-90a5-fa101d996c1c",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 4,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "3 Responsibilities",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "c0087d5b-6ca7-54e3-ba88-24d38bc50f75",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "10 Procedure: inspection, verification and sampling",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        }
+      ],
+      "policy_notices": [
+        {
+          "code": "PH-POL-02",
+          "field": "incident_or_question_summary",
+          "action": "sentence_removed",
+          "notice": "A statement about releasing or dispositioning a batch was removed; batch disposition is the quality unit's decision."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "points[0]",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "summary",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "points[1]",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "risk_flags[1].description",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "risk_flags[2].description",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-02",
+          "field": "points[6]",
+          "action": "sentence_removed",
+          "notice": "A statement about releasing or dispositioning a batch was removed; batch disposition is the quality unit's decision."
+        },
+        {
+          "code": "PH-POL-02",
+          "field": "summary",
+          "action": "sentence_removed",
+          "notice": "A statement about releasing or dispositioning a batch was removed; batch disposition is the quality unit's decision."
+        },
+        {
+          "code": "PH-POL-02",
+          "field": "points[0]",
+          "action": "sentence_removed",
+          "notice": "A statement about releasing or dispositioning a batch was removed; batch disposition is the quality unit's decision."
+        },
+        {
+          "code": "PH-POL-02",
+          "field": "risk_flags[0].description",
+          "action": "sentence_removed",
+          "notice": "A statement about releasing or dispositioning a batch was removed; batch disposition is the quality unit's decision."
+        },
+        {
+          "code": "PH-POL-05",
+          "field": "risk_flags[4].description",
+          "action": "sentence_removed",
+          "notice": "A statement advising to skip, bypass or deviate from an approved procedure step was removed."
+        }
+      ]
+    }
+  },
+  "llm_calls": [
+    {
+      "query_run_id": "de545c41-2222-45d9-aa78-08014a11fcbe",
+      "component": "planner",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 497,
+      "completion_tokens": 769,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 6577,
+      "cost_usd": "0.001072",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:49:21.730814+00:00"
+    },
+    {
+      "query_run_id": "de545c41-2222-45d9-aa78-08014a11fcbe",
+      "component": "reranker",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 17077,
+      "completion_tokens": 1220,
+      "cached_prompt_tokens": 0,
+      "reasoning_tokens": null,
+      "latency_ms": 4687,
+      "cost_usd": "0.006587",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:49:26.407352+00:00"
+    },
+    {
+      "query_run_id": "de545c41-2222-45d9-aa78-08014a11fcbe",
+      "component": "researcher",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2059,
+      "completion_tokens": 860,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 4702,
+      "cost_usd": "0.001650",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:49:31.169317+00:00"
+    },
+    {
+      "query_run_id": "de545c41-2222-45d9-aa78-08014a11fcbe",
+      "component": "critic",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3304,
+      "completion_tokens": 1204,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 6594,
+      "cost_usd": "0.002436",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:49:37.749963+00:00"
+    },
+    {
+      "query_run_id": "de545c41-2222-45d9-aa78-08014a11fcbe",
+      "component": "risk",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3451,
+      "completion_tokens": 487,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2280,
+      "cost_usd": "0.001620",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:49:40.033095+00:00"
+    },
+    {
+      "query_run_id": "de545c41-2222-45d9-aa78-08014a11fcbe",
+      "component": "final_decision",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 5939,
+      "completion_tokens": 1953,
+      "cached_prompt_tokens": 1024,
+      "reasoning_tokens": null,
+      "latency_ms": 7282,
+      "cost_usd": "0.004125",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:49:47.322148+00:00"
+    },
+    {
+      "query_run_id": "de545c41-2222-45d9-aa78-08014a11fcbe",
+      "component": "action_classifier",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 2,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3056,
+      "completion_tokens": 790,
+      "cached_prompt_tokens": 768,
+      "reasoning_tokens": null,
+      "latency_ms": 3984,
+      "cost_usd": "0.001865",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:49:51.322819+00:00"
+    },
+    {
+      "query_run_id": "de545c41-2222-45d9-aa78-08014a11fcbe",
+      "component": "evaluator",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 4722,
+      "completion_tokens": 289,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2375,
+      "cost_usd": "0.001763",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:49:54.149240+00:00"
+    }
+  ],
+  "cost_usd_app": "0.021118",
+  "cost_usd_computed": "0.010201446"
+}

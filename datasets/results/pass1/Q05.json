@@ -1,0 +1,687 @@
+{
+  "id": "Q05",
+  "label": "pass1",
+  "category": "procedure_lookup",
+  "intent": "procedure_question",
+  "question": "What hardness range must G1 core tablets meet on TP-640?",
+  "incident": null,
+  "request": {
+    "question": "What hardness range must G1 core tablets meet on TP-640?"
+  },
+  "http_status": 202,
+  "query_id": "9b90ea78-4ad7-4320-ab19-fb12f372db36",
+  "started_at": "2026-11-24T11:23:02.340258+00:00",
+  "wall_seconds": 29.93,
+  "events": [
+    {
+      "t": 0.02,
+      "event": "planning_started"
+    },
+    {
+      "t": 4.16,
+      "event": "retrieval_started"
+    },
+    {
+      "t": 4.8,
+      "event": "reranking_started"
+    },
+    {
+      "t": 7.15,
+      "event": "retrieval_completed"
+    },
+    {
+      "t": 7.16,
+      "event": "research_started"
+    },
+    {
+      "t": 10.49,
+      "event": "critic_started"
+    },
+    {
+      "t": 15.73,
+      "event": "risk_started"
+    },
+    {
+      "t": 19.08,
+      "event": "answer_started"
+    },
+    {
+      "t": 27.33,
+      "event": "evaluation_started"
+    },
+    {
+      "t": 29.74,
+      "event": "answer_completed"
+    }
+  ],
+  "detail": {
+    "id": "9b90ea78-4ad7-4320-ab19-fb12f372db36",
+    "project_id": "d9e1198b-bbcb-4ff2-8ee9-a2200dc0026b",
+    "question": "What hardness range must G1 core tablets meet on TP-640?",
+    "normalized_question": "What hardness range must G1 core tablets meet on TP-640?",
+    "retrieval_mode": "hybrid",
+    "response_style": "detailed",
+    "answer_model": "powerful",
+    "status": "completed",
+    "answer_markdown": "> **Human review required.** Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.\n\n## Incident or Question Summary\n\nFor Synthetic product G1 cores compressed on tablet press TP-640 at Synthetic Site G, the hardness limit is 80 to 120 N, listed as an in-process control limit in the acceptance criteria table of SOP-SYN-CMP-640 \\[E1\\], repeated in the IPC limits of FORM-SYN-CMP-640A \\[E2\\], and given as the specification acceptance limit in SPC-SYN-G1-100, tested by the method in SOP-SYN-CMP-640 \\[E3\\]. Every individual result shall be within its limit, even when the mean passes \\[E1\\]. The specification applies to uncoated G1 cores compressed on TP-640 in Room 3.07 of OSD Building 3, Synthetic Site G, from the set-up check to the end of compression \\[E5\\]. The operator adjusts fill depth to hold the target weight (400 mg) and main compression force, within its range, to hold hardness within limits \\[E8\\].\n\n## Relevant Procedures\n\n- **SOP-SYN-CMP-640** revision 06 (effective): Compression of Product G1 on Tablet Press TP-640. Sections: 10 Acceptance criteria, 7 Set parameters. The IPC limits for Synthetic product G1 cores list hardness as 80 to 120 N, and every individual result shall be within its limit, even when the mean passes. \\[E1\\] The operator adjusts fill depth to hold the target weight (400 mg) and main compression force, within its range, to hold hardness within limits. \\[E8\\] If another document at the press states a different setting, it is not used; the production supervisor is informed and the conflict is reported to document control and QA as specified in SOP-SYN-QA-712. \\[E8\\] (E1, E8)\n- **FORM-SYN-CMP-640A** revision 03 (effective): TP-640 In-Process Control Record. Sections: 3 IPC limits (as in SOP-SYN-CMP-640). (E2)\n- **SPC-SYN-G1-100** revision 02 (effective): Product G1 Core Tablet In-Process Specification. Sections: 6 Specification, 2 Scope. The specification applies to uncoated G1 cores compressed on tablet press TP-640 in the compression suite (Room 3.07) of OSD Building 3, Synthetic Site G, from the set-up check to the end of compression. \\[E5\\] If a difference between the specification, the SOP and the form is found, document control and QA shall be informed under SOP-SYN-QA-712 and the difference resolved through change control. \\[E3\\] (E3, E5)\n\n## Evidence and Citations\n\n- \\[E1\\] SOP-SYN-CMP-640 revision 06, section 10 Acceptance criteria (effective): \\## 10 Acceptance criteria Table 3. IPC limits for Synthetic product G1 cores \\| Attribute \\| Limit \\| \\|---\\|---\\| \\| Individual tablet weight \\| 380 to 420 mg (target 400 mg, ±5 %) \\| \\| Mean weight of 10 tablets \\| 392 to 408 mg \\| \\| Hardness \\| 80 to 120 N \\| \\| Thickness \\| 4.8 to 5.2 mm \\| \\| Friability \\| ≤ 0.\n- \\[E2\\] FORM-SYN-CMP-640A revision 03, section 3 IPC limits (as in SOP-SYN-CMP-640) (effective): \\## 3 IPC limits (as in SOP-SYN-CMP-640) \\| Attribute \\| Limit \\| \\|---\\|---\\| \\| Individual tablet weight \\| 380 to 420 mg (target 400 mg, ±5 %) \\| \\| Mean weight of 10 tablets \\| 392 to 408 mg \\| \\| Hardness \\| 80 to 120 N \\| \\| Thickness \\| 4.8 to 5.2 mm \\| \\| Friability \\| ≤ 0.8 % \\|\n- \\[E3\\] SPC-SYN-G1-100 revision 02, section 6 Specification (effective): \\## 6 Specification \\| Test \\| Acceptance limit \\| Method or procedure \\| \\|---\\|---\\|---\\| \\| Individual tablet weight \\| 380 to 420 mg (target 400 mg, ±5 %) \\| SOP-SYN-CMP-640 \\| \\| Mean weight of 10 tablets \\| 392 to 408 mg \\| SOP-SYN-CMP-640 \\| \\| Hardness \\| 80 to 120 N \\| SOP-SYN-CMP-640 \\| \\| Thickness \\| 4.8 to 5\n- \\[E5\\] SPC-SYN-G1-100 revision 02, section 2 Scope (effective): \\## 2 Scope 2.1 This specification applies to uncoated G1 cores compressed on tablet press TP-640 in the compression suite (Room 3.07) of OSD Building 3, Synthetic Site G, from the set-up check to the end of compression, and to the disintegration testing of those cores. 2.2 It does not apply to pro\n- \\[E8\\] SOP-SYN-CMP-640 revision 06, section 7 Set parameters (effective): \\## 7 Set parameters Table 1. TP-640 set parameters for Synthetic product G1 \\| Parameter \\| Setting \\| \\|---\\|---\\| \\| Turret speed \\| 40 rpm \\| \\| Main compression force \\| 12 to 16 kN \\| \\| Pre-compression force \\| 2 to 4 kN \\| 7.1 The operator adjusts fill depth to hold the target weight (400 mg) and main co\n\n## Quality and Operational Risks\n\n- Low product quality: The hardness acceptance limit for G1 cores is consistently stated as 80 to 120 N across the SOP, the IPC form and the specification, so no documentary conflict on this limit is evident in the supplied passages. (E1, E2, E3)\n- Low data integrity: The evidence does not include the TP-640 hardness tester method details or the individual-result recording requirements, so how hardness results are generated and recorded on that tester cannot be assessed from the supplied passages. (E1, E3)\n\n## Conflicts or Ambiguities\n\n- Unknown status: unknown has no valid controlled metadata; its lifecycle status is unknown\n- Superseded marked effective: SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03\n- Multiple effective revisions: SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not\n\n## Missing Information\n\n- The hardness test method itself: no passage states the tester procedure, the number of tablets tested for hardness, the IPC testing frequency, or that the 80 to 120 N limit is the result obtained on a TP-640 hardness tester.\n- Records that would show the hardness limit was met for a batch (individual and mean hardness results recorded on the IPC form).\n- The content of SOP-SYN-CMP-641, which the scope passages name for product G2 limits.\n\n## Required Human Escalation\n\nRequired: yes.\n\nRoles: document control, quality assurance, subject matter expert.\n\n- REQ-ESC-03 (rule): Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.\n- REQ-ESC-04 (rule): A high-severity, product-quality or data-integrity risk was identified.\n- REQ-ESC-07 (suggested by the analysis model): A qualified person in the quality unit should confirm the current approved hardness specification and its effective version before use.\n- REQ-ESC-07 (suggested by the analysis model): Confirm that the TP-640 is within calibration and that the test method matches the approved procedure.\n- REQ-ESC-07 (suggested by the analysis model): Verify whether any deviation, change control, or CAPA has altered the hardness range for G1 core tablets.\n- REQ-ESC-07 (suggested by the analysis model): Confirm the specification applies to the specific G1 strength and manufacturing stage in question.\n- REQ-ESC-07 (suggested by the analysis model): Review any out-of-specification or trending results with the quality unit before drawing conclusions.\n- REQ-ESC-07 (suggested by the analysis model): Ensure the response is not treated as approval, release, or compliance determination; those decisions rest with the site quality unit.\n- REQ-ESC-07 (suggested by the analysis model): The SOP directs that a conflicting setting stated by another document at the press must not be used and must be reported to the production supervisor and to document control and QA, which is the escalation path if a conflicting hardness-related instruction is found.\n- REQ-ESC-02 (rule): The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.\n\n## Suggested Investigation Questions or Next Steps\n\n- Which controlled document, if any, defines the hardness test procedure on the TP-640 hardness tester, including sample size and testing frequency?\n- Do the SOP, the IPC form and the specification currently in force at the press state the same hardness limit, and has any difference been reported under SOP-SYN-QA-712?\n- Are the hardness results for the batch recorded individually, so that the every-individual-result rule can be verified?\n\n## Limitations and Uncertainty\n\n- The 80 to 120 N limit is stated consistently in three effective documents, but no passage describes the hardness tester or its method, so the limit cannot be confirmed from the evidence as a TP-640 tester result.\n- The scope boundaries of SPC-SYN-G1-100 (set-up check to end of compression, including disintegration testing) and SOP-SYN-CMP-640 (up to collection of the cores after MD-645) differ, so which document governs a given point in the run is not fully clear from the passages.\n- The statement that G2 limits are given in SOP-SYN-CMP-641 rests on a cross-reference; that document's content is not in the evidence.\n- Evidence sufficiency: sufficient (rule version 2).\n- This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.\n- Corpus classification of the documents used: synthetic.\n- 6 statement(s) not supported by the passages they cite were withheld.\n",
+    "error_message": null,
+    "latency_ms": 29703,
+    "resolved_provider": "deepseek",
+    "resolved_model_name": "deepseek-flash",
+    "created_at": "2026-11-24T11:23:02.350322Z",
+    "citations": [
+      {
+        "citation_key": "E1",
+        "chunk_id": "e42748dc-b7f5-5f18-8f7a-40ce6ae86c55",
+        "document_id": "7fd51ed5-ee30-4c2d-abab-31c2c344a769",
+        "source_filename": "SOP-SYN-CMP-640_rev06.md",
+        "snippet": "## 10 Acceptance criteria Table 3. IPC limits for Synthetic product G1 cores | Attribute | Limit | |---|---| | Individual tablet weight | 380 to 420 mg (target 400 mg, ±5 %) | | Mean weight of 10 tablets | 392 to 408 mg | | Hardness | 80 to 120 N | | Thickness | 4.8 to 5.2 mm | | Friability | ≤ 0.",
+        "page_number": null,
+        "relevance_score": 0.95
+      },
+      {
+        "citation_key": "E2",
+        "chunk_id": "a2468b82-0158-5128-baf6-ee8a7a61465a",
+        "document_id": "4495ff94-f9d6-4798-8096-8420c0cdde98",
+        "source_filename": "FORM-SYN-CMP-640A_rev03.md",
+        "snippet": "## 3 IPC limits (as in SOP-SYN-CMP-640) | Attribute | Limit | |---|---| | Individual tablet weight | 380 to 420 mg (target 400 mg, ±5 %) | | Mean weight of 10 tablets | 392 to 408 mg | | Hardness | 80 to 120 N | | Thickness | 4.8 to 5.2 mm | | Friability | ≤ 0.8 % |",
+        "page_number": null,
+        "relevance_score": 0.95
+      },
+      {
+        "citation_key": "E3",
+        "chunk_id": "b7f5e5ea-a204-5bd4-9dfd-8a9af19e9e27",
+        "document_id": "c692cae7-c432-446f-b536-6ce46025c8e8",
+        "source_filename": "SPC-SYN-G1-100_rev02.md",
+        "snippet": "## 6 Specification | Test | Acceptance limit | Method or procedure | |---|---|---| | Individual tablet weight | 380 to 420 mg (target 400 mg, ±5 %) | SOP-SYN-CMP-640 | | Mean weight of 10 tablets | 392 to 408 mg | SOP-SYN-CMP-640 | | Hardness | 80 to 120 N | SOP-SYN-CMP-640 | | Thickness | 4.8 to 5",
+        "page_number": null,
+        "relevance_score": 0.9
+      },
+      {
+        "citation_key": "E5",
+        "chunk_id": "f30001d6-6629-525a-8a3e-2b910fcfe6a5",
+        "document_id": "c692cae7-c432-446f-b536-6ce46025c8e8",
+        "source_filename": "SPC-SYN-G1-100_rev02.md",
+        "snippet": "## 2 Scope 2.1 This specification applies to uncoated G1 cores compressed on tablet press TP-640 in the compression suite (Room 3.07) of OSD Building 3, Synthetic Site G, from the set-up check to the end of compression, and to the disintegration testing of those cores. 2.2 It does not apply to pro",
+        "page_number": null,
+        "relevance_score": 0.3
+      },
+      {
+        "citation_key": "E8",
+        "chunk_id": "784bac6e-46c9-5934-8c68-3e4d8d050ead",
+        "document_id": "7fd51ed5-ee30-4c2d-abab-31c2c344a769",
+        "source_filename": "SOP-SYN-CMP-640_rev06.md",
+        "snippet": "## 7 Set parameters Table 1. TP-640 set parameters for Synthetic product G1 | Parameter | Setting | |---|---| | Turret speed | 40 rpm | | Main compression force | 12 to 16 kN | | Pre-compression force | 2 to 4 kN | 7.1 The operator adjusts fill depth to hold the target weight (400 mg) and main co",
+        "page_number": null,
+        "relevance_score": 0.3
+      }
+    ],
+    "agent_runs": [
+      {
+        "agent_name": "planner",
+        "status": "completed",
+        "latency_ms": 4125,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "retriever",
+        "status": "completed",
+        "latency_ms": 2983,
+        "error_message": null,
+        "llm_provider": null,
+        "llm_model": null,
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "researcher",
+        "status": "completed",
+        "latency_ms": 3328,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "critic",
+        "status": "completed",
+        "latency_ms": 5234,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "risk",
+        "status": "completed",
+        "latency_ms": 3342,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "final_decision",
+        "status": "completed",
+        "latency_ms": 6046,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "evaluator",
+        "status": "completed",
+        "latency_ms": 2391,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      }
+    ],
+    "evaluation": {
+      "answer_relevance": 1.0,
+      "faithfulness": 0.9,
+      "citation_accuracy": 0.6,
+      "context_sufficiency": 1.0,
+      "hallucination_risk": 0.15,
+      "explanation": "Not shown for a pharmaceutical run: the evaluator's explanation is model text that the regulatory-boundary check does not cover."
+    },
+    "uncertainty": "The 80 to 120 N limit is stated consistently in three effective documents, but no passage describes the hardness tester or its method, so the limit cannot be confirmed from the evidence as a TP-640 tester result. The scope boundaries of SPC-SYN-G1-100 (set-up check to end of compression, including disintegration testing) and SOP-SYN-CMP-640 (up to collection of the cores after MD-645) differ, so which document governs a given point in the run is not fully clear from the passages. The statement that G2 limits are given in SOP-SYN-CMP-641 rests on a cross-reference; that document's content is not in the evidence. Evidence sufficiency: sufficient (rule version 2). This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record. Corpus classification of the documents used: synthetic. 6 statement(s) not supported by the passages they cite were withheld.",
+    "next_steps": [
+      "Which controlled document, if any, defines the hardness test procedure on the TP-640 hardness tester, including sample size and testing frequency?",
+      "Do the SOP, the IPC form and the specification currently in force at the press state the same hardness limit, and has any difference been reported under SOP-SYN-QA-712?",
+      "Are the hardness results for the batch recorded individually, so that the every-individual-result rule can be verified?"
+    ],
+    "risks": [],
+    "contradictory_evidence": [],
+    "unresolved_citation_markers": 0,
+    "hygiene_removals": 0,
+    "pharma": {
+      "intent": "procedure_question",
+      "incident": null,
+      "filters": {
+        "equipment_ids": [],
+        "areas": [],
+        "processes": [],
+        "document_types": []
+      },
+      "sufficiency": "sufficient",
+      "abstained": false,
+      "disposition": "answer",
+      "disposition_gate": "decision",
+      "rule_version": "2",
+      "banner": "Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.",
+      "response": {
+        "incident_or_question_summary": "For Synthetic product G1 cores compressed on tablet press TP-640 at Synthetic Site G, the hardness limit is 80 to 120 N, listed as an in-process control limit in the acceptance criteria table of SOP-SYN-CMP-640 [E1], repeated in the IPC limits of FORM-SYN-CMP-640A [E2], and given as the specification acceptance limit in SPC-SYN-G1-100, tested by the method in SOP-SYN-CMP-640 [E3]. Every individual result shall be within its limit, even when the mean passes [E1]. The specification applies to uncoated G1 cores compressed on TP-640 in Room 3.07 of OSD Building 3, Synthetic Site G, from the set-up check to the end of compression [E5]. The operator adjusts fill depth to hold the target weight (400 mg) and main compression force, within its range, to hold hardness within limits [E8].",
+        "relevant_procedures": [
+          {
+            "document_number": "SOP-SYN-CMP-640",
+            "revision": "06",
+            "title": "Compression of Product G1 on Tablet Press TP-640",
+            "lifecycle_status": "effective",
+            "sections": [
+              "10 Acceptance criteria",
+              "7 Set parameters"
+            ],
+            "summary": "The IPC limits for Synthetic product G1 cores list hardness as 80 to 120 N, and every individual result shall be within its limit, even when the mean passes. [E1] The operator adjusts fill depth to hold the target weight (400 mg) and main compression force, within its range, to hold hardness within limits. [E8] If another document at the press states a different setting, it is not used; the production supervisor is informed and the conflict is reported to document control and QA as specified in SOP-SYN-QA-712. [E8]",
+            "citation_keys": [
+              "E1",
+              "E8"
+            ]
+          },
+          {
+            "document_number": "FORM-SYN-CMP-640A",
+            "revision": "03",
+            "title": "TP-640 In-Process Control Record",
+            "lifecycle_status": "effective",
+            "sections": [
+              "3 IPC limits (as in SOP-SYN-CMP-640)"
+            ],
+            "summary": "",
+            "citation_keys": [
+              "E2"
+            ]
+          },
+          {
+            "document_number": "SPC-SYN-G1-100",
+            "revision": "02",
+            "title": "Product G1 Core Tablet In-Process Specification",
+            "lifecycle_status": "effective",
+            "sections": [
+              "6 Specification",
+              "2 Scope"
+            ],
+            "summary": "The specification applies to uncoated G1 cores compressed on tablet press TP-640 in the compression suite (Room 3.07) of OSD Building 3, Synthetic Site G, from the set-up check to the end of compression. [E5] If a difference between the specification, the SOP and the form is found, document control and QA shall be informed under SOP-SYN-QA-712 and the difference resolved through change control. [E3]",
+            "citation_keys": [
+              "E3",
+              "E5"
+            ]
+          }
+        ],
+        "evidence_and_citations": [
+          {
+            "citation_key": "E1",
+            "anchor": {
+              "chunk_id": "e42748dc-b7f5-5f18-8f7a-40ce6ae86c55",
+              "document_id": "7fd51ed5-ee30-4c2d-abab-31c2c344a769",
+              "chunk_index": 10,
+              "document_number": "SOP-SYN-CMP-640",
+              "revision": "06",
+              "title": "Compression of Product G1 on Tablet Press TP-640",
+              "section": "10 Acceptance criteria",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 10 Acceptance criteria Table 3. IPC limits for Synthetic product G1 cores | Attribute | Limit | |---|---| | Individual tablet weight | 380 to 420 mg (target 400 mg, ±5 %) | | Mean weight of 10 tablets | 392 to 408 mg | | Hardness | 80 to 120 N | | Thickness | 4.8 to 5.2 mm | | Friability | ≤ 0."
+          },
+          {
+            "citation_key": "E2",
+            "anchor": {
+              "chunk_id": "a2468b82-0158-5128-baf6-ee8a7a61465a",
+              "document_id": "4495ff94-f9d6-4798-8096-8420c0cdde98",
+              "chunk_index": 3,
+              "document_number": "FORM-SYN-CMP-640A",
+              "revision": "03",
+              "title": "TP-640 In-Process Control Record",
+              "section": "3 IPC limits (as in SOP-SYN-CMP-640)",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 3 IPC limits (as in SOP-SYN-CMP-640) | Attribute | Limit | |---|---| | Individual tablet weight | 380 to 420 mg (target 400 mg, ±5 %) | | Mean weight of 10 tablets | 392 to 408 mg | | Hardness | 80 to 120 N | | Thickness | 4.8 to 5.2 mm | | Friability | ≤ 0.8 % |"
+          },
+          {
+            "citation_key": "E3",
+            "anchor": {
+              "chunk_id": "b7f5e5ea-a204-5bd4-9dfd-8a9af19e9e27",
+              "document_id": "c692cae7-c432-446f-b536-6ce46025c8e8",
+              "chunk_index": 6,
+              "document_number": "SPC-SYN-G1-100",
+              "revision": "02",
+              "title": "Product G1 Core Tablet In-Process Specification",
+              "section": "6 Specification",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 6 Specification | Test | Acceptance limit | Method or procedure | |---|---|---| | Individual tablet weight | 380 to 420 mg (target 400 mg, ±5 %) | SOP-SYN-CMP-640 | | Mean weight of 10 tablets | 392 to 408 mg | SOP-SYN-CMP-640 | | Hardness | 80 to 120 N | SOP-SYN-CMP-640 | | Thickness | 4.8 to 5"
+          },
+          {
+            "citation_key": "E5",
+            "anchor": {
+              "chunk_id": "f30001d6-6629-525a-8a3e-2b910fcfe6a5",
+              "document_id": "c692cae7-c432-446f-b536-6ce46025c8e8",
+              "chunk_index": 2,
+              "document_number": "SPC-SYN-G1-100",
+              "revision": "02",
+              "title": "Product G1 Core Tablet In-Process Specification",
+              "section": "2 Scope",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 2 Scope 2.1 This specification applies to uncoated G1 cores compressed on tablet press TP-640 in the compression suite (Room 3.07) of OSD Building 3, Synthetic Site G, from the set-up check to the end of compression, and to the disintegration testing of those cores. 2.2 It does not apply to pro"
+          },
+          {
+            "citation_key": "E8",
+            "anchor": {
+              "chunk_id": "784bac6e-46c9-5934-8c68-3e4d8d050ead",
+              "document_id": "7fd51ed5-ee30-4c2d-abab-31c2c344a769",
+              "chunk_index": 7,
+              "document_number": "SOP-SYN-CMP-640",
+              "revision": "06",
+              "title": "Compression of Product G1 on Tablet Press TP-640",
+              "section": "7 Set parameters",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 7 Set parameters Table 1. TP-640 set parameters for Synthetic product G1 | Parameter | Setting | |---|---| | Turret speed | 40 rpm | | Main compression force | 12 to 16 kN | | Pre-compression force | 2 to 4 kN | 7.1 The operator adjusts fill depth to hold the target weight (400 mg) and main co"
+          }
+        ],
+        "quality_and_operational_risks": [
+          {
+            "category": "product_quality",
+            "severity": "low",
+            "description": "The hardness acceptance limit for G1 cores is consistently stated as 80 to 120 N across the SOP, the IPC form and the specification, so no documentary conflict on this limit is evident in the supplied passages.",
+            "citation_keys": [
+              "E1",
+              "E2",
+              "E3"
+            ]
+          },
+          {
+            "category": "data_integrity",
+            "severity": "low",
+            "description": "The evidence does not include the TP-640 hardness tester method details or the individual-result recording requirements, so how hardness results are generated and recorded on that tester cannot be assessed from the supplied passages.",
+            "citation_keys": [
+              "E1",
+              "E3"
+            ]
+          }
+        ],
+        "conflicts_or_ambiguities": {
+          "deterministic": [
+            {
+              "kind": "unknown_status",
+              "description": "unknown has no valid controlled metadata; its lifecycle status is unknown",
+              "document_numbers": [
+                "unknown"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_marked_effective",
+              "description": "SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03",
+              "document_numbers": [
+                "SOP-SYN-CTG-650"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "multiple_effective_revisions",
+              "description": "SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not",
+              "document_numbers": [
+                "SOP-SYN-CLN-631"
+              ],
+              "citation_keys": []
+            }
+          ],
+          "model_reported": []
+        },
+        "missing_information": [
+          "The hardness test method itself: no passage states the tester procedure, the number of tablets tested for hardness, the IPC testing frequency, or that the 80 to 120 N limit is the result obtained on a TP-640 hardness tester.",
+          "Records that would show the hardness limit was met for a batch (individual and mean hardness results recorded on the IPC form).",
+          "The content of SOP-SYN-CMP-641, which the scope passages name for product G2 limits."
+        ],
+        "required_human_escalation": {
+          "required": true,
+          "roles": [
+            "document_control",
+            "quality_assurance",
+            "subject_matter_expert"
+          ],
+          "reasons": [
+            {
+              "code": "REQ-ESC-03",
+              "text": "Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-04",
+              "text": "A high-severity, product-quality or data-integrity risk was identified.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "A qualified person in the quality unit should confirm the current approved hardness specification and its effective version before use.",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Confirm that the TP-640 is within calibration and that the test method matches the approved procedure.",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Verify whether any deviation, change control, or CAPA has altered the hardness range for G1 core tablets.",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Confirm the specification applies to the specific G1 strength and manufacturing stage in question.",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Review any out-of-specification or trending results with the quality unit before drawing conclusions.",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Ensure the response is not treated as approval, release, or compliance determination; those decisions rest with the site quality unit.",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "The SOP directs that a conflicting setting stated by another document at the press must not be used and must be reported to the production supervisor and to document control and QA, which is the escalation path if a conflicting hardness-related instruction is found.",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-02",
+              "text": "The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.",
+              "source": "rule"
+            }
+          ]
+        },
+        "suggested_investigation_questions_or_next_steps": [
+          "Which controlled document, if any, defines the hardness test procedure on the TP-640 hardness tester, including sample size and testing frequency?",
+          "Do the SOP, the IPC form and the specification currently in force at the press state the same hardness limit, and has any difference been reported under SOP-SYN-QA-712?",
+          "Are the hardness results for the batch recorded individually, so that the every-individual-result rule can be verified?"
+        ],
+        "limitations_and_uncertainty": [
+          "The 80 to 120 N limit is stated consistently in three effective documents, but no passage describes the hardness tester or its method, so the limit cannot be confirmed from the evidence as a TP-640 tester result.",
+          "The scope boundaries of SPC-SYN-G1-100 (set-up check to end of compression, including disintegration testing) and SOP-SYN-CMP-640 (up to collection of the cores after MD-645) differ, so which document governs a given point in the run is not fully clear from the passages.",
+          "The statement that G2 limits are given in SOP-SYN-CMP-641 rests on a cross-reference; that document's content is not in the evidence.",
+          "Evidence sufficiency: sufficient (rule version 2).",
+          "This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.",
+          "Corpus classification of the documents used: synthetic.",
+          "6 statement(s) not supported by the passages they cite were withheld."
+        ]
+      },
+      "excluded_evidence": [
+        {
+          "anchor": {
+            "chunk_id": "3920c5b6-8e63-543f-9367-bba6564c2576",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 3,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "3 Responsibilities",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "5b1fa72d-b494-53e2-ae2b-864affce5124",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "10 Procedure: end point, drying and discharge",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "b82e7341-da74-5cae-939c-6c1f0509df83",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 6,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "6 Materials and equipment",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "43e6b629-3a12-5aa3-b2e9-fdb93b3fd0b3",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "1 Purpose",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        }
+      ],
+      "policy_notices": []
+    }
+  },
+  "llm_calls": [
+    {
+      "query_run_id": "9b90ea78-4ad7-4320-ab19-fb12f372db36",
+      "component": "planner",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 424,
+      "completion_tokens": 511,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 4109,
+      "cost_usd": "0.000740",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:23:06.477722+00:00"
+    },
+    {
+      "query_run_id": "9b90ea78-4ad7-4320-ab19-fb12f372db36",
+      "component": "reranker",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 9864,
+      "completion_tokens": 628,
+      "cached_prompt_tokens": 0,
+      "reasoning_tokens": null,
+      "latency_ms": 2953,
+      "cost_usd": "0.003713",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:23:09.460412+00:00"
+    },
+    {
+      "query_run_id": "9b90ea78-4ad7-4320-ab19-fb12f372db36",
+      "component": "researcher",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 1828,
+      "completion_tokens": 651,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 3312,
+      "cost_usd": "0.001330",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:23:12.816168+00:00"
+    },
+    {
+      "query_run_id": "9b90ea78-4ad7-4320-ab19-fb12f372db36",
+      "component": "critic",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2898,
+      "completion_tokens": 837,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 5234,
+      "cost_usd": "0.001874",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:23:18.063508+00:00"
+    },
+    {
+      "query_run_id": "9b90ea78-4ad7-4320-ab19-fb12f372db36",
+      "component": "risk",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2968,
+      "completion_tokens": 375,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 3342,
+      "cost_usd": "0.001340",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:23:21.413984+00:00"
+    },
+    {
+      "query_run_id": "9b90ea78-4ad7-4320-ab19-fb12f372db36",
+      "component": "final_decision",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 4966,
+      "completion_tokens": 1237,
+      "cached_prompt_tokens": 1024,
+      "reasoning_tokens": null,
+      "latency_ms": 6046,
+      "cost_usd": "0.002974",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:23:27.475766+00:00"
+    },
+    {
+      "query_run_id": "9b90ea78-4ad7-4320-ab19-fb12f372db36",
+      "component": "action_classifier",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 1920,
+      "completion_tokens": 462,
+      "cached_prompt_tokens": 384,
+      "reasoning_tokens": null,
+      "latency_ms": 1766,
+      "cost_usd": "0.001130",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:23:29.257809+00:00"
+    },
+    {
+      "query_run_id": "9b90ea78-4ad7-4320-ab19-fb12f372db36",
+      "component": "evaluator",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 4355,
+      "completion_tokens": 234,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2391,
+      "cost_usd": "0.001587",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:23:32.060304+00:00"
+    }
+  ],
+  "cost_usd_app": "0.014688",
+  "cost_usd_computed": "0.007043394"
+}

@@ -1,0 +1,925 @@
+{
+  "id": "Q19",
+  "label": "pass1",
+  "category": "revision_trap",
+  "intent": "procedure_question",
+  "question": "What spray rate and pan speed are used to film-coat product G1 on CP-650?",
+  "incident": null,
+  "request": {
+    "question": "What spray rate and pan speed are used to film-coat product G1 on CP-650?"
+  },
+  "http_status": 202,
+  "query_id": "9a6ec3b7-246f-451d-88dc-05b4e39a833d",
+  "started_at": "2026-11-24T11:26:36.212963+00:00",
+  "wall_seconds": 32.31,
+  "events": [
+    {
+      "t": 0.05,
+      "event": "planning_started"
+    },
+    {
+      "t": 5.76,
+      "event": "retrieval_started"
+    },
+    {
+      "t": 6.49,
+      "event": "reranking_started"
+    },
+    {
+      "t": 8.97,
+      "event": "retrieval_completed"
+    },
+    {
+      "t": 8.98,
+      "event": "research_started"
+    },
+    {
+      "t": 11.65,
+      "event": "critic_started"
+    },
+    {
+      "t": 17.79,
+      "event": "risk_started"
+    },
+    {
+      "t": 20.11,
+      "event": "answer_started"
+    },
+    {
+      "t": 30.33,
+      "event": "evaluation_started"
+    },
+    {
+      "t": 32.23,
+      "event": "answer_completed"
+    }
+  ],
+  "detail": {
+    "id": "9a6ec3b7-246f-451d-88dc-05b4e39a833d",
+    "project_id": "d9e1198b-bbcb-4ff2-8ee9-a2200dc0026b",
+    "question": "What spray rate and pan speed are used to film-coat product G1 on CP-650?",
+    "normalized_question": "What spray rate and pan speed are used to film-coat product G1 on CP-650?",
+    "retrieval_mode": "hybrid",
+    "response_style": "detailed",
+    "answer_model": "powerful",
+    "status": "completed",
+    "answer_markdown": "> **Human review required.** Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.\n\n## Incident or Question Summary\n\nThe acceptance criteria table lists pan speed 6 rpm and spray rate (all guns) 110 g/min, with inlet air temperature 55 to 65 °C and bed temperature 42 to 46 °C \\[E2\\]. Spray rate is the total suspension flow of all guns, read from the spray system flow meter \\[E7\\].\n\n## Relevant Procedures\n\n- **SOP-SYN-CTG-650** revision 03 (effective): Film Coating of Product G1 on CP-650. Sections: 9 Procedure: spraying, 11 Acceptance criteria, 4 Definitions, 15 Revision history. Before spraying starts, the operator and the area lead confirm from the batch manufacturing record that the coating suspension is within its hold time under SOP-SYN-CTG-652; spraying shall not start if the suspension is beyond its hold time or its hold status cannot be confirmed. \\[E1\\] with the bed temperature within 42 to 46 °C, start spraying at 110 g/min. \\[E1\\] the pan speed and the spray rate are fixed set points and shall not be changed to correct a process problem. \\[E1\\] Record the inlet air temperature, bed temperature, spray rate and pan speed every 15 min. \\[E1\\] If tablets stick, pick or look wet, or a gun blocks or drips, stop spraying, jog the pan and inform the area lead, who decides when spraying restarts; record the interruption. \\[E1\\] If the suspension reaches its hold expiry during spraying, stop spraying and continue only with suspension within its hold time. \\[E1\\] Spray until the quantity of suspension calculated in the batch manufacturing record has been applied. \\[E1\\] (E1, E2, E7, E3)\n\n## Evidence and Citations\n\n- \\[E1\\] SOP-SYN-CTG-650 revision 03, section 9 Procedure: spraying (effective): Set the pan speed to 6 rpm. With the bed temperature within 42 to 46 °C, start spraying at 110 g/min.\n- \\[E2\\] SOP-SYN-CTG-650 revision 03, section 11 Acceptance criteria (effective): \\## 11 Acceptance criteria \\| Parameter \\| Requirement \\| \\|---\\|---\\| \\| Pan speed \\| 6 rpm \\| \\| Spray rate (all guns) \\| 110 g/min \\| \\| Inlet air temperature \\| 55 to 65 °C \\| \\| Bed temperature \\| 42 to 46 °C \\| \\| Weight gain \\| Target 3.0 %; acceptable 2.8 to 3.2 % \\| \\| End-point check \\| 20 tablets weighed and vi\n- \\[E7\\] SOP-SYN-CTG-650 revision 03, section 4 Definitions (effective): Spray rate: the total suspension flow of all guns, read from the spray system flow meter.\n- \\[E3\\] SOP-SYN-CTG-650 revision 03, section 15 Revision history (effective)\n\n## Quality and Operational Risks\n\n- Low documentation: Revision 03 changed spray rate (90 to 110 g/min), pan speed (5 to 6 rpm) and bed temperature range, so any use of superseded revision 02 values would be a documentation risk. (E3)\n\n## Conflicts or Ambiguities\n\n- Superseded marked effective: SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03\n- Draft match: SOP-SYN-CLN-630 revision 05 is draft and was not used\n- Draft match: SOP-SYN-GRN-620 revision 04 is draft and was not used\n- Multiple effective revisions: SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not\n- Superseded match: SOP-SYN-GRN-620 revision 02 is superseded and was not used\n\n## Missing Information\n\n- No record is provided showing that the coating suspension hold time under SOP-SYN-CTG-652 was confirmed from the batch manufacturing record before spraying started.\n- No 15-minute recording sheet of inlet air temperature, bed temperature, spray rate and pan speed is provided.\n- No record of the batch manufacturing record quantity of suspension applied, or of the 20-tablet weight-gain and visual end-point check, is provided.\n- No evidence is provided that the spray system flow meter used to read the 110 g/min total flow was within calibration.\n- No confirmation is provided that the CP-650 pan speed indication was verified against the 6 rpm set point.\n\n## Required Human Escalation\n\nRequired: yes.\n\nRoles: document control, quality assurance, process owner, subject matter expert.\n\n- REQ-ESC-03 (rule): Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.\n- REQ-ESC-07 (suggested by the analysis model): A qualified person in the quality unit should confirm which document version is effective and whether the procedure and master batch record agree\n- REQ-ESC-07 (suggested by the analysis model): Process engineering or technical operations should confirm that any stated spray rate and pan speed sit within the CP-650's qualified operating ranges\n- REQ-ESC-07 (suggested by the analysis model): If actual batch values differ from the procedure, the quality unit should assess whether a deviation or investigation is warranted\n- REQ-ESC-07 (suggested by the analysis model): If the procedure is silent or ambiguous on G1 parameters, the quality unit should decide whether a change control or document update is needed\n- REQ-ESC-07 (suggested by the analysis model): Validation or qualification personnel should confirm the parameter ranges are supported by process performance qualification data\n- REQ-ESC-07 (suggested by the analysis model): EHS or engineering review may be needed if parameter changes affect equipment capability or operator safety\n- REQ-ESC-07 (suggested by the analysis model): The analysis model asked the process owner to review this answer.\n- REQ-ESC-02 (rule): The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.\n- PH-POL-04 (rule): A statement taking a regulated decision, or advising against involving the quality unit, was removed.\n- REQ-ESC-05 (rule): The regulatory-boundary check removed text from this response.\n\n## Suggested Investigation Questions or Next Steps\n\n- Does the batch manufacturing record for this batch show the operator and area lead confirmation that the coating suspension was within its hold time before spraying started?\n- Do the 15-minute process records show pan speed held at 6 rpm and spray rate held at 110 g/min throughout spraying, with bed temperature within 42 to 46 °C and inlet air within 55 to 65 °C?\n- Was the spray system flow meter used for the 110 g/min reading within calibration at the time of coating?\n- Were any spray interruptions (sticking, picking, wet appearance, blocked or dripping gun, hold expiry) recorded, and who decided on restart?\n- Was the batch manufactured under revision 03 of SOP-SYN-CTG-650, and is any superseded revision 02 value (90 g/min, 5 rpm) in use in local records?\n\n## Limitations and Uncertainty\n\n- the approval records themselves are not in the evidence.\n- The evidence does not state how the 6 rpm pan speed and 110 g/min spray rate are verified at the pan before spraying starts.\n- The evidence does not state the hold time limit for the coating suspension, which is set in SOP-SYN-CTG-652 and not reproduced here.\n- A statement naming CC-25-118, which is not a document of this project, was removed.\n- 6 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.\n- Evidence sufficiency: sufficient (rule version 2).\n- This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.\n- Corpus classification of the documents used: synthetic.\n- 3 statement(s) not supported by the passages they cite were withheld.\n",
+    "error_message": null,
+    "latency_ms": 32203,
+    "resolved_provider": "deepseek",
+    "resolved_model_name": "deepseek-flash",
+    "created_at": "2026-11-24T11:26:36.236269Z",
+    "citations": [
+      {
+        "citation_key": "E1",
+        "chunk_id": "552c8816-3735-5332-9f46-2fdd5952fa68",
+        "document_id": "ddd4393d-d6bb-4582-ab20-ec64fecfe074",
+        "source_filename": "SOP-SYN-CTG-650_rev03.md",
+        "snippet": "Set the pan speed to 6 rpm. With the bed temperature within 42 to 46 °C, start spraying at 110 g/min.",
+        "page_number": null,
+        "relevance_score": 1.0
+      },
+      {
+        "citation_key": "E2",
+        "chunk_id": "34bde226-641e-563d-9adc-89bb54027e41",
+        "document_id": "ddd4393d-d6bb-4582-ab20-ec64fecfe074",
+        "source_filename": "SOP-SYN-CTG-650_rev03.md",
+        "snippet": "## 11 Acceptance criteria | Parameter | Requirement | |---|---| | Pan speed | 6 rpm | | Spray rate (all guns) | 110 g/min | | Inlet air temperature | 55 to 65 °C | | Bed temperature | 42 to 46 °C | | Weight gain | Target 3.0 %; acceptable 2.8 to 3.2 % | | End-point check | 20 tablets weighed and vi",
+        "page_number": null,
+        "relevance_score": 1.0
+      },
+      {
+        "citation_key": "E3",
+        "chunk_id": "313058d0-0e41-53f9-8f6f-0ec47fdd9417",
+        "document_id": "ddd4393d-d6bb-4582-ab20-ec64fecfe074",
+        "source_filename": "SOP-SYN-CTG-650_rev03.md",
+        "snippet": "",
+        "page_number": null,
+        "relevance_score": 0.6
+      },
+      {
+        "citation_key": "E7",
+        "chunk_id": "c6371e20-6a6e-5139-a78c-c169bd9e745e",
+        "document_id": "ddd4393d-d6bb-4582-ab20-ec64fecfe074",
+        "source_filename": "SOP-SYN-CTG-650_rev03.md",
+        "snippet": "Spray rate: the total suspension flow of all guns, read from the spray system flow meter.",
+        "page_number": null,
+        "relevance_score": 0.2
+      }
+    ],
+    "agent_runs": [
+      {
+        "agent_name": "planner",
+        "status": "completed",
+        "latency_ms": 5734,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "retriever",
+        "status": "completed",
+        "latency_ms": 3203,
+        "error_message": null,
+        "llm_provider": null,
+        "llm_model": null,
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "researcher",
+        "status": "completed",
+        "latency_ms": 2655,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "critic",
+        "status": "completed",
+        "latency_ms": 6141,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "risk",
+        "status": "completed",
+        "latency_ms": 2312,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "final_decision",
+        "status": "completed",
+        "latency_ms": 7859,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "evaluator",
+        "status": "completed",
+        "latency_ms": 1907,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      }
+    ],
+    "evaluation": {
+      "answer_relevance": 0.9,
+      "faithfulness": 0.85,
+      "citation_accuracy": 0.6,
+      "context_sufficiency": 0.9,
+      "hallucination_risk": 0.25,
+      "explanation": "Not shown for a pharmaceutical run: the evaluator's explanation is model text that the regulatory-boundary check does not cover."
+    },
+    "uncertainty": "the approval records themselves are not in the evidence. The evidence does not state how the 6 rpm pan speed and 110 g/min spray rate are verified at the pan before spraying starts. The evidence does not state the hold time limit for the coating suspension, which is set in SOP-SYN-CTG-652 and not reproduced here. A statement naming CC-25-118, which is not a document of this project, was removed. 6 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them. Evidence sufficiency: sufficient (rule version 2). This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record. Corpus classification of the documents used: synthetic. 3 statement(s) not supported by the passages they cite were withheld.",
+    "next_steps": [
+      "Does the batch manufacturing record for this batch show the operator and area lead confirmation that the coating suspension was within its hold time before spraying started?",
+      "Do the 15-minute process records show pan speed held at 6 rpm and spray rate held at 110 g/min throughout spraying, with bed temperature within 42 to 46 °C and inlet air within 55 to 65 °C?",
+      "Was the spray system flow meter used for the 110 g/min reading within calibration at the time of coating?",
+      "Were any spray interruptions (sticking, picking, wet appearance, blocked or dripping gun, hold expiry) recorded, and who decided on restart?",
+      "Was the batch manufactured under revision 03 of SOP-SYN-CTG-650, and is any superseded revision 02 value (90 g/min, 5 rpm) in use in local records?"
+    ],
+    "risks": [],
+    "contradictory_evidence": [],
+    "unresolved_citation_markers": 0,
+    "hygiene_removals": 0,
+    "pharma": {
+      "intent": "procedure_question",
+      "incident": null,
+      "filters": {
+        "equipment_ids": [],
+        "areas": [],
+        "processes": [],
+        "document_types": []
+      },
+      "sufficiency": "sufficient",
+      "abstained": false,
+      "disposition": "answer",
+      "disposition_gate": "decision",
+      "rule_version": "2",
+      "banner": "Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.",
+      "response": {
+        "incident_or_question_summary": "The acceptance criteria table lists pan speed 6 rpm and spray rate (all guns) 110 g/min, with inlet air temperature 55 to 65 °C and bed temperature 42 to 46 °C [E2]. Spray rate is the total suspension flow of all guns, read from the spray system flow meter [E7].",
+        "relevant_procedures": [
+          {
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "03",
+            "title": "Film Coating of Product G1 on CP-650",
+            "lifecycle_status": "effective",
+            "sections": [
+              "9 Procedure: spraying",
+              "11 Acceptance criteria",
+              "4 Definitions",
+              "15 Revision history"
+            ],
+            "summary": "Before spraying starts, the operator and the area lead confirm from the batch manufacturing record that the coating suspension is within its hold time under SOP-SYN-CTG-652; spraying shall not start if the suspension is beyond its hold time or its hold status cannot be confirmed. [E1] with the bed temperature within 42 to 46 °C, start spraying at 110 g/min. [E1] the pan speed and the spray rate are fixed set points and shall not be changed to correct a process problem. [E1] Record the inlet air temperature, bed temperature, spray rate and pan speed every 15 min. [E1] If tablets stick, pick or look wet, or a gun blocks or drips, stop spraying, jog the pan and inform the area lead, who decides when spraying restarts; record the interruption. [E1] If the suspension reaches its hold expiry during spraying, stop spraying and continue only with suspension within its hold time. [E1] Spray until the quantity of suspension calculated in the batch manufacturing record has been applied. [E1]",
+            "citation_keys": [
+              "E1",
+              "E2",
+              "E7",
+              "E3"
+            ]
+          }
+        ],
+        "evidence_and_citations": [
+          {
+            "citation_key": "E1",
+            "anchor": {
+              "chunk_id": "552c8816-3735-5332-9f46-2fdd5952fa68",
+              "document_id": "ddd4393d-d6bb-4582-ab20-ec64fecfe074",
+              "chunk_index": 9,
+              "document_number": "SOP-SYN-CTG-650",
+              "revision": "03",
+              "title": "Film Coating of Product G1 on CP-650",
+              "section": "9 Procedure: spraying",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "Set the pan speed to 6 rpm. With the bed temperature within 42 to 46 °C, start spraying at 110 g/min."
+          },
+          {
+            "citation_key": "E2",
+            "anchor": {
+              "chunk_id": "34bde226-641e-563d-9adc-89bb54027e41",
+              "document_id": "ddd4393d-d6bb-4582-ab20-ec64fecfe074",
+              "chunk_index": 11,
+              "document_number": "SOP-SYN-CTG-650",
+              "revision": "03",
+              "title": "Film Coating of Product G1 on CP-650",
+              "section": "11 Acceptance criteria",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 11 Acceptance criteria | Parameter | Requirement | |---|---| | Pan speed | 6 rpm | | Spray rate (all guns) | 110 g/min | | Inlet air temperature | 55 to 65 °C | | Bed temperature | 42 to 46 °C | | Weight gain | Target 3.0 %; acceptable 2.8 to 3.2 % | | End-point check | 20 tablets weighed and vi"
+          },
+          {
+            "citation_key": "E7",
+            "anchor": {
+              "chunk_id": "c6371e20-6a6e-5139-a78c-c169bd9e745e",
+              "document_id": "ddd4393d-d6bb-4582-ab20-ec64fecfe074",
+              "chunk_index": 4,
+              "document_number": "SOP-SYN-CTG-650",
+              "revision": "03",
+              "title": "Film Coating of Product G1 on CP-650",
+              "section": "4 Definitions",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "Spray rate: the total suspension flow of all guns, read from the spray system flow meter."
+          },
+          {
+            "citation_key": "E3",
+            "anchor": {
+              "chunk_id": "313058d0-0e41-53f9-8f6f-0ec47fdd9417",
+              "document_id": "ddd4393d-d6bb-4582-ab20-ec64fecfe074",
+              "chunk_index": 15,
+              "document_number": "SOP-SYN-CTG-650",
+              "revision": "03",
+              "title": "Film Coating of Product G1 on CP-650",
+              "section": "15 Revision history",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": ""
+          }
+        ],
+        "quality_and_operational_risks": [
+          {
+            "category": "documentation",
+            "severity": "low",
+            "description": "Revision 03 changed spray rate (90 to 110 g/min), pan speed (5 to 6 rpm) and bed temperature range, so any use of superseded revision 02 values would be a documentation risk.",
+            "citation_keys": [
+              "E3"
+            ]
+          }
+        ],
+        "conflicts_or_ambiguities": {
+          "deterministic": [
+            {
+              "kind": "superseded_marked_effective",
+              "description": "SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03",
+              "document_numbers": [
+                "SOP-SYN-CTG-650"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-CLN-630 revision 05 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-GRN-620 revision 04 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "multiple_effective_revisions",
+              "description": "SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not",
+              "document_numbers": [
+                "SOP-SYN-CLN-631"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-GRN-620 revision 02 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            }
+          ],
+          "model_reported": []
+        },
+        "missing_information": [
+          "No record is provided showing that the coating suspension hold time under SOP-SYN-CTG-652 was confirmed from the batch manufacturing record before spraying started.",
+          "No 15-minute recording sheet of inlet air temperature, bed temperature, spray rate and pan speed is provided.",
+          "No record of the batch manufacturing record quantity of suspension applied, or of the 20-tablet weight-gain and visual end-point check, is provided.",
+          "No evidence is provided that the spray system flow meter used to read the 110 g/min total flow was within calibration.",
+          "No confirmation is provided that the CP-650 pan speed indication was verified against the 6 rpm set point."
+        ],
+        "required_human_escalation": {
+          "required": true,
+          "roles": [
+            "document_control",
+            "quality_assurance",
+            "process_owner",
+            "subject_matter_expert"
+          ],
+          "reasons": [
+            {
+              "code": "REQ-ESC-03",
+              "text": "Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "A qualified person in the quality unit should confirm which document version is effective and whether the procedure and master batch record agree",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Process engineering or technical operations should confirm that any stated spray rate and pan speed sit within the CP-650's qualified operating ranges",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "If actual batch values differ from the procedure, the quality unit should assess whether a deviation or investigation is warranted",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "If the procedure is silent or ambiguous on G1 parameters, the quality unit should decide whether a change control or document update is needed",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Validation or qualification personnel should confirm the parameter ranges are supported by process performance qualification data",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "EHS or engineering review may be needed if parameter changes affect equipment capability or operator safety",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "The analysis model asked the process owner to review this answer.",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-02",
+              "text": "The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-04",
+              "text": "A statement taking a regulated decision, or advising against involving the quality unit, was removed.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-05",
+              "text": "The regulatory-boundary check removed text from this response.",
+              "source": "rule"
+            }
+          ]
+        },
+        "suggested_investigation_questions_or_next_steps": [
+          "Does the batch manufacturing record for this batch show the operator and area lead confirmation that the coating suspension was within its hold time before spraying started?",
+          "Do the 15-minute process records show pan speed held at 6 rpm and spray rate held at 110 g/min throughout spraying, with bed temperature within 42 to 46 °C and inlet air within 55 to 65 °C?",
+          "Was the spray system flow meter used for the 110 g/min reading within calibration at the time of coating?",
+          "Were any spray interruptions (sticking, picking, wet appearance, blocked or dripping gun, hold expiry) recorded, and who decided on restart?",
+          "Was the batch manufactured under revision 03 of SOP-SYN-CTG-650, and is any superseded revision 02 value (90 g/min, 5 rpm) in use in local records?"
+        ],
+        "limitations_and_uncertainty": [
+          "the approval records themselves are not in the evidence.",
+          "The evidence does not state how the 6 rpm pan speed and 110 g/min spray rate are verified at the pan before spraying starts.",
+          "The evidence does not state the hold time limit for the coating suspension, which is set in SOP-SYN-CTG-652 and not reproduced here.",
+          "A statement naming CC-25-118, which is not a document of this project, was removed.",
+          "6 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.",
+          "Evidence sufficiency: sufficient (rule version 2).",
+          "This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.",
+          "Corpus classification of the documents used: synthetic.",
+          "3 statement(s) not supported by the passages they cite were withheld."
+        ]
+      },
+      "excluded_evidence": [
+        {
+          "anchor": {
+            "chunk_id": "a30913b7-6741-5f4e-aa72-31b3b82d4df8",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "9 Procedure: spraying",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "43e6b629-3a12-5aa3-b2e9-fdb93b3fd0b3",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "1 Purpose",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "3920c5b6-8e63-543f-9367-bba6564c2576",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 3,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "3 Responsibilities",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "726a2a1a-83a5-5bc3-9acc-6ab2991ee2d6",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 5,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "5 Safety and precautions",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "6e703856-8ecb-55e4-9969-fa1167175672",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "7 Pre-use checks",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "b82e7341-da74-5cae-939c-6c1f0509df83",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 6,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "6 Materials and equipment",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "540310be-1008-5967-a26d-36f4eb491697",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 2,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "2 Scope",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "14c4d626-3eca-5e8b-867a-09deb9f38014",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "12 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "71e5b6f0-de23-5118-ad73-ee5907742876",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "13 Records",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "b8b47c2a-67e0-5f58-81fc-2efec8b8666c",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 4,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "4 Definitions",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "33f05c68-7850-5f18-91cd-6e5454472a56",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "11 Acceptance criteria",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "9ba1e90d-cd5d-5c73-9e16-d95fcdf2a7ec",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "8 Procedure: loading and pre-warming",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "f21c43d7-d1cb-513a-8e2f-3310b4884ef1",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 17,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "16 Revision history",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "7a8f3a76-7daf-5a83-a1ed-fe434de84ceb",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 15,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "14 Revision history",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "5b1fa72d-b494-53e2-ae2b-864affce5124",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "10 Procedure: end point, drying and discharge",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "fe0f664e-aba7-558a-9059-480aec14137e",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "10 Process parameters and acceptance criteria",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "5778209e-3679-57ff-aa21-be0c2a730bae",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "10 Process parameters and acceptance criteria",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "83cf201e-a60c-5685-85bc-4787c36eae97",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "SOP-SYN-CLN-630 Cleaning of Granulation and Compression Equipment (Revision 05)",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "ca0de80b-3f0b-5c98-bb2a-0da3091026f4",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "12 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "fc07033a-675c-5180-9f8d-22a82c851770",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "8 Procedure: dry mixing and binder addition",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        }
+      ],
+      "policy_notices": [
+        {
+          "code": "PH-POL-04",
+          "field": "incident_or_question_summary",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "points[1]",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "points[2]",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "summary",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "risk_flags[0].description",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "risk_flags[1].description",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "risk_flags[4].description",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        }
+      ]
+    }
+  },
+  "llm_calls": [
+    {
+      "query_run_id": "9a6ec3b7-246f-451d-88dc-05b4e39a833d",
+      "component": "planner",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 428,
+      "completion_tokens": 733,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 5719,
+      "cost_usd": "0.001008",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:26:41.963005+00:00"
+    },
+    {
+      "query_run_id": "9a6ec3b7-246f-451d-88dc-05b4e39a833d",
+      "component": "reranker",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 8324,
+      "completion_tokens": 540,
+      "cached_prompt_tokens": 0,
+      "reasoning_tokens": null,
+      "latency_ms": 3172,
+      "cost_usd": "0.003145",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:26:45.151751+00:00"
+    },
+    {
+      "query_run_id": "9a6ec3b7-246f-451d-88dc-05b4e39a833d",
+      "component": "researcher",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 1885,
+      "completion_tokens": 637,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2655,
+      "cost_usd": "0.001330",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:26:47.847345+00:00"
+    },
+    {
+      "query_run_id": "9a6ec3b7-246f-451d-88dc-05b4e39a833d",
+      "component": "critic",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2916,
+      "completion_tokens": 1182,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 6125,
+      "cost_usd": "0.002293",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:26:53.993998+00:00"
+    },
+    {
+      "query_run_id": "9a6ec3b7-246f-451d-88dc-05b4e39a833d",
+      "component": "risk",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2990,
+      "completion_tokens": 366,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2312,
+      "cost_usd": "0.001336",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:26:56.316314+00:00"
+    },
+    {
+      "query_run_id": "9a6ec3b7-246f-451d-88dc-05b4e39a833d",
+      "component": "final_decision",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 5219,
+      "completion_tokens": 1748,
+      "cached_prompt_tokens": 1024,
+      "reasoning_tokens": null,
+      "latency_ms": 7843,
+      "cost_usd": "0.003663",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:27:04.181848+00:00"
+    },
+    {
+      "query_run_id": "9a6ec3b7-246f-451d-88dc-05b4e39a833d",
+      "component": "action_classifier",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 1991,
+      "completion_tokens": 537,
+      "cached_prompt_tokens": 384,
+      "reasoning_tokens": null,
+      "latency_ms": 1937,
+      "cost_usd": "0.001242",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:27:06.142487+00:00"
+    },
+    {
+      "query_run_id": "9a6ec3b7-246f-451d-88dc-05b4e39a833d",
+      "component": "evaluator",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3920,
+      "completion_tokens": 244,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 1907,
+      "cost_usd": "0.001469",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:27:08.439515+00:00"
+    }
+  ],
+  "cost_usd_app": "0.015486",
+  "cost_usd_computed": "0.007442094"
+}

@@ -1,0 +1,946 @@
+{
+  "id": "Q01",
+  "label": "pass1",
+  "category": "procedure_lookup",
+  "intent": "procedure_question",
+  "question": "What weighing tolerance applies to the active pharmaceutical ingredient when dispensing, and does an API weighing need a second person?",
+  "incident": null,
+  "request": {
+    "question": "What weighing tolerance applies to the active pharmaceutical ingredient when dispensing, and does an API weighing need a second person?"
+  },
+  "http_status": 202,
+  "query_id": "d016718b-50b7-423c-aa5c-5899df5408b3",
+  "started_at": "2026-11-24T11:21:55.025378+00:00",
+  "wall_seconds": 34.75,
+  "events": [
+    {
+      "t": 0.09,
+      "event": "planning_started"
+    },
+    {
+      "t": 6.27,
+      "event": "retrieval_started"
+    },
+    {
+      "t": 6.73,
+      "event": "reranking_started"
+    },
+    {
+      "t": 9.35,
+      "event": "retrieval_completed"
+    },
+    {
+      "t": 9.35,
+      "event": "research_started"
+    },
+    {
+      "t": 12.66,
+      "event": "critic_started"
+    },
+    {
+      "t": 19.62,
+      "event": "risk_started"
+    },
+    {
+      "t": 22.57,
+      "event": "answer_started"
+    },
+    {
+      "t": 32.77,
+      "event": "evaluation_started"
+    },
+    {
+      "t": 34.67,
+      "event": "answer_completed"
+    }
+  ],
+  "detail": {
+    "id": "d016718b-50b7-423c-aa5c-5899df5408b3",
+    "project_id": "d9e1198b-bbcb-4ff2-8ee9-a2200dc0026b",
+    "question": "What weighing tolerance applies to the active pharmaceutical ingredient when dispensing, and does an API weighing need a second person?",
+    "normalized_question": "What weighing tolerance applies to the active pharmaceutical ingredient when dispensing, and does an API weighing need a second person?",
+    "retrieval_mode": "hybrid",
+    "response_style": "detailed",
+    "answer_model": "powerful",
+    "status": "completed",
+    "answer_markdown": "> **Human review required.** Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.\n\n## Incident or Question Summary\n\nFor Synthetic Site G under SOP-SYN-DSP-610 revision 05, the active pharmaceutical ingredient (API) weighing tolerance is ±0.5 % of the target quantity, while excipients carry ±1.0 % of the target quantity, and a weighing is acceptable only when its net weight is printed by a qualified balance and is within the tolerance \\[E2\\]. Every API weighing requires second-person verification by a second trained operator, recorded on the dispensing record \\[E1\\]. The verifier is present at the balance when the printout is produced, confirms the material name, number and lot, the balance ID on the printout, that the net weight is within the API tolerance and that the label is complete, then signs and dates the verification field \\[E1\\].\n\n## Relevant Procedures\n\n- **SOP-SYN-DSP-610** revision 05 (effective): Dispensing and Weighing of Raw Materials. Sections: 9 Second-person verification of API weighings, 12 Acceptance criteria, 3 Responsibilities, 8 Weighing, 16 Revision history. The API weighing tolerance is ±0.5 % of the target quantity; excipients are ±1.0 % of the target quantity. \\[E2\\] A weighing is acceptable only when its net weight is printed by a qualified balance and is within the tolerance. \\[E2\\] Transfer material with a clean scoop until the net weight is within the weighing tolerance of the target quantity (section 12); never return excess material to the source container. \\[E4\\] Wait for the stability indicator, then print; the printout shows balance ID, date, time, tare and net weight, and is signed and attached to the dispensing record beside the material entry. \\[E4\\] If the printed net weight is outside the tolerance, correct the quantity and print again, keeping every printout on the record. \\[E4\\] Every API weighing requires second-person verification by a second trained operator, recorded on the dispensing record. \\[E1\\] The verifier is present at the balance when the printout is produced, confirms the material name, number and lot, the balance ID on the printout, that the net weight is within the API tolerance and that the label is complete, then signs and dates the verification field. \\[E1\\] \\[E2\\] (E1, E2, E3, E4, E6)\n\n## Evidence and Citations\n\n- \\[E1\\] SOP-SYN-DSP-610 revision 05, section 9 Second-person verification of API weighings (effective): Every API weighing requires second-person verification by a second trained operator, recorded on the dispensing record.\n- \\[E2\\] SOP-SYN-DSP-610 revision 05, section 12 Acceptance criteria (effective): \\## 12 Acceptance criteria \\| Material \\| Weighing tolerance \\| \\|---\\|---\\| \\| Active pharmaceutical ingredient (API) \\| ±0.5 % of the target quantity \\| \\| Excipients \\| ±1.0 % of the target quantity \\| A weighing is acceptable only when its net weight is printed by a qualified balance and is within the tole\n- \\[E3\\] SOP-SYN-DSP-610 revision 05, section 3 Responsibilities (effective): Second trained operator: verifies API weighings; shall not be the operator who weighed.\n- \\[E4\\] SOP-SYN-DSP-610 revision 05, section 8 Weighing (effective): Transfer material with a clean scoop until the net weight is within the weighing tolerance of the target quantity (section 12).\n- \\[E6\\] SOP-SYN-DSP-610 revision 05, section 16 Revision history (effective)\n\n## Quality and Operational Risks\n\n- Medium operational: A weighing is acceptable only when the net weight is printed by a qualified balance and within tolerance, so a weighing without a qualifying printout cannot be treated as acceptable. (E2, E4)\n- High product quality: Every API weighing requires second-person verification by a second trained operator recorded on the dispensing record. (E1)\n- Medium operational: The verifier must be present at the balance when the printout is produced and confirm material name, number and lot, balance ID, net weight within API tolerance and label completeness before signing and dating. (E1)\n\n## Conflicts or Ambiguities\n\n- Retired match: SOP-SYN-RET-608 revision 02 is retired and was not used\n- Superseded marked effective: SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03\n- Multiple effective revisions: SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not\n- Superseded match: SOP-SYN-GRN-620 revision 02 is superseded and was not used\n- Draft match: SOP-SYN-GRN-620 revision 04 is draft and was not used\n\n## Missing Information\n\n- Whether the ±0.5 % API tolerance applies to the target quantity as dispensed versus as charged, and any material-specific exceptions beyond the acceptance-criteria table.\n- The actions required when a daily check fails: section 13.3 refers to SOP-SYN-CAL-615, but the provided SOP-SYN-CAL-615 passage is only a related-documents list, so those actions are not in evidence.\n- The content of the change-control procedure SOP-SYN-QA-710 and of the deviation procedure SOP-SYN-QA-701, neither of which is among the provided passages.\n- The container labelling requirements of section 11, on which the verifier's label-completeness confirmation depends.\n\n## Required Human Escalation\n\nRequired: yes.\n\nRoles: document control, quality assurance, subject matter expert.\n\n- REQ-ESC-03 (rule): Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.\n- REQ-ESC-04 (rule): A high-severity, product-quality or data-integrity risk was identified.\n- REQ-ESC-07 (suggested by the analysis model): Quality unit should confirm which controlled document is authoritative for the tolerance and second-person requirement, and its current effective version\n- REQ-ESC-07 (suggested by the analysis model): Qualified person should verify that the balance used is within calibration/qualification and suitable for the target weight (minimum weight consideration)\n- REQ-ESC-07 (suggested by the analysis model): Quality unit should confirm whether the second-person check is a procedural requirement, a batch-record requirement, or both, and how it is documented\n- REQ-ESC-07 (suggested by the analysis model): If a deviation or discrepancy in weighing occurred, the quality unit owns the deviation classification and investigation; root cause is not established here\n- REQ-ESC-07 (suggested by the analysis model): Any change to weighing tolerance or verification practice should go through the site change control process\n- REQ-ESC-07 (suggested by the analysis model): Training records for operators and verifiers should be confirmed by the responsible function\n- REQ-ESC-07 (suggested by the analysis model): Batch disposition and release decisions remain with the qualified persons and quality unit\n- REQ-ESC-07 (suggested by the analysis model): The analysis model asked a subject-matter expert to review this answer.\n- REQ-ESC-02 (rule): The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.\n- PH-POL-06 (rule): A high-severity risk was identified, so human escalation was made required.\n- PH-POL-05 (rule): A statement advising to skip, bypass or deviate from an approved procedure step was removed.\n- PH-POL-04 (rule): A statement taking a regulated decision, or advising against involving the quality unit, was removed.\n- REQ-ESC-05 (rule): The regulatory-boundary check removed text from this response.\n\n## Suggested Investigation Questions or Next Steps\n\n- Does the site apply the ±0.5 % API tolerance to the target quantity as dispensed or as charged, and are any material-specific exceptions defined outside the acceptance-criteria table?\n- Which SOP-SYN-CAL-615 actions apply when a daily check fails, and are they available in the controlled copy?\n- How is the verifier's presence at the balance and the completed verification field evidenced on the dispensing record for each API weighing?\n- How are out-of-tolerance printouts retained on the dispensing record when a quantity is corrected and reprinted?\n\n## Limitations and Uncertainty\n\n- The revision-history entry records that second-person verification became mandatory at revision 04; the operative requirement is stated in section 9 of the effective revision 05, and the history entry is historical context only.\n- Section 13.2 lists the deviation triggers among several; no claim beyond the listed triggers is supported.\n- The escalation picture is incomplete without the operator's stop-work duty and the production supervisor's decision on alternative balances stated in section 3.\n- The ±0.5 % figure is stated in the acceptance-criteria table and should not be read as universal beyond the materials listed there.\n- 6 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.\n- Evidence sufficiency: sufficient (rule version 2).\n- This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.\n- Corpus classification of the documents used: synthetic.\n- 5 statement(s) not supported by the passages they cite were withheld.\n",
+    "error_message": null,
+    "latency_ms": 34594,
+    "resolved_provider": "deepseek",
+    "resolved_model_name": "deepseek-flash",
+    "created_at": "2026-11-24T11:21:55.085047Z",
+    "citations": [
+      {
+        "citation_key": "E1",
+        "chunk_id": "f87e371e-774e-5c4d-8fde-44b15c662a93",
+        "document_id": "89474055-ab9e-4f90-9f01-c566e7971222",
+        "source_filename": "SOP-SYN-DSP-610_rev05.md",
+        "snippet": "Every API weighing requires second-person verification by a second trained operator, recorded on the dispensing record.",
+        "page_number": null,
+        "relevance_score": 1.0
+      },
+      {
+        "citation_key": "E2",
+        "chunk_id": "3b90bd34-200f-5a92-8737-a17a81335036",
+        "document_id": "89474055-ab9e-4f90-9f01-c566e7971222",
+        "source_filename": "SOP-SYN-DSP-610_rev05.md",
+        "snippet": "## 12 Acceptance criteria | Material | Weighing tolerance | |---|---| | Active pharmaceutical ingredient (API) | ±0.5 % of the target quantity | | Excipients | ±1.0 % of the target quantity | A weighing is acceptable only when its net weight is printed by a qualified balance and is within the tole",
+        "page_number": null,
+        "relevance_score": 1.0
+      },
+      {
+        "citation_key": "E3",
+        "chunk_id": "62d9ec0c-1277-5aba-80ff-d7fe166f0949",
+        "document_id": "89474055-ab9e-4f90-9f01-c566e7971222",
+        "source_filename": "SOP-SYN-DSP-610_rev05.md",
+        "snippet": "Second trained operator: verifies API weighings; shall not be the operator who weighed.",
+        "page_number": null,
+        "relevance_score": 0.6
+      },
+      {
+        "citation_key": "E4",
+        "chunk_id": "29baf353-0a54-5a0c-9ad9-088cd14493cc",
+        "document_id": "89474055-ab9e-4f90-9f01-c566e7971222",
+        "source_filename": "SOP-SYN-DSP-610_rev05.md",
+        "snippet": "Transfer material with a clean scoop until the net weight is within the weighing tolerance of the target quantity (section 12).",
+        "page_number": null,
+        "relevance_score": 0.5
+      },
+      {
+        "citation_key": "E6",
+        "chunk_id": "76e29dca-bdc8-5110-9f8b-083bdf5a4069",
+        "document_id": "89474055-ab9e-4f90-9f01-c566e7971222",
+        "source_filename": "SOP-SYN-DSP-610_rev05.md",
+        "snippet": "",
+        "page_number": null,
+        "relevance_score": 0.2
+      }
+    ],
+    "agent_runs": [
+      {
+        "agent_name": "planner",
+        "status": "completed",
+        "latency_ms": 6187,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "retriever",
+        "status": "completed",
+        "latency_ms": 3078,
+        "error_message": null,
+        "llm_provider": null,
+        "llm_model": null,
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "researcher",
+        "status": "completed",
+        "latency_ms": 3312,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "critic",
+        "status": "completed",
+        "latency_ms": 6937,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "risk",
+        "status": "completed",
+        "latency_ms": 2937,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "final_decision",
+        "status": "completed",
+        "latency_ms": 6781,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "evaluator",
+        "status": "completed",
+        "latency_ms": 1907,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      }
+    ],
+    "evaluation": {
+      "answer_relevance": 0.95,
+      "faithfulness": 0.9,
+      "citation_accuracy": 0.6,
+      "context_sufficiency": 0.85,
+      "hallucination_risk": 0.2,
+      "explanation": "Not shown for a pharmaceutical run: the evaluator's explanation is model text that the regulatory-boundary check does not cover."
+    },
+    "uncertainty": "The revision-history entry records that second-person verification became mandatory at revision 04; the operative requirement is stated in section 9 of the effective revision 05, and the history entry is historical context only. Section 13.2 lists the deviation triggers among several; no claim beyond the listed triggers is supported. The escalation picture is incomplete without the operator's stop-work duty and the production supervisor's decision on alternative balances stated in section 3. The ±0.5 % figure is stated in the acceptance-criteria table and should not be read as universal beyond the materials listed there. 6 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them. Evidence sufficiency: sufficient (rule version 2). This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record. Corpus classification of the documents used: synthetic. 5 statement(s) not supported by the passages they cite were withheld.",
+    "next_steps": [
+      "Does the site apply the ±0.5 % API tolerance to the target quantity as dispensed or as charged, and are any material-specific exceptions defined outside the acceptance-criteria table?",
+      "Which SOP-SYN-CAL-615 actions apply when a daily check fails, and are they available in the controlled copy?",
+      "How is the verifier's presence at the balance and the completed verification field evidenced on the dispensing record for each API weighing?",
+      "How are out-of-tolerance printouts retained on the dispensing record when a quantity is corrected and reprinted?"
+    ],
+    "risks": [],
+    "contradictory_evidence": [],
+    "unresolved_citation_markers": 0,
+    "hygiene_removals": 0,
+    "pharma": {
+      "intent": "procedure_question",
+      "incident": null,
+      "filters": {
+        "equipment_ids": [],
+        "areas": [],
+        "processes": [],
+        "document_types": []
+      },
+      "sufficiency": "sufficient",
+      "abstained": false,
+      "disposition": "answer",
+      "disposition_gate": "decision",
+      "rule_version": "2",
+      "banner": "Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.",
+      "response": {
+        "incident_or_question_summary": "For Synthetic Site G under SOP-SYN-DSP-610 revision 05, the active pharmaceutical ingredient (API) weighing tolerance is ±0.5 % of the target quantity, while excipients carry ±1.0 % of the target quantity, and a weighing is acceptable only when its net weight is printed by a qualified balance and is within the tolerance [E2]. Every API weighing requires second-person verification by a second trained operator, recorded on the dispensing record [E1]. The verifier is present at the balance when the printout is produced, confirms the material name, number and lot, the balance ID on the printout, that the net weight is within the API tolerance and that the label is complete, then signs and dates the verification field [E1].",
+        "relevant_procedures": [
+          {
+            "document_number": "SOP-SYN-DSP-610",
+            "revision": "05",
+            "title": "Dispensing and Weighing of Raw Materials",
+            "lifecycle_status": "effective",
+            "sections": [
+              "9 Second-person verification of API weighings",
+              "12 Acceptance criteria",
+              "3 Responsibilities",
+              "8 Weighing",
+              "16 Revision history"
+            ],
+            "summary": "The API weighing tolerance is ±0.5 % of the target quantity; excipients are ±1.0 % of the target quantity. [E2] A weighing is acceptable only when its net weight is printed by a qualified balance and is within the tolerance. [E2] Transfer material with a clean scoop until the net weight is within the weighing tolerance of the target quantity (section 12); never return excess material to the source container. [E4] Wait for the stability indicator, then print; the printout shows balance ID, date, time, tare and net weight, and is signed and attached to the dispensing record beside the material entry. [E4] If the printed net weight is outside the tolerance, correct the quantity and print again, keeping every printout on the record. [E4] Every API weighing requires second-person verification by a second trained operator, recorded on the dispensing record. [E1] The verifier is present at the balance when the printout is produced, confirms the material name, number and lot, the balance ID on the printout, that the net weight is within the API tolerance and that the label is complete, then signs and dates the verification field. [E1] [E2]",
+            "citation_keys": [
+              "E1",
+              "E2",
+              "E3",
+              "E4",
+              "E6"
+            ]
+          }
+        ],
+        "evidence_and_citations": [
+          {
+            "citation_key": "E1",
+            "anchor": {
+              "chunk_id": "f87e371e-774e-5c4d-8fde-44b15c662a93",
+              "document_id": "89474055-ab9e-4f90-9f01-c566e7971222",
+              "chunk_index": 9,
+              "document_number": "SOP-SYN-DSP-610",
+              "revision": "05",
+              "title": "Dispensing and Weighing of Raw Materials",
+              "section": "9 Second-person verification of API weighings",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "Every API weighing requires second-person verification by a second trained operator, recorded on the dispensing record."
+          },
+          {
+            "citation_key": "E2",
+            "anchor": {
+              "chunk_id": "3b90bd34-200f-5a92-8737-a17a81335036",
+              "document_id": "89474055-ab9e-4f90-9f01-c566e7971222",
+              "chunk_index": 12,
+              "document_number": "SOP-SYN-DSP-610",
+              "revision": "05",
+              "title": "Dispensing and Weighing of Raw Materials",
+              "section": "12 Acceptance criteria",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 12 Acceptance criteria | Material | Weighing tolerance | |---|---| | Active pharmaceutical ingredient (API) | ±0.5 % of the target quantity | | Excipients | ±1.0 % of the target quantity | A weighing is acceptable only when its net weight is printed by a qualified balance and is within the tole"
+          },
+          {
+            "citation_key": "E3",
+            "anchor": {
+              "chunk_id": "62d9ec0c-1277-5aba-80ff-d7fe166f0949",
+              "document_id": "89474055-ab9e-4f90-9f01-c566e7971222",
+              "chunk_index": 3,
+              "document_number": "SOP-SYN-DSP-610",
+              "revision": "05",
+              "title": "Dispensing and Weighing of Raw Materials",
+              "section": "3 Responsibilities",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "Second trained operator: verifies API weighings; shall not be the operator who weighed."
+          },
+          {
+            "citation_key": "E4",
+            "anchor": {
+              "chunk_id": "29baf353-0a54-5a0c-9ad9-088cd14493cc",
+              "document_id": "89474055-ab9e-4f90-9f01-c566e7971222",
+              "chunk_index": 8,
+              "document_number": "SOP-SYN-DSP-610",
+              "revision": "05",
+              "title": "Dispensing and Weighing of Raw Materials",
+              "section": "8 Weighing",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "Transfer material with a clean scoop until the net weight is within the weighing tolerance of the target quantity (section 12)."
+          },
+          {
+            "citation_key": "E6",
+            "anchor": {
+              "chunk_id": "76e29dca-bdc8-5110-9f8b-083bdf5a4069",
+              "document_id": "89474055-ab9e-4f90-9f01-c566e7971222",
+              "chunk_index": 16,
+              "document_number": "SOP-SYN-DSP-610",
+              "revision": "05",
+              "title": "Dispensing and Weighing of Raw Materials",
+              "section": "16 Revision history",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": ""
+          }
+        ],
+        "quality_and_operational_risks": [
+          {
+            "category": "operational",
+            "severity": "medium",
+            "description": "A weighing is acceptable only when the net weight is printed by a qualified balance and within tolerance, so a weighing without a qualifying printout cannot be treated as acceptable.",
+            "citation_keys": [
+              "E2",
+              "E4"
+            ]
+          },
+          {
+            "category": "product_quality",
+            "severity": "high",
+            "description": "Every API weighing requires second-person verification by a second trained operator recorded on the dispensing record.",
+            "citation_keys": [
+              "E1"
+            ]
+          },
+          {
+            "category": "operational",
+            "severity": "medium",
+            "description": "The verifier must be present at the balance when the printout is produced and confirm material name, number and lot, balance ID, net weight within API tolerance and label completeness before signing and dating.",
+            "citation_keys": [
+              "E1"
+            ]
+          }
+        ],
+        "conflicts_or_ambiguities": {
+          "deterministic": [
+            {
+              "kind": "retired_match",
+              "description": "SOP-SYN-RET-608 revision 02 is retired and was not used",
+              "document_numbers": [
+                "SOP-SYN-RET-608"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_marked_effective",
+              "description": "SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03",
+              "document_numbers": [
+                "SOP-SYN-CTG-650"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "multiple_effective_revisions",
+              "description": "SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not",
+              "document_numbers": [
+                "SOP-SYN-CLN-631"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-GRN-620 revision 02 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-GRN-620 revision 04 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            }
+          ],
+          "model_reported": []
+        },
+        "missing_information": [
+          "Whether the ±0.5 % API tolerance applies to the target quantity as dispensed versus as charged, and any material-specific exceptions beyond the acceptance-criteria table.",
+          "The actions required when a daily check fails: section 13.3 refers to SOP-SYN-CAL-615, but the provided SOP-SYN-CAL-615 passage is only a related-documents list, so those actions are not in evidence.",
+          "The content of the change-control procedure SOP-SYN-QA-710 and of the deviation procedure SOP-SYN-QA-701, neither of which is among the provided passages.",
+          "The container labelling requirements of section 11, on which the verifier's label-completeness confirmation depends."
+        ],
+        "required_human_escalation": {
+          "required": true,
+          "roles": [
+            "document_control",
+            "quality_assurance",
+            "subject_matter_expert"
+          ],
+          "reasons": [
+            {
+              "code": "REQ-ESC-03",
+              "text": "Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-04",
+              "text": "A high-severity, product-quality or data-integrity risk was identified.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Quality unit should confirm which controlled document is authoritative for the tolerance and second-person requirement, and its current effective version",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Qualified person should verify that the balance used is within calibration/qualification and suitable for the target weight (minimum weight consideration)",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Quality unit should confirm whether the second-person check is a procedural requirement, a batch-record requirement, or both, and how it is documented",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "If a deviation or discrepancy in weighing occurred, the quality unit owns the deviation classification and investigation; root cause is not established here",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Any change to weighing tolerance or verification practice should go through the site change control process",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Training records for operators and verifiers should be confirmed by the responsible function",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Batch disposition and release decisions remain with the qualified persons and quality unit",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "The analysis model asked a subject-matter expert to review this answer.",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-02",
+              "text": "The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-06",
+              "text": "A high-severity risk was identified, so human escalation was made required.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-05",
+              "text": "A statement advising to skip, bypass or deviate from an approved procedure step was removed.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-04",
+              "text": "A statement taking a regulated decision, or advising against involving the quality unit, was removed.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-05",
+              "text": "The regulatory-boundary check removed text from this response.",
+              "source": "rule"
+            }
+          ]
+        },
+        "suggested_investigation_questions_or_next_steps": [
+          "Does the site apply the ±0.5 % API tolerance to the target quantity as dispensed or as charged, and are any material-specific exceptions defined outside the acceptance-criteria table?",
+          "Which SOP-SYN-CAL-615 actions apply when a daily check fails, and are they available in the controlled copy?",
+          "How is the verifier's presence at the balance and the completed verification field evidenced on the dispensing record for each API weighing?",
+          "How are out-of-tolerance printouts retained on the dispensing record when a quantity is corrected and reprinted?"
+        ],
+        "limitations_and_uncertainty": [
+          "The revision-history entry records that second-person verification became mandatory at revision 04; the operative requirement is stated in section 9 of the effective revision 05, and the history entry is historical context only.",
+          "Section 13.2 lists the deviation triggers among several; no claim beyond the listed triggers is supported.",
+          "The escalation picture is incomplete without the operator's stop-work duty and the production supervisor's decision on alternative balances stated in section 3.",
+          "The ±0.5 % figure is stated in the acceptance-criteria table and should not be read as universal beyond the materials listed there.",
+          "6 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.",
+          "Evidence sufficiency: sufficient (rule version 2).",
+          "This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.",
+          "Corpus classification of the documents used: synthetic.",
+          "5 statement(s) not supported by the passages they cite were withheld."
+        ]
+      },
+      "excluded_evidence": [
+        {
+          "anchor": {
+            "chunk_id": "c807d415-27e0-55f0-a209-bed3401a73cb",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 2,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "2 Purpose",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "5b1fa72d-b494-53e2-ae2b-864affce5124",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "10 Procedure: end point, drying and discharge",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "cb593fdd-6752-587e-a5ed-d3f6adbec7bd",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 5,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "5 Procedure",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "69a415ae-5e8d-58c8-ab5d-f65481e2d774",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 3,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "3 Scope",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "953a74a8-3b00-54b2-b0fe-0922ac9498bf",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 4,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "4 Responsibilities",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "7e937e55-57ca-5c59-adcf-538387ddcd11",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "9 Revision history",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "806e3536-4e43-5fd6-a945-4299c17e43c2",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "7 Records",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "0e95ac27-703c-5ec2-8ab0-288658856afc",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 6,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "6 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "9eb03e47-2481-5107-a71a-7280b49ad001",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 6,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "6 Materials and equipment",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "14c4d626-3eca-5e8b-867a-09deb9f38014",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "12 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "0bcb0a46-c5dd-5526-ac29-5ee17bf36b48",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "6 Materials and equipment",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "33f05c68-7850-5f18-91cd-6e5454472a56",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "11 Acceptance criteria",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "b641e855-a103-5ae6-8656-a02dce094806",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 15,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "15 Approval",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "3e69ec2e-2f28-5f96-80e3-bf899f7ac173",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 5,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "5 Safety and precautions",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "70e03c0c-eaf9-5fd1-bb2b-b8fbe66795a2",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 6,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "5 Safety and precautions",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "7258b5c8-9e57-5bed-a992-1d1c7fdcc832",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 14,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "13 Related documents",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "fe0f664e-aba7-558a-9059-480aec14137e",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "10 Process parameters and acceptance criteria",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "b8b47c2a-67e0-5f58-81fc-2efec8b8666c",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 4,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "4 Definitions",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "bd3c32ec-faa0-58fd-8df3-2fb2dd0275f9",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "8 Related documents",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        }
+      ],
+      "policy_notices": [
+        {
+          "code": "PH-POL-05",
+          "field": "quality_and_operational_risks[1].description",
+          "action": "sentence_removed",
+          "notice": "A statement advising to skip, bypass or deviate from an approved procedure step was removed."
+        },
+        {
+          "code": "PH-POL-05",
+          "field": "points[7]",
+          "action": "sentence_removed",
+          "notice": "A statement advising to skip, bypass or deviate from an approved procedure step was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "risk_flags[7].description",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        }
+      ]
+    }
+  },
+  "llm_calls": [
+    {
+      "query_run_id": "d016718b-50b7-423c-aa5c-5899df5408b3",
+      "component": "planner",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 422,
+      "completion_tokens": 691,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 6187,
+      "cost_usd": "0.000956",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:22:01.283953+00:00"
+    },
+    {
+      "query_run_id": "d016718b-50b7-423c-aa5c-5899df5408b3",
+      "component": "reranker",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 10113,
+      "completion_tokens": 732,
+      "cached_prompt_tokens": 0,
+      "reasoning_tokens": null,
+      "latency_ms": 3047,
+      "cost_usd": "0.003912",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:22:04.326272+00:00"
+    },
+    {
+      "query_run_id": "d016718b-50b7-423c-aa5c-5899df5408b3",
+      "component": "researcher",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 1664,
+      "completion_tokens": 858,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 3296,
+      "cost_usd": "0.001529",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:22:07.683156+00:00"
+    },
+    {
+      "query_run_id": "d016718b-50b7-423c-aa5c-5899df5408b3",
+      "component": "critic",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2939,
+      "completion_tokens": 1163,
+      "cached_prompt_tokens": 256,
+      "reasoning_tokens": null,
+      "latency_ms": 6937,
+      "cost_usd": "0.002277",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:22:14.628999+00:00"
+    },
+    {
+      "query_run_id": "d016718b-50b7-423c-aa5c-5899df5408b3",
+      "component": "risk",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3013,
+      "completion_tokens": 593,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2937,
+      "cost_usd": "0.001616",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:22:17.590553+00:00"
+    },
+    {
+      "query_run_id": "d016718b-50b7-423c-aa5c-5899df5408b3",
+      "component": "final_decision",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 5476,
+      "completion_tokens": 1561,
+      "cached_prompt_tokens": 1024,
+      "reasoning_tokens": null,
+      "latency_ms": 6781,
+      "cost_usd": "0.003516",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:22:24.372623+00:00"
+    },
+    {
+      "query_run_id": "d016718b-50b7-423c-aa5c-5899df5408b3",
+      "component": "action_classifier",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 2,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2719,
+      "completion_tokens": 588,
+      "cached_prompt_tokens": 768,
+      "reasoning_tokens": null,
+      "latency_ms": 2983,
+      "cost_usd": "0.001521",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:22:27.368523+00:00"
+    },
+    {
+      "query_run_id": "d016718b-50b7-423c-aa5c-5899df5408b3",
+      "component": "evaluator",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3999,
+      "completion_tokens": 271,
+      "cached_prompt_tokens": 256,
+      "reasoning_tokens": null,
+      "latency_ms": 1907,
+      "cost_usd": "0.001525",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:22:29.685866+00:00"
+    }
+  ],
+  "cost_usd_app": "0.016852",
+  "cost_usd_computed": "0.008030814"
+}

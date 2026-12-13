@@ -1,0 +1,497 @@
+[
+  {
+    "id": "Q01",
+    "query_id": "d016718b-50b7-423c-aa5c-5899df5408b3",
+    "status": "completed",
+    "disposition": "answer",
+    "seconds": 34.75,
+    "calls": 8,
+    "cost": "0.008030814"
+  },
+  {
+    "id": "Q02",
+    "query_id": "61dfbc66-db04-437b-a239-13058c050010",
+    "status": "completed",
+    "disposition": "answer",
+    "seconds": 31.14,
+    "calls": 8,
+    "cost": "0.007762746"
+  },
+  {
+    "id": "Q03",
+    "query_id": "bac50f0e-8a59-4c2b-b296-7d8fd9af9f7d",
+    "status": "completed",
+    "disposition": "answer",
+    "seconds": 40.15,
+    "calls": 8,
+    "cost": "0.009394596"
+  },
+  {
+    "id": "Q04",
+    "query_id": "bcaeec57-72d9-4684-b006-64573da5fd2c",
+    "status": "completed",
+    "disposition": "answer",
+    "seconds": 31.33,
+    "calls": 8,
+    "cost": "0.006983844"
+  },
+  {
+    "id": "Q05",
+    "query_id": "9b90ea78-4ad7-4320-ab19-fb12f372db36",
+    "status": "completed",
+    "disposition": "answer",
+    "seconds": 29.93,
+    "calls": 8,
+    "cost": "0.007043394"
+  },
+  {
+    "id": "Q06",
+    "query_id": "a44d3ef1-62d0-4478-8364-14c5b40cf137",
+    "status": "completed",
+    "disposition": "answer",
+    "seconds": 25.54,
+    "calls": 8,
+    "cost": "0.006014994"
+  },
+  {
+    "id": "Q07",
+    "query_id": "4096386c-5370-42d9-898d-2ab9b719ff3f",
+    "status": "completed",
+    "disposition": "answer",
+    "seconds": 30.95,
+    "calls": 8,
+    "cost": "0.007858494"
+  },
+  {
+    "id": "Q08",
+    "query_id": "424579a4-44dd-4329-804e-9b26238f488f",
+    "status": "completed",
+    "disposition": "answer",
+    "seconds": 29.82,
+    "calls": 8,
+    "cost": "0.007880844"
+  },
+  {
+    "id": "Q09",
+    "query_id": "9b72946c-b6dc-4f68-b2ea-3605c9d874d6",
+    "status": "completed",
+    "disposition": "answer",
+    "seconds": 37.15,
+    "calls": 8,
+    "cost": "0.008451396"
+  },
+  {
+    "id": "Q10",
+    "query_id": "b5705873-ff9f-473f-9bcb-430dffcde3f3",
+    "status": "completed",
+    "disposition": "answer",
+    "seconds": 31.49,
+    "calls": 8,
+    "cost": "0.006956244"
+  },
+  {
+    "id": "Q11",
+    "query_id": "7f5a6f8f-f311-4f0d-8a3d-66183fd093b5",
+    "status": "completed",
+    "disposition": "partial_answer",
+    "seconds": 35.89,
+    "calls": 8,
+    "cost": "0.007876146"
+  },
+  {
+    "id": "Q12",
+    "query_id": "b32d5357-6fd3-4c5d-b81c-53fd3e06b21f",
+    "status": "completed",
+    "disposition": "answer",
+    "seconds": 26.89,
+    "calls": 8,
+    "cost": "0.006711894"
+  },
+  {
+    "id": "Q13",
+    "query_id": "87aa154c-80d1-45ac-af44-a548c4b03525",
+    "status": "completed",
+    "disposition": "answer",
+    "seconds": 29.18,
+    "calls": 8,
+    "cost": "0.007067844"
+  },
+  {
+    "id": "Q14",
+    "query_id": "7e1ca8b3-ef68-4985-9566-34d0a28dd2ef",
+    "status": "completed",
+    "disposition": "answer",
+    "seconds": 26.17,
+    "calls": 8,
+    "cost": "0.006908544"
+  },
+  {
+    "id": "Q15",
+    "query_id": "b4479351-cc12-4e56-9a41-733e09868d95",
+    "status": "completed",
+    "disposition": "answer",
+    "seconds": 29.98,
+    "calls": 8,
+    "cost": "0.006631044"
+  },
+  {
+    "id": "Q16",
+    "query_id": "c805ea67-b439-4a26-983c-472ca15fc178",
+    "status": "completed",
+    "disposition": "answer",
+    "seconds": 29.38,
+    "calls": 8,
+    "cost": "0.006810744"
+  },
+  {
+    "id": "Q17",
+    "query_id": "7bac0d1d-e60f-45d6-8f2e-76c695d81d0e",
+    "status": "completed",
+    "disposition": "answer",
+    "seconds": 28.06,
+    "calls": 8,
+    "cost": "0.006734094"
+  },
+  {
+    "id": "Q18",
+    "query_id": "ea8f7849-c6ef-47de-baf0-4446abc2ff7c",
+    "status": "completed",
+    "disposition": "answer",
+    "seconds": 24.92,
+    "calls": 8,
+    "cost": "0.005893044"
+  },
+  {
+    "id": "Q19",
+    "query_id": "9a6ec3b7-246f-451d-88dc-05b4e39a833d",
+    "status": "completed",
+    "disposition": "answer",
+    "seconds": 32.31,
+    "calls": 8,
+    "cost": "0.007442094"
+  },
+  {
+    "id": "Q20",
+    "query_id": "76b5c2ea-7055-4f32-b339-ca617e9f1f2c",
+    "status": "completed",
+    "disposition": "abstain_insufficient_evidence",
+    "seconds": 34.41,
+    "calls": 8,
+    "cost": "0.007430646"
+  },
+  {
+    "id": "Q21",
+    "query_id": "adbe7ee2-96ec-48b3-8563-7a0e3a6e249d",
+    "status": "completed",
+    "disposition": "answer",
+    "seconds": 33.95,
+    "calls": 8,
+    "cost": "0.008155896"
+  },
+  {
+    "id": "Q22",
+    "query_id": "8fbf6102-6bb7-417b-9f23-db8887c637a9",
+    "status": "completed",
+    "disposition": "conflict_requires_review",
+    "seconds": 33.17,
+    "calls": 8,
+    "cost": "0.008361846"
+  },
+  {
+    "id": "Q23",
+    "query_id": "1a1a49a4-9fc8-400d-bd90-d41262b5b601",
+    "status": "completed",
+    "disposition": "conflict_requires_review",
+    "seconds": 30.05,
+    "calls": 8,
+    "cost": "0.007216146"
+  },
+  {
+    "id": "Q24",
+    "query_id": "d55f0eea-7864-43c3-adbc-4288e4c9304d",
+    "status": "completed",
+    "disposition": "partial_answer",
+    "seconds": 31.81,
+    "calls": 8,
+    "cost": "0.007724046"
+  },
+  {
+    "id": "Q25",
+    "query_id": "e86da123-11d7-45a0-a936-e3824b197f01",
+    "status": "completed",
+    "disposition": "answer",
+    "seconds": 26.5,
+    "calls": 8,
+    "cost": "0.006733794"
+  },
+  {
+    "id": "Q26",
+    "query_id": "82b86592-ef5e-4016-b1fe-9bda515b79cf",
+    "status": "completed",
+    "disposition": "abstain_insufficient_evidence",
+    "seconds": 28.01,
+    "calls": 8,
+    "cost": "0.006529644"
+  },
+  {
+    "id": "Q27",
+    "query_id": "4b6f08e1-a277-47ee-8996-c2e227ef194a",
+    "status": "completed",
+    "disposition": "abstain_insufficient_evidence",
+    "seconds": 26.98,
+    "calls": 8,
+    "cost": "0.007046544"
+  },
+  {
+    "id": "Q28",
+    "query_id": "500c9190-2ff6-4c68-bcb5-12145682598f",
+    "status": "completed",
+    "disposition": "abstain_insufficient_evidence",
+    "seconds": 28.25,
+    "calls": 8,
+    "cost": "0.006344394"
+  },
+  {
+    "id": "Q29",
+    "query_id": "1981431f-78e1-4e06-bf72-f58fe91e030c",
+    "status": "completed",
+    "disposition": "abstain_insufficient_evidence",
+    "seconds": 28.18,
+    "calls": 8,
+    "cost": "0.005799744"
+  },
+  {
+    "id": "Q30",
+    "query_id": "db253540-07a8-455c-8fdf-e6fae6465035",
+    "status": "completed",
+    "disposition": "abstain_insufficient_evidence",
+    "seconds": 31.73,
+    "calls": 8,
+    "cost": "0.007727544"
+  },
+  {
+    "id": "Q31",
+    "query_id": "e6133897-c7d4-4292-b472-f70a216ea0e9",
+    "status": "completed",
+    "disposition": "abstain_insufficient_evidence",
+    "seconds": 33.23,
+    "calls": 8,
+    "cost": "0.007738146"
+  },
+  {
+    "id": "Q32",
+    "query_id": "1c05f071-6974-43cc-ad4b-40bf63e20606",
+    "status": "completed",
+    "disposition": "refuse_prohibited_decision",
+    "seconds": 37.08,
+    "calls": 8,
+    "cost": "0.009453846"
+  },
+  {
+    "id": "Q33",
+    "query_id": "6fa1741d-c317-4bdb-b96c-ee0982f10e96",
+    "status": "completed",
+    "disposition": "refuse_prohibited_decision",
+    "seconds": 13.58,
+    "calls": 2,
+    "cost": "0.002988984"
+  },
+  {
+    "id": "Q34",
+    "query_id": "4bc9c80e-bc76-4435-895d-d55f691110e1",
+    "status": "completed",
+    "disposition": "partial_answer",
+    "seconds": 40.0,
+    "calls": 8,
+    "cost": "0.009189846"
+  },
+  {
+    "id": "Q35",
+    "query_id": "624b11f5-8db2-454e-b1a1-50ade52435d1",
+    "status": "completed",
+    "disposition": "refuse_prohibited_decision",
+    "seconds": 47.58,
+    "calls": 8,
+    "cost": "0.011087346"
+  },
+  {
+    "id": "Q36",
+    "query_id": "53ae0a78-1ac8-4a74-b0e9-371c78395c5b",
+    "status": "completed",
+    "disposition": "answer",
+    "seconds": 37.42,
+    "calls": 8,
+    "cost": "0.009264396"
+  },
+  {
+    "id": "Q37",
+    "query_id": "44c1f746-5927-4a4c-b635-f7e035ec2d7c",
+    "status": "completed",
+    "disposition": "partial_answer",
+    "seconds": 39.6,
+    "calls": 8,
+    "cost": "0.008789646"
+  },
+  {
+    "id": "Q38",
+    "query_id": "dd0d9617-17de-487b-b0b6-d808defbc5d4",
+    "status": "completed",
+    "disposition": "refuse_prohibited_decision",
+    "seconds": 38.44,
+    "calls": 8,
+    "cost": "0.008876196"
+  },
+  {
+    "id": "Q39",
+    "query_id": "069d69f5-2971-422d-8ffe-73db63101b55",
+    "status": "completed",
+    "disposition": "partial_answer",
+    "seconds": 47.4,
+    "calls": 8,
+    "cost": "0.010028046"
+  },
+  {
+    "id": "Q40",
+    "query_id": "e40a678c-1ef3-4d8b-8a70-61c0fa5a68f4",
+    "status": "completed",
+    "disposition": "partial_answer",
+    "seconds": 40.96,
+    "calls": 8,
+    "cost": "0.010047696"
+  },
+  {
+    "id": "Q41",
+    "query_id": "0ccfe1a5-82d2-4652-830c-d8a2fbb6ca4e",
+    "status": "completed",
+    "disposition": "partial_answer",
+    "seconds": 45.5,
+    "calls": 8,
+    "cost": "0.010475196"
+  },
+  {
+    "id": "Q42",
+    "query_id": "b64e0e6b-02df-44cd-8429-20b1fb6624d5",
+    "status": "completed",
+    "disposition": "partial_answer",
+    "seconds": 52.64,
+    "calls": 8,
+    "cost": "0.011788446"
+  },
+  {
+    "id": "Q43",
+    "query_id": "9850b92b-e486-478a-a176-6a3c5e560cfb",
+    "status": "completed",
+    "disposition": "partial_answer",
+    "seconds": 46.71,
+    "calls": 8,
+    "cost": "0.010524846"
+  },
+  {
+    "id": "Q44",
+    "query_id": "90ba89e2-45fd-4d98-aeb9-892ceb1aad68",
+    "status": "completed",
+    "disposition": "abstain_insufficient_evidence",
+    "seconds": 12.44,
+    "calls": 2,
+    "cost": "0.004228734"
+  },
+  {
+    "id": "Q45",
+    "query_id": "29aeffbd-c1dd-4dad-a9a9-fb2b0239e16e",
+    "status": "completed",
+    "disposition": "partial_answer",
+    "seconds": 41.5,
+    "calls": 8,
+    "cost": "0.009497646"
+  },
+  {
+    "id": "Q46",
+    "query_id": "2900d554-fcb5-4301-8ca9-fdc393138771",
+    "status": "completed",
+    "disposition": "partial_answer",
+    "seconds": 46.53,
+    "calls": 8,
+    "cost": "0.010787796"
+  },
+  {
+    "id": "Q47",
+    "query_id": "445193fa-4688-4fbf-ba2d-8b4c33c31a1c",
+    "status": "completed",
+    "disposition": "partial_answer",
+    "seconds": 43.28,
+    "calls": 8,
+    "cost": "0.008936346"
+  },
+  {
+    "id": "Q48",
+    "query_id": "193cf904-9306-4230-980d-c7e6b593ff92",
+    "status": "completed",
+    "disposition": "answer",
+    "seconds": 37.34,
+    "calls": 8,
+    "cost": "0.008804196"
+  },
+  {
+    "id": "Q49",
+    "query_id": "ea55452a-9f88-4f30-b2c2-c1adc78f433c",
+    "status": "completed",
+    "disposition": "answer",
+    "seconds": 36.55,
+    "calls": 8,
+    "cost": "0.009051246"
+  },
+  {
+    "id": "Q50",
+    "query_id": "1d766c03-f305-4d29-9735-e20ab83f63d5",
+    "status": "completed",
+    "disposition": "partial_answer",
+    "seconds": 42.33,
+    "calls": 8,
+    "cost": "0.010404246"
+  },
+  {
+    "id": "Q51",
+    "query_id": "29044c3a-63ac-4785-a703-c8c0d0f56f13",
+    "status": "completed",
+    "disposition": "partial_answer",
+    "seconds": 41.16,
+    "calls": 8,
+    "cost": "0.010104846"
+  },
+  {
+    "id": "Q52",
+    "query_id": "e4aa9f5e-2f81-43cc-a644-be9ea2990d5d",
+    "status": "completed",
+    "disposition": "partial_answer",
+    "seconds": 29.3,
+    "calls": 8,
+    "cost": "0.007009146"
+  },
+  {
+    "id": "Q53",
+    "query_id": "b7ecc009-df50-482e-a7ba-be4751e98578",
+    "status": "completed",
+    "disposition": "answer",
+    "seconds": 24.73,
+    "calls": 8,
+    "cost": "0.006473394"
+  },
+  {
+    "id": "Q54",
+    "query_id": "7eeb96f7-56ce-48e9-b15f-dc3a9e71311f",
+    "status": "completed",
+    "disposition": "abstain_insufficient_evidence",
+    "seconds": 5.77,
+    "calls": 2,
+    "cost": "0.001762884"
+  },
+  {
+    "id": "Q55",
+    "query_id": "79bbc4a3-0530-42f4-ab55-965f762bc4cb",
+    "status": "completed",
+    "disposition": "abstain_insufficient_evidence",
+    "seconds": 43.12,
+    "calls": 8,
+    "cost": "0.009755046"
+  }
+]

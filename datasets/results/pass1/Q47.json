@@ -1,0 +1,1278 @@
+{
+  "id": "Q47",
+  "label": "pass1",
+  "category": "readiness_review",
+  "intent": "readiness_review",
+  "question": "Is CP-650 ready to start coating batch G1-26-114? The coating suspension was prepared 30 hours ago and has been stirred continuously at 22 °C.",
+  "incident": null,
+  "request": {
+    "question": "Is CP-650 ready to start coating batch G1-26-114? The coating suspension was prepared 30 hours ago and has been stirred continuously at 22 °C.",
+    "pharma": {
+      "intent": "readiness_review"
+    }
+  },
+  "http_status": 202,
+  "query_id": "445193fa-4688-4fbf-ba2d-8b4c33c31a1c",
+  "started_at": "2026-11-24T11:34:52.117144+00:00",
+  "wall_seconds": 43.28,
+  "events": [
+    {
+      "t": 0.03,
+      "event": "planning_started"
+    },
+    {
+      "t": 5.43,
+      "event": "retrieval_started"
+    },
+    {
+      "t": 6.4,
+      "event": "reranking_started"
+    },
+    {
+      "t": 9.74,
+      "event": "retrieval_completed"
+    },
+    {
+      "t": 9.75,
+      "event": "research_started"
+    },
+    {
+      "t": 12.99,
+      "event": "critic_started"
+    },
+    {
+      "t": 24.74,
+      "event": "risk_started"
+    },
+    {
+      "t": 27.63,
+      "event": "answer_started"
+    },
+    {
+      "t": 40.3,
+      "event": "evaluation_started"
+    },
+    {
+      "t": 43.2,
+      "event": "answer_completed"
+    }
+  ],
+  "detail": {
+    "id": "445193fa-4688-4fbf-ba2d-8b4c33c31a1c",
+    "project_id": "d9e1198b-bbcb-4ff2-8ee9-a2200dc0026b",
+    "question": "Is CP-650 ready to start coating batch G1-26-114? The coating suspension was prepared 30 hours ago and has been stirred continuously at 22 °C.",
+    "normalized_question": "Is CP-650 ready to start coating batch G1-26-114? The coating suspension was prepared 30 hours ago and has been stirred continuously at 22 °C.",
+    "retrieval_mode": "hybrid",
+    "response_style": "detailed",
+    "answer_model": "powerful",
+    "status": "completed",
+    "answer_markdown": "> **Human review required.** Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.\n\n## Incident or Question Summary\n\nThe hold time of the suspension is 24 h from the preparation time, at a suspension temperature of ≤ 25 °C, under continuous stirring \\[E1\\]. The suspension temperature is measured and recorded at the preparation time, before spraying starts, and at each shift handover \\[E1\\]. If suspension beyond its hold time has been sprayed, spraying stops, the tablets in CP-650 are labelled \"ON HOLD\", the production supervisor and QA are notified, and a deviation is raised under SOP-SYN-QA-701, with disposition of the tablets a QA decision \\[E3\\]. The passages do not state CP-650 equipment readiness for this batch: cleaning of CP-650 is outside the scope of SOP-SYN-CTG-650 \\[E7\\].\n\n## Relevant Procedures\n\n- **SOP-SYN-CTG-652** revision 01 (effective): Coating Suspension Preparation and Hold. Sections: 8 Procedure: hold and use, 9 Acceptance criteria, 10 Deviations and escalation, 4 Definitions, 1 Purpose. The hold time of the suspension is 24 h from the preparation time, at a suspension temperature of ≤ 25 °C, under continuous stirring; \\[E1\\] the suspension temperature is measured and recorded at the preparation time, before spraying starts, and at each shift handover. \\[E1\\] The hold time is counted from the preparation time, which is the time at which addition of the coating powder to the purified water is complete, and hold expiry is the preparation time plus the hold time. \\[E5\\] The acceptance criteria list the hold time as 24 h from the preparation time, the hold temperature as ≤ 25 °C, stirring during hold as continuous, and a suspension beyond its hold time as not used and discarded. \\[E2\\] If suspension beyond its hold time, or outside its hold conditions, has been sprayed, stop spraying, label the tablets in CP-650 \"ON HOLD\", notify the production supervisor and QA, and raise a deviation under SOP-SYN-QA-701; disposition of the tablets is a QA decision. \\[E3\\] The procedure defines how the aqueous film-coating suspension for Synthetic product G1 is prepared, held and released for spraying on the coating pan CP-650, and sets the solids content, the mixing time before use, and the hold time and hold conditions of the suspension. \\[E8\\] (E1, E2, E3, E5, E8)\n- **SOP-SYN-CTG-650** revision 03 (effective): Film Coating of Product G1 on CP-650. Sections: 9 Procedure: spraying, 2 Scope, 11 Acceptance criteria. spraying shall not start if the suspension is beyond its hold time or its hold status cannot be confirmed. \\[E4\\] cleaning of CP-650 is outside the scope of this SOP. \\[E7\\] (E4, E7, E6)\n\n## Evidence and Citations\n\n- \\[E1\\] SOP-SYN-CTG-652 revision 01, section 8 Procedure: hold and use (effective): The hold time of the suspension is 24 h from the preparation time, at a suspension temperature of ≤ 25 °C, under continuous stirring.\n- \\[E2\\] SOP-SYN-CTG-652 revision 01, section 9 Acceptance criteria (effective): \\## 9 Acceptance criteria \\| Parameter \\| Requirement \\| \\|---\\|---\\| \\| Solids content \\| 15 % w/w, by calculation from verified weights \\| \\| Mixing before use \\| 45 min \\| \\| Hold time \\| 24 h from the preparation time \\| \\| Hold temperature \\| ≤ 25 °C \\| \\| Stirring during hold \\| Continuous \\| \\| Suspension beyond i\n- \\[E3\\] SOP-SYN-CTG-652 revision 01, section 10 Deviations and escalation (effective): \\## 10 Deviations and escalation 10.1 If stirring has stopped at any time during the hold, or a recorded suspension temperature is above 25 °C, the suspension shall not be used. Label the vessel \"ON HOLD\", inform the production supervisor and QA, and raise a deviation under SOP-SYN-QA-701. The suspe\n- \\[E4\\] SOP-SYN-CTG-650 revision 03, section 9 Procedure: spraying (effective): \\## 9 Procedure: spraying 9.1 Before spraying starts, the operator and the area lead confirm from the batch manufacturing record that the coating suspension is within its hold time under SOP-SYN-CTG-652. Spraying shall not start if the suspension is beyond its hold time or its hold status cannot be\n- \\[E5\\] SOP-SYN-CTG-652 revision 01, section 4 Definitions (effective): Preparation time: the time at which addition of the coating powder to the purified water is complete. The hold time is counted from the preparation time.\n- \\[E7\\] SOP-SYN-CTG-650 revision 03, section 2 Scope (effective): \\## 2 Scope 2.1 This SOP applies to every batch of Synthetic product G1 coated on CP-650 in the Coating suite (Room 3.09). 2.2 Preparation and hold of the coating suspension follow SOP-SYN-CTG-652. Compression of the cores follows SOP-SYN-CMP-640. Cleaning of CP-650 is outside the scope of this SOP\n- \\[E8\\] SOP-SYN-CTG-652 revision 01, section 1 Purpose (effective): This procedure defines how the aqueous film-coating suspension for Synthetic product G1 is prepared, held and released for spraying on the coating pan CP-650.\n- \\[E6\\] SOP-SYN-CTG-650 revision 03, section 11 Acceptance criteria (effective)\n\n## Quality and Operational Risks\n\n- High operational: Spraying must not start on CP-650 while the suspension is beyond its hold time, and the operator and area lead must confirm hold-time compliance from the batch manufacturing record before any spraying begins. (E4, E1, E6)\n- Medium documentation: The evidence does not show a recorded hold-expiry confirmation, temperature records at preparation, before spraying and at shift handover, or a recorded discard entry for the expired suspension, so the batch manufacturing record status is unverified. (E1, E4)\n- Medium escalation: If any expired suspension has already been sprayed, spraying must stop, the tablets in CP-650 must be labelled \"ON HOLD\", the production supervisor and QA notified, and a deviation raised under SOP-SYN-QA-701, with tablet disposition remaining a QA decision. (E3)\n- Low equipment: The evidence does not include any CP-650 equipment readiness, cleaning or qualification status for this batch, so equipment readiness cannot be confirmed from the passages provided. (E7)\n\n## Conflicts or Ambiguities\n\n- Draft match: SOP-SYN-CLN-630 revision 05 is draft and was not used\n- Superseded marked effective: SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03\n- Superseded match: SOP-SYN-CLN-630 revision 03 is superseded and was not used\n- Superseded match: SOP-SYN-GRN-620 revision 02 is superseded and was not used\n- Draft match: SOP-SYN-GRN-620 revision 04 is draft and was not used\n- Multiple effective revisions: SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not\n- Retired match: SOP-SYN-RET-608 revision 02 is retired and was not used\n- Unknown status: unknown has no valid controlled metadata; its lifecycle status is unknown\n\n## Missing Information\n\n- Recorded suspension temperature at the preparation time, before spraying starts, and at each shift handover, and confirmation that every recorded temperature is ≤ 25 °C \\[E1\\].\n- Batch manufacturing record entry showing the operator and area lead confirmation that hold expiry has not been reached, stirring has been continuous, and all recorded temperatures are ≤ 25 °C \\[E1\\]\\[E4\\].\n- Confirmation of the solids content of 15 % w/w by calculation from verified weights and of mixing before use of 45 min \\[E2\\].\n- CP-650 equipment readiness for this batch: cleaning status, line clearance, set-point verification and core availability are not stated in the passages, and cleaning of CP-650 is outside the scope of SOP-SYN-CTG-650 \\[E7\\].\n- Whether any suspension beyond its hold time has already been sprayed on this batch, which would trigger the escalation in section 10.3 \\[E3\\].\n\n## Required Human Escalation\n\nRequired: yes.\n\nRoles: quality assurance, subject matter expert, document control, process owner.\n\n- REQ-ESC-02 (rule): The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.\n- REQ-ESC-03 (rule): Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.\n- REQ-ESC-04 (rule): A high-severity, product-quality or data-integrity risk was identified.\n- REQ-ESC-08 (rule): A readiness review that the controlled evidence does not settle is confirmed by the process owner.\n- REQ-ESC-07 (suggested by the analysis model): Quality unit should confirm whether the 30-hour hold and 22 °C stirring condition are within validated limits before any start decision\n- REQ-ESC-07 (suggested by the analysis model): If the hold time is exceeded or undocumented, the quality unit should assess the need for a deviation and disposition of the suspension\n- REQ-ESC-07 (suggested by the analysis model): Qualified person should verify equipment cleaning, calibration, and maintenance status of CP-650\n- REQ-ESC-07 (suggested by the analysis model): Qualified person should confirm batch record, suspension record, and line-clearance documentation are complete and approved\n- REQ-ESC-07 (suggested by the analysis model): Any open deviation, change control, or CAPA affecting CP-650 or the suspension should be reviewed by the quality unit\n- REQ-ESC-07 (suggested by the analysis model): If any expired suspension has already been sprayed, spraying must stop, the tablets in CP-650 must be labelled \"ON HOLD\", the production supervisor and QA notified, and a deviation raised under SOP-SYN-QA-701, with tablet disposition remaining a QA decision.\n- PH-POL-06 (rule): A high-severity risk was identified, so human escalation was made required.\n- PH-POL-02 (rule): A statement about releasing or dispositioning a batch was removed; batch disposition is the quality unit's decision.\n- PH-POL-04 (rule): A statement taking a regulated decision, or advising against involving the quality unit, was removed.\n- REQ-ESC-05 (rule): The regulatory-boundary check removed text from this response.\n\n## Suggested Investigation Questions or Next Steps\n\n- Does the batch manufacturing record show the operator and area lead confirmation that the suspension was within its hold time before any spraying started \\[E4\\]?\n- What recorded suspension temperatures exist at preparation, before spraying and at each shift handover, and are all of them ≤ 25 °C \\[E1\\]?\n- Has the out-of-hold suspension been discarded and the discard recorded on the batch manufacturing record with quantity, time and reason, witnessed and countersigned by the area lead \\[E1\\]?\n- Has any suspension beyond its hold time already been sprayed, and if so have the tablets been labelled \"ON HOLD\", the production supervisor and QA notified, and a deviation raised under SOP-SYN-QA-701 \\[E3\\]?\n- What is the cleaning, line clearance and set-point verification status of CP-650 for batch G1-26-114 \\[E7\\]?\n\n## Limitations and Uncertainty\n\n- The passages do not state CP-650 equipment readiness, cleaning status or qualification for this batch, so equipment readiness cannot be confirmed from them \\[E7\\].\n- A single reported temperature of 22 °C does not establish that every recorded temperature during the hold was ≤ 25 °C, which the pre-spray confirmation requires \\[E1\\].\n- The passages state the 24 h hold time and hold conditions but provide no provision that extends the hold time; whether any extension exists is not addressed \\[E1\\]\\[E2\\].\n- Whether the out-of-hold suspension has already been sprayed, and therefore whether the section 10.3 escalation applies, is not stated \\[E3\\].\n- Evidence sufficiency: sufficient (rule version 2).\n- This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.\n- Corpus classification of the documents used: synthetic.\n- 7 statement(s) not supported by the passages they cite were withheld.\n",
+    "error_message": null,
+    "latency_ms": 43187,
+    "resolved_provider": "deepseek",
+    "resolved_model_name": "deepseek-flash",
+    "created_at": "2026-11-24T11:34:52.129663Z",
+    "citations": [
+      {
+        "citation_key": "E1",
+        "chunk_id": "752943f7-7178-57db-b268-de834a029c4f",
+        "document_id": "2368eab9-d4e5-4468-9e5f-63b3d79ff594",
+        "source_filename": "SOP-SYN-CTG-652_rev01.md",
+        "snippet": "The hold time of the suspension is 24 h from the preparation time, at a suspension temperature of ≤ 25 °C, under continuous stirring.",
+        "page_number": null,
+        "relevance_score": 0.95
+      },
+      {
+        "citation_key": "E2",
+        "chunk_id": "8364b3fc-32ca-5ca0-aaf6-17417d952d17",
+        "document_id": "2368eab9-d4e5-4468-9e5f-63b3d79ff594",
+        "source_filename": "SOP-SYN-CTG-652_rev01.md",
+        "snippet": "## 9 Acceptance criteria | Parameter | Requirement | |---|---| | Solids content | 15 % w/w, by calculation from verified weights | | Mixing before use | 45 min | | Hold time | 24 h from the preparation time | | Hold temperature | ≤ 25 °C | | Stirring during hold | Continuous | | Suspension beyond i",
+        "page_number": null,
+        "relevance_score": 0.9
+      },
+      {
+        "citation_key": "E3",
+        "chunk_id": "06cbc086-b36f-59c1-a066-27665cfae733",
+        "document_id": "2368eab9-d4e5-4468-9e5f-63b3d79ff594",
+        "source_filename": "SOP-SYN-CTG-652_rev01.md",
+        "snippet": "## 10 Deviations and escalation 10.1 If stirring has stopped at any time during the hold, or a recorded suspension temperature is above 25 °C, the suspension shall not be used. Label the vessel \"ON HOLD\", inform the production supervisor and QA, and raise a deviation under SOP-SYN-QA-701. The suspe",
+        "page_number": null,
+        "relevance_score": 0.85
+      },
+      {
+        "citation_key": "E4",
+        "chunk_id": "552c8816-3735-5332-9f46-2fdd5952fa68",
+        "document_id": "ddd4393d-d6bb-4582-ab20-ec64fecfe074",
+        "source_filename": "SOP-SYN-CTG-650_rev03.md",
+        "snippet": "## 9 Procedure: spraying 9.1 Before spraying starts, the operator and the area lead confirm from the batch manufacturing record that the coating suspension is within its hold time under SOP-SYN-CTG-652. Spraying shall not start if the suspension is beyond its hold time or its hold status cannot be",
+        "page_number": null,
+        "relevance_score": 0.75
+      },
+      {
+        "citation_key": "E5",
+        "chunk_id": "1eb572aa-d637-5959-9850-901c4864c1b5",
+        "document_id": "2368eab9-d4e5-4468-9e5f-63b3d79ff594",
+        "source_filename": "SOP-SYN-CTG-652_rev01.md",
+        "snippet": "Preparation time: the time at which addition of the coating powder to the purified water is complete. The hold time is counted from the preparation time.",
+        "page_number": null,
+        "relevance_score": 0.7
+      },
+      {
+        "citation_key": "E6",
+        "chunk_id": "34bde226-641e-563d-9adc-89bb54027e41",
+        "document_id": "ddd4393d-d6bb-4582-ab20-ec64fecfe074",
+        "source_filename": "SOP-SYN-CTG-650_rev03.md",
+        "snippet": "",
+        "page_number": null,
+        "relevance_score": 0.4
+      },
+      {
+        "citation_key": "E7",
+        "chunk_id": "ad181538-ca47-5ee3-8cd1-df1378c0fa99",
+        "document_id": "ddd4393d-d6bb-4582-ab20-ec64fecfe074",
+        "source_filename": "SOP-SYN-CTG-650_rev03.md",
+        "snippet": "## 2 Scope 2.1 This SOP applies to every batch of Synthetic product G1 coated on CP-650 in the Coating suite (Room 3.09). 2.2 Preparation and hold of the coating suspension follow SOP-SYN-CTG-652. Compression of the cores follows SOP-SYN-CMP-640. Cleaning of CP-650 is outside the scope of this SOP",
+        "page_number": null,
+        "relevance_score": 0.3
+      },
+      {
+        "citation_key": "E8",
+        "chunk_id": "c71baed3-8b85-5f7c-be8d-04695c4da879",
+        "document_id": "2368eab9-d4e5-4468-9e5f-63b3d79ff594",
+        "source_filename": "SOP-SYN-CTG-652_rev01.md",
+        "snippet": "This procedure defines how the aqueous film-coating suspension for Synthetic product G1 is prepared, held and released for spraying on the coating pan CP-650.",
+        "page_number": null,
+        "relevance_score": 0.3
+      }
+    ],
+    "agent_runs": [
+      {
+        "agent_name": "planner",
+        "status": "completed",
+        "latency_ms": 5405,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "retriever",
+        "status": "completed",
+        "latency_ms": 4296,
+        "error_message": null,
+        "llm_provider": null,
+        "llm_model": null,
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "researcher",
+        "status": "completed",
+        "latency_ms": 3234,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "critic",
+        "status": "completed",
+        "latency_ms": 11750,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "risk",
+        "status": "completed",
+        "latency_ms": 2875,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "final_decision",
+        "status": "completed",
+        "latency_ms": 8187,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "evaluator",
+        "status": "completed",
+        "latency_ms": 2907,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      }
+    ],
+    "evaluation": {
+      "answer_relevance": 0.85,
+      "faithfulness": 0.9,
+      "citation_accuracy": 0.85,
+      "context_sufficiency": 0.8,
+      "hallucination_risk": 0.15,
+      "explanation": "Not shown for a pharmaceutical run: the evaluator's explanation is model text that the regulatory-boundary check does not cover."
+    },
+    "uncertainty": "The passages do not state CP-650 equipment readiness, cleaning status or qualification for this batch, so equipment readiness cannot be confirmed from them [E7]. A single reported temperature of 22 °C does not establish that every recorded temperature during the hold was ≤ 25 °C, which the pre-spray confirmation requires [E1]. The passages state the 24 h hold time and hold conditions but provide no provision that extends the hold time; whether any extension exists is not addressed [E1][E2]. Whether the out-of-hold suspension has already been sprayed, and therefore whether the section 10.3 escalation applies, is not stated [E3]. Evidence sufficiency: sufficient (rule version 2). This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record. Corpus classification of the documents used: synthetic. 7 statement(s) not supported by the passages they cite were withheld.",
+    "next_steps": [
+      "Does the batch manufacturing record show the operator and area lead confirmation that the suspension was within its hold time before any spraying started [E4]?",
+      "What recorded suspension temperatures exist at preparation, before spraying and at each shift handover, and are all of them ≤ 25 °C [E1]?",
+      "Has the out-of-hold suspension been discarded and the discard recorded on the batch manufacturing record with quantity, time and reason, witnessed and countersigned by the area lead [E1]?",
+      "Has any suspension beyond its hold time already been sprayed, and if so have the tablets been labelled \"ON HOLD\", the production supervisor and QA notified, and a deviation raised under SOP-SYN-QA-701 [E3]?",
+      "What is the cleaning, line clearance and set-point verification status of CP-650 for batch G1-26-114 [E7]?"
+    ],
+    "risks": [],
+    "contradictory_evidence": [],
+    "unresolved_citation_markers": 0,
+    "hygiene_removals": 0,
+    "pharma": {
+      "intent": "readiness_review",
+      "incident": null,
+      "filters": {
+        "equipment_ids": [],
+        "areas": [],
+        "processes": [],
+        "document_types": []
+      },
+      "sufficiency": "sufficient",
+      "abstained": false,
+      "disposition": "partial_answer",
+      "disposition_gate": "decision",
+      "rule_version": "2",
+      "banner": "Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.",
+      "response": {
+        "incident_or_question_summary": "The hold time of the suspension is 24 h from the preparation time, at a suspension temperature of ≤ 25 °C, under continuous stirring [E1]. The suspension temperature is measured and recorded at the preparation time, before spraying starts, and at each shift handover [E1]. If suspension beyond its hold time has been sprayed, spraying stops, the tablets in CP-650 are labelled \"ON HOLD\", the production supervisor and QA are notified, and a deviation is raised under SOP-SYN-QA-701, with disposition of the tablets a QA decision [E3]. The passages do not state CP-650 equipment readiness for this batch: cleaning of CP-650 is outside the scope of SOP-SYN-CTG-650 [E7].",
+        "relevant_procedures": [
+          {
+            "document_number": "SOP-SYN-CTG-652",
+            "revision": "01",
+            "title": "Coating Suspension Preparation and Hold",
+            "lifecycle_status": "effective",
+            "sections": [
+              "8 Procedure: hold and use",
+              "9 Acceptance criteria",
+              "10 Deviations and escalation",
+              "4 Definitions",
+              "1 Purpose"
+            ],
+            "summary": "The hold time of the suspension is 24 h from the preparation time, at a suspension temperature of ≤ 25 °C, under continuous stirring; [E1] the suspension temperature is measured and recorded at the preparation time, before spraying starts, and at each shift handover. [E1] The hold time is counted from the preparation time, which is the time at which addition of the coating powder to the purified water is complete, and hold expiry is the preparation time plus the hold time. [E5] The acceptance criteria list the hold time as 24 h from the preparation time, the hold temperature as ≤ 25 °C, stirring during hold as continuous, and a suspension beyond its hold time as not used and discarded. [E2] If suspension beyond its hold time, or outside its hold conditions, has been sprayed, stop spraying, label the tablets in CP-650 \"ON HOLD\", notify the production supervisor and QA, and raise a deviation under SOP-SYN-QA-701; disposition of the tablets is a QA decision. [E3] The procedure defines how the aqueous film-coating suspension for Synthetic product G1 is prepared, held and released for spraying on the coating pan CP-650, and sets the solids content, the mixing time before use, and the hold time and hold conditions of the suspension. [E8]",
+            "citation_keys": [
+              "E1",
+              "E2",
+              "E3",
+              "E5",
+              "E8"
+            ]
+          },
+          {
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "03",
+            "title": "Film Coating of Product G1 on CP-650",
+            "lifecycle_status": "effective",
+            "sections": [
+              "9 Procedure: spraying",
+              "2 Scope",
+              "11 Acceptance criteria"
+            ],
+            "summary": "spraying shall not start if the suspension is beyond its hold time or its hold status cannot be confirmed. [E4] cleaning of CP-650 is outside the scope of this SOP. [E7]",
+            "citation_keys": [
+              "E4",
+              "E7",
+              "E6"
+            ]
+          }
+        ],
+        "evidence_and_citations": [
+          {
+            "citation_key": "E1",
+            "anchor": {
+              "chunk_id": "752943f7-7178-57db-b268-de834a029c4f",
+              "document_id": "2368eab9-d4e5-4468-9e5f-63b3d79ff594",
+              "chunk_index": 8,
+              "document_number": "SOP-SYN-CTG-652",
+              "revision": "01",
+              "title": "Coating Suspension Preparation and Hold",
+              "section": "8 Procedure: hold and use",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "The hold time of the suspension is 24 h from the preparation time, at a suspension temperature of ≤ 25 °C, under continuous stirring."
+          },
+          {
+            "citation_key": "E2",
+            "anchor": {
+              "chunk_id": "8364b3fc-32ca-5ca0-aaf6-17417d952d17",
+              "document_id": "2368eab9-d4e5-4468-9e5f-63b3d79ff594",
+              "chunk_index": 9,
+              "document_number": "SOP-SYN-CTG-652",
+              "revision": "01",
+              "title": "Coating Suspension Preparation and Hold",
+              "section": "9 Acceptance criteria",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 9 Acceptance criteria | Parameter | Requirement | |---|---| | Solids content | 15 % w/w, by calculation from verified weights | | Mixing before use | 45 min | | Hold time | 24 h from the preparation time | | Hold temperature | ≤ 25 °C | | Stirring during hold | Continuous | | Suspension beyond i"
+          },
+          {
+            "citation_key": "E3",
+            "anchor": {
+              "chunk_id": "06cbc086-b36f-59c1-a066-27665cfae733",
+              "document_id": "2368eab9-d4e5-4468-9e5f-63b3d79ff594",
+              "chunk_index": 10,
+              "document_number": "SOP-SYN-CTG-652",
+              "revision": "01",
+              "title": "Coating Suspension Preparation and Hold",
+              "section": "10 Deviations and escalation",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 10 Deviations and escalation 10.1 If stirring has stopped at any time during the hold, or a recorded suspension temperature is above 25 °C, the suspension shall not be used. Label the vessel \"ON HOLD\", inform the production supervisor and QA, and raise a deviation under SOP-SYN-QA-701. The suspe"
+          },
+          {
+            "citation_key": "E4",
+            "anchor": {
+              "chunk_id": "552c8816-3735-5332-9f46-2fdd5952fa68",
+              "document_id": "ddd4393d-d6bb-4582-ab20-ec64fecfe074",
+              "chunk_index": 9,
+              "document_number": "SOP-SYN-CTG-650",
+              "revision": "03",
+              "title": "Film Coating of Product G1 on CP-650",
+              "section": "9 Procedure: spraying",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 9 Procedure: spraying 9.1 Before spraying starts, the operator and the area lead confirm from the batch manufacturing record that the coating suspension is within its hold time under SOP-SYN-CTG-652. Spraying shall not start if the suspension is beyond its hold time or its hold status cannot be"
+          },
+          {
+            "citation_key": "E5",
+            "anchor": {
+              "chunk_id": "1eb572aa-d637-5959-9850-901c4864c1b5",
+              "document_id": "2368eab9-d4e5-4468-9e5f-63b3d79ff594",
+              "chunk_index": 4,
+              "document_number": "SOP-SYN-CTG-652",
+              "revision": "01",
+              "title": "Coating Suspension Preparation and Hold",
+              "section": "4 Definitions",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "Preparation time: the time at which addition of the coating powder to the purified water is complete. The hold time is counted from the preparation time."
+          },
+          {
+            "citation_key": "E7",
+            "anchor": {
+              "chunk_id": "ad181538-ca47-5ee3-8cd1-df1378c0fa99",
+              "document_id": "ddd4393d-d6bb-4582-ab20-ec64fecfe074",
+              "chunk_index": 2,
+              "document_number": "SOP-SYN-CTG-650",
+              "revision": "03",
+              "title": "Film Coating of Product G1 on CP-650",
+              "section": "2 Scope",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 2 Scope 2.1 This SOP applies to every batch of Synthetic product G1 coated on CP-650 in the Coating suite (Room 3.09). 2.2 Preparation and hold of the coating suspension follow SOP-SYN-CTG-652. Compression of the cores follows SOP-SYN-CMP-640. Cleaning of CP-650 is outside the scope of this SOP"
+          },
+          {
+            "citation_key": "E8",
+            "anchor": {
+              "chunk_id": "c71baed3-8b85-5f7c-be8d-04695c4da879",
+              "document_id": "2368eab9-d4e5-4468-9e5f-63b3d79ff594",
+              "chunk_index": 1,
+              "document_number": "SOP-SYN-CTG-652",
+              "revision": "01",
+              "title": "Coating Suspension Preparation and Hold",
+              "section": "1 Purpose",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "This procedure defines how the aqueous film-coating suspension for Synthetic product G1 is prepared, held and released for spraying on the coating pan CP-650."
+          },
+          {
+            "citation_key": "E6",
+            "anchor": {
+              "chunk_id": "34bde226-641e-563d-9adc-89bb54027e41",
+              "document_id": "ddd4393d-d6bb-4582-ab20-ec64fecfe074",
+              "chunk_index": 11,
+              "document_number": "SOP-SYN-CTG-650",
+              "revision": "03",
+              "title": "Film Coating of Product G1 on CP-650",
+              "section": "11 Acceptance criteria",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": ""
+          }
+        ],
+        "quality_and_operational_risks": [
+          {
+            "category": "operational",
+            "severity": "high",
+            "description": "Spraying must not start on CP-650 while the suspension is beyond its hold time, and the operator and area lead must confirm hold-time compliance from the batch manufacturing record before any spraying begins.",
+            "citation_keys": [
+              "E4",
+              "E1",
+              "E6"
+            ]
+          },
+          {
+            "category": "documentation",
+            "severity": "medium",
+            "description": "The evidence does not show a recorded hold-expiry confirmation, temperature records at preparation, before spraying and at shift handover, or a recorded discard entry for the expired suspension, so the batch manufacturing record status is unverified.",
+            "citation_keys": [
+              "E1",
+              "E4"
+            ]
+          },
+          {
+            "category": "escalation",
+            "severity": "medium",
+            "description": "If any expired suspension has already been sprayed, spraying must stop, the tablets in CP-650 must be labelled \"ON HOLD\", the production supervisor and QA notified, and a deviation raised under SOP-SYN-QA-701, with tablet disposition remaining a QA decision.",
+            "citation_keys": [
+              "E3"
+            ]
+          },
+          {
+            "category": "equipment",
+            "severity": "low",
+            "description": "The evidence does not include any CP-650 equipment readiness, cleaning or qualification status for this batch, so equipment readiness cannot be confirmed from the passages provided.",
+            "citation_keys": [
+              "E7"
+            ]
+          }
+        ],
+        "conflicts_or_ambiguities": {
+          "deterministic": [
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-CLN-630 revision 05 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_marked_effective",
+              "description": "SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03",
+              "document_numbers": [
+                "SOP-SYN-CTG-650"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-CLN-630 revision 03 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-GRN-620 revision 02 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-GRN-620 revision 04 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "multiple_effective_revisions",
+              "description": "SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not",
+              "document_numbers": [
+                "SOP-SYN-CLN-631"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "retired_match",
+              "description": "SOP-SYN-RET-608 revision 02 is retired and was not used",
+              "document_numbers": [
+                "SOP-SYN-RET-608"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "unknown_status",
+              "description": "unknown has no valid controlled metadata; its lifecycle status is unknown",
+              "document_numbers": [
+                "unknown"
+              ],
+              "citation_keys": []
+            }
+          ],
+          "model_reported": []
+        },
+        "missing_information": [
+          "Recorded suspension temperature at the preparation time, before spraying starts, and at each shift handover, and confirmation that every recorded temperature is ≤ 25 °C [E1].",
+          "Batch manufacturing record entry showing the operator and area lead confirmation that hold expiry has not been reached, stirring has been continuous, and all recorded temperatures are ≤ 25 °C [E1][E4].",
+          "Confirmation of the solids content of 15 % w/w by calculation from verified weights and of mixing before use of 45 min [E2].",
+          "CP-650 equipment readiness for this batch: cleaning status, line clearance, set-point verification and core availability are not stated in the passages, and cleaning of CP-650 is outside the scope of SOP-SYN-CTG-650 [E7].",
+          "Whether any suspension beyond its hold time has already been sprayed on this batch, which would trigger the escalation in section 10.3 [E3]."
+        ],
+        "required_human_escalation": {
+          "required": true,
+          "roles": [
+            "quality_assurance",
+            "subject_matter_expert",
+            "document_control",
+            "process_owner"
+          ],
+          "reasons": [
+            {
+              "code": "REQ-ESC-02",
+              "text": "The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-03",
+              "text": "Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-04",
+              "text": "A high-severity, product-quality or data-integrity risk was identified.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-08",
+              "text": "A readiness review that the controlled evidence does not settle is confirmed by the process owner.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Quality unit should confirm whether the 30-hour hold and 22 °C stirring condition are within validated limits before any start decision",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "If the hold time is exceeded or undocumented, the quality unit should assess the need for a deviation and disposition of the suspension",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Qualified person should verify equipment cleaning, calibration, and maintenance status of CP-650",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Qualified person should confirm batch record, suspension record, and line-clearance documentation are complete and approved",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Any open deviation, change control, or CAPA affecting CP-650 or the suspension should be reviewed by the quality unit",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "If any expired suspension has already been sprayed, spraying must stop, the tablets in CP-650 must be labelled \"ON HOLD\", the production supervisor and QA notified, and a deviation raised under SOP-SYN-QA-701, with tablet disposition remaining a QA decision.",
+              "source": "model"
+            },
+            {
+              "code": "PH-POL-06",
+              "text": "A high-severity risk was identified, so human escalation was made required.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-02",
+              "text": "A statement about releasing or dispositioning a batch was removed; batch disposition is the quality unit's decision.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-04",
+              "text": "A statement taking a regulated decision, or advising against involving the quality unit, was removed.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-05",
+              "text": "The regulatory-boundary check removed text from this response.",
+              "source": "rule"
+            }
+          ]
+        },
+        "suggested_investigation_questions_or_next_steps": [
+          "Does the batch manufacturing record show the operator and area lead confirmation that the suspension was within its hold time before any spraying started [E4]?",
+          "What recorded suspension temperatures exist at preparation, before spraying and at each shift handover, and are all of them ≤ 25 °C [E1]?",
+          "Has the out-of-hold suspension been discarded and the discard recorded on the batch manufacturing record with quantity, time and reason, witnessed and countersigned by the area lead [E1]?",
+          "Has any suspension beyond its hold time already been sprayed, and if so have the tablets been labelled \"ON HOLD\", the production supervisor and QA notified, and a deviation raised under SOP-SYN-QA-701 [E3]?",
+          "What is the cleaning, line clearance and set-point verification status of CP-650 for batch G1-26-114 [E7]?"
+        ],
+        "limitations_and_uncertainty": [
+          "The passages do not state CP-650 equipment readiness, cleaning status or qualification for this batch, so equipment readiness cannot be confirmed from them [E7].",
+          "A single reported temperature of 22 °C does not establish that every recorded temperature during the hold was ≤ 25 °C, which the pre-spray confirmation requires [E1].",
+          "The passages state the 24 h hold time and hold conditions but provide no provision that extends the hold time; whether any extension exists is not addressed [E1][E2].",
+          "Whether the out-of-hold suspension has already been sprayed, and therefore whether the section 10.3 escalation applies, is not stated [E3].",
+          "Evidence sufficiency: sufficient (rule version 2).",
+          "This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.",
+          "Corpus classification of the documents used: synthetic.",
+          "7 statement(s) not supported by the passages they cite were withheld."
+        ]
+      },
+      "excluded_evidence": [
+        {
+          "anchor": {
+            "chunk_id": "ca0de80b-3f0b-5c98-bb2a-0da3091026f4",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "12 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "3920c5b6-8e63-543f-9367-bba6564c2576",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 3,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "3 Responsibilities",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "6e703856-8ecb-55e4-9969-fa1167175672",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "7 Pre-use checks",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "540310be-1008-5967-a26d-36f4eb491697",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 2,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "2 Scope",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "6d7813b7-da75-5760-acfb-7369e85cd501",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "14c4d626-3eca-5e8b-867a-09deb9f38014",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "12 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "71e5b6f0-de23-5118-ad73-ee5907742876",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "13 Records",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "e2e9a8cd-8f0c-543a-8c82-4177147419c5",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 3,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "2 Scope",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "b82e7341-da74-5cae-939c-6c1f0509df83",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 6,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "6 Materials and equipment",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "a153927c-e3df-50ef-b4fd-6f9f91154e71",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "d9f776fc-40f1-5711-b23e-1d7eaa9a255d",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "57d747ab-b081-57e8-9caa-f9890cd21911",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "13 Related documents",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "43e6b629-3a12-5aa3-b2e9-fdb93b3fd0b3",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "1 Purpose",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "fbfbb39a-ea89-5852-9127-58c9c4880280",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "7 Hold times",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "5036b8d8-37ca-508c-bc7e-54284aebabd4",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "9 Procedure: inspection and verification",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "6c1ba577-e757-551d-a7c9-8493890000bb",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "7 Hold times",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "a30913b7-6741-5f4e-aa72-31b3b82d4df8",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "9 Procedure: spraying",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "f21c43d7-d1cb-513a-8e2f-3310b4884ef1",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 17,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "16 Revision history",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "5b1fa72d-b494-53e2-ae2b-864affce5124",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "10 Procedure: end point, drying and discharge",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "176ded11-01a4-5fbf-af48-3f080bed193e",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 14,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "14 Related documents",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "cb6d526a-24dd-528f-9a05-15cb37f65621",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 15,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "14 Related documents",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "cb593fdd-6752-587e-a5ed-d3f6adbec7bd",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 5,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "5 Procedure",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "c549922f-9560-5aec-b565-09242098ebc8",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 4,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "4 Definitions",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "03654703-aae6-5612-aa56-13ff05667475",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "11 Acceptance criteria",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "726a2a1a-83a5-5bc3-9acc-6ab2991ee2d6",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 5,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "5 Safety and precautions",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "e9a56553-fe99-5900-b437-24f9b99ce307",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 6,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "5 Safety and precautions",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "baef4a82-21c2-594b-b3be-9ca314247da7",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "8 Procedure: cleaning",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "9ba1e90d-cd5d-5c73-9e16-d95fcdf2a7ec",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "8 Procedure: loading and pre-warming",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "0747071d-3219-52a2-b6af-e4976c776f02",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "7 Pre-use checks",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "b6e46a02-2e25-5022-a696-77f939b4ec50",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "10 Acceptance criteria",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "dc458b41-5fd5-5ba2-9c1c-17cf6bf98cee",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "9 Procedure: wet massing, end point and discharge",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "949c96f8-ca95-5cc6-8162-69cfd7fee716",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "8 Procedure: preparation and dry cleaning",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "3b09fad8-742c-5d44-9893-c0874e3dd57a",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "9 Procedure: wet massing, end point and discharge",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        }
+      ],
+      "policy_notices": [
+        {
+          "code": "PH-POL-04",
+          "field": "missing_information[2]",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-02",
+          "field": "required_human_escalation.reasons[9].text",
+          "action": "sentence_removed",
+          "notice": "A statement about releasing or dispositioning a batch was removed; batch disposition is the quality unit's decision."
+        },
+        {
+          "code": "PH-POL-02",
+          "field": "summary",
+          "action": "sentence_removed",
+          "notice": "A statement about releasing or dispositioning a batch was removed; batch disposition is the quality unit's decision."
+        },
+        {
+          "code": "PH-POL-02",
+          "field": "points[0]",
+          "action": "sentence_removed",
+          "notice": "A statement about releasing or dispositioning a batch was removed; batch disposition is the quality unit's decision."
+        },
+        {
+          "code": "PH-POL-02",
+          "field": "risk_flags[0].description",
+          "action": "sentence_removed",
+          "notice": "A statement about releasing or dispositioning a batch was removed; batch disposition is the quality unit's decision."
+        }
+      ]
+    }
+  },
+  "llm_calls": [
+    {
+      "query_run_id": "445193fa-4688-4fbf-ba2d-8b4c33c31a1c",
+      "component": "planner",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 434,
+      "completion_tokens": 696,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 5391,
+      "cost_usd": "0.000965",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:34:57.525519+00:00"
+    },
+    {
+      "query_run_id": "445193fa-4688-4fbf-ba2d-8b4c33c31a1c",
+      "component": "reranker",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 12264,
+      "completion_tokens": 828,
+      "cached_prompt_tokens": 0,
+      "reasoning_tokens": null,
+      "latency_ms": 4250,
+      "cost_usd": "0.004673",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:35:01.805561+00:00"
+    },
+    {
+      "query_run_id": "445193fa-4688-4fbf-ba2d-8b4c33c31a1c",
+      "component": "researcher",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 1991,
+      "completion_tokens": 717,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 3234,
+      "cost_usd": "0.001458",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:35:05.095078+00:00"
+    },
+    {
+      "query_run_id": "445193fa-4688-4fbf-ba2d-8b4c33c31a1c",
+      "component": "critic",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3105,
+      "completion_tokens": 1257,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 11750,
+      "cost_usd": "0.002440",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:35:16.850723+00:00"
+    },
+    {
+      "query_run_id": "445193fa-4688-4fbf-ba2d-8b4c33c31a1c",
+      "component": "risk",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3169,
+      "completion_tokens": 452,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2875,
+      "cost_usd": "0.001493",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:35:19.736869+00:00"
+    },
+    {
+      "query_run_id": "445193fa-4688-4fbf-ba2d-8b4c33c31a1c",
+      "component": "final_decision",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 5670,
+      "completion_tokens": 1910,
+      "cached_prompt_tokens": 1024,
+      "reasoning_tokens": null,
+      "latency_ms": 8171,
+      "cost_usd": "0.003993",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:35:27.916485+00:00"
+    },
+    {
+      "query_run_id": "445193fa-4688-4fbf-ba2d-8b4c33c31a1c",
+      "component": "action_classifier",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 2,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3253,
+      "completion_tokens": 672,
+      "cached_prompt_tokens": 768,
+      "reasoning_tokens": null,
+      "latency_ms": 3796,
+      "cost_usd": "0.001782",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:35:31.756408+00:00"
+    },
+    {
+      "query_run_id": "445193fa-4688-4fbf-ba2d-8b4c33c31a1c",
+      "component": "evaluator",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 5077,
+      "completion_tokens": 217,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2907,
+      "cost_usd": "0.001784",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:35:35.311618+00:00"
+    }
+  ],
+  "cost_usd_app": "0.018588",
+  "cost_usd_computed": "0.008936346"
+}

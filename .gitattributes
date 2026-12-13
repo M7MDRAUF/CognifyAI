@@ -5,3 +5,6 @@
 *.tsx text eol=lf
 *.png binary
 *.ico binary
+# The evaluation dataset is stored byte for byte (no line-ending conversion), so the SHA-256 values in
+# datasets/FREEZE.md and datasets/manifest.json match on every platform.
+datasets/** -text

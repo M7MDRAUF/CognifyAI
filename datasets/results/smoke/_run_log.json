@@ -1,0 +1,20 @@
+[
+  {
+    "id": "Q01",
+    "query_id": "ff7658ab-cbe8-4339-8470-37997acf8887",
+    "status": "completed",
+    "disposition": "answer",
+    "seconds": 28.58,
+    "calls": 8,
+    "cost": "0.007123494"
+  },
+  {
+    "id": "Q15",
+    "query_id": "01dd42d1-c249-4510-8f10-9119fc361353",
+    "status": "completed",
+    "disposition": "answer",
+    "seconds": 31.82,
+    "calls": 8,
+    "cost": "0.006903996"
+  }
+]

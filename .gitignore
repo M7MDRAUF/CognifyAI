@@ -85,3 +85,10 @@ next-env.d.ts
 .DS_Store
 Thumbs.db
 *.swp
+
+# ---------------------------------------------------------------------------
+# The synthetic evaluation dataset is published in full: its Markdown documents,
+# reports and run logs are part of it (the rules above would otherwise hide them).
+# ---------------------------------------------------------------------------
+!/datasets/**/*.md
+!/datasets/**/*.log

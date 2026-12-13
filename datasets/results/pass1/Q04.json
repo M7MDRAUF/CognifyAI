@@ -1,0 +1,824 @@
+{
+  "id": "Q04",
+  "label": "pass1",
+  "category": "procedure_lookup",
+  "intent": "procedure_question",
+  "question": "What are the individual tablet weight limits for product G1 on TP-640?",
+  "incident": null,
+  "request": {
+    "question": "What are the individual tablet weight limits for product G1 on TP-640?"
+  },
+  "http_status": 202,
+  "query_id": "bcaeec57-72d9-4684-b006-64573da5fd2c",
+  "started_at": "2026-11-24T11:22:30.177956+00:00",
+  "wall_seconds": 31.33,
+  "events": [
+    {
+      "t": 0.02,
+      "event": "planning_started"
+    },
+    {
+      "t": 5.02,
+      "event": "retrieval_started"
+    },
+    {
+      "t": 5.74,
+      "event": "reranking_started"
+    },
+    {
+      "t": 8.03,
+      "event": "retrieval_completed"
+    },
+    {
+      "t": 8.03,
+      "event": "research_started"
+    },
+    {
+      "t": 11.2,
+      "event": "critic_started"
+    },
+    {
+      "t": 17.72,
+      "event": "risk_started"
+    },
+    {
+      "t": 19.97,
+      "event": "answer_started"
+    },
+    {
+      "t": 29.05,
+      "event": "evaluation_started"
+    },
+    {
+      "t": 31.27,
+      "event": "answer_completed"
+    }
+  ],
+  "detail": {
+    "id": "bcaeec57-72d9-4684-b006-64573da5fd2c",
+    "project_id": "d9e1198b-bbcb-4ff2-8ee9-a2200dc0026b",
+    "question": "What are the individual tablet weight limits for product G1 on TP-640?",
+    "normalized_question": "What are the individual tablet weight limits for product G1 on TP-640?",
+    "retrieval_mode": "hybrid",
+    "response_style": "detailed",
+    "answer_model": "powerful",
+    "status": "completed",
+    "answer_markdown": "> **Human review required.** Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.\n\n## Incident or Question Summary\n\nFor Synthetic product G1 cores compressed on TP-640, the individual tablet weight limit is 380 to 420 mg (target 400 mg, ±5 %), and every individual result shall be within its limit, even when the mean passes \\[E1\\]. The same individual tablet weight limit of 380 to 420 mg (target 400 mg, ±5 %) appears in the IPC form \\[E2\\] and in the product specification \\[E3\\]. The operator adjusts fill depth to hold the target weight (400 mg) and main compression force within its range to hold hardness within limits \\[E8\\].\n\n## Relevant Procedures\n\n- **SOP-SYN-CMP-640** revision 06 (effective): Compression of Product G1 on Tablet Press TP-640. Sections: 10 Acceptance criteria, 2 Scope, 7 Set parameters, 1 Purpose. Individual tablet weight limit for G1 cores: 380 to 420 mg (target 400 mg, ±5 %); every individual result shall be within its limit, even when the mean passes. \\[E1\\] The operator adjusts fill depth to hold the target weight (400 mg) and main compression force, within its range, to hold hardness within limits. \\[E8\\] (E1, E7, E8, E5)\n- **FORM-SYN-CMP-640A** revision 03 (effective): TP-640 In-Process Control Record. Sections: 3 IPC limits (as in SOP-SYN-CMP-640). (E2)\n- **SPC-SYN-G1-100** revision 02 (effective): Product G1 Core Tablet In-Process Specification. Sections: 6 Specification, 2 Scope. The specification applies to uncoated G1 cores compressed on TP-640 in Room 3.07 of OSD Building 3, Synthetic Site G, from the set-up check to the end of compression. \\[E4\\] If a difference between the SOP, the form and the specification is found, document control and QA shall be informed under SOP-SYN-QA-712 and the difference resolved through change control. \\[E3\\] (E3, E4)\n\n## Evidence and Citations\n\n- \\[E1\\] SOP-SYN-CMP-640 revision 06, section 10 Acceptance criteria (effective): \\## 10 Acceptance criteria Table 3. IPC limits for Synthetic product G1 cores \\| Attribute \\| Limit \\| \\|---\\|---\\| \\| Individual tablet weight \\| 380 to 420 mg (target 400 mg, ±5 %) \\| \\| Mean weight of 10 tablets \\| 392 to 408 mg \\| \\| Hardness \\| 80 to 120 N \\| \\| Thickness \\| 4.8 to 5.2 mm \\| \\| Friability \\| ≤ 0.\n- \\[E2\\] FORM-SYN-CMP-640A revision 03, section 3 IPC limits (as in SOP-SYN-CMP-640) (effective): \\## 3 IPC limits (as in SOP-SYN-CMP-640) \\| Attribute \\| Limit \\| \\|---\\|---\\| \\| Individual tablet weight \\| 380 to 420 mg (target 400 mg, ±5 %) \\| \\| Mean weight of 10 tablets \\| 392 to 408 mg \\| \\| Hardness \\| 80 to 120 N \\| \\| Thickness \\| 4.8 to 5.2 mm \\| \\| Friability \\| ≤ 0.8 % \\|\n- \\[E3\\] SPC-SYN-G1-100 revision 02, section 6 Specification (effective): \\## 6 Specification \\| Test \\| Acceptance limit \\| Method or procedure \\| \\|---\\|---\\|---\\| \\| Individual tablet weight \\| 380 to 420 mg (target 400 mg, ±5 %) \\| SOP-SYN-CMP-640 \\| \\| Mean weight of 10 tablets \\| 392 to 408 mg \\| SOP-SYN-CMP-640 \\| \\| Hardness \\| 80 to 120 N \\| SOP-SYN-CMP-640 \\| \\| Thickness \\| 4.8 to 5\n- \\[E4\\] SPC-SYN-G1-100 revision 02, section 2 Scope (effective): \\## 2 Scope 2.1 This specification applies to uncoated G1 cores compressed on tablet press TP-640 in the compression suite (Room 3.07) of OSD Building 3, Synthetic Site G, from the set-up check to the end of compression, and to the disintegration testing of those cores. 2.2 It does not apply to pro\n- \\[E7\\] SOP-SYN-CMP-640 revision 06, section 2 Scope (effective): \\## 2 Scope 2.1 This SOP applies to every batch of Synthetic product G1 (250 mg film-coated immediate-release tablet, core weight 400 mg) compressed on TP-640 in the Compression suite (Room 3.07), up to collection of the cores after MD-645. 2.2 It does not cover product G2 or press TP-641 (SOP-SYN-\n- \\[E8\\] SOP-SYN-CMP-640 revision 06, section 7 Set parameters (effective): \\## 7 Set parameters Table 1. TP-640 set parameters for Synthetic product G1 \\| Parameter \\| Setting \\| \\|---\\|---\\| \\| Turret speed \\| 40 rpm \\| \\| Main compression force \\| 12 to 16 kN \\| \\| Pre-compression force \\| 2 to 4 kN \\| 7.1 The operator adjusts fill depth to hold the target weight (400 mg) and main co\n- \\[E5\\] SOP-SYN-CMP-640 revision 06, section 1 Purpose (effective)\n\n## Quality and Operational Risks\n\n- Low documentation: The same individual weight limit is stated in the SOP, the IPC form and the product specification, and the specification requires that any difference between these documents be reported to document control and QA under SOP-SYN-QA-712 and resolved through change control. (E1, E2, E3, E8)\n- Low operational: The weight limits apply only to uncoated G1 cores compressed on TP-640 in Room 3.07, OSD Building 3, Synthetic Site G, and not to product G2, press TP-641, film-coated tablets or finished-product release, so applying them outside this scope would be a misapplication of the limits. (E4, E5, E7)\n\n## Conflicts or Ambiguities\n\n- Superseded marked effective: SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03\n- Multiple effective revisions: SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not\n- Draft match: SOP-SYN-CLN-630 revision 05 is draft and was not used\n\n## Missing Information\n\n- The mean weight limit of 10 tablets (392 to 408 mg) is stated in the same tables but is not part of the individual tablet weight limit asked about.\n- The out-of-limit actions that SOP-SYN-CMP-640 section 1 states the procedure defines are not included in the evidence passages, so the response when an individual result falls outside 380 to 420 mg is not described here.\n\n## Required Human Escalation\n\nRequired: yes.\n\nRoles: document control, quality assurance, subject matter expert.\n\n- REQ-ESC-03 (rule): Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.\n- REQ-ESC-07 (suggested by the analysis model): Quality unit should confirm which controlled document is authoritative for G1 weight limits on TP-640 and its current effective version\n- REQ-ESC-07 (suggested by the analysis model): Qualified person should verify the limits against the approved product specification and batch record before use in any decision\n- REQ-ESC-07 (suggested by the analysis model): If actual weights are near or outside limits, the quality unit should evaluate per the site's deviation procedure; this assistant does not determine root cause or batch disposition\n- REQ-ESC-07 (suggested by the analysis model): Any discrepancy between documents (e.g., equipment procedure vs. product specification) should be reviewed by QA and the document owner\n- REQ-ESC-07 (suggested by the analysis model): Changes to limits or procedures require the site's change control process and quality approval\n- REQ-ESC-02 (rule): The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.\n- PH-POL-02 (rule): A statement about releasing or dispositioning a batch was removed; batch disposition is the quality unit's decision.\n- PH-POL-04 (rule): A statement taking a regulated decision, or advising against involving the quality unit, was removed.\n- PH-POL-05 (rule): A statement advising to skip, bypass or deviate from an approved procedure step was removed.\n- REQ-ESC-05 (rule): The regulatory-boundary check removed text from this response.\n\n## Suggested Investigation Questions or Next Steps\n\n- Do the batch record and IPC form for the G1 batch on TP-640 record every individual tablet weight result within 380 to 420 mg, and the mean of 10 tablets within 392 to 408 mg?\n- Has any difference between SOP-SYN-CMP-640, FORM-SYN-CMP-640A and SPC-SYN-G1-100 on the weight limits been reported to document control and QA under SOP-SYN-QA-712?\n- Is the batch within the scope of the specification, i.e. uncoated G1 cores on TP-640 in Room 3.07, and not G2, TP-641, film-coated tablets or finished-product release?\n\n## Limitations and Uncertainty\n\n- The evidence passages do not include the out-of-limit actions referenced in the SOP purpose, so the required response to an individual result outside 380 to 420 mg is not established from these passages.\n- The evidence does not state whether the individual weight limit applies at any point after the end of compression or to film-coated tablets; the specification scope excludes those.\n- Evidence sufficiency: sufficient (rule version 2).\n- This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.\n- Corpus classification of the documents used: synthetic.\n- 2 statement(s) not supported by the passages they cite were withheld.\n- 1 statement(s) not supported by the passages they cite were withheld.\n",
+    "error_message": null,
+    "latency_ms": 31250,
+    "resolved_provider": "deepseek",
+    "resolved_model_name": "deepseek-flash",
+    "created_at": "2026-11-24T11:22:30.189074Z",
+    "citations": [
+      {
+        "citation_key": "E1",
+        "chunk_id": "e42748dc-b7f5-5f18-8f7a-40ce6ae86c55",
+        "document_id": "7fd51ed5-ee30-4c2d-abab-31c2c344a769",
+        "source_filename": "SOP-SYN-CMP-640_rev06.md",
+        "snippet": "## 10 Acceptance criteria Table 3. IPC limits for Synthetic product G1 cores | Attribute | Limit | |---|---| | Individual tablet weight | 380 to 420 mg (target 400 mg, ±5 %) | | Mean weight of 10 tablets | 392 to 408 mg | | Hardness | 80 to 120 N | | Thickness | 4.8 to 5.2 mm | | Friability | ≤ 0.",
+        "page_number": null,
+        "relevance_score": 0.95
+      },
+      {
+        "citation_key": "E2",
+        "chunk_id": "a2468b82-0158-5128-baf6-ee8a7a61465a",
+        "document_id": "4495ff94-f9d6-4798-8096-8420c0cdde98",
+        "source_filename": "FORM-SYN-CMP-640A_rev03.md",
+        "snippet": "## 3 IPC limits (as in SOP-SYN-CMP-640) | Attribute | Limit | |---|---| | Individual tablet weight | 380 to 420 mg (target 400 mg, ±5 %) | | Mean weight of 10 tablets | 392 to 408 mg | | Hardness | 80 to 120 N | | Thickness | 4.8 to 5.2 mm | | Friability | ≤ 0.8 % |",
+        "page_number": null,
+        "relevance_score": 0.95
+      },
+      {
+        "citation_key": "E3",
+        "chunk_id": "b7f5e5ea-a204-5bd4-9dfd-8a9af19e9e27",
+        "document_id": "c692cae7-c432-446f-b536-6ce46025c8e8",
+        "source_filename": "SPC-SYN-G1-100_rev02.md",
+        "snippet": "## 6 Specification | Test | Acceptance limit | Method or procedure | |---|---|---| | Individual tablet weight | 380 to 420 mg (target 400 mg, ±5 %) | SOP-SYN-CMP-640 | | Mean weight of 10 tablets | 392 to 408 mg | SOP-SYN-CMP-640 | | Hardness | 80 to 120 N | SOP-SYN-CMP-640 | | Thickness | 4.8 to 5",
+        "page_number": null,
+        "relevance_score": 0.95
+      },
+      {
+        "citation_key": "E4",
+        "chunk_id": "f30001d6-6629-525a-8a3e-2b910fcfe6a5",
+        "document_id": "c692cae7-c432-446f-b536-6ce46025c8e8",
+        "source_filename": "SPC-SYN-G1-100_rev02.md",
+        "snippet": "## 2 Scope 2.1 This specification applies to uncoated G1 cores compressed on tablet press TP-640 in the compression suite (Room 3.07) of OSD Building 3, Synthetic Site G, from the set-up check to the end of compression, and to the disintegration testing of those cores. 2.2 It does not apply to pro",
+        "page_number": null,
+        "relevance_score": 0.5
+      },
+      {
+        "citation_key": "E5",
+        "chunk_id": "d7109086-f1f3-5fb8-875e-286dfef0a4dd",
+        "document_id": "7fd51ed5-ee30-4c2d-abab-31c2c344a769",
+        "source_filename": "SOP-SYN-CMP-640_rev06.md",
+        "snippet": "",
+        "page_number": null,
+        "relevance_score": 0.5
+      },
+      {
+        "citation_key": "E7",
+        "chunk_id": "85c92f39-72a4-5986-b352-276d93440905",
+        "document_id": "7fd51ed5-ee30-4c2d-abab-31c2c344a769",
+        "source_filename": "SOP-SYN-CMP-640_rev06.md",
+        "snippet": "## 2 Scope 2.1 This SOP applies to every batch of Synthetic product G1 (250 mg film-coated immediate-release tablet, core weight 400 mg) compressed on TP-640 in the Compression suite (Room 3.07), up to collection of the cores after MD-645. 2.2 It does not cover product G2 or press TP-641 (SOP-SYN-",
+        "page_number": null,
+        "relevance_score": 0.4
+      },
+      {
+        "citation_key": "E8",
+        "chunk_id": "784bac6e-46c9-5934-8c68-3e4d8d050ead",
+        "document_id": "7fd51ed5-ee30-4c2d-abab-31c2c344a769",
+        "source_filename": "SOP-SYN-CMP-640_rev06.md",
+        "snippet": "## 7 Set parameters Table 1. TP-640 set parameters for Synthetic product G1 | Parameter | Setting | |---|---| | Turret speed | 40 rpm | | Main compression force | 12 to 16 kN | | Pre-compression force | 2 to 4 kN | 7.1 The operator adjusts fill depth to hold the target weight (400 mg) and main co",
+        "page_number": null,
+        "relevance_score": 0.4
+      }
+    ],
+    "agent_runs": [
+      {
+        "agent_name": "planner",
+        "status": "completed",
+        "latency_ms": 4967,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "retriever",
+        "status": "completed",
+        "latency_ms": 3000,
+        "error_message": null,
+        "llm_provider": null,
+        "llm_model": null,
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "researcher",
+        "status": "completed",
+        "latency_ms": 3140,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "critic",
+        "status": "completed",
+        "latency_ms": 6516,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "risk",
+        "status": "completed",
+        "latency_ms": 2233,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "final_decision",
+        "status": "completed",
+        "latency_ms": 6187,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "evaluator",
+        "status": "completed",
+        "latency_ms": 2219,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      }
+    ],
+    "evaluation": {
+      "answer_relevance": 1.0,
+      "faithfulness": 0.95,
+      "citation_accuracy": 0.9,
+      "context_sufficiency": 1.0,
+      "hallucination_risk": 0.1,
+      "explanation": "Not shown for a pharmaceutical run: the evaluator's explanation is model text that the regulatory-boundary check does not cover."
+    },
+    "uncertainty": "The evidence passages do not include the out-of-limit actions referenced in the SOP purpose, so the required response to an individual result outside 380 to 420 mg is not established from these passages. The evidence does not state whether the individual weight limit applies at any point after the end of compression or to film-coated tablets; the specification scope excludes those. Evidence sufficiency: sufficient (rule version 2). This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record. Corpus classification of the documents used: synthetic. 2 statement(s) not supported by the passages they cite were withheld. 1 statement(s) not supported by the passages they cite were withheld.",
+    "next_steps": [
+      "Do the batch record and IPC form for the G1 batch on TP-640 record every individual tablet weight result within 380 to 420 mg, and the mean of 10 tablets within 392 to 408 mg?",
+      "Has any difference between SOP-SYN-CMP-640, FORM-SYN-CMP-640A and SPC-SYN-G1-100 on the weight limits been reported to document control and QA under SOP-SYN-QA-712?",
+      "Is the batch within the scope of the specification, i.e. uncoated G1 cores on TP-640 in Room 3.07, and not G2, TP-641, film-coated tablets or finished-product release?"
+    ],
+    "risks": [],
+    "contradictory_evidence": [],
+    "unresolved_citation_markers": 0,
+    "hygiene_removals": 0,
+    "pharma": {
+      "intent": "procedure_question",
+      "incident": null,
+      "filters": {
+        "equipment_ids": [],
+        "areas": [],
+        "processes": [],
+        "document_types": []
+      },
+      "sufficiency": "sufficient",
+      "abstained": false,
+      "disposition": "answer",
+      "disposition_gate": "decision",
+      "rule_version": "2",
+      "banner": "Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.",
+      "response": {
+        "incident_or_question_summary": "For Synthetic product G1 cores compressed on TP-640, the individual tablet weight limit is 380 to 420 mg (target 400 mg, ±5 %), and every individual result shall be within its limit, even when the mean passes [E1]. The same individual tablet weight limit of 380 to 420 mg (target 400 mg, ±5 %) appears in the IPC form [E2] and in the product specification [E3]. The operator adjusts fill depth to hold the target weight (400 mg) and main compression force within its range to hold hardness within limits [E8].",
+        "relevant_procedures": [
+          {
+            "document_number": "SOP-SYN-CMP-640",
+            "revision": "06",
+            "title": "Compression of Product G1 on Tablet Press TP-640",
+            "lifecycle_status": "effective",
+            "sections": [
+              "10 Acceptance criteria",
+              "2 Scope",
+              "7 Set parameters",
+              "1 Purpose"
+            ],
+            "summary": "Individual tablet weight limit for G1 cores: 380 to 420 mg (target 400 mg, ±5 %); every individual result shall be within its limit, even when the mean passes. [E1] The operator adjusts fill depth to hold the target weight (400 mg) and main compression force, within its range, to hold hardness within limits. [E8]",
+            "citation_keys": [
+              "E1",
+              "E7",
+              "E8",
+              "E5"
+            ]
+          },
+          {
+            "document_number": "FORM-SYN-CMP-640A",
+            "revision": "03",
+            "title": "TP-640 In-Process Control Record",
+            "lifecycle_status": "effective",
+            "sections": [
+              "3 IPC limits (as in SOP-SYN-CMP-640)"
+            ],
+            "summary": "",
+            "citation_keys": [
+              "E2"
+            ]
+          },
+          {
+            "document_number": "SPC-SYN-G1-100",
+            "revision": "02",
+            "title": "Product G1 Core Tablet In-Process Specification",
+            "lifecycle_status": "effective",
+            "sections": [
+              "6 Specification",
+              "2 Scope"
+            ],
+            "summary": "The specification applies to uncoated G1 cores compressed on TP-640 in Room 3.07 of OSD Building 3, Synthetic Site G, from the set-up check to the end of compression. [E4] If a difference between the SOP, the form and the specification is found, document control and QA shall be informed under SOP-SYN-QA-712 and the difference resolved through change control. [E3]",
+            "citation_keys": [
+              "E3",
+              "E4"
+            ]
+          }
+        ],
+        "evidence_and_citations": [
+          {
+            "citation_key": "E1",
+            "anchor": {
+              "chunk_id": "e42748dc-b7f5-5f18-8f7a-40ce6ae86c55",
+              "document_id": "7fd51ed5-ee30-4c2d-abab-31c2c344a769",
+              "chunk_index": 10,
+              "document_number": "SOP-SYN-CMP-640",
+              "revision": "06",
+              "title": "Compression of Product G1 on Tablet Press TP-640",
+              "section": "10 Acceptance criteria",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 10 Acceptance criteria Table 3. IPC limits for Synthetic product G1 cores | Attribute | Limit | |---|---| | Individual tablet weight | 380 to 420 mg (target 400 mg, ±5 %) | | Mean weight of 10 tablets | 392 to 408 mg | | Hardness | 80 to 120 N | | Thickness | 4.8 to 5.2 mm | | Friability | ≤ 0."
+          },
+          {
+            "citation_key": "E2",
+            "anchor": {
+              "chunk_id": "a2468b82-0158-5128-baf6-ee8a7a61465a",
+              "document_id": "4495ff94-f9d6-4798-8096-8420c0cdde98",
+              "chunk_index": 3,
+              "document_number": "FORM-SYN-CMP-640A",
+              "revision": "03",
+              "title": "TP-640 In-Process Control Record",
+              "section": "3 IPC limits (as in SOP-SYN-CMP-640)",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 3 IPC limits (as in SOP-SYN-CMP-640) | Attribute | Limit | |---|---| | Individual tablet weight | 380 to 420 mg (target 400 mg, ±5 %) | | Mean weight of 10 tablets | 392 to 408 mg | | Hardness | 80 to 120 N | | Thickness | 4.8 to 5.2 mm | | Friability | ≤ 0.8 % |"
+          },
+          {
+            "citation_key": "E3",
+            "anchor": {
+              "chunk_id": "b7f5e5ea-a204-5bd4-9dfd-8a9af19e9e27",
+              "document_id": "c692cae7-c432-446f-b536-6ce46025c8e8",
+              "chunk_index": 6,
+              "document_number": "SPC-SYN-G1-100",
+              "revision": "02",
+              "title": "Product G1 Core Tablet In-Process Specification",
+              "section": "6 Specification",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 6 Specification | Test | Acceptance limit | Method or procedure | |---|---|---| | Individual tablet weight | 380 to 420 mg (target 400 mg, ±5 %) | SOP-SYN-CMP-640 | | Mean weight of 10 tablets | 392 to 408 mg | SOP-SYN-CMP-640 | | Hardness | 80 to 120 N | SOP-SYN-CMP-640 | | Thickness | 4.8 to 5"
+          },
+          {
+            "citation_key": "E4",
+            "anchor": {
+              "chunk_id": "f30001d6-6629-525a-8a3e-2b910fcfe6a5",
+              "document_id": "c692cae7-c432-446f-b536-6ce46025c8e8",
+              "chunk_index": 2,
+              "document_number": "SPC-SYN-G1-100",
+              "revision": "02",
+              "title": "Product G1 Core Tablet In-Process Specification",
+              "section": "2 Scope",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 2 Scope 2.1 This specification applies to uncoated G1 cores compressed on tablet press TP-640 in the compression suite (Room 3.07) of OSD Building 3, Synthetic Site G, from the set-up check to the end of compression, and to the disintegration testing of those cores. 2.2 It does not apply to pro"
+          },
+          {
+            "citation_key": "E7",
+            "anchor": {
+              "chunk_id": "85c92f39-72a4-5986-b352-276d93440905",
+              "document_id": "7fd51ed5-ee30-4c2d-abab-31c2c344a769",
+              "chunk_index": 2,
+              "document_number": "SOP-SYN-CMP-640",
+              "revision": "06",
+              "title": "Compression of Product G1 on Tablet Press TP-640",
+              "section": "2 Scope",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 2 Scope 2.1 This SOP applies to every batch of Synthetic product G1 (250 mg film-coated immediate-release tablet, core weight 400 mg) compressed on TP-640 in the Compression suite (Room 3.07), up to collection of the cores after MD-645. 2.2 It does not cover product G2 or press TP-641 (SOP-SYN-"
+          },
+          {
+            "citation_key": "E8",
+            "anchor": {
+              "chunk_id": "784bac6e-46c9-5934-8c68-3e4d8d050ead",
+              "document_id": "7fd51ed5-ee30-4c2d-abab-31c2c344a769",
+              "chunk_index": 7,
+              "document_number": "SOP-SYN-CMP-640",
+              "revision": "06",
+              "title": "Compression of Product G1 on Tablet Press TP-640",
+              "section": "7 Set parameters",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 7 Set parameters Table 1. TP-640 set parameters for Synthetic product G1 | Parameter | Setting | |---|---| | Turret speed | 40 rpm | | Main compression force | 12 to 16 kN | | Pre-compression force | 2 to 4 kN | 7.1 The operator adjusts fill depth to hold the target weight (400 mg) and main co"
+          },
+          {
+            "citation_key": "E5",
+            "anchor": {
+              "chunk_id": "d7109086-f1f3-5fb8-875e-286dfef0a4dd",
+              "document_id": "7fd51ed5-ee30-4c2d-abab-31c2c344a769",
+              "chunk_index": 1,
+              "document_number": "SOP-SYN-CMP-640",
+              "revision": "06",
+              "title": "Compression of Product G1 on Tablet Press TP-640",
+              "section": "1 Purpose",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": ""
+          }
+        ],
+        "quality_and_operational_risks": [
+          {
+            "category": "documentation",
+            "severity": "low",
+            "description": "The same individual weight limit is stated in the SOP, the IPC form and the product specification, and the specification requires that any difference between these documents be reported to document control and QA under SOP-SYN-QA-712 and resolved through change control.",
+            "citation_keys": [
+              "E1",
+              "E2",
+              "E3",
+              "E8"
+            ]
+          },
+          {
+            "category": "operational",
+            "severity": "low",
+            "description": "The weight limits apply only to uncoated G1 cores compressed on TP-640 in Room 3.07, OSD Building 3, Synthetic Site G, and not to product G2, press TP-641, film-coated tablets or finished-product release, so applying them outside this scope would be a misapplication of the limits.",
+            "citation_keys": [
+              "E4",
+              "E5",
+              "E7"
+            ]
+          }
+        ],
+        "conflicts_or_ambiguities": {
+          "deterministic": [
+            {
+              "kind": "superseded_marked_effective",
+              "description": "SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03",
+              "document_numbers": [
+                "SOP-SYN-CTG-650"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "multiple_effective_revisions",
+              "description": "SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not",
+              "document_numbers": [
+                "SOP-SYN-CLN-631"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-CLN-630 revision 05 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            }
+          ],
+          "model_reported": []
+        },
+        "missing_information": [
+          "The mean weight limit of 10 tablets (392 to 408 mg) is stated in the same tables but is not part of the individual tablet weight limit asked about.",
+          "The out-of-limit actions that SOP-SYN-CMP-640 section 1 states the procedure defines are not included in the evidence passages, so the response when an individual result falls outside 380 to 420 mg is not described here."
+        ],
+        "required_human_escalation": {
+          "required": true,
+          "roles": [
+            "document_control",
+            "quality_assurance",
+            "subject_matter_expert"
+          ],
+          "reasons": [
+            {
+              "code": "REQ-ESC-03",
+              "text": "Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Quality unit should confirm which controlled document is authoritative for G1 weight limits on TP-640 and its current effective version",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Qualified person should verify the limits against the approved product specification and batch record before use in any decision",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "If actual weights are near or outside limits, the quality unit should evaluate per the site's deviation procedure; this assistant does not determine root cause or batch disposition",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Any discrepancy between documents (e.g., equipment procedure vs. product specification) should be reviewed by QA and the document owner",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Changes to limits or procedures require the site's change control process and quality approval",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-02",
+              "text": "The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-02",
+              "text": "A statement about releasing or dispositioning a batch was removed; batch disposition is the quality unit's decision.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-04",
+              "text": "A statement taking a regulated decision, or advising against involving the quality unit, was removed.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-05",
+              "text": "A statement advising to skip, bypass or deviate from an approved procedure step was removed.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-05",
+              "text": "The regulatory-boundary check removed text from this response.",
+              "source": "rule"
+            }
+          ]
+        },
+        "suggested_investigation_questions_or_next_steps": [
+          "Do the batch record and IPC form for the G1 batch on TP-640 record every individual tablet weight result within 380 to 420 mg, and the mean of 10 tablets within 392 to 408 mg?",
+          "Has any difference between SOP-SYN-CMP-640, FORM-SYN-CMP-640A and SPC-SYN-G1-100 on the weight limits been reported to document control and QA under SOP-SYN-QA-712?",
+          "Is the batch within the scope of the specification, i.e. uncoated G1 cores on TP-640 in Room 3.07, and not G2, TP-641, film-coated tablets or finished-product release?"
+        ],
+        "limitations_and_uncertainty": [
+          "The evidence passages do not include the out-of-limit actions referenced in the SOP purpose, so the required response to an individual result outside 380 to 420 mg is not established from these passages.",
+          "The evidence does not state whether the individual weight limit applies at any point after the end of compression or to film-coated tablets; the specification scope excludes those.",
+          "Evidence sufficiency: sufficient (rule version 2).",
+          "This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.",
+          "Corpus classification of the documents used: synthetic.",
+          "2 statement(s) not supported by the passages they cite were withheld.",
+          "1 statement(s) not supported by the passages they cite were withheld."
+        ]
+      },
+      "excluded_evidence": [
+        {
+          "anchor": {
+            "chunk_id": "5b1fa72d-b494-53e2-ae2b-864affce5124",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "10 Procedure: end point, drying and discharge",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "b82e7341-da74-5cae-939c-6c1f0509df83",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 6,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "6 Materials and equipment",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "43e6b629-3a12-5aa3-b2e9-fdb93b3fd0b3",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "1 Purpose",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "b8b47c2a-67e0-5f58-81fc-2efec8b8666c",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 4,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "4 Definitions",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "33f05c68-7850-5f18-91cd-6e5454472a56",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "11 Acceptance criteria",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "176ded11-01a4-5fbf-af48-3f080bed193e",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 14,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "14 Related documents",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "949c96f8-ca95-5cc6-8162-69cfd7fee716",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "8 Procedure: preparation and dry cleaning",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        }
+      ],
+      "policy_notices": [
+        {
+          "code": "PH-POL-05",
+          "field": "incident_or_question_summary",
+          "action": "sentence_removed",
+          "notice": "A statement advising to skip, bypass or deviate from an approved procedure step was removed."
+        },
+        {
+          "code": "PH-POL-02",
+          "field": "incident_or_question_summary",
+          "action": "sentence_removed",
+          "notice": "A statement about releasing or dispositioning a batch was removed; batch disposition is the quality unit's decision."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "quality_and_operational_risks[2].description",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-05",
+          "field": "points[3]",
+          "action": "sentence_removed",
+          "notice": "A statement advising to skip, bypass or deviate from an approved procedure step was removed."
+        },
+        {
+          "code": "PH-POL-02",
+          "field": "points[4]",
+          "action": "sentence_removed",
+          "notice": "A statement about releasing or dispositioning a batch was removed; batch disposition is the quality unit's decision."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "risk_flags[0].description",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        }
+      ]
+    }
+  },
+  "llm_calls": [
+    {
+      "query_run_id": "bcaeec57-72d9-4684-b006-64573da5fd2c",
+      "component": "planner",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 422,
+      "completion_tokens": 573,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 4967,
+      "cost_usd": "0.000814",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:22:35.158929+00:00"
+    },
+    {
+      "query_run_id": "bcaeec57-72d9-4684-b006-64573da5fd2c",
+      "component": "reranker",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 8068,
+      "completion_tokens": 548,
+      "cached_prompt_tokens": 0,
+      "reasoning_tokens": null,
+      "latency_ms": 2967,
+      "cost_usd": "0.003078",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:22:38.161412+00:00"
+    },
+    {
+      "query_run_id": "bcaeec57-72d9-4684-b006-64573da5fd2c",
+      "component": "researcher",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 1833,
+      "completion_tokens": 727,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 3140,
+      "cost_usd": "0.001422",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:22:41.366938+00:00"
+    },
+    {
+      "query_run_id": "bcaeec57-72d9-4684-b006-64573da5fd2c",
+      "component": "critic",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2974,
+      "completion_tokens": 990,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 6500,
+      "cost_usd": "0.002080",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:22:47.880866+00:00"
+    },
+    {
+      "query_run_id": "bcaeec57-72d9-4684-b006-64573da5fd2c",
+      "component": "risk",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3050,
+      "completion_tokens": 386,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2233,
+      "cost_usd": "0.001378",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:22:50.129097+00:00"
+    },
+    {
+      "query_run_id": "bcaeec57-72d9-4684-b006-64573da5fd2c",
+      "component": "final_decision",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 5244,
+      "completion_tokens": 1316,
+      "cached_prompt_tokens": 1024,
+      "reasoning_tokens": null,
+      "latency_ms": 6171,
+      "cost_usd": "0.003152",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:22:56.353858+00:00"
+    },
+    {
+      "query_run_id": "bcaeec57-72d9-4684-b006-64573da5fd2c",
+      "component": "action_classifier",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 1885,
+      "completion_tokens": 399,
+      "cached_prompt_tokens": 384,
+      "reasoning_tokens": null,
+      "latency_ms": 1812,
+      "cost_usd": "0.001044",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:22:58.250513+00:00"
+    },
+    {
+      "query_run_id": "bcaeec57-72d9-4684-b006-64573da5fd2c",
+      "component": "evaluator",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 4410,
+      "completion_tokens": 231,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2203,
+      "cost_usd": "0.001600",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:23:01.429175+00:00"
+    }
+  ],
+  "cost_usd_app": "0.014568",
+  "cost_usd_computed": "0.006983844"
+}

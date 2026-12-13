@@ -1,0 +1,1048 @@
+{
+  "id": "Q52",
+  "label": "pass1",
+  "category": "procedure_lookup",
+  "intent": "procedure_question",
+  "question": "What protective clothing must visitors wear in the production corridors of Building 3?",
+  "incident": null,
+  "request": {
+    "question": "What protective clothing must visitors wear in the production corridors of Building 3?"
+  },
+  "http_status": 202,
+  "query_id": "e4aa9f5e-2f81-43cc-a644-be9ea2990d5d",
+  "started_at": "2026-11-24T11:36:25.502636+00:00",
+  "wall_seconds": 29.3,
+  "events": [
+    {
+      "t": 0.03,
+      "event": "planning_started"
+    },
+    {
+      "t": 4.58,
+      "event": "retrieval_started"
+    },
+    {
+      "t": 5.26,
+      "event": "reranking_started"
+    },
+    {
+      "t": 7.89,
+      "event": "retrieval_completed"
+    },
+    {
+      "t": 7.9,
+      "event": "research_started"
+    },
+    {
+      "t": 10.55,
+      "event": "critic_started"
+    },
+    {
+      "t": 13.06,
+      "event": "risk_started"
+    },
+    {
+      "t": 16.52,
+      "event": "answer_started"
+    },
+    {
+      "t": 26.98,
+      "event": "evaluation_started"
+    },
+    {
+      "t": 29.24,
+      "event": "answer_completed"
+    }
+  ],
+  "detail": {
+    "id": "e4aa9f5e-2f81-43cc-a644-be9ea2990d5d",
+    "project_id": "d9e1198b-bbcb-4ff2-8ee9-a2200dc0026b",
+    "question": "What protective clothing must visitors wear in the production corridors of Building 3?",
+    "normalized_question": "What protective clothing must visitors wear in the production corridors of Building 3?",
+    "retrieval_mode": "hybrid",
+    "response_style": "detailed",
+    "answer_model": "powerful",
+    "status": "completed",
+    "answer_markdown": "> **Human review required.** Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.\n\n## Incident or Question Summary\n\nVisitors shall remove or cover jewellery and watches before entering the production corridors \\[E1\\]. Hairnets, beard covers and overshoes are available at the entrance to the production corridors \\[E3\\]. The requirements summary lists hairnet and overshoes (beard cover where needed) as applying in production corridors and production rooms \\[E2\\]. Visitors shall stay in the corridors and observe through the viewing windows, and a visitor shall enter a production room only with the area lead's permission and in the gowning required for that room \\[E1\\].\n\n## Relevant Procedures\n\n- **SOP-SYN-ADM-900** revision 01 (effective): Visitor Access to OSD Building 3. Sections: 9 Procedure: production corridors, hygiene, food and drink, 11 Requirements summary, 6 Materials, 12 Deviations and escalation, 3 Responsibilities, 5 Safety and precautions, 1 Purpose, 4 Definitions. Before entering the production corridors, every visitor shall put on a hairnet that covers all hair and overshoes over their own shoes; visitors with a beard shall also wear a beard cover. \\[E1\\] Visitors shall remove or cover jewellery and watches before entering the production corridors. \\[E1\\] Hairnets, beard covers and overshoes are available at the entrance to the production corridors. \\[E3\\] The requirements summary lists hairnet and overshoes (beard cover where needed) as applying in production corridors and production rooms. \\[E2\\] Visitors shall stay in the corridors and observe through the viewing windows; a visitor shall enter a production room only with the area lead's permission and in the gowning required for that room. \\[E1\\] The area lead decides whether a visitor may enter a production room and confirms that the visitor is correctly dressed for it. \\[E5\\] If a visitor is found in the production corridors without a hairnet or overshoes, or with food or drink beyond the canteen, the escorting employee shall take the visitor out of the corridors and inform the area lead. \\[E4\\] (E1, E2, E3, E4, E5, E6, E7, E8)\n\n## Evidence and Citations\n\n- \\[E1\\] SOP-SYN-ADM-900 revision 01, section 9 Procedure: production corridors, hygiene, food and drink (effective): 9\\.1 Before entering the production corridors, every visitor shall put on a hairnet that covers all hair and overshoes over their own shoes. Visitors with a beard shall also wear a beard cover.\n- \\[E2\\] SOP-SYN-ADM-900 revision 01, section 11 Requirements summary (effective): Hairnet and overshoes (beard cover where needed) \\| Production corridors and production rooms\n- \\[E3\\] SOP-SYN-ADM-900 revision 01, section 6 Materials (effective): Hairnets, beard covers and overshoes, available at the entrance to the production corridors.\n- \\[E4\\] SOP-SYN-ADM-900 revision 01, section 12 Deviations and escalation (effective): 12\\.2 If a visitor is found in the production corridors without a hairnet or overshoes, or with food or drink beyond the canteen, the escorting employee shall take the visitor out of the corridors and inform the area lead.\n- \\[E5\\] SOP-SYN-ADM-900 revision 01, section 3 Responsibilities (effective): Area lead: decides whether a visitor may enter a production room and confirms that the visitor is correctly dressed for it.\n- \\[E6\\] SOP-SYN-ADM-900 revision 01, section 5 Safety and precautions (effective)\n- \\[E7\\] SOP-SYN-ADM-900 revision 01, section 1 Purpose (effective)\n- \\[E8\\] SOP-SYN-ADM-900 revision 01, section 4 Definitions (effective)\n\n## Quality and Operational Risks\n\n- Medium operational: The evidence covers hairnets, beard covers and overshoes for production corridors but does not specify any other protective clothing (e.g. gowns, gloves) for corridor entry, so the full corridor PPE set is not established from these passages. (E1, E2, E3)\n- Medium operational: Entry into a production room requires the area lead's permission and the gowning required for that room, but the evidence does not state what that room-specific gowning consists of. (E1, E5)\n- Low operational: The evidence does not state whether visitors must remove or cover jewellery and watches specifically for production rooms as well as corridors, leaving the scope of that requirement unclear. (E1)\n- Medium operational: Compliance with corridor PPE depends on the escorting employee and area lead, and the evidence does not describe how PPE use at the corridor entrance is verified before entry. (E4, E5, E3)\n- Medium escalation: The procedure defines escalation for a visitor without hairnet or overshoes or with food or drink beyond the canteen, but does not state an escalation path for a visitor missing a beard cover or with uncovered jewellery. (E4, E1)\n- Medium product quality: The evidence does not state whether corridor PPE requirements differ during production versus non-production periods, although the production supervisor is informed in advance of corridor visits during production. (E5)\n- Low documentation: All supporting passages come from a single effective SOP (SOP-SYN-ADM-900 rev 01), so the corridor PPE requirements are not corroborated by any second controlled document in the evidence. (E1, E2, E3, E4, E5, E6, E7, E8)\n\n## Conflicts or Ambiguities\n\n- Superseded marked effective: SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03\n- Superseded match: SOP-SYN-GRN-620 revision 02 is superseded and was not used\n- Draft match: SOP-SYN-GRN-620 revision 04 is draft and was not used\n- Multiple effective revisions: SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not\n- Draft match: SOP-SYN-CLN-630 revision 05 is draft and was not used\n- Superseded match: SOP-SYN-CLN-630 revision 03 is superseded and was not used\n- Retired match: SOP-SYN-RET-608 revision 02 is retired and was not used\n- Unknown status: unknown has no valid controlled metadata; its lifecycle status is unknown\n\n## Missing Information\n\n- Whether any protective clothing beyond hairnet, beard cover and overshoes (for example a gown, gloves or dedicated footwear) is required for the production corridors; the passages name only hairnet, beard cover and overshoes for corridors.\n- What the room-specific gowning required for entry into a production room consists of.\n- Whether the jewellery and watch requirement applies to production rooms as well as corridors.\n- How PPE use at the corridor entrance is verified before entry, and what record shows it.\n- Whether corridor PPE requirements differ during production versus non-production periods.\n- An escalation path for a visitor missing a beard cover or with uncovered jewellery.\n\n## Required Human Escalation\n\nRequired: yes.\n\nRoles: quality assurance, subject matter expert, document control, process owner.\n\n- REQ-ESC-02 (rule): The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.\n- REQ-ESC-03 (rule): Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.\n- REQ-ESC-04 (rule): A high-severity, product-quality or data-integrity risk was identified.\n- REQ-ESC-07 (suggested by the analysis model): Confirm the current effective gowning procedure and its applicability to visitors with the quality unit or area supervisor\n- REQ-ESC-07 (suggested by the analysis model): Verify the classification of Building 3 corridors against the site's area classification documentation\n- REQ-ESC-07 (suggested by the analysis model): Confirm whether visitor gowning differs from personnel gowning and whether training/qualification is required\n- REQ-ESC-07 (suggested by the analysis model): Check whether any recent change control or deviation affects gowning requirements in Building 3\n- REQ-ESC-07 (suggested by the analysis model): Confirm escort and access-control requirements with site security or operations\n- REQ-ESC-07 (suggested by the analysis model): Have the qualified person confirm the answer against the controlled document before communicating it to visitors\n- REQ-ESC-07 (suggested by the analysis model): The procedure defines escalation for a visitor without hairnet or overshoes or with food or drink beyond the canteen, but does not state an escalation path for a visitor missing a beard cover or with uncovered jewellery.\n- REQ-ESC-07 (suggested by the analysis model): The analysis model asked the process owner to review this answer.\n- PH-POL-02 (rule): A statement about releasing or dispositioning a batch was removed; batch disposition is the quality unit's decision.\n- REQ-ESC-05 (rule): The regulatory-boundary check removed text from this response.\n\n## Suggested Investigation Questions or Next Steps\n\n- Does the site's gowning procedure for production rooms define the gowning required for each room, and how is it communicated to visitors?\n- How is correct dressing of a visitor confirmed by the area lead before production room entry, and where is that confirmation recorded?\n- Is the corridor PPE set limited to hairnet, beard cover and overshoes, or does another controlled document add gowns, gloves or footwear for corridors?\n- How does the escorting employee verify at the corridor entrance that a visitor is wearing the required hairnet, beard cover and overshoes?\n- Should the escalation in section 12.2 be extended to a missing beard cover or uncovered jewellery, and who owns that change?\n\n## Limitations and Uncertainty\n\n- The passages do not establish the full corridor PPE set; only hairnet, beard cover and overshoes are named for corridors.\n- The gowning required for a production room is referenced but not described.\n- The scope of the jewellery and watch requirement for production rooms is not stated.\n- All cited passages come from a single effective SOP (SOP-SYN-ADM-900 rev 01), so the corridor PPE requirements are not corroborated by a second controlled document in the evidence.\n- Whether corridor PPE requirements differ during production versus non-production periods is not stated.\n- 4 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.\n- Evidence sufficiency: sufficient (rule version 2).\n- This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.\n- Corpus classification of the documents used: synthetic.\n- 1 statement(s) not supported by the passages they cite were withheld.\n",
+    "error_message": null,
+    "latency_ms": 29217,
+    "resolved_provider": "deepseek",
+    "resolved_model_name": "deepseek-flash",
+    "created_at": "2026-11-24T11:36:25.513028Z",
+    "citations": [
+      {
+        "citation_key": "E1",
+        "chunk_id": "bfd1eade-bfa7-58e5-b217-25480098c191",
+        "document_id": "b86a66fe-b1ef-4595-8817-acb08ee8b4dc",
+        "source_filename": "SOP-SYN-ADM-900_rev01.md",
+        "snippet": "9.1 Before entering the production corridors, every visitor shall put on a hairnet that covers all hair and overshoes over their own shoes. Visitors with a beard shall also wear a beard cover.",
+        "page_number": null,
+        "relevance_score": 1.0
+      },
+      {
+        "citation_key": "E2",
+        "chunk_id": "48496d7e-6a30-52e7-b052-4acce890cf31",
+        "document_id": "b86a66fe-b1ef-4595-8817-acb08ee8b4dc",
+        "source_filename": "SOP-SYN-ADM-900_rev01.md",
+        "snippet": "Hairnet and overshoes (beard cover where needed) | Production corridors and production rooms",
+        "page_number": null,
+        "relevance_score": 0.8
+      },
+      {
+        "citation_key": "E3",
+        "chunk_id": "7267d106-b50a-53ec-86aa-c749d8c41f99",
+        "document_id": "b86a66fe-b1ef-4595-8817-acb08ee8b4dc",
+        "source_filename": "SOP-SYN-ADM-900_rev01.md",
+        "snippet": "Hairnets, beard covers and overshoes, available at the entrance to the production corridors.",
+        "page_number": null,
+        "relevance_score": 0.6
+      },
+      {
+        "citation_key": "E4",
+        "chunk_id": "1d3afcfa-ad7e-503a-b17a-a146dfa8e94e",
+        "document_id": "b86a66fe-b1ef-4595-8817-acb08ee8b4dc",
+        "source_filename": "SOP-SYN-ADM-900_rev01.md",
+        "snippet": "12.2 If a visitor is found in the production corridors without a hairnet or overshoes, or with food or drink beyond the canteen, the escorting employee shall take the visitor out of the corridors and inform the area lead.",
+        "page_number": null,
+        "relevance_score": 0.4
+      },
+      {
+        "citation_key": "E5",
+        "chunk_id": "71914b73-65cd-5b1e-b946-3e136be9d638",
+        "document_id": "b86a66fe-b1ef-4595-8817-acb08ee8b4dc",
+        "source_filename": "SOP-SYN-ADM-900_rev01.md",
+        "snippet": "Area lead: decides whether a visitor may enter a production room and confirms that the visitor is correctly dressed for it.",
+        "page_number": null,
+        "relevance_score": 0.3
+      },
+      {
+        "citation_key": "E6",
+        "chunk_id": "4d5d266c-b487-5d97-9a1b-7b99e8179556",
+        "document_id": "b86a66fe-b1ef-4595-8817-acb08ee8b4dc",
+        "source_filename": "SOP-SYN-ADM-900_rev01.md",
+        "snippet": "",
+        "page_number": null,
+        "relevance_score": 0.3
+      },
+      {
+        "citation_key": "E7",
+        "chunk_id": "678ee231-c023-56c7-ba48-71bff6db08df",
+        "document_id": "b86a66fe-b1ef-4595-8817-acb08ee8b4dc",
+        "source_filename": "SOP-SYN-ADM-900_rev01.md",
+        "snippet": "",
+        "page_number": null,
+        "relevance_score": 0.2
+      },
+      {
+        "citation_key": "E8",
+        "chunk_id": "3d0c100d-173b-5341-9710-b194b2a946ab",
+        "document_id": "b86a66fe-b1ef-4595-8817-acb08ee8b4dc",
+        "source_filename": "SOP-SYN-ADM-900_rev01.md",
+        "snippet": "",
+        "page_number": null,
+        "relevance_score": 0.2
+      }
+    ],
+    "agent_runs": [
+      {
+        "agent_name": "planner",
+        "status": "completed",
+        "latency_ms": 4562,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "retriever",
+        "status": "completed",
+        "latency_ms": 3312,
+        "error_message": null,
+        "llm_provider": null,
+        "llm_model": null,
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "researcher",
+        "status": "completed",
+        "latency_ms": 2641,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "critic",
+        "status": "completed",
+        "latency_ms": 2500,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "risk",
+        "status": "completed",
+        "latency_ms": 3453,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "final_decision",
+        "status": "completed",
+        "latency_ms": 6639,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "evaluator",
+        "status": "completed",
+        "latency_ms": 2265,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      }
+    ],
+    "evaluation": {
+      "answer_relevance": 0.9,
+      "faithfulness": 0.85,
+      "citation_accuracy": 0.6,
+      "context_sufficiency": 0.8,
+      "hallucination_risk": 0.25,
+      "explanation": "Not shown for a pharmaceutical run: the evaluator's explanation is model text that the regulatory-boundary check does not cover."
+    },
+    "uncertainty": "The passages do not establish the full corridor PPE set; only hairnet, beard cover and overshoes are named for corridors. The gowning required for a production room is referenced but not described. The scope of the jewellery and watch requirement for production rooms is not stated. All cited passages come from a single effective SOP (SOP-SYN-ADM-900 rev 01), so the corridor PPE requirements are not corroborated by a second controlled document in the evidence. Whether corridor PPE requirements differ during production versus non-production periods is not stated. 4 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them. Evidence sufficiency: sufficient (rule version 2). This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record. Corpus classification of the documents used: synthetic. 1 statement(s) not supported by the passages they cite were withheld.",
+    "next_steps": [
+      "Does the site's gowning procedure for production rooms define the gowning required for each room, and how is it communicated to visitors?",
+      "How is correct dressing of a visitor confirmed by the area lead before production room entry, and where is that confirmation recorded?",
+      "Is the corridor PPE set limited to hairnet, beard cover and overshoes, or does another controlled document add gowns, gloves or footwear for corridors?",
+      "How does the escorting employee verify at the corridor entrance that a visitor is wearing the required hairnet, beard cover and overshoes?",
+      "Should the escalation in section 12.2 be extended to a missing beard cover or uncovered jewellery, and who owns that change?"
+    ],
+    "risks": [],
+    "contradictory_evidence": [],
+    "unresolved_citation_markers": 0,
+    "hygiene_removals": 0,
+    "pharma": {
+      "intent": "procedure_question",
+      "incident": null,
+      "filters": {
+        "equipment_ids": [],
+        "areas": [],
+        "processes": [],
+        "document_types": []
+      },
+      "sufficiency": "sufficient",
+      "abstained": false,
+      "disposition": "partial_answer",
+      "disposition_gate": "decision",
+      "rule_version": "2",
+      "banner": "Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.",
+      "response": {
+        "incident_or_question_summary": "Visitors shall remove or cover jewellery and watches before entering the production corridors [E1]. Hairnets, beard covers and overshoes are available at the entrance to the production corridors [E3]. The requirements summary lists hairnet and overshoes (beard cover where needed) as applying in production corridors and production rooms [E2]. Visitors shall stay in the corridors and observe through the viewing windows, and a visitor shall enter a production room only with the area lead's permission and in the gowning required for that room [E1].",
+        "relevant_procedures": [
+          {
+            "document_number": "SOP-SYN-ADM-900",
+            "revision": "01",
+            "title": "Visitor Access to OSD Building 3",
+            "lifecycle_status": "effective",
+            "sections": [
+              "9 Procedure: production corridors, hygiene, food and drink",
+              "11 Requirements summary",
+              "6 Materials",
+              "12 Deviations and escalation",
+              "3 Responsibilities",
+              "5 Safety and precautions",
+              "1 Purpose",
+              "4 Definitions"
+            ],
+            "summary": "Before entering the production corridors, every visitor shall put on a hairnet that covers all hair and overshoes over their own shoes; visitors with a beard shall also wear a beard cover. [E1] Visitors shall remove or cover jewellery and watches before entering the production corridors. [E1] Hairnets, beard covers and overshoes are available at the entrance to the production corridors. [E3] The requirements summary lists hairnet and overshoes (beard cover where needed) as applying in production corridors and production rooms. [E2] Visitors shall stay in the corridors and observe through the viewing windows; a visitor shall enter a production room only with the area lead's permission and in the gowning required for that room. [E1] The area lead decides whether a visitor may enter a production room and confirms that the visitor is correctly dressed for it. [E5] If a visitor is found in the production corridors without a hairnet or overshoes, or with food or drink beyond the canteen, the escorting employee shall take the visitor out of the corridors and inform the area lead. [E4]",
+            "citation_keys": [
+              "E1",
+              "E2",
+              "E3",
+              "E4",
+              "E5",
+              "E6",
+              "E7",
+              "E8"
+            ]
+          }
+        ],
+        "evidence_and_citations": [
+          {
+            "citation_key": "E1",
+            "anchor": {
+              "chunk_id": "bfd1eade-bfa7-58e5-b217-25480098c191",
+              "document_id": "b86a66fe-b1ef-4595-8817-acb08ee8b4dc",
+              "chunk_index": 9,
+              "document_number": "SOP-SYN-ADM-900",
+              "revision": "01",
+              "title": "Visitor Access to OSD Building 3",
+              "section": "9 Procedure: production corridors, hygiene, food and drink",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "9.1 Before entering the production corridors, every visitor shall put on a hairnet that covers all hair and overshoes over their own shoes. Visitors with a beard shall also wear a beard cover."
+          },
+          {
+            "citation_key": "E2",
+            "anchor": {
+              "chunk_id": "48496d7e-6a30-52e7-b052-4acce890cf31",
+              "document_id": "b86a66fe-b1ef-4595-8817-acb08ee8b4dc",
+              "chunk_index": 11,
+              "document_number": "SOP-SYN-ADM-900",
+              "revision": "01",
+              "title": "Visitor Access to OSD Building 3",
+              "section": "11 Requirements summary",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "Hairnet and overshoes (beard cover where needed) | Production corridors and production rooms"
+          },
+          {
+            "citation_key": "E3",
+            "anchor": {
+              "chunk_id": "7267d106-b50a-53ec-86aa-c749d8c41f99",
+              "document_id": "b86a66fe-b1ef-4595-8817-acb08ee8b4dc",
+              "chunk_index": 6,
+              "document_number": "SOP-SYN-ADM-900",
+              "revision": "01",
+              "title": "Visitor Access to OSD Building 3",
+              "section": "6 Materials",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "Hairnets, beard covers and overshoes, available at the entrance to the production corridors."
+          },
+          {
+            "citation_key": "E4",
+            "anchor": {
+              "chunk_id": "1d3afcfa-ad7e-503a-b17a-a146dfa8e94e",
+              "document_id": "b86a66fe-b1ef-4595-8817-acb08ee8b4dc",
+              "chunk_index": 12,
+              "document_number": "SOP-SYN-ADM-900",
+              "revision": "01",
+              "title": "Visitor Access to OSD Building 3",
+              "section": "12 Deviations and escalation",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "12.2 If a visitor is found in the production corridors without a hairnet or overshoes, or with food or drink beyond the canteen, the escorting employee shall take the visitor out of the corridors and inform the area lead."
+          },
+          {
+            "citation_key": "E5",
+            "anchor": {
+              "chunk_id": "71914b73-65cd-5b1e-b946-3e136be9d638",
+              "document_id": "b86a66fe-b1ef-4595-8817-acb08ee8b4dc",
+              "chunk_index": 3,
+              "document_number": "SOP-SYN-ADM-900",
+              "revision": "01",
+              "title": "Visitor Access to OSD Building 3",
+              "section": "3 Responsibilities",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "Area lead: decides whether a visitor may enter a production room and confirms that the visitor is correctly dressed for it."
+          },
+          {
+            "citation_key": "E6",
+            "anchor": {
+              "chunk_id": "4d5d266c-b487-5d97-9a1b-7b99e8179556",
+              "document_id": "b86a66fe-b1ef-4595-8817-acb08ee8b4dc",
+              "chunk_index": 5,
+              "document_number": "SOP-SYN-ADM-900",
+              "revision": "01",
+              "title": "Visitor Access to OSD Building 3",
+              "section": "5 Safety and precautions",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": ""
+          },
+          {
+            "citation_key": "E7",
+            "anchor": {
+              "chunk_id": "678ee231-c023-56c7-ba48-71bff6db08df",
+              "document_id": "b86a66fe-b1ef-4595-8817-acb08ee8b4dc",
+              "chunk_index": 1,
+              "document_number": "SOP-SYN-ADM-900",
+              "revision": "01",
+              "title": "Visitor Access to OSD Building 3",
+              "section": "1 Purpose",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": ""
+          },
+          {
+            "citation_key": "E8",
+            "anchor": {
+              "chunk_id": "3d0c100d-173b-5341-9710-b194b2a946ab",
+              "document_id": "b86a66fe-b1ef-4595-8817-acb08ee8b4dc",
+              "chunk_index": 4,
+              "document_number": "SOP-SYN-ADM-900",
+              "revision": "01",
+              "title": "Visitor Access to OSD Building 3",
+              "section": "4 Definitions",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": ""
+          }
+        ],
+        "quality_and_operational_risks": [
+          {
+            "category": "operational",
+            "severity": "medium",
+            "description": "The evidence covers hairnets, beard covers and overshoes for production corridors but does not specify any other protective clothing (e.g. gowns, gloves) for corridor entry, so the full corridor PPE set is not established from these passages.",
+            "citation_keys": [
+              "E1",
+              "E2",
+              "E3"
+            ]
+          },
+          {
+            "category": "operational",
+            "severity": "medium",
+            "description": "Entry into a production room requires the area lead's permission and the gowning required for that room, but the evidence does not state what that room-specific gowning consists of.",
+            "citation_keys": [
+              "E1",
+              "E5"
+            ]
+          },
+          {
+            "category": "operational",
+            "severity": "low",
+            "description": "The evidence does not state whether visitors must remove or cover jewellery and watches specifically for production rooms as well as corridors, leaving the scope of that requirement unclear.",
+            "citation_keys": [
+              "E1"
+            ]
+          },
+          {
+            "category": "operational",
+            "severity": "medium",
+            "description": "Compliance with corridor PPE depends on the escorting employee and area lead, and the evidence does not describe how PPE use at the corridor entrance is verified before entry.",
+            "citation_keys": [
+              "E4",
+              "E5",
+              "E3"
+            ]
+          },
+          {
+            "category": "escalation",
+            "severity": "medium",
+            "description": "The procedure defines escalation for a visitor without hairnet or overshoes or with food or drink beyond the canteen, but does not state an escalation path for a visitor missing a beard cover or with uncovered jewellery.",
+            "citation_keys": [
+              "E4",
+              "E1"
+            ]
+          },
+          {
+            "category": "product_quality",
+            "severity": "medium",
+            "description": "The evidence does not state whether corridor PPE requirements differ during production versus non-production periods, although the production supervisor is informed in advance of corridor visits during production.",
+            "citation_keys": [
+              "E5"
+            ]
+          },
+          {
+            "category": "documentation",
+            "severity": "low",
+            "description": "All supporting passages come from a single effective SOP (SOP-SYN-ADM-900 rev 01), so the corridor PPE requirements are not corroborated by any second controlled document in the evidence.",
+            "citation_keys": [
+              "E1",
+              "E2",
+              "E3",
+              "E4",
+              "E5",
+              "E6",
+              "E7",
+              "E8"
+            ]
+          }
+        ],
+        "conflicts_or_ambiguities": {
+          "deterministic": [
+            {
+              "kind": "superseded_marked_effective",
+              "description": "SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03",
+              "document_numbers": [
+                "SOP-SYN-CTG-650"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-GRN-620 revision 02 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-GRN-620 revision 04 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "multiple_effective_revisions",
+              "description": "SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not",
+              "document_numbers": [
+                "SOP-SYN-CLN-631"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-CLN-630 revision 05 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-CLN-630 revision 03 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "retired_match",
+              "description": "SOP-SYN-RET-608 revision 02 is retired and was not used",
+              "document_numbers": [
+                "SOP-SYN-RET-608"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "unknown_status",
+              "description": "unknown has no valid controlled metadata; its lifecycle status is unknown",
+              "document_numbers": [
+                "unknown"
+              ],
+              "citation_keys": []
+            }
+          ],
+          "model_reported": []
+        },
+        "missing_information": [
+          "Whether any protective clothing beyond hairnet, beard cover and overshoes (for example a gown, gloves or dedicated footwear) is required for the production corridors; the passages name only hairnet, beard cover and overshoes for corridors.",
+          "What the room-specific gowning required for entry into a production room consists of.",
+          "Whether the jewellery and watch requirement applies to production rooms as well as corridors.",
+          "How PPE use at the corridor entrance is verified before entry, and what record shows it.",
+          "Whether corridor PPE requirements differ during production versus non-production periods.",
+          "An escalation path for a visitor missing a beard cover or with uncovered jewellery."
+        ],
+        "required_human_escalation": {
+          "required": true,
+          "roles": [
+            "quality_assurance",
+            "subject_matter_expert",
+            "document_control",
+            "process_owner"
+          ],
+          "reasons": [
+            {
+              "code": "REQ-ESC-02",
+              "text": "The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-03",
+              "text": "Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-04",
+              "text": "A high-severity, product-quality or data-integrity risk was identified.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Confirm the current effective gowning procedure and its applicability to visitors with the quality unit or area supervisor",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Verify the classification of Building 3 corridors against the site's area classification documentation",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Confirm whether visitor gowning differs from personnel gowning and whether training/qualification is required",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Check whether any recent change control or deviation affects gowning requirements in Building 3",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Confirm escort and access-control requirements with site security or operations",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Have the qualified person confirm the answer against the controlled document before communicating it to visitors",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "The procedure defines escalation for a visitor without hairnet or overshoes or with food or drink beyond the canteen, but does not state an escalation path for a visitor missing a beard cover or with uncovered jewellery.",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "The analysis model asked the process owner to review this answer.",
+              "source": "model"
+            },
+            {
+              "code": "PH-POL-02",
+              "text": "A statement about releasing or dispositioning a batch was removed; batch disposition is the quality unit's decision.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-05",
+              "text": "The regulatory-boundary check removed text from this response.",
+              "source": "rule"
+            }
+          ]
+        },
+        "suggested_investigation_questions_or_next_steps": [
+          "Does the site's gowning procedure for production rooms define the gowning required for each room, and how is it communicated to visitors?",
+          "How is correct dressing of a visitor confirmed by the area lead before production room entry, and where is that confirmation recorded?",
+          "Is the corridor PPE set limited to hairnet, beard cover and overshoes, or does another controlled document add gowns, gloves or footwear for corridors?",
+          "How does the escorting employee verify at the corridor entrance that a visitor is wearing the required hairnet, beard cover and overshoes?",
+          "Should the escalation in section 12.2 be extended to a missing beard cover or uncovered jewellery, and who owns that change?"
+        ],
+        "limitations_and_uncertainty": [
+          "The passages do not establish the full corridor PPE set; only hairnet, beard cover and overshoes are named for corridors.",
+          "The gowning required for a production room is referenced but not described.",
+          "The scope of the jewellery and watch requirement for production rooms is not stated.",
+          "All cited passages come from a single effective SOP (SOP-SYN-ADM-900 rev 01), so the corridor PPE requirements are not corroborated by a second controlled document in the evidence.",
+          "Whether corridor PPE requirements differ during production versus non-production periods is not stated.",
+          "4 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.",
+          "Evidence sufficiency: sufficient (rule version 2).",
+          "This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.",
+          "Corpus classification of the documents used: synthetic.",
+          "1 statement(s) not supported by the passages they cite were withheld."
+        ]
+      },
+      "excluded_evidence": [
+        {
+          "anchor": {
+            "chunk_id": "9ba1e90d-cd5d-5c73-9e16-d95fcdf2a7ec",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "8 Procedure: loading and pre-warming",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "e1caa7dc-9855-58f0-bf5d-68ed5ec1af5c",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 3,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "3 Responsibilities",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "1bae3a68-3d32-554a-bcaf-77da30a44972",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 4,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "3 Responsibilities",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "f21c43d7-d1cb-513a-8e2f-3310b4884ef1",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 17,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "16 Revision history",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "010e53c0-4372-5ce7-a614-be1c14cebcea",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "1 Purpose",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "7a8f3a76-7daf-5a83-a1ed-fe434de84ceb",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 15,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "14 Revision history",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "bd5b4cd3-cca2-57b6-90a5-fa101d996c1c",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 4,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "3 Responsibilities",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "b14c9150-aa81-5bd4-82f2-72bf7845c74a",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 2,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "1 Purpose",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "953a74a8-3b00-54b2-b0fe-0922ac9498bf",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 4,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "4 Responsibilities",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "cb593fdd-6752-587e-a5ed-d3f6adbec7bd",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 5,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "5 Procedure",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "3920c5b6-8e63-543f-9367-bba6564c2576",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 3,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "3 Responsibilities",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "5b1fa72d-b494-53e2-ae2b-864affce5124",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "10 Procedure: end point, drying and discharge",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "ca0de80b-3f0b-5c98-bb2a-0da3091026f4",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "12 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "726a2a1a-83a5-5bc3-9acc-6ab2991ee2d6",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 5,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "5 Safety and precautions",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "6e703856-8ecb-55e4-9969-fa1167175672",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "7 Pre-use checks",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "e9a56553-fe99-5900-b437-24f9b99ce307",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 6,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "5 Safety and precautions",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "71e5b6f0-de23-5118-ad73-ee5907742876",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "13 Records",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        }
+      ],
+      "policy_notices": [
+        {
+          "code": "PH-POL-02",
+          "field": "points[6]",
+          "action": "sentence_removed",
+          "notice": "A statement about releasing or dispositioning a batch was removed; batch disposition is the quality unit's decision."
+        }
+      ]
+    }
+  },
+  "llm_calls": [
+    {
+      "query_run_id": "e4aa9f5e-2f81-43cc-a644-be9ea2990d5d",
+      "component": "planner",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 419,
+      "completion_tokens": 531,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 4546,
+      "cost_usd": "0.000763",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:36:30.071185+00:00"
+    },
+    {
+      "query_run_id": "e4aa9f5e-2f81-43cc-a644-be9ea2990d5d",
+      "component": "reranker",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 10118,
+      "completion_tokens": 708,
+      "cached_prompt_tokens": 0,
+      "reasoning_tokens": null,
+      "latency_ms": 3265,
+      "cost_usd": "0.003885",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:36:33.354055+00:00"
+    },
+    {
+      "query_run_id": "e4aa9f5e-2f81-43cc-a644-be9ea2990d5d",
+      "component": "researcher",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 1696,
+      "completion_tokens": 598,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2625,
+      "cost_usd": "0.001226",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:36:36.042336+00:00"
+    },
+    {
+      "query_run_id": "e4aa9f5e-2f81-43cc-a644-be9ea2990d5d",
+      "component": "critic",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2729,
+      "completion_tokens": 312,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2483,
+      "cost_usd": "0.001193",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:36:38.542135+00:00"
+    },
+    {
+      "query_run_id": "e4aa9f5e-2f81-43cc-a644-be9ea2990d5d",
+      "component": "risk",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2797,
+      "completion_tokens": 519,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 3453,
+      "cost_usd": "0.001462",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:36:42.010179+00:00"
+    },
+    {
+      "query_run_id": "e4aa9f5e-2f81-43cc-a644-be9ea2990d5d",
+      "component": "final_decision",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 4560,
+      "completion_tokens": 1437,
+      "cached_prompt_tokens": 1024,
+      "reasoning_tokens": null,
+      "latency_ms": 6639,
+      "cost_usd": "0.003092",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:36:48.658481+00:00"
+    },
+    {
+      "query_run_id": "e4aa9f5e-2f81-43cc-a644-be9ea2990d5d",
+      "component": "action_classifier",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 2,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2616,
+      "completion_tokens": 599,
+      "cached_prompt_tokens": 768,
+      "reasoning_tokens": null,
+      "latency_ms": 3233,
+      "cost_usd": "0.001504",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:36:51.907475+00:00"
+    },
+    {
+      "query_run_id": "e4aa9f5e-2f81-43cc-a644-be9ea2990d5d",
+      "component": "evaluator",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 4376,
+      "completion_tokens": 246,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2265,
+      "cost_usd": "0.001608",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:36:54.734019+00:00"
+    }
+  ],
+  "cost_usd_app": "0.014733",
+  "cost_usd_computed": "0.007009146"
+}

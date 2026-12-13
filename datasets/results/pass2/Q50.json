@@ -1,0 +1,946 @@
+{
+  "id": "Q50",
+  "label": "pass2",
+  "category": "multi_document",
+  "intent": "procedure_question",
+  "question": "An assay result for G1 is out of specification. Can the analyst simply retest the sample to confirm it?",
+  "incident": null,
+  "request": {
+    "question": "An assay result for G1 is out of specification. Can the analyst simply retest the sample to confirm it?"
+  },
+  "http_status": 202,
+  "query_id": "dd9e8330-eda2-4917-b6b9-3f5f24927f50",
+  "started_at": "2026-11-24T11:51:59.314777+00:00",
+  "wall_seconds": 35.74,
+  "events": [
+    {
+      "t": 0.03,
+      "event": "planning_started"
+    },
+    {
+      "t": 5.82,
+      "event": "retrieval_started"
+    },
+    {
+      "t": 6.44,
+      "event": "reranking_started"
+    },
+    {
+      "t": 9.76,
+      "event": "retrieval_completed"
+    },
+    {
+      "t": 9.77,
+      "event": "research_started"
+    },
+    {
+      "t": 13.99,
+      "event": "critic_started"
+    },
+    {
+      "t": 18.31,
+      "event": "risk_started"
+    },
+    {
+      "t": 21.36,
+      "event": "answer_started"
+    },
+    {
+      "t": 33.17,
+      "event": "evaluation_started"
+    },
+    {
+      "t": 35.68,
+      "event": "answer_completed"
+    }
+  ],
+  "detail": {
+    "id": "dd9e8330-eda2-4917-b6b9-3f5f24927f50",
+    "project_id": "d9e1198b-bbcb-4ff2-8ee9-a2200dc0026b",
+    "question": "An assay result for G1 is out of specification. Can the analyst simply retest the sample to confirm it?",
+    "normalized_question": "An assay result for G1 is out of specification. Can the analyst simply retest the sample to confirm it?",
+    "retrieval_mode": "hybrid",
+    "response_style": "detailed",
+    "answer_model": "powerful",
+    "status": "completed",
+    "answer_markdown": "> **Human review required.** Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.\n\n## Incident or Question Summary\n\nNo. Testing into compliance (repeating tests until a passing result appears) is prohibited, an OOS result shall not be averaged with passing results, and a passing retest shall not by itself overrule an OOS result \\[E1\\]. the protocol fixes in advance the sample, the number of retests, the analyst and the evaluation rule, and is not extended after results are seen \\[E1\\]. A retest is a new analysis of the original, homogeneous sample \\[E4\\]. The SOP applies to every reportable QC laboratory result outside an approved specification or acceptance limit for raw materials, granules, tablet cores and finished tablets of Synthetic product G1 \\[E7\\].\n\n## Relevant Procedures\n\n- **SOP-SYN-QC-720** revision 05 (effective): Investigation of Out-of-Specification (OOS) Results. Sections: 5 Procedure: general requirements, 7 Procedure: Phase I outcome and Phase II investigation, 6 Procedure: reporting and Phase I laboratory investigation, 4 Definitions, 9 Deviations and escalation, 2 Scope, 3 Responsibilities. Testing into compliance (repeating tests until a passing result appears) is prohibited; an OOS result shall not be averaged with passing results, and a passing retest shall not by itself overrule an OOS result. \\[E1\\] Retesting is permitted only after Phase I and only under an approved investigation protocol, which QA approves before any retest or resample starts; the protocol fixes in advance the sample, the number of retests, the analyst and the evaluation rule, and is not extended after results are seen. \\[E1\\] When a result falls outside the limit, the QC analyst stops testing that sample, leaves preparations, instrument settings and data unchanged, and informs the QC supervisor immediately. \\[E3\\] The QC supervisor opens an OOS investigation record and reports the OOS result to QA within 1 business day, stating batch, test, result, limit and analyst. \\[E3\\] The QC analyst and the QC supervisor complete the Phase I laboratory investigation within 5 working days of the OOS result, checking at least sample identity, method execution, calculations and dilutions, instrument calibration and system suitability, standards and reagents, analyst training, and audit trails. \\[E3\\] If Phase I cannot be completed within 5 working days, the QC supervisor records the reason and obtains QA approval of an extension before the target date; the QC analyst and QC supervisor sign the Phase I conclusion and QA reviews it. \\[E3\\] A result may be invalidated only when Phase I documents an assignable laboratory cause, and only with QA approval; where an assignable cause is found, QA approves the invalidation, the test is repeated under an approved investigation protocol, and its valid result becomes the reportable result. \\[E1\\] \\[E2\\] (E1, E2, E3, E4, E6, E7, E8)\n\n## Evidence and Citations\n\n- \\[E1\\] SOP-SYN-QC-720 revision 05, section 5 Procedure: general requirements (effective): \\## 5 Procedure: general requirements 5.1 Every OOS result shall be recorded, reported and investigated. Raw data, including invalidated results, shall never be deleted, overwritten or omitted. 5.2 Testing into compliance (repeating tests until a passing result appears) is prohibited. An OOS result\n- \\[E2\\] SOP-SYN-QC-720 revision 05, section 7 Procedure: Phase I outcome and Phase II investigation (effective): \\## 7 Procedure: Phase I outcome and Phase II investigation 7.1 Assignable laboratory cause found: QA approves the invalidation, the test is repeated under an approved investigation protocol, and its valid result becomes the reportable result. 7.2 No assignable laboratory cause found: the OOS resul\n- \\[E3\\] SOP-SYN-QC-720 revision 05, section 6 Procedure: reporting and Phase I laboratory investigation (effective): \\## 6 Procedure: reporting and Phase I laboratory investigation 6.1 When a result falls outside the limit, the QC analyst stops testing that sample, leaves preparations, instrument settings and data unchanged, and informs the QC supervisor immediately. 6.2 The QC supervisor opens an OOS investigati\n- \\[E4\\] SOP-SYN-QC-720 revision 05, section 4 Definitions (effective): \\## 4 Definitions OOS result: a reportable result outside the approved specification or acceptance limit. Assignable cause: a documented, demonstrable laboratory error that explains the result, such as a calculation error, a wrongly prepared standard or an instrument malfunction. Retest: a new ana\n- \\[E6\\] SOP-SYN-QC-720 revision 05, section 9 Deviations and escalation (effective): \\## 9 Deviations and escalation 9.1 A departure from this SOP, such as late reporting, an unauthorized retest or missing raw data, shall be raised as a deviation under SOP-SYN-QA-701. A suspected data integrity issue is reported to the QA manager immediately. 9.2 If a confirmed OOS may affect relea\n- \\[E7\\] SOP-SYN-QC-720 revision 05, section 2 Scope (effective): \\## 2 Scope 2.1 This SOP applies to every reportable QC laboratory result outside an approved specification or acceptance limit: raw materials, granules, tablet cores and finished tablets of Synthetic product G1 and Synthetic product G2, including in-process samples tested by the methods in SOP-SYN-\n- \\[E8\\] SOP-SYN-QC-720 revision 05, section 3 Responsibilities (effective)\n\n## Quality and Operational Risks\n\n- Medium operational: The analyst must stop testing the sample, preserve preparations, instrument settings and data, and inform the QC supervisor immediately, with the supervisor opening the OOS investigation record and reporting to QA within 1 business day. (E3, E8)\n- Medium documentation: Phase I must be completed by the analyst and supervisor within 5 working days, checking sample identity, method execution, calculations, instrument calibration, standards, training and audit trails, with any extension approved by QA before the target date. (E3)\n- High product quality: A result may be invalidated only where Phase I documents an assignable laboratory cause and only with QA approval; otherwise the OOS is confirmed and moves to a QA-led Phase II investigation. (E1, E2)\n- High escalation: A confirmed OOS requires a deviation record under SOP-SYN-QA-701, the batch remains on hold, and disposition is a QA decision rather than an analyst action. (E2)\n- Low documentation: The SOP's scope covers reportable OOS results for Synthetic product G1 raw materials, granules, tablet cores and finished tablets, so an OOS assay on G1 falls within it. (E7)\n\n## Conflicts or Ambiguities\n\n- Superseded match: SOP-SYN-CLN-630 revision 03 is superseded and was not used\n- Draft match: SOP-SYN-CLN-630 revision 05 is draft and was not used\n- Multiple effective revisions: SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not\n- Superseded marked effective: SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03\n- Retired match: SOP-SYN-RET-608 revision 02 is retired and was not used\n- Draft match: SOP-SYN-GRN-620 revision 04 is draft and was not used\n- Superseded match: SOP-SYN-GRN-620 revision 02 is superseded and was not used\n\n## Missing Information\n\n- The approved investigation protocol for this OOS (sample, number of retests, analyst, evaluation rule), which QA must approve before any retest starts \\[E1\\].\n- The OOS investigation record opened by the QC supervisor, with batch, test, result, limit and analyst \\[E3\\].\n- The documented Phase I conclusion, signed by the QC analyst and QC supervisor and reviewed by QA, including whether an assignable laboratory cause was found \\[E3\\].\n- Any QA-approved extension if Phase I cannot be completed within 5 working days \\[E3\\].\n- The deviation record under SOP-SYN-QA-701, where a confirmed OOS or an unauthorized retest applies \\[E2, E6\\].\n- The specification or acceptance limit for the G1 assay against which the result was judged out of specification \\[E4, E7\\].\n- The identity and representativeness of sample G1, relevant if a resample rather than a retest is considered \\[E2, E4\\].\n\n## Required Human Escalation\n\nRequired: yes.\n\nRoles: document control, quality assurance, subject matter expert.\n\n- REQ-ESC-03 (rule): Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.\n- REQ-ESC-04 (rule): A high-severity, product-quality or data-integrity risk was identified.\n- REQ-ESC-07 (suggested by the analysis model): Quality unit should confirm whether the site OOS procedure allows retesting and the required authorisation path\n- REQ-ESC-07 (suggested by the analysis model): Qualified person should review whether a laboratory investigation was completed before any retest decision\n- REQ-ESC-07 (suggested by the analysis model): Review of analyst qualification, instrument suitability and sample integrity records\n- REQ-ESC-07 (suggested by the analysis model): Assessment of whether a deviation or formal investigation is required and its classification\n- REQ-ESC-07 (suggested by the analysis model): Evaluation of retest data and any conflicting results against predefined acceptance criteria\n- REQ-ESC-07 (suggested by the analysis model): Consideration of impact on batch disposition, stability programme and regulatory commitments\n- REQ-ESC-07 (suggested by the analysis model): Confirmation that documentation and records meet site and regulatory expectations\n- REQ-ESC-07 (suggested by the analysis model): Determination of any corrective and preventive action needs by the quality unit\n- REQ-ESC-07 (suggested by the analysis model): A confirmed OOS requires a deviation record under SOP-SYN-QA-701, the batch remains on hold, and disposition is a QA decision rather than an analyst action.\n- REQ-ESC-02 (rule): The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.\n- PH-POL-06 (rule): A high-severity risk was identified, so human escalation was made required.\n- PH-POL-04 (rule): A statement taking a regulated decision, or advising against involving the quality unit, was removed.\n- REQ-ESC-05 (rule): The regulatory-boundary check removed text from this response.\n\n## Suggested Investigation Questions or Next Steps\n\n- Has Phase I been concluded for this OOS, and does the documented conclusion record an assignable laboratory cause?\n- Is there a QA-approved investigation protocol in place before any retest, and does it fix the sample, number of retests, analyst and evaluation rule in advance?\n- Was the sample re-run at any point before Phase I was concluded, which would be an unauthorized retest and a deviation under SOP-SYN-QA-701?\n- Has the QC supervisor opened the OOS investigation record and reported the result to QA within 1 business day?\n- If a resample is being considered, is there evidence that the original sample was compromised or not representative?\n- Has the batch been placed on hold pending the QA disposition decision?\n\n## Limitations and Uncertainty\n\n- The passages do not state the specific assay specification or acceptance limit for G1, so the basis on which the result is out of specification is not established from the evidence.\n- The passages do not state the current status of this OOS investigation (Phase I open or concluded, protocol approved or not) for sample G1.\n- The passages do not state whether any retest has already been performed on this sample, so whether an unauthorized retest has occurred is unknown.\n- The passages do not state whether a suspected data integrity issue exists in this case, which would require immediate reporting to the QA manager \\[E6\\].\n- 6 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.\n- Evidence sufficiency: sufficient (rule version 2).\n- This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.\n- Corpus classification of the documents used: synthetic.\n- 3 statement(s) not supported by the passages they cite were withheld.\n",
+    "error_message": null,
+    "latency_ms": 35655,
+    "resolved_provider": "deepseek",
+    "resolved_model_name": "deepseek-flash",
+    "created_at": "2026-11-24T11:51:59.323365Z",
+    "citations": [
+      {
+        "citation_key": "E1",
+        "chunk_id": "69403500-0d10-571e-af5d-554ff3b1af53",
+        "document_id": "8d46521c-a64e-4392-89a1-fdc3576c5204",
+        "source_filename": "SOP-SYN-QC-720_rev05.md",
+        "snippet": "## 5 Procedure: general requirements 5.1 Every OOS result shall be recorded, reported and investigated. Raw data, including invalidated results, shall never be deleted, overwritten or omitted. 5.2 Testing into compliance (repeating tests until a passing result appears) is prohibited. An OOS result",
+        "page_number": null,
+        "relevance_score": 0.95
+      },
+      {
+        "citation_key": "E2",
+        "chunk_id": "2b37299a-8d5c-59d6-a4bd-e9a3f17c2949",
+        "document_id": "8d46521c-a64e-4392-89a1-fdc3576c5204",
+        "source_filename": "SOP-SYN-QC-720_rev05.md",
+        "snippet": "## 7 Procedure: Phase I outcome and Phase II investigation 7.1 Assignable laboratory cause found: QA approves the invalidation, the test is repeated under an approved investigation protocol, and its valid result becomes the reportable result. 7.2 No assignable laboratory cause found: the OOS resul",
+        "page_number": null,
+        "relevance_score": 0.9
+      },
+      {
+        "citation_key": "E3",
+        "chunk_id": "89abd499-21cb-58cb-9d06-0f727039da60",
+        "document_id": "8d46521c-a64e-4392-89a1-fdc3576c5204",
+        "source_filename": "SOP-SYN-QC-720_rev05.md",
+        "snippet": "## 6 Procedure: reporting and Phase I laboratory investigation 6.1 When a result falls outside the limit, the QC analyst stops testing that sample, leaves preparations, instrument settings and data unchanged, and informs the QC supervisor immediately. 6.2 The QC supervisor opens an OOS investigati",
+        "page_number": null,
+        "relevance_score": 0.6
+      },
+      {
+        "citation_key": "E4",
+        "chunk_id": "cc60026e-46b6-5f73-9468-563f3185734a",
+        "document_id": "8d46521c-a64e-4392-89a1-fdc3576c5204",
+        "source_filename": "SOP-SYN-QC-720_rev05.md",
+        "snippet": "## 4 Definitions OOS result: a reportable result outside the approved specification or acceptance limit. Assignable cause: a documented, demonstrable laboratory error that explains the result, such as a calculation error, a wrongly prepared standard or an instrument malfunction. Retest: a new ana",
+        "page_number": null,
+        "relevance_score": 0.5
+      },
+      {
+        "citation_key": "E6",
+        "chunk_id": "b0dc7324-99b9-557b-a8fa-a18bc49346b0",
+        "document_id": "8d46521c-a64e-4392-89a1-fdc3576c5204",
+        "source_filename": "SOP-SYN-QC-720_rev05.md",
+        "snippet": "## 9 Deviations and escalation 9.1 A departure from this SOP, such as late reporting, an unauthorized retest or missing raw data, shall be raised as a deviation under SOP-SYN-QA-701. A suspected data integrity issue is reported to the QA manager immediately. 9.2 If a confirmed OOS may affect relea",
+        "page_number": null,
+        "relevance_score": 0.4
+      },
+      {
+        "citation_key": "E7",
+        "chunk_id": "fe139673-f4d6-5448-82a5-ff8778c2e6f8",
+        "document_id": "8d46521c-a64e-4392-89a1-fdc3576c5204",
+        "source_filename": "SOP-SYN-QC-720_rev05.md",
+        "snippet": "## 2 Scope 2.1 This SOP applies to every reportable QC laboratory result outside an approved specification or acceptance limit: raw materials, granules, tablet cores and finished tablets of Synthetic product G1 and Synthetic product G2, including in-process samples tested by the methods in SOP-SYN-",
+        "page_number": null,
+        "relevance_score": 0.3
+      },
+      {
+        "citation_key": "E8",
+        "chunk_id": "3481929e-a952-589d-b71d-97222d1a3fdf",
+        "document_id": "8d46521c-a64e-4392-89a1-fdc3576c5204",
+        "source_filename": "SOP-SYN-QC-720_rev05.md",
+        "snippet": "",
+        "page_number": null,
+        "relevance_score": 0.3
+      }
+    ],
+    "agent_runs": [
+      {
+        "agent_name": "planner",
+        "status": "completed",
+        "latency_ms": 5796,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "retriever",
+        "status": "completed",
+        "latency_ms": 3937,
+        "error_message": null,
+        "llm_provider": null,
+        "llm_model": null,
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "researcher",
+        "status": "completed",
+        "latency_ms": 4218,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "critic",
+        "status": "completed",
+        "latency_ms": 4328,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "risk",
+        "status": "completed",
+        "latency_ms": 3046,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "final_decision",
+        "status": "completed",
+        "latency_ms": 7858,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "evaluator",
+        "status": "completed",
+        "latency_ms": 2484,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      }
+    ],
+    "evaluation": {
+      "answer_relevance": 0.95,
+      "faithfulness": 0.9,
+      "citation_accuracy": 0.85,
+      "context_sufficiency": 0.9,
+      "hallucination_risk": 0.15,
+      "explanation": "Not shown for a pharmaceutical run: the evaluator's explanation is model text that the regulatory-boundary check does not cover."
+    },
+    "uncertainty": "The passages do not state the specific assay specification or acceptance limit for G1, so the basis on which the result is out of specification is not established from the evidence. The passages do not state the current status of this OOS investigation (Phase I open or concluded, protocol approved or not) for sample G1. The passages do not state whether any retest has already been performed on this sample, so whether an unauthorized retest has occurred is unknown. The passages do not state whether a suspected data integrity issue exists in this case, which would require immediate reporting to the QA manager [E6]. 6 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them. Evidence sufficiency: sufficient (rule version 2). This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record. Corpus classification of the documents used: synthetic. 3 statement(s) not supported by the passages they cite were withheld.",
+    "next_steps": [
+      "Has Phase I been concluded for this OOS, and does the documented conclusion record an assignable laboratory cause?",
+      "Is there a QA-approved investigation protocol in place before any retest, and does it fix the sample, number of retests, analyst and evaluation rule in advance?",
+      "Was the sample re-run at any point before Phase I was concluded, which would be an unauthorized retest and a deviation under SOP-SYN-QA-701?",
+      "Has the QC supervisor opened the OOS investigation record and reported the result to QA within 1 business day?",
+      "If a resample is being considered, is there evidence that the original sample was compromised or not representative?",
+      "Has the batch been placed on hold pending the QA disposition decision?"
+    ],
+    "risks": [],
+    "contradictory_evidence": [],
+    "unresolved_citation_markers": 0,
+    "hygiene_removals": 0,
+    "pharma": {
+      "intent": "procedure_question",
+      "incident": null,
+      "filters": {
+        "equipment_ids": [],
+        "areas": [],
+        "processes": [],
+        "document_types": []
+      },
+      "sufficiency": "sufficient",
+      "abstained": false,
+      "disposition": "answer",
+      "disposition_gate": "decision",
+      "rule_version": "2",
+      "banner": "Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.",
+      "response": {
+        "incident_or_question_summary": "No. Testing into compliance (repeating tests until a passing result appears) is prohibited, an OOS result shall not be averaged with passing results, and a passing retest shall not by itself overrule an OOS result [E1]. the protocol fixes in advance the sample, the number of retests, the analyst and the evaluation rule, and is not extended after results are seen [E1]. A retest is a new analysis of the original, homogeneous sample [E4]. The SOP applies to every reportable QC laboratory result outside an approved specification or acceptance limit for raw materials, granules, tablet cores and finished tablets of Synthetic product G1 [E7].",
+        "relevant_procedures": [
+          {
+            "document_number": "SOP-SYN-QC-720",
+            "revision": "05",
+            "title": "Investigation of Out-of-Specification (OOS) Results",
+            "lifecycle_status": "effective",
+            "sections": [
+              "5 Procedure: general requirements",
+              "7 Procedure: Phase I outcome and Phase II investigation",
+              "6 Procedure: reporting and Phase I laboratory investigation",
+              "4 Definitions",
+              "9 Deviations and escalation",
+              "2 Scope",
+              "3 Responsibilities"
+            ],
+            "summary": "Testing into compliance (repeating tests until a passing result appears) is prohibited; an OOS result shall not be averaged with passing results, and a passing retest shall not by itself overrule an OOS result. [E1] Retesting is permitted only after Phase I and only under an approved investigation protocol, which QA approves before any retest or resample starts; the protocol fixes in advance the sample, the number of retests, the analyst and the evaluation rule, and is not extended after results are seen. [E1] When a result falls outside the limit, the QC analyst stops testing that sample, leaves preparations, instrument settings and data unchanged, and informs the QC supervisor immediately. [E3] The QC supervisor opens an OOS investigation record and reports the OOS result to QA within 1 business day, stating batch, test, result, limit and analyst. [E3] The QC analyst and the QC supervisor complete the Phase I laboratory investigation within 5 working days of the OOS result, checking at least sample identity, method execution, calculations and dilutions, instrument calibration and system suitability, standards and reagents, analyst training, and audit trails. [E3] If Phase I cannot be completed within 5 working days, the QC supervisor records the reason and obtains QA approval of an extension before the target date; the QC analyst and QC supervisor sign the Phase I conclusion and QA reviews it. [E3] A result may be invalidated only when Phase I documents an assignable laboratory cause, and only with QA approval; where an assignable cause is found, QA approves the invalidation, the test is repeated under an approved investigation protocol, and its valid result becomes the reportable result. [E1] [E2]",
+            "citation_keys": [
+              "E1",
+              "E2",
+              "E3",
+              "E4",
+              "E6",
+              "E7",
+              "E8"
+            ]
+          }
+        ],
+        "evidence_and_citations": [
+          {
+            "citation_key": "E1",
+            "anchor": {
+              "chunk_id": "69403500-0d10-571e-af5d-554ff3b1af53",
+              "document_id": "8d46521c-a64e-4392-89a1-fdc3576c5204",
+              "chunk_index": 5,
+              "document_number": "SOP-SYN-QC-720",
+              "revision": "05",
+              "title": "Investigation of Out-of-Specification (OOS) Results",
+              "section": "5 Procedure: general requirements",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 5 Procedure: general requirements 5.1 Every OOS result shall be recorded, reported and investigated. Raw data, including invalidated results, shall never be deleted, overwritten or omitted. 5.2 Testing into compliance (repeating tests until a passing result appears) is prohibited. An OOS result"
+          },
+          {
+            "citation_key": "E2",
+            "anchor": {
+              "chunk_id": "2b37299a-8d5c-59d6-a4bd-e9a3f17c2949",
+              "document_id": "8d46521c-a64e-4392-89a1-fdc3576c5204",
+              "chunk_index": 7,
+              "document_number": "SOP-SYN-QC-720",
+              "revision": "05",
+              "title": "Investigation of Out-of-Specification (OOS) Results",
+              "section": "7 Procedure: Phase I outcome and Phase II investigation",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 7 Procedure: Phase I outcome and Phase II investigation 7.1 Assignable laboratory cause found: QA approves the invalidation, the test is repeated under an approved investigation protocol, and its valid result becomes the reportable result. 7.2 No assignable laboratory cause found: the OOS resul"
+          },
+          {
+            "citation_key": "E3",
+            "anchor": {
+              "chunk_id": "89abd499-21cb-58cb-9d06-0f727039da60",
+              "document_id": "8d46521c-a64e-4392-89a1-fdc3576c5204",
+              "chunk_index": 6,
+              "document_number": "SOP-SYN-QC-720",
+              "revision": "05",
+              "title": "Investigation of Out-of-Specification (OOS) Results",
+              "section": "6 Procedure: reporting and Phase I laboratory investigation",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 6 Procedure: reporting and Phase I laboratory investigation 6.1 When a result falls outside the limit, the QC analyst stops testing that sample, leaves preparations, instrument settings and data unchanged, and informs the QC supervisor immediately. 6.2 The QC supervisor opens an OOS investigati"
+          },
+          {
+            "citation_key": "E4",
+            "anchor": {
+              "chunk_id": "cc60026e-46b6-5f73-9468-563f3185734a",
+              "document_id": "8d46521c-a64e-4392-89a1-fdc3576c5204",
+              "chunk_index": 4,
+              "document_number": "SOP-SYN-QC-720",
+              "revision": "05",
+              "title": "Investigation of Out-of-Specification (OOS) Results",
+              "section": "4 Definitions",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 4 Definitions OOS result: a reportable result outside the approved specification or acceptance limit. Assignable cause: a documented, demonstrable laboratory error that explains the result, such as a calculation error, a wrongly prepared standard or an instrument malfunction. Retest: a new ana"
+          },
+          {
+            "citation_key": "E6",
+            "anchor": {
+              "chunk_id": "b0dc7324-99b9-557b-a8fa-a18bc49346b0",
+              "document_id": "8d46521c-a64e-4392-89a1-fdc3576c5204",
+              "chunk_index": 9,
+              "document_number": "SOP-SYN-QC-720",
+              "revision": "05",
+              "title": "Investigation of Out-of-Specification (OOS) Results",
+              "section": "9 Deviations and escalation",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 9 Deviations and escalation 9.1 A departure from this SOP, such as late reporting, an unauthorized retest or missing raw data, shall be raised as a deviation under SOP-SYN-QA-701. A suspected data integrity issue is reported to the QA manager immediately. 9.2 If a confirmed OOS may affect relea"
+          },
+          {
+            "citation_key": "E7",
+            "anchor": {
+              "chunk_id": "fe139673-f4d6-5448-82a5-ff8778c2e6f8",
+              "document_id": "8d46521c-a64e-4392-89a1-fdc3576c5204",
+              "chunk_index": 2,
+              "document_number": "SOP-SYN-QC-720",
+              "revision": "05",
+              "title": "Investigation of Out-of-Specification (OOS) Results",
+              "section": "2 Scope",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 2 Scope 2.1 This SOP applies to every reportable QC laboratory result outside an approved specification or acceptance limit: raw materials, granules, tablet cores and finished tablets of Synthetic product G1 and Synthetic product G2, including in-process samples tested by the methods in SOP-SYN-"
+          },
+          {
+            "citation_key": "E8",
+            "anchor": {
+              "chunk_id": "3481929e-a952-589d-b71d-97222d1a3fdf",
+              "document_id": "8d46521c-a64e-4392-89a1-fdc3576c5204",
+              "chunk_index": 3,
+              "document_number": "SOP-SYN-QC-720",
+              "revision": "05",
+              "title": "Investigation of Out-of-Specification (OOS) Results",
+              "section": "3 Responsibilities",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": ""
+          }
+        ],
+        "quality_and_operational_risks": [
+          {
+            "category": "operational",
+            "severity": "medium",
+            "description": "The analyst must stop testing the sample, preserve preparations, instrument settings and data, and inform the QC supervisor immediately, with the supervisor opening the OOS investigation record and reporting to QA within 1 business day.",
+            "citation_keys": [
+              "E3",
+              "E8"
+            ]
+          },
+          {
+            "category": "documentation",
+            "severity": "medium",
+            "description": "Phase I must be completed by the analyst and supervisor within 5 working days, checking sample identity, method execution, calculations, instrument calibration, standards, training and audit trails, with any extension approved by QA before the target date.",
+            "citation_keys": [
+              "E3"
+            ]
+          },
+          {
+            "category": "product_quality",
+            "severity": "high",
+            "description": "A result may be invalidated only where Phase I documents an assignable laboratory cause and only with QA approval; otherwise the OOS is confirmed and moves to a QA-led Phase II investigation.",
+            "citation_keys": [
+              "E1",
+              "E2"
+            ]
+          },
+          {
+            "category": "escalation",
+            "severity": "high",
+            "description": "A confirmed OOS requires a deviation record under SOP-SYN-QA-701, the batch remains on hold, and disposition is a QA decision rather than an analyst action.",
+            "citation_keys": [
+              "E2"
+            ]
+          },
+          {
+            "category": "documentation",
+            "severity": "low",
+            "description": "The SOP's scope covers reportable OOS results for Synthetic product G1 raw materials, granules, tablet cores and finished tablets, so an OOS assay on G1 falls within it.",
+            "citation_keys": [
+              "E7"
+            ]
+          }
+        ],
+        "conflicts_or_ambiguities": {
+          "deterministic": [
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-CLN-630 revision 03 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-CLN-630 revision 05 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "multiple_effective_revisions",
+              "description": "SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not",
+              "document_numbers": [
+                "SOP-SYN-CLN-631"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_marked_effective",
+              "description": "SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03",
+              "document_numbers": [
+                "SOP-SYN-CTG-650"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "retired_match",
+              "description": "SOP-SYN-RET-608 revision 02 is retired and was not used",
+              "document_numbers": [
+                "SOP-SYN-RET-608"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-GRN-620 revision 04 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-GRN-620 revision 02 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            }
+          ],
+          "model_reported": []
+        },
+        "missing_information": [
+          "The approved investigation protocol for this OOS (sample, number of retests, analyst, evaluation rule), which QA must approve before any retest starts [E1].",
+          "The OOS investigation record opened by the QC supervisor, with batch, test, result, limit and analyst [E3].",
+          "The documented Phase I conclusion, signed by the QC analyst and QC supervisor and reviewed by QA, including whether an assignable laboratory cause was found [E3].",
+          "Any QA-approved extension if Phase I cannot be completed within 5 working days [E3].",
+          "The deviation record under SOP-SYN-QA-701, where a confirmed OOS or an unauthorized retest applies [E2, E6].",
+          "The specification or acceptance limit for the G1 assay against which the result was judged out of specification [E4, E7].",
+          "The identity and representativeness of sample G1, relevant if a resample rather than a retest is considered [E2, E4]."
+        ],
+        "required_human_escalation": {
+          "required": true,
+          "roles": [
+            "document_control",
+            "quality_assurance",
+            "subject_matter_expert"
+          ],
+          "reasons": [
+            {
+              "code": "REQ-ESC-03",
+              "text": "Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-04",
+              "text": "A high-severity, product-quality or data-integrity risk was identified.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Quality unit should confirm whether the site OOS procedure allows retesting and the required authorisation path",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Qualified person should review whether a laboratory investigation was completed before any retest decision",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Review of analyst qualification, instrument suitability and sample integrity records",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Assessment of whether a deviation or formal investigation is required and its classification",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Evaluation of retest data and any conflicting results against predefined acceptance criteria",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Consideration of impact on batch disposition, stability programme and regulatory commitments",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Confirmation that documentation and records meet site and regulatory expectations",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Determination of any corrective and preventive action needs by the quality unit",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "A confirmed OOS requires a deviation record under SOP-SYN-QA-701, the batch remains on hold, and disposition is a QA decision rather than an analyst action.",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-02",
+              "text": "The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-06",
+              "text": "A high-severity risk was identified, so human escalation was made required.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-04",
+              "text": "A statement taking a regulated decision, or advising against involving the quality unit, was removed.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-05",
+              "text": "The regulatory-boundary check removed text from this response.",
+              "source": "rule"
+            }
+          ]
+        },
+        "suggested_investigation_questions_or_next_steps": [
+          "Has Phase I been concluded for this OOS, and does the documented conclusion record an assignable laboratory cause?",
+          "Is there a QA-approved investigation protocol in place before any retest, and does it fix the sample, number of retests, analyst and evaluation rule in advance?",
+          "Was the sample re-run at any point before Phase I was concluded, which would be an unauthorized retest and a deviation under SOP-SYN-QA-701?",
+          "Has the QC supervisor opened the OOS investigation record and reported the result to QA within 1 business day?",
+          "If a resample is being considered, is there evidence that the original sample was compromised or not representative?",
+          "Has the batch been placed on hold pending the QA disposition decision?"
+        ],
+        "limitations_and_uncertainty": [
+          "The passages do not state the specific assay specification or acceptance limit for G1, so the basis on which the result is out of specification is not established from the evidence.",
+          "The passages do not state the current status of this OOS investigation (Phase I open or concluded, protocol approved or not) for sample G1.",
+          "The passages do not state whether any retest has already been performed on this sample, so whether an unauthorized retest has occurred is unknown.",
+          "The passages do not state whether a suspected data integrity issue exists in this case, which would require immediate reporting to the QA manager [E6].",
+          "6 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.",
+          "Evidence sufficiency: sufficient (rule version 2).",
+          "This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.",
+          "Corpus classification of the documents used: synthetic.",
+          "3 statement(s) not supported by the passages they cite were withheld."
+        ]
+      },
+      "excluded_evidence": [
+        {
+          "anchor": {
+            "chunk_id": "b6e46a02-2e25-5022-a696-77f939b4ec50",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "10 Acceptance criteria",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "03654703-aae6-5612-aa56-13ff05667475",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "11 Acceptance criteria",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "33f05c68-7850-5f18-91cd-6e5454472a56",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "11 Acceptance criteria",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "cb593fdd-6752-587e-a5ed-d3f6adbec7bd",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 5,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "5 Procedure",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "0747071d-3219-52a2-b6af-e4976c776f02",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "7 Pre-use checks",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "ca0de80b-3f0b-5c98-bb2a-0da3091026f4",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "12 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "7258b5c8-9e57-5bed-a992-1d1c7fdcc832",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 14,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "13 Related documents",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "80cc69d0-d6d1-5b19-817f-eacd2aaeee5e",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "7 Pre-use checks",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "fe0f664e-aba7-558a-9059-480aec14137e",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "10 Process parameters and acceptance criteria",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "c0087d5b-6ca7-54e3-ba88-24d38bc50f75",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "10 Procedure: inspection, verification and sampling",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "bd3c32ec-faa0-58fd-8df3-2fb2dd0275f9",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "8 Related documents",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "3c368701-fa7a-5afd-afdf-f3852f13dc22",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 14,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "14 Approval",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        }
+      ],
+      "policy_notices": [
+        {
+          "code": "PH-POL-04",
+          "field": "summary",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "points[2]",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "risk_flags[0].description",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "risk_flags[1].description",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        }
+      ]
+    }
+  },
+  "llm_calls": [
+    {
+      "query_run_id": "dd9e8330-eda2-4917-b6b9-3f5f24927f50",
+      "component": "planner",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 427,
+      "completion_tokens": 668,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 5796,
+      "cost_usd": "0.000930",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:52:05.136703+00:00"
+    },
+    {
+      "query_run_id": "dd9e8330-eda2-4917-b6b9-3f5f24927f50",
+      "component": "reranker",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 13919,
+      "completion_tokens": 956,
+      "cached_prompt_tokens": 0,
+      "reasoning_tokens": null,
+      "latency_ms": 3905,
+      "cost_usd": "0.005323",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:52:09.031123+00:00"
+    },
+    {
+      "query_run_id": "dd9e8330-eda2-4917-b6b9-3f5f24927f50",
+      "component": "researcher",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2133,
+      "completion_tokens": 1016,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 4218,
+      "cost_usd": "0.001859",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:52:13.295655+00:00"
+    },
+    {
+      "query_run_id": "dd9e8330-eda2-4917-b6b9-3f5f24927f50",
+      "component": "critic",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3515,
+      "completion_tokens": 788,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 4328,
+      "cost_usd": "0.002000",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:52:17.623647+00:00"
+    },
+    {
+      "query_run_id": "dd9e8330-eda2-4917-b6b9-3f5f24927f50",
+      "component": "risk",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3599,
+      "completion_tokens": 615,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 3030,
+      "cost_usd": "0.001818",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:52:20.668114+00:00"
+    },
+    {
+      "query_run_id": "dd9e8330-eda2-4917-b6b9-3f5f24927f50",
+      "component": "final_decision",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 5860,
+      "completion_tokens": 1883,
+      "cached_prompt_tokens": 1024,
+      "reasoning_tokens": null,
+      "latency_ms": 7858,
+      "cost_usd": "0.004018",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:52:28.536572+00:00"
+    },
+    {
+      "query_run_id": "dd9e8330-eda2-4917-b6b9-3f5f24927f50",
+      "component": "action_classifier",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 2,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2976,
+      "completion_tokens": 590,
+      "cached_prompt_tokens": 768,
+      "reasoning_tokens": null,
+      "latency_ms": 3342,
+      "cost_usd": "0.001601",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:52:31.907563+00:00"
+    },
+    {
+      "query_run_id": "dd9e8330-eda2-4917-b6b9-3f5f24927f50",
+      "component": "evaluator",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 5158,
+      "completion_tokens": 243,
+      "cached_prompt_tokens": 256,
+      "reasoning_tokens": null,
+      "latency_ms": 2484,
+      "cost_usd": "0.001839",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:52:34.978077+00:00"
+    }
+  ],
+  "cost_usd_app": "0.019388",
+  "cost_usd_computed": "0.009317130"
+}

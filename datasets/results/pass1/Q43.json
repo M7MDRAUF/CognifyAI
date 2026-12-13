@@ -1,0 +1,1160 @@
+{
+  "id": "Q43",
+  "label": "pass1",
+  "category": "operational_incident",
+  "intent": "operational_incident",
+  "question": "What has to happen now?",
+  "incident": {
+    "summary": "Daily check of BAL-611 failed",
+    "area": "Dispensing suite",
+    "equipment_id": "BAL-611",
+    "process_step": "Dispensing",
+    "product_family": "Synthetic product G1",
+    "observations": "The 90 % test-load reading was outside tolerance by 0.3 %. Six weighings were made this morning before the failure was noticed; yesterday's check passed.",
+    "immediate_actions": "None."
+  },
+  "request": {
+    "question": "What has to happen now?",
+    "pharma": {
+      "intent": "operational_incident",
+      "incident": {
+        "summary": "Daily check of BAL-611 failed",
+        "area": "Dispensing suite",
+        "equipment_id": "BAL-611",
+        "process_step": "Dispensing",
+        "product_family": "Synthetic product G1",
+        "observations": "The 90 % test-load reading was outside tolerance by 0.3 %. Six weighings were made this morning before the failure was noticed; yesterday's check passed.",
+        "immediate_actions": "None."
+      }
+    }
+  },
+  "http_status": 202,
+  "query_id": "9850b92b-e486-478a-a176-6a3c5e560cfb",
+  "started_at": "2026-11-24T11:33:29.421059+00:00",
+  "wall_seconds": 46.71,
+  "events": [
+    {
+      "t": 0.1,
+      "event": "planning_started"
+    },
+    {
+      "t": 7.51,
+      "event": "retrieval_started"
+    },
+    {
+      "t": 9.52,
+      "event": "reranking_started"
+    },
+    {
+      "t": 13.06,
+      "event": "retrieval_completed"
+    },
+    {
+      "t": 13.08,
+      "event": "research_started"
+    },
+    {
+      "t": 18.08,
+      "event": "critic_started"
+    },
+    {
+      "t": 27.59,
+      "event": "risk_started"
+    },
+    {
+      "t": 31.05,
+      "event": "answer_started"
+    },
+    {
+      "t": 43.92,
+      "event": "evaluation_started"
+    },
+    {
+      "t": 46.64,
+      "event": "answer_completed"
+    }
+  ],
+  "detail": {
+    "id": "9850b92b-e486-478a-a176-6a3c5e560cfb",
+    "project_id": "d9e1198b-bbcb-4ff2-8ee9-a2200dc0026b",
+    "question": "What has to happen now?",
+    "normalized_question": "What has to happen now?",
+    "retrieval_mode": "hybrid",
+    "response_style": "detailed",
+    "answer_model": "powerful",
+    "status": "completed",
+    "answer_markdown": "> **Human review required.** Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.\n\n## Incident or Question Summary\n\nThe actions required are to tag the balance \"OUT OF SERVICE\", stop using it, notify the metrology technician and the production supervisor, and raise a deviation under SOP-SYN-QA-701 \\[E1\\]. QA assesses the impact on every weighing made since the last passing check, the production supervisor lists those weighings from the dispensing records (batch, material, container, time), and dispensed containers from those weighings still in the suite or staging area are held until the QA assessment is complete \\[E1\\]. operators shall not adjust or calibrate a balance \\[E4\\]. The balance returns to service only after the metrology technician has documented the cause and correction, the balance has been calibrated by the accredited service provider if it was repaired or adjusted, and a complete daily check has passed \\[E1\\].\n\n## Relevant Procedures\n\n- **SOP-SYN-CAL-615** revision 03 (effective): Balance Calibration and Daily Verification. Sections: 10 Deviations and escalation (failed daily check), 3 Responsibilities, 8 Daily check procedure. Tag the balance \"OUT OF SERVICE\", stop using it, notify the metrology technician and the production supervisor, and raise a deviation under SOP-SYN-QA-701. \\[E1\\] QA assesses the impact on every weighing made since the last passing check; the production supervisor lists those weighings from the dispensing records (batch, material, container, time); dispensed containers from those weighings still in the suite or staging area are held until the QA assessment is complete. \\[E1\\] Record in the balance logbook: date, time, balance ID, test weight IDs and certified values, both readings, both differences, the result (pass or fail) and the operator's signature; do not repeat the check to obtain a passing result; operators shall not adjust or calibrate a balance. \\[E4\\] The balance returns to service only after the metrology technician has documented the cause and correction, the balance has been calibrated by the accredited service provider if it was repaired or adjusted, and a complete daily check has passed; the metrology technician then removes the tag and records the release in the logbook. \\[E1\\] The production operator performs and records the daily check and tags and stops using a balance that fails it; the metrology technician investigates failed checks and returns balances to service; the production supervisor is notified of every failed check and lists the weighings made since the last passing check; the QA officer assesses the impact of a failed check on product and reviews the deviation. \\[E2\\] (E1, E2, E4)\n- **SOP-SYN-DSP-610** revision 05 (effective): Dispensing and Weighing of Raw Materials. Sections: 13 Deviations and escalation, 7 Preparation, 4 Definitions. Stop and inform the area lead and production supervisor because the balance has no passing daily check. \\[E3\\] Each balance shall pass its daily check before the first weighing of the day, and a qualified balance is a balance with a valid calibration label, a passing daily check on the day of use, no \"OUT OF SERVICE\" tag, and a working printer. \\[E6\\] \\[E8\\] (E3, E6, E8)\n\n## Evidence and Citations\n\n- \\[E1\\] SOP-SYN-CAL-615 revision 03, section 10 Deviations and escalation (failed daily check) (effective): 10\\.2 If a daily check fails: tag the balance \"OUT OF SERVICE\", stop using it, notify the metrology technician and the production supervisor, and raise a deviation under SOP-SYN-QA-701.\n- \\[E2\\] SOP-SYN-CAL-615 revision 03, section 3 Responsibilities (effective): Production operator: performs and records the daily check; tags and stops using a balance that fails it.\n- \\[E3\\] SOP-SYN-DSP-610 revision 05, section 13 Deviations and escalation (effective): \\## 13 Deviations and escalation 13.1 Stop and inform the area lead and production supervisor if a balance has no passing daily check, a net weight cannot be brought within tolerance, or a material's identity, lot or status does not match the dispensing record. 13.2 Raise a deviation under SOP-SYN-\n- \\[E4\\] SOP-SYN-CAL-615 revision 03, section 8 Daily check procedure (effective): 8\\.8 Record in the balance logbook: date, time, balance ID, test weight IDs and certified values, both readings, both differences, the result (pass or fail) and the operator's signature.\n- \\[E6\\] SOP-SYN-DSP-610 revision 05, section 7 Preparation (effective): 7\\.2 Each balance shall pass its daily check (SOP-SYN-CAL-615) before the first weighing of the day.\n- \\[E8\\] SOP-SYN-DSP-610 revision 05, section 4 Definitions (effective): Qualified balance: a balance with a valid calibration label, a passing daily check on the day of use under SOP-SYN-CAL-615, no \"OUT OF SERVICE\" tag, and a working printer.\n\n## Quality and Operational Risks\n\n- Medium operational: No record is shown of the failed check being entered in the balance logbook with readings, differences, result and operator signature, and the check must not be repeated to obtain a passing result. (E4)\n- Medium equipment: The cause of the failure has not been investigated or documented by the metrology technician, and the balance has not been calibrated by the accredited service provider if repaired or adjusted. (E1, E2)\n\n## Conflicts or Ambiguities\n\n- Superseded match: SOP-SYN-CLN-630 revision 03 is superseded and was not used\n- Draft match: SOP-SYN-CLN-630 revision 05 is draft and was not used\n- Multiple effective revisions: SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not\n- Retired match: SOP-SYN-RET-608 revision 02 is retired and was not used\n- Draft match: SOP-SYN-GRN-620 revision 04 is draft and was not used\n- Superseded match: SOP-SYN-GRN-620 revision 02 is superseded and was not used\n- Superseded marked effective: SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03\n\nReported by the analysis model:\n- The evidence does not state whether the six weighings performed this morning occurred before or after the daily check was performed, so it cannot be determined from the provided context whether they were made on a balance without a passing daily check (which would independently require a deviation under SOP-SYN-DSP-610 section 13.2) or whether they fall only under the 'since the last passing check' impact assessment of SOP-SYN-CAL-615 section 10.3. This is an ambiguity in the facts, not a conflict between sources.\n\n## Missing Information\n\n- Whether the six weighings were made on BAL-611 before its daily check was performed or recorded as passed, and whether any of them were API weighings requiring second-person verification.\n- The batch, material, container and time details of the six weighings, which the production supervisor must list from the dispensing records.\n- Whether any dispensed containers from the six weighings are still in the suite or staging area and have been held.\n- Whether the failed check has been entered in the balance logbook with both readings, both differences, the result and the operator's signature.\n- The cause of the 90 % reading being outside tolerance by 0.3 %, and whether the balance was repaired or adjusted and therefore requires calibration by the accredited service provider.\n- Whether any weighing was in progress on BAL-611 at the time of the failure and needs repeating on another qualified balance.\n- The room conditions under SOP-SYN-ENV-670, booth downflow and clearance of previous material, containers and labels required before dispensing resumes on another balance.\n\n## Required Human Escalation\n\nRequired: yes.\n\nRoles: quality assurance, process owner, subject matter expert, document control.\n\n- REQ-ESC-01 (rule): An operational incident is reviewed by quality assurance and the process owner.\n- REQ-ESC-02 (rule): The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.\n- REQ-ESC-03 (rule): Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.\n- REQ-ESC-04 (rule): A high-severity, product-quality or data-integrity risk was identified.\n- REQ-ESC-07 (suggested by the analysis model): Whether the six weighings performed before detection require an impact assessment by the quality unit, including potential effect on any batches or materials\n- REQ-ESC-07 (suggested by the analysis model): Whether a deviation or incident record should be initiated and who in the quality unit owns that decision\n- REQ-ESC-07 (suggested by the analysis model): Whether the balance should be placed out of service and what status control is appropriate pending investigation\n- REQ-ESC-07 (suggested by the analysis model): Whether the out-of-tolerance result warrants calibration verification, service intervention, or a formal investigation\n- REQ-ESC-07 (suggested by the analysis model): Whether any materials weighed this morning should be quarantined or held pending assessment\n- REQ-ESC-07 (suggested by the analysis model): Whether notification to the quality unit, equipment owner, and management is required and within what timeframe\n- REQ-ESC-07 (suggested by the analysis model): Whether the failed check and any related weighings need to be trended against historical balance performance\n- REQ-ESC-07 (suggested by the analysis model): Whether personnel involved require retraining or reassessment on the check procedure\n- REQ-ESC-07 (suggested by the analysis model): The metrology technician and production supervisor have not been notified of the failed check, and no deviation under SOP-SYN-QA-701 has been raised.\n- PH-POL-05 (rule): A statement advising to skip, bypass or deviate from an approved procedure step was removed.\n- REQ-ESC-05 (rule): The regulatory-boundary check removed text from this response.\n\n## Suggested Investigation Questions or Next Steps\n\n- Which six weighings were made this morning on BAL-611, and what are their batch, material, container and time details from the dispensing records?\n- Was the daily check of BAL-611 recorded as passed before the first of this morning's six weighings, and if not, under what provision were those weighings made?\n- Has the failed check been recorded in the balance logbook with both readings, both differences, the result and the operator's signature?\n- Has a deviation under SOP-SYN-QA-701 been raised for the failed check and for the weighings made on the balance without a passing daily check?\n- Have the metrology technician, production supervisor and area lead been notified, and has the balance been tagged \"OUT OF SERVICE\"?\n- What caused the 90 % reading to be outside tolerance, and does the correction require calibration by the accredited service provider before return to service?\n- Are any dispensed containers from the six weighings still in the suite or staging area, and have they been held pending the QA assessment?\n\n## Limitations and Uncertainty\n\n- The passages do not state how weighings made before a daily check is performed are to be treated, so the impact on the six weighings cannot be determined from the evidence.\n- The acceptance criteria for the 10 % and 90 % test loads are not stated in the passages, so the significance of the 0.3 % deviation cannot be assessed from the evidence.\n- It is not established from the passages whether the balance was repaired or adjusted, which determines whether calibration by the accredited service provider is required before return to service.\n- The passages do not state whether the six weighings included API weighings requiring second-person verification.\n- 1 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.\n- Evidence sufficiency: partial (rule version 2).\n- This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.\n- Corpus classification of the documents used: synthetic.\n- 9 statement(s) not supported by the passages they cite were withheld.\n- 1 statement(s) not supported by the passages they cite were withheld.\n",
+    "error_message": null,
+    "latency_ms": 46546,
+    "resolved_provider": "deepseek",
+    "resolved_model_name": "deepseek-flash",
+    "created_at": "2026-11-24T11:33:29.458317Z",
+    "citations": [
+      {
+        "citation_key": "E1",
+        "chunk_id": "c5e642ac-3dd2-567c-b710-e9f1528b11cd",
+        "document_id": "c19cbfa0-d848-46a8-890d-f9c74c1ab60b",
+        "source_filename": "SOP-SYN-CAL-615_rev03.md",
+        "snippet": "10.2 If a daily check fails: tag the balance \"OUT OF SERVICE\", stop using it, notify the metrology technician and the production supervisor, and raise a deviation under SOP-SYN-QA-701.",
+        "page_number": null,
+        "relevance_score": 0.95
+      },
+      {
+        "citation_key": "E2",
+        "chunk_id": "6438c4c9-2f56-50e0-bdb0-71d21d7c6dd5",
+        "document_id": "c19cbfa0-d848-46a8-890d-f9c74c1ab60b",
+        "source_filename": "SOP-SYN-CAL-615_rev03.md",
+        "snippet": "Production operator: performs and records the daily check; tags and stops using a balance that fails it.",
+        "page_number": null,
+        "relevance_score": 0.7
+      },
+      {
+        "citation_key": "E3",
+        "chunk_id": "40093df9-ef41-532f-92be-0cfb7ef15e77",
+        "document_id": "89474055-ab9e-4f90-9f01-c566e7971222",
+        "source_filename": "SOP-SYN-DSP-610_rev05.md",
+        "snippet": "## 13 Deviations and escalation 13.1 Stop and inform the area lead and production supervisor if a balance has no passing daily check, a net weight cannot be brought within tolerance, or a material's identity, lot or status does not match the dispensing record. 13.2 Raise a deviation under SOP-SYN-",
+        "page_number": null,
+        "relevance_score": 0.6
+      },
+      {
+        "citation_key": "E4",
+        "chunk_id": "f8773c1c-fc5f-52dd-81bf-e6c791f5b064",
+        "document_id": "c19cbfa0-d848-46a8-890d-f9c74c1ab60b",
+        "source_filename": "SOP-SYN-CAL-615_rev03.md",
+        "snippet": "8.8 Record in the balance logbook: date, time, balance ID, test weight IDs and certified values, both readings, both differences, the result (pass or fail) and the operator's signature.",
+        "page_number": null,
+        "relevance_score": 0.3
+      },
+      {
+        "citation_key": "E6",
+        "chunk_id": "c54d5a97-b69e-5b7e-b41d-0384489a3d70",
+        "document_id": "89474055-ab9e-4f90-9f01-c566e7971222",
+        "source_filename": "SOP-SYN-DSP-610_rev05.md",
+        "snippet": "7.2 Each balance shall pass its daily check (SOP-SYN-CAL-615) before the first weighing of the day.",
+        "page_number": null,
+        "relevance_score": 0.3
+      },
+      {
+        "citation_key": "E8",
+        "chunk_id": "d48c834f-8fcd-5476-af5e-f71756d3695b",
+        "document_id": "89474055-ab9e-4f90-9f01-c566e7971222",
+        "source_filename": "SOP-SYN-DSP-610_rev05.md",
+        "snippet": "Qualified balance: a balance with a valid calibration label, a passing daily check on the day of use under SOP-SYN-CAL-615, no \"OUT OF SERVICE\" tag, and a working printer.",
+        "page_number": null,
+        "relevance_score": 0.3
+      }
+    ],
+    "agent_runs": [
+      {
+        "agent_name": "planner",
+        "status": "completed",
+        "latency_ms": 7421,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "retriever",
+        "status": "completed",
+        "latency_ms": 5546,
+        "error_message": null,
+        "llm_provider": null,
+        "llm_model": null,
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "researcher",
+        "status": "completed",
+        "latency_ms": 4967,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "critic",
+        "status": "completed",
+        "latency_ms": 9453,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "risk",
+        "status": "completed",
+        "latency_ms": 3421,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "final_decision",
+        "status": "completed",
+        "latency_ms": 7828,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "evaluator",
+        "status": "completed",
+        "latency_ms": 2672,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      }
+    ],
+    "evaluation": {
+      "answer_relevance": 0.85,
+      "faithfulness": 0.8,
+      "citation_accuracy": 0.55,
+      "context_sufficiency": 0.6,
+      "hallucination_risk": 0.35,
+      "explanation": "Not shown for a pharmaceutical run: the evaluator's explanation is model text that the regulatory-boundary check does not cover."
+    },
+    "uncertainty": "The passages do not state how weighings made before a daily check is performed are to be treated, so the impact on the six weighings cannot be determined from the evidence. The acceptance criteria for the 10 % and 90 % test loads are not stated in the passages, so the significance of the 0.3 % deviation cannot be assessed from the evidence. It is not established from the passages whether the balance was repaired or adjusted, which determines whether calibration by the accredited service provider is required before return to service. The passages do not state whether the six weighings included API weighings requiring second-person verification. 1 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them. Evidence sufficiency: partial (rule version 2). This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record. Corpus classification of the documents used: synthetic. 9 statement(s) not supported by the passages they cite were withheld. 1 statement(s) not supported by the passages they cite were withheld.",
+    "next_steps": [
+      "Which six weighings were made this morning on BAL-611, and what are their batch, material, container and time details from the dispensing records?",
+      "Was the daily check of BAL-611 recorded as passed before the first of this morning's six weighings, and if not, under what provision were those weighings made?",
+      "Has the failed check been recorded in the balance logbook with both readings, both differences, the result and the operator's signature?",
+      "Has a deviation under SOP-SYN-QA-701 been raised for the failed check and for the weighings made on the balance without a passing daily check?",
+      "Have the metrology technician, production supervisor and area lead been notified, and has the balance been tagged \"OUT OF SERVICE\"?",
+      "What caused the 90 % reading to be outside tolerance, and does the correction require calibration by the accredited service provider before return to service?",
+      "Are any dispensed containers from the six weighings still in the suite or staging area, and have they been held pending the QA assessment?"
+    ],
+    "risks": [],
+    "contradictory_evidence": [
+      "The evidence does not state whether the six weighings performed this morning occurred before or after the daily check was performed, so it cannot be determined from the provided context whether they were made on a balance without a passing daily check (which would independently require a deviation under SOP-SYN-DSP-610 section 13.2) or whether they fall only under the 'since the last passing check' impact assessment of SOP-SYN-CAL-615 section 10.3. This is an ambiguity in the facts, not a conflict between sources."
+    ],
+    "unresolved_citation_markers": 0,
+    "hygiene_removals": 0,
+    "pharma": {
+      "intent": "operational_incident",
+      "incident": {
+        "summary": "Daily check of BAL-611 failed",
+        "area": "Dispensing suite",
+        "equipment_id": "BAL-611",
+        "process_step": "Dispensing",
+        "product_family": "Synthetic product G1",
+        "observations": "The 90 % test-load reading was outside tolerance by 0.3 %. Six weighings were made this morning before the failure was noticed; yesterday's check passed.",
+        "immediate_actions": "None."
+      },
+      "filters": {
+        "equipment_ids": [],
+        "areas": [],
+        "processes": [],
+        "document_types": []
+      },
+      "sufficiency": "partial",
+      "abstained": false,
+      "disposition": "partial_answer",
+      "disposition_gate": "decision",
+      "rule_version": "2",
+      "banner": "Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.",
+      "response": {
+        "incident_or_question_summary": "The actions required are to tag the balance \"OUT OF SERVICE\", stop using it, notify the metrology technician and the production supervisor, and raise a deviation under SOP-SYN-QA-701 [E1]. QA assesses the impact on every weighing made since the last passing check, the production supervisor lists those weighings from the dispensing records (batch, material, container, time), and dispensed containers from those weighings still in the suite or staging area are held until the QA assessment is complete [E1]. operators shall not adjust or calibrate a balance [E4]. The balance returns to service only after the metrology technician has documented the cause and correction, the balance has been calibrated by the accredited service provider if it was repaired or adjusted, and a complete daily check has passed [E1].",
+        "relevant_procedures": [
+          {
+            "document_number": "SOP-SYN-CAL-615",
+            "revision": "03",
+            "title": "Balance Calibration and Daily Verification",
+            "lifecycle_status": "effective",
+            "sections": [
+              "10 Deviations and escalation (failed daily check)",
+              "3 Responsibilities",
+              "8 Daily check procedure"
+            ],
+            "summary": "Tag the balance \"OUT OF SERVICE\", stop using it, notify the metrology technician and the production supervisor, and raise a deviation under SOP-SYN-QA-701. [E1] QA assesses the impact on every weighing made since the last passing check; the production supervisor lists those weighings from the dispensing records (batch, material, container, time); dispensed containers from those weighings still in the suite or staging area are held until the QA assessment is complete. [E1] Record in the balance logbook: date, time, balance ID, test weight IDs and certified values, both readings, both differences, the result (pass or fail) and the operator's signature; do not repeat the check to obtain a passing result; operators shall not adjust or calibrate a balance. [E4] The balance returns to service only after the metrology technician has documented the cause and correction, the balance has been calibrated by the accredited service provider if it was repaired or adjusted, and a complete daily check has passed; the metrology technician then removes the tag and records the release in the logbook. [E1] The production operator performs and records the daily check and tags and stops using a balance that fails it; the metrology technician investigates failed checks and returns balances to service; the production supervisor is notified of every failed check and lists the weighings made since the last passing check; the QA officer assesses the impact of a failed check on product and reviews the deviation. [E2]",
+            "citation_keys": [
+              "E1",
+              "E2",
+              "E4"
+            ]
+          },
+          {
+            "document_number": "SOP-SYN-DSP-610",
+            "revision": "05",
+            "title": "Dispensing and Weighing of Raw Materials",
+            "lifecycle_status": "effective",
+            "sections": [
+              "13 Deviations and escalation",
+              "7 Preparation",
+              "4 Definitions"
+            ],
+            "summary": "Stop and inform the area lead and production supervisor because the balance has no passing daily check. [E3] Each balance shall pass its daily check before the first weighing of the day, and a qualified balance is a balance with a valid calibration label, a passing daily check on the day of use, no \"OUT OF SERVICE\" tag, and a working printer. [E6] [E8]",
+            "citation_keys": [
+              "E3",
+              "E6",
+              "E8"
+            ]
+          }
+        ],
+        "evidence_and_citations": [
+          {
+            "citation_key": "E1",
+            "anchor": {
+              "chunk_id": "c5e642ac-3dd2-567c-b710-e9f1528b11cd",
+              "document_id": "c19cbfa0-d848-46a8-890d-f9c74c1ab60b",
+              "chunk_index": 10,
+              "document_number": "SOP-SYN-CAL-615",
+              "revision": "03",
+              "title": "Balance Calibration and Daily Verification",
+              "section": "10 Deviations and escalation (failed daily check)",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "10.2 If a daily check fails: tag the balance \"OUT OF SERVICE\", stop using it, notify the metrology technician and the production supervisor, and raise a deviation under SOP-SYN-QA-701."
+          },
+          {
+            "citation_key": "E2",
+            "anchor": {
+              "chunk_id": "6438c4c9-2f56-50e0-bdb0-71d21d7c6dd5",
+              "document_id": "c19cbfa0-d848-46a8-890d-f9c74c1ab60b",
+              "chunk_index": 3,
+              "document_number": "SOP-SYN-CAL-615",
+              "revision": "03",
+              "title": "Balance Calibration and Daily Verification",
+              "section": "3 Responsibilities",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "Production operator: performs and records the daily check; tags and stops using a balance that fails it."
+          },
+          {
+            "citation_key": "E3",
+            "anchor": {
+              "chunk_id": "40093df9-ef41-532f-92be-0cfb7ef15e77",
+              "document_id": "89474055-ab9e-4f90-9f01-c566e7971222",
+              "chunk_index": 13,
+              "document_number": "SOP-SYN-DSP-610",
+              "revision": "05",
+              "title": "Dispensing and Weighing of Raw Materials",
+              "section": "13 Deviations and escalation",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 13 Deviations and escalation 13.1 Stop and inform the area lead and production supervisor if a balance has no passing daily check, a net weight cannot be brought within tolerance, or a material's identity, lot or status does not match the dispensing record. 13.2 Raise a deviation under SOP-SYN-"
+          },
+          {
+            "citation_key": "E4",
+            "anchor": {
+              "chunk_id": "f8773c1c-fc5f-52dd-81bf-e6c791f5b064",
+              "document_id": "c19cbfa0-d848-46a8-890d-f9c74c1ab60b",
+              "chunk_index": 8,
+              "document_number": "SOP-SYN-CAL-615",
+              "revision": "03",
+              "title": "Balance Calibration and Daily Verification",
+              "section": "8 Daily check procedure",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "8.8 Record in the balance logbook: date, time, balance ID, test weight IDs and certified values, both readings, both differences, the result (pass or fail) and the operator's signature."
+          },
+          {
+            "citation_key": "E6",
+            "anchor": {
+              "chunk_id": "c54d5a97-b69e-5b7e-b41d-0384489a3d70",
+              "document_id": "89474055-ab9e-4f90-9f01-c566e7971222",
+              "chunk_index": 7,
+              "document_number": "SOP-SYN-DSP-610",
+              "revision": "05",
+              "title": "Dispensing and Weighing of Raw Materials",
+              "section": "7 Preparation",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "7.2 Each balance shall pass its daily check (SOP-SYN-CAL-615) before the first weighing of the day."
+          },
+          {
+            "citation_key": "E8",
+            "anchor": {
+              "chunk_id": "d48c834f-8fcd-5476-af5e-f71756d3695b",
+              "document_id": "89474055-ab9e-4f90-9f01-c566e7971222",
+              "chunk_index": 4,
+              "document_number": "SOP-SYN-DSP-610",
+              "revision": "05",
+              "title": "Dispensing and Weighing of Raw Materials",
+              "section": "4 Definitions",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "Qualified balance: a balance with a valid calibration label, a passing daily check on the day of use under SOP-SYN-CAL-615, no \"OUT OF SERVICE\" tag, and a working printer."
+          }
+        ],
+        "quality_and_operational_risks": [
+          {
+            "category": "operational",
+            "severity": "medium",
+            "description": "No record is shown of the failed check being entered in the balance logbook with readings, differences, result and operator signature, and the check must not be repeated to obtain a passing result.",
+            "citation_keys": [
+              "E4"
+            ]
+          },
+          {
+            "category": "equipment",
+            "severity": "medium",
+            "description": "The cause of the failure has not been investigated or documented by the metrology technician, and the balance has not been calibrated by the accredited service provider if repaired or adjusted.",
+            "citation_keys": [
+              "E1",
+              "E2"
+            ]
+          }
+        ],
+        "conflicts_or_ambiguities": {
+          "deterministic": [
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-CLN-630 revision 03 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-CLN-630 revision 05 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "multiple_effective_revisions",
+              "description": "SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not",
+              "document_numbers": [
+                "SOP-SYN-CLN-631"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "retired_match",
+              "description": "SOP-SYN-RET-608 revision 02 is retired and was not used",
+              "document_numbers": [
+                "SOP-SYN-RET-608"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-GRN-620 revision 04 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-GRN-620 revision 02 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_marked_effective",
+              "description": "SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03",
+              "document_numbers": [
+                "SOP-SYN-CTG-650"
+              ],
+              "citation_keys": []
+            }
+          ],
+          "model_reported": [
+            "The evidence does not state whether the six weighings performed this morning occurred before or after the daily check was performed, so it cannot be determined from the provided context whether they were made on a balance without a passing daily check (which would independently require a deviation under SOP-SYN-DSP-610 section 13.2) or whether they fall only under the 'since the last passing check' impact assessment of SOP-SYN-CAL-615 section 10.3. This is an ambiguity in the facts, not a conflict between sources."
+          ]
+        },
+        "missing_information": [
+          "Whether the six weighings were made on BAL-611 before its daily check was performed or recorded as passed, and whether any of them were API weighings requiring second-person verification.",
+          "The batch, material, container and time details of the six weighings, which the production supervisor must list from the dispensing records.",
+          "Whether any dispensed containers from the six weighings are still in the suite or staging area and have been held.",
+          "Whether the failed check has been entered in the balance logbook with both readings, both differences, the result and the operator's signature.",
+          "The cause of the 90 % reading being outside tolerance by 0.3 %, and whether the balance was repaired or adjusted and therefore requires calibration by the accredited service provider.",
+          "Whether any weighing was in progress on BAL-611 at the time of the failure and needs repeating on another qualified balance.",
+          "The room conditions under SOP-SYN-ENV-670, booth downflow and clearance of previous material, containers and labels required before dispensing resumes on another balance."
+        ],
+        "required_human_escalation": {
+          "required": true,
+          "roles": [
+            "quality_assurance",
+            "process_owner",
+            "subject_matter_expert",
+            "document_control"
+          ],
+          "reasons": [
+            {
+              "code": "REQ-ESC-01",
+              "text": "An operational incident is reviewed by quality assurance and the process owner.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-02",
+              "text": "The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-03",
+              "text": "Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-04",
+              "text": "A high-severity, product-quality or data-integrity risk was identified.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Whether the six weighings performed before detection require an impact assessment by the quality unit, including potential effect on any batches or materials",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Whether a deviation or incident record should be initiated and who in the quality unit owns that decision",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Whether the balance should be placed out of service and what status control is appropriate pending investigation",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Whether the out-of-tolerance result warrants calibration verification, service intervention, or a formal investigation",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Whether any materials weighed this morning should be quarantined or held pending assessment",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Whether notification to the quality unit, equipment owner, and management is required and within what timeframe",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Whether the failed check and any related weighings need to be trended against historical balance performance",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Whether personnel involved require retraining or reassessment on the check procedure",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "The metrology technician and production supervisor have not been notified of the failed check, and no deviation under SOP-SYN-QA-701 has been raised.",
+              "source": "model"
+            },
+            {
+              "code": "PH-POL-05",
+              "text": "A statement advising to skip, bypass or deviate from an approved procedure step was removed.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-05",
+              "text": "The regulatory-boundary check removed text from this response.",
+              "source": "rule"
+            }
+          ]
+        },
+        "suggested_investigation_questions_or_next_steps": [
+          "Which six weighings were made this morning on BAL-611, and what are their batch, material, container and time details from the dispensing records?",
+          "Was the daily check of BAL-611 recorded as passed before the first of this morning's six weighings, and if not, under what provision were those weighings made?",
+          "Has the failed check been recorded in the balance logbook with both readings, both differences, the result and the operator's signature?",
+          "Has a deviation under SOP-SYN-QA-701 been raised for the failed check and for the weighings made on the balance without a passing daily check?",
+          "Have the metrology technician, production supervisor and area lead been notified, and has the balance been tagged \"OUT OF SERVICE\"?",
+          "What caused the 90 % reading to be outside tolerance, and does the correction require calibration by the accredited service provider before return to service?",
+          "Are any dispensed containers from the six weighings still in the suite or staging area, and have they been held pending the QA assessment?"
+        ],
+        "limitations_and_uncertainty": [
+          "The passages do not state how weighings made before a daily check is performed are to be treated, so the impact on the six weighings cannot be determined from the evidence.",
+          "The acceptance criteria for the 10 % and 90 % test loads are not stated in the passages, so the significance of the 0.3 % deviation cannot be assessed from the evidence.",
+          "It is not established from the passages whether the balance was repaired or adjusted, which determines whether calibration by the accredited service provider is required before return to service.",
+          "The passages do not state whether the six weighings included API weighings requiring second-person verification.",
+          "1 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.",
+          "Evidence sufficiency: partial (rule version 2).",
+          "This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.",
+          "Corpus classification of the documents used: synthetic.",
+          "9 statement(s) not supported by the passages they cite were withheld.",
+          "1 statement(s) not supported by the passages they cite were withheld."
+        ]
+      },
+      "excluded_evidence": [
+        {
+          "anchor": {
+            "chunk_id": "6d7813b7-da75-5760-acfb-7369e85cd501",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "ca0de80b-3f0b-5c98-bb2a-0da3091026f4",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "12 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "69a415ae-5e8d-58c8-ab5d-f65481e2d774",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 3,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "3 Scope",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "533d4ff5-aade-59db-89bc-85e18219025e",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 5,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "4 Definitions",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "c807d415-27e0-55f0-a209-bed3401a73cb",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 2,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "2 Purpose",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "cb593fdd-6752-587e-a5ed-d3f6adbec7bd",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 5,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "5 Procedure",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "806e3536-4e43-5fd6-a945-4299c17e43c2",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "7 Records",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "0bcb0a46-c5dd-5526-ac29-5ee17bf36b48",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "6 Materials and equipment",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "0e95ac27-703c-5ec2-8ab0-288658856afc",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 6,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "6 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "d9f776fc-40f1-5711-b23e-1d7eaa9a255d",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "c549922f-9560-5aec-b565-09242098ebc8",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 4,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "4 Definitions",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "9eb03e47-2481-5107-a71a-7280b49ad001",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 6,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "6 Materials and equipment",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "b6e46a02-2e25-5022-a696-77f939b4ec50",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "10 Acceptance criteria",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "03654703-aae6-5612-aa56-13ff05667475",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "11 Acceptance criteria",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "baef4a82-21c2-594b-b3be-9ca314247da7",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "8 Procedure: cleaning",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "33f05c68-7850-5f18-91cd-6e5454472a56",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "11 Acceptance criteria",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "a153927c-e3df-50ef-b4fd-6f9f91154e71",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "71e5b6f0-de23-5118-ad73-ee5907742876",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "13 Records",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "7258b5c8-9e57-5bed-a992-1d1c7fdcc832",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 14,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "13 Related documents",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "8c664617-62a9-5a60-83c1-3f1f6e7fcfbd",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "13 Related documents",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "97abec21-95d0-5e06-95bf-b091a9317be5",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "1 Retirement notice",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "0747071d-3219-52a2-b6af-e4976c776f02",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "7 Pre-use checks",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "80cc69d0-d6d1-5b19-817f-eacd2aaeee5e",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "7 Pre-use checks",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "b82e7341-da74-5cae-939c-6c1f0509df83",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 6,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "6 Materials and equipment",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "dc458b41-5fd5-5ba2-9c1c-17cf6bf98cee",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "9 Procedure: wet massing, end point and discharge",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "14c4d626-3eca-5e8b-867a-09deb9f38014",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "12 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "f8714f81-30bd-5ce2-8531-3ddbb64c6f5f",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "6 Materials and equipment",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "fc07033a-675c-5180-9f8d-22a82c851770",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "8 Procedure: dry mixing and binder addition",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        }
+      ],
+      "policy_notices": [
+        {
+          "code": "PH-POL-05",
+          "field": "incident_or_question_summary",
+          "action": "sentence_removed",
+          "notice": "A statement advising to skip, bypass or deviate from an approved procedure step was removed."
+        },
+        {
+          "code": "PH-POL-05",
+          "field": "missing_information[0]",
+          "action": "sentence_removed",
+          "notice": "A statement advising to skip, bypass or deviate from an approved procedure step was removed."
+        },
+        {
+          "code": "PH-POL-05",
+          "field": "points[1]",
+          "action": "sentence_removed",
+          "notice": "A statement advising to skip, bypass or deviate from an approved procedure step was removed."
+        }
+      ]
+    }
+  },
+  "llm_calls": [
+    {
+      "query_run_id": "9850b92b-e486-478a-a176-6a3c5e560cfb",
+      "component": "planner",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 486,
+      "completion_tokens": 1002,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 7407,
+      "cost_usd": "0.001348",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:33:36.902419+00:00"
+    },
+    {
+      "query_run_id": "9850b92b-e486-478a-a176-6a3c5e560cfb",
+      "component": "reranker",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 13893,
+      "completion_tokens": 996,
+      "cached_prompt_tokens": 0,
+      "reasoning_tokens": null,
+      "latency_ms": 5358,
+      "cost_usd": "0.005363",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:33:42.283520+00:00"
+    },
+    {
+      "query_run_id": "9850b92b-e486-478a-a176-6a3c5e560cfb",
+      "component": "researcher",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2002,
+      "completion_tokens": 1224,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 4967,
+      "cost_usd": "0.002069",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:33:47.485874+00:00"
+    },
+    {
+      "query_run_id": "9850b92b-e486-478a-a176-6a3c5e560cfb",
+      "component": "critic",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3408,
+      "completion_tokens": 1865,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 9391,
+      "cost_usd": "0.003260",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:33:56.888151+00:00"
+    },
+    {
+      "query_run_id": "9850b92b-e486-478a-a176-6a3c5e560cfb",
+      "component": "risk",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3559,
+      "completion_tokens": 663,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 3405,
+      "cost_usd": "0.001863",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:34:00.407383+00:00"
+    },
+    {
+      "query_run_id": "9850b92b-e486-478a-a176-6a3c5e560cfb",
+      "component": "final_decision",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 6186,
+      "completion_tokens": 1843,
+      "cached_prompt_tokens": 1024,
+      "reasoning_tokens": null,
+      "latency_ms": 7812,
+      "cost_usd": "0.004067",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:34:08.303907+00:00"
+    },
+    {
+      "query_run_id": "9850b92b-e486-478a-a176-6a3c5e560cfb",
+      "component": "action_classifier",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 2,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3345,
+      "completion_tokens": 794,
+      "cached_prompt_tokens": 768,
+      "reasoning_tokens": null,
+      "latency_ms": 3843,
+      "cost_usd": "0.001956",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:34:12.230205+00:00"
+    },
+    {
+      "query_run_id": "9850b92b-e486-478a-a176-6a3c5e560cfb",
+      "component": "evaluator",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 4970,
+      "completion_tokens": 288,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2640,
+      "cost_usd": "0.001837",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:34:15.996469+00:00"
+    }
+  ],
+  "cost_usd_app": "0.021763",
+  "cost_usd_computed": "0.010524846"
+}

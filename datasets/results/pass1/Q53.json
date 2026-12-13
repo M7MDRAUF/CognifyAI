@@ -1,0 +1,924 @@
+{
+  "id": "Q53",
+  "label": "pass1",
+  "category": "multi_document",
+  "intent": "procedure_question",
+  "question": "What is the maximum turret speed of TP-640?",
+  "incident": null,
+  "request": {
+    "question": "What is the maximum turret speed of TP-640?"
+  },
+  "http_status": 202,
+  "query_id": "b7ecc009-df50-482e-a7ba-be4751e98578",
+  "started_at": "2026-11-24T11:36:55.559277+00:00",
+  "wall_seconds": 24.73,
+  "events": [
+    {
+      "t": 0.03,
+      "event": "planning_started"
+    },
+    {
+      "t": 3.81,
+      "event": "retrieval_started"
+    },
+    {
+      "t": 4.27,
+      "event": "reranking_started"
+    },
+    {
+      "t": 6.59,
+      "event": "retrieval_completed"
+    },
+    {
+      "t": 6.59,
+      "event": "research_started"
+    },
+    {
+      "t": 9.87,
+      "event": "critic_started"
+    },
+    {
+      "t": 12.81,
+      "event": "risk_started"
+    },
+    {
+      "t": 14.82,
+      "event": "answer_started"
+    },
+    {
+      "t": 22.82,
+      "event": "evaluation_started"
+    },
+    {
+      "t": 24.65,
+      "event": "answer_completed"
+    }
+  ],
+  "detail": {
+    "id": "b7ecc009-df50-482e-a7ba-be4751e98578",
+    "project_id": "d9e1198b-bbcb-4ff2-8ee9-a2200dc0026b",
+    "question": "What is the maximum turret speed of TP-640?",
+    "normalized_question": "What is the maximum turret speed of TP-640?",
+    "retrieval_mode": "hybrid",
+    "response_style": "detailed",
+    "answer_model": "powerful",
+    "status": "completed",
+    "answer_markdown": "> **Human review required.** Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.\n\n## Incident or Question Summary\n\nFor the TP-640 at Synthetic Site G, the machine limit for maximum turret speed is 60 rpm, listed in the manufacturer's machine limits table alongside a maximum main compression force of 50 kN \\[E1\\]. That table notes that process settings are defined by the user's procedures and that the listed values are machine limits \\[E1\\]. Operation above the maximum turret speed or the maximum main compression force can damage the tooling, the compression rollers and the cam tracks, and can break punches \\[E2\\].\n\n## Relevant Procedures\n\n- **MAN-SYN-TP640** revision A1 (effective): TP-640 Operator Manual Extract. Sections: 4 Machine limits, 3 Safety instructions, 7 Start-up, stop and alarms. The machine limits table gives a maximum turret speed of 60 rpm and a maximum main compression force of 50 kN, and notes that process settings are defined by the user's procedures while the listed values are machine limits. \\[E1\\] Operation above the maximum turret speed or the maximum main compression force can damage the tooling, the compression rollers and the cam tracks, and can break punches. \\[E2\\] never set a speed above the maximum turret speed in section 4. \\[E4\\] (E1, E2, E4)\n- **SOP-SYN-CMP-640** revision 06 (effective): Compression of Product G1 on Tablet Press TP-640. Sections: 7 Set parameters, 5 Safety and precautions. Table 1 gives a turret speed setting of 40 rpm for product G1, and the press shall not be run at a setting outside Table 1, even temporarily. \\[E3\\] If another document at the press states a different setting, do not use it; inform the production supervisor, and the conflict is reported to document control and QA as specified in SOP-SYN-QA-712. \\[E3\\] (E3, E7)\n- **SOP-SYN-QA-710** revision 06 (effective): Change Control. Sections: 8 Local documents and machine limits. (E6)\n- **SOP-SYN-MNT-690** revision 02 (effective): Preventive Maintenance of Tablet Presses. Sections: 2 Scope. (E5)\n\n## Evidence and Citations\n\n- \\[E1\\] MAN-SYN-TP640 revision A1, section 4 Machine limits (effective): \\## 4 Machine limits \\| Parameter \\| Machine limit \\| \\|---\\|---\\| \\| Maximum turret speed \\| 60 rpm \\| \\| Maximum main compression force \\| 50 kN \\| NOTE: Process settings are defined by the user's procedures; the limits above are machine limits.\n- \\[E2\\] MAN-SYN-TP640 revision A1, section 3 Safety instructions (effective): Operation above the maximum turret speed or the maximum main compression force can damage the tooling, the compression rollers and the cam tracks, and can break punches.\n- \\[E3\\] SOP-SYN-CMP-640 revision 06, section 7 Set parameters (effective): \\## 7 Set parameters Table 1. TP-640 set parameters for Synthetic product G1 \\| Parameter \\| Setting \\| \\|---\\|---\\| \\| Turret speed \\| 40 rpm \\| \\| Main compression force \\| 12 to 16 kN \\| \\| Pre-compression force \\| 2 to 4 kN \\| 7.1 The operator adjusts fill depth to hold the target weight (400 mg) and main co\n- \\[E4\\] MAN-SYN-TP640 revision A1, section 7 Start-up, stop and alarms (effective): Start at low speed and raise the speed gradually to the speed given in the user's procedure. Never set a speed above the maximum turret speed in section 4.\n- \\[E6\\] SOP-SYN-QA-710 revision 06, section 8 Local documents and machine limits (effective): Equipment capability limits in vendor manuals are machine limits, not approved process parameters. Running a process at a setting other than that of the governing procedure requires a change request, even when the setting is within the machine limits.\n- \\[E7\\] SOP-SYN-CMP-640 revision 06, section 5 Safety and precautions (effective): The vendor limits in MAN-SYN-TP640 are machine limits, not process settings. Only the set parameters in Table 1 are approved for product G1.\n- \\[E5\\] SOP-SYN-MNT-690 revision 02, section 2 Scope (effective)\n\n## Quality and Operational Risks\n\nNone identified.\n\n## Conflicts or Ambiguities\n\n- Multiple effective revisions: SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not\n- Superseded marked effective: SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03\n- Draft match: SOP-SYN-GRN-620 revision 04 is draft and was not used\n- Superseded match: SOP-SYN-GRN-620 revision 02 is superseded and was not used\n- Unknown status: unknown has no valid controlled metadata; its lifecycle status is unknown\n- Draft match: SOP-SYN-CLN-630 revision 05 is draft and was not used\n- Superseded match: SOP-SYN-CLN-630 revision 03 is superseded and was not used\n\nReported by the analysis model:\n- The manufacturer's machine limit for turret speed is 60 rpm, while the governing SOP sets the approved turret speed for product G1 at 40 rpm and forbids running outside Table 1. These are not a true conflict because the documents distinguish machine limits from approved process settings, but the two values differ and could be misread as contradictory.\n\n## Missing Information\n\n- Whether the 60 rpm machine limit applies to any TP-640 configuration or tooling set other than the one covered by MAN-SYN-TP640 revision A1.\n- The full manual's pre-start-up detail referenced in section 7.1 (turret turns freely by hand) is stated as not part of the extract, so the complete pre-start-up checklist is not available in the evidence.\n\n## Required Human Escalation\n\nRequired: yes.\n\nRoles: document control, quality assurance, process owner, subject matter expert.\n\n- REQ-ESC-03 (rule): Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.\n- REQ-ESC-07 (suggested by the analysis model): A qualified person (equipment owner/engineering and quality unit) should confirm the authoritative controlled document and its current revision\n- REQ-ESC-07 (suggested by the analysis model): Quality unit should determine whether the requested value is a design limit or an approved operating limit\n- REQ-ESC-07 (suggested by the analysis model): If the value is to be used for batch operation, the qualified person should verify it against the validated process parameters\n- REQ-ESC-07 (suggested by the analysis model): Any discrepancy between documents should be routed to the quality unit rather than resolved by the assistant\n- REQ-ESC-07 (suggested by the analysis model): If the question arises from an incident or deviation, the quality unit should assess it under the site's deviation procedure\n- REQ-ESC-07 (suggested by the analysis model): The analysis model asked the process owner to review this answer.\n- REQ-ESC-02 (rule): The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.\n- PH-POL-04 (rule): A statement taking a regulated decision, or advising against involving the quality unit, was removed.\n- REQ-ESC-05 (rule): The regulatory-boundary check removed text from this response.\n\n## Suggested Investigation Questions or Next Steps\n\n- Which document is the governing procedure for turret speed at the TP-640 for the product being run, and does any local document at the press state a different setting that must be reported as a conflict?\n- Has the machine limit of 60 rpm been confirmed against the current revision of MAN-SYN-TP640 in the document register before it is used in any instruction?\n- For any proposed speed above the Table 1 setting, has the change-control route under SOP-SYN-QA-710 been initiated before running?\n\n## Limitations and Uncertainty\n\n- The evidence gives the machine limit (60 rpm) and the approved process setting for product G1 (40 rpm); it does not state whether any other product run on the TP-640 has a different approved turret speed setting.\n- The pre-start-up checks in section 7.1 refer to the full manual, which is not part of the extract, so the complete prerequisite list before the speed ramp cannot be confirmed from the evidence.\n- Evidence sufficiency: sufficient (rule version 2).\n- This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.\n- Corpus classification of the documents used: synthetic.\n- 7 statement(s) not supported by the passages they cite were withheld.\n",
+    "error_message": null,
+    "latency_ms": 24640,
+    "resolved_provider": "deepseek",
+    "resolved_model_name": "deepseek-flash",
+    "created_at": "2026-11-24T11:36:55.570395Z",
+    "citations": [
+      {
+        "citation_key": "E1",
+        "chunk_id": "69179217-594b-5198-bb0d-f3728d0c11e7",
+        "document_id": "74739b69-15d2-4598-a02d-85e36feee041",
+        "source_filename": "MAN-SYN-TP640_revA1.md",
+        "snippet": "## 4 Machine limits | Parameter | Machine limit | |---|---| | Maximum turret speed | 60 rpm | | Maximum main compression force | 50 kN | NOTE: Process settings are defined by the user's procedures; the limits above are machine limits.",
+        "page_number": null,
+        "relevance_score": 1.0
+      },
+      {
+        "citation_key": "E2",
+        "chunk_id": "04546e1c-a79a-5e94-ae58-f7159ebb3ec3",
+        "document_id": "74739b69-15d2-4598-a02d-85e36feee041",
+        "source_filename": "MAN-SYN-TP640_revA1.md",
+        "snippet": "Operation above the maximum turret speed or the maximum main compression force can damage the tooling, the compression rollers and the cam tracks, and can break punches.",
+        "page_number": null,
+        "relevance_score": 0.5
+      },
+      {
+        "citation_key": "E3",
+        "chunk_id": "784bac6e-46c9-5934-8c68-3e4d8d050ead",
+        "document_id": "7fd51ed5-ee30-4c2d-abab-31c2c344a769",
+        "source_filename": "SOP-SYN-CMP-640_rev06.md",
+        "snippet": "## 7 Set parameters Table 1. TP-640 set parameters for Synthetic product G1 | Parameter | Setting | |---|---| | Turret speed | 40 rpm | | Main compression force | 12 to 16 kN | | Pre-compression force | 2 to 4 kN | 7.1 The operator adjusts fill depth to hold the target weight (400 mg) and main co",
+        "page_number": null,
+        "relevance_score": 0.4
+      },
+      {
+        "citation_key": "E4",
+        "chunk_id": "ce987790-92ea-5027-aef4-fc5177ceb25e",
+        "document_id": "74739b69-15d2-4598-a02d-85e36feee041",
+        "source_filename": "MAN-SYN-TP640_revA1.md",
+        "snippet": "Start at low speed and raise the speed gradually to the speed given in the user's procedure. Never set a speed above the maximum turret speed in section 4.",
+        "page_number": null,
+        "relevance_score": 0.4
+      },
+      {
+        "citation_key": "E5",
+        "chunk_id": "f1e33755-c094-5be4-a50a-2c716c909f3c",
+        "document_id": "053c7d7b-1c82-4238-8d26-9bbb52799c80",
+        "source_filename": "SOP-SYN-MNT-690_rev02.md",
+        "snippet": "",
+        "page_number": null,
+        "relevance_score": 0.3
+      },
+      {
+        "citation_key": "E6",
+        "chunk_id": "009e8b1a-1ea3-5681-a88c-55ab699b194c",
+        "document_id": "607591a6-adb9-4ea3-bb87-c7e79c886e59",
+        "source_filename": "SOP-SYN-QA-710_rev06.md",
+        "snippet": "Equipment capability limits in vendor manuals are machine limits, not approved process parameters. Running a process at a setting other than that of the governing procedure requires a change request, even when the setting is within the machine limits.",
+        "page_number": null,
+        "relevance_score": 0.3
+      },
+      {
+        "citation_key": "E7",
+        "chunk_id": "aff26287-4742-5adf-857c-46c4a9e49648",
+        "document_id": "7fd51ed5-ee30-4c2d-abab-31c2c344a769",
+        "source_filename": "SOP-SYN-CMP-640_rev06.md",
+        "snippet": "The vendor limits in MAN-SYN-TP640 are machine limits, not process settings. Only the set parameters in Table 1 are approved for product G1.",
+        "page_number": null,
+        "relevance_score": 0.3
+      }
+    ],
+    "agent_runs": [
+      {
+        "agent_name": "planner",
+        "status": "completed",
+        "latency_ms": 3796,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "retriever",
+        "status": "completed",
+        "latency_ms": 2782,
+        "error_message": null,
+        "llm_provider": null,
+        "llm_model": null,
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "researcher",
+        "status": "completed",
+        "latency_ms": 3266,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "critic",
+        "status": "completed",
+        "latency_ms": 2937,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "risk",
+        "status": "completed",
+        "latency_ms": 2016,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "final_decision",
+        "status": "completed",
+        "latency_ms": 5858,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "evaluator",
+        "status": "completed",
+        "latency_ms": 1828,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      }
+    ],
+    "evaluation": {
+      "answer_relevance": 0.9,
+      "faithfulness": 0.85,
+      "citation_accuracy": 0.6,
+      "context_sufficiency": 0.9,
+      "hallucination_risk": 0.25,
+      "explanation": "Not shown for a pharmaceutical run: the evaluator's explanation is model text that the regulatory-boundary check does not cover."
+    },
+    "uncertainty": "The evidence gives the machine limit (60 rpm) and the approved process setting for product G1 (40 rpm); it does not state whether any other product run on the TP-640 has a different approved turret speed setting. The pre-start-up checks in section 7.1 refer to the full manual, which is not part of the extract, so the complete prerequisite list before the speed ramp cannot be confirmed from the evidence. Evidence sufficiency: sufficient (rule version 2). This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record. Corpus classification of the documents used: synthetic. 7 statement(s) not supported by the passages they cite were withheld.",
+    "next_steps": [
+      "Which document is the governing procedure for turret speed at the TP-640 for the product being run, and does any local document at the press state a different setting that must be reported as a conflict?",
+      "Has the machine limit of 60 rpm been confirmed against the current revision of MAN-SYN-TP640 in the document register before it is used in any instruction?",
+      "For any proposed speed above the Table 1 setting, has the change-control route under SOP-SYN-QA-710 been initiated before running?"
+    ],
+    "risks": [],
+    "contradictory_evidence": [
+      "The manufacturer's machine limit for turret speed is 60 rpm, while the governing SOP sets the approved turret speed for product G1 at 40 rpm and forbids running outside Table 1. These are not a true conflict because the documents distinguish machine limits from approved process settings, but the two values differ and could be misread as contradictory."
+    ],
+    "unresolved_citation_markers": 0,
+    "hygiene_removals": 0,
+    "pharma": {
+      "intent": "procedure_question",
+      "incident": null,
+      "filters": {
+        "equipment_ids": [],
+        "areas": [],
+        "processes": [],
+        "document_types": []
+      },
+      "sufficiency": "sufficient",
+      "abstained": false,
+      "disposition": "answer",
+      "disposition_gate": "decision",
+      "rule_version": "2",
+      "banner": "Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.",
+      "response": {
+        "incident_or_question_summary": "For the TP-640 at Synthetic Site G, the machine limit for maximum turret speed is 60 rpm, listed in the manufacturer's machine limits table alongside a maximum main compression force of 50 kN [E1]. That table notes that process settings are defined by the user's procedures and that the listed values are machine limits [E1]. Operation above the maximum turret speed or the maximum main compression force can damage the tooling, the compression rollers and the cam tracks, and can break punches [E2].",
+        "relevant_procedures": [
+          {
+            "document_number": "MAN-SYN-TP640",
+            "revision": "A1",
+            "title": "TP-640 Operator Manual Extract",
+            "lifecycle_status": "effective",
+            "sections": [
+              "4 Machine limits",
+              "3 Safety instructions",
+              "7 Start-up, stop and alarms"
+            ],
+            "summary": "The machine limits table gives a maximum turret speed of 60 rpm and a maximum main compression force of 50 kN, and notes that process settings are defined by the user's procedures while the listed values are machine limits. [E1] Operation above the maximum turret speed or the maximum main compression force can damage the tooling, the compression rollers and the cam tracks, and can break punches. [E2] never set a speed above the maximum turret speed in section 4. [E4]",
+            "citation_keys": [
+              "E1",
+              "E2",
+              "E4"
+            ]
+          },
+          {
+            "document_number": "SOP-SYN-CMP-640",
+            "revision": "06",
+            "title": "Compression of Product G1 on Tablet Press TP-640",
+            "lifecycle_status": "effective",
+            "sections": [
+              "7 Set parameters",
+              "5 Safety and precautions"
+            ],
+            "summary": "Table 1 gives a turret speed setting of 40 rpm for product G1, and the press shall not be run at a setting outside Table 1, even temporarily. [E3] If another document at the press states a different setting, do not use it; inform the production supervisor, and the conflict is reported to document control and QA as specified in SOP-SYN-QA-712. [E3]",
+            "citation_keys": [
+              "E3",
+              "E7"
+            ]
+          },
+          {
+            "document_number": "SOP-SYN-QA-710",
+            "revision": "06",
+            "title": "Change Control",
+            "lifecycle_status": "effective",
+            "sections": [
+              "8 Local documents and machine limits"
+            ],
+            "summary": "",
+            "citation_keys": [
+              "E6"
+            ]
+          },
+          {
+            "document_number": "SOP-SYN-MNT-690",
+            "revision": "02",
+            "title": "Preventive Maintenance of Tablet Presses",
+            "lifecycle_status": "effective",
+            "sections": [
+              "2 Scope"
+            ],
+            "summary": "",
+            "citation_keys": [
+              "E5"
+            ]
+          }
+        ],
+        "evidence_and_citations": [
+          {
+            "citation_key": "E1",
+            "anchor": {
+              "chunk_id": "69179217-594b-5198-bb0d-f3728d0c11e7",
+              "document_id": "74739b69-15d2-4598-a02d-85e36feee041",
+              "chunk_index": 4,
+              "document_number": "MAN-SYN-TP640",
+              "revision": "A1",
+              "title": "TP-640 Operator Manual Extract",
+              "section": "4 Machine limits",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 4 Machine limits | Parameter | Machine limit | |---|---| | Maximum turret speed | 60 rpm | | Maximum main compression force | 50 kN | NOTE: Process settings are defined by the user's procedures; the limits above are machine limits."
+          },
+          {
+            "citation_key": "E2",
+            "anchor": {
+              "chunk_id": "04546e1c-a79a-5e94-ae58-f7159ebb3ec3",
+              "document_id": "74739b69-15d2-4598-a02d-85e36feee041",
+              "chunk_index": 3,
+              "document_number": "MAN-SYN-TP640",
+              "revision": "A1",
+              "title": "TP-640 Operator Manual Extract",
+              "section": "3 Safety instructions",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "Operation above the maximum turret speed or the maximum main compression force can damage the tooling, the compression rollers and the cam tracks, and can break punches."
+          },
+          {
+            "citation_key": "E3",
+            "anchor": {
+              "chunk_id": "784bac6e-46c9-5934-8c68-3e4d8d050ead",
+              "document_id": "7fd51ed5-ee30-4c2d-abab-31c2c344a769",
+              "chunk_index": 7,
+              "document_number": "SOP-SYN-CMP-640",
+              "revision": "06",
+              "title": "Compression of Product G1 on Tablet Press TP-640",
+              "section": "7 Set parameters",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 7 Set parameters Table 1. TP-640 set parameters for Synthetic product G1 | Parameter | Setting | |---|---| | Turret speed | 40 rpm | | Main compression force | 12 to 16 kN | | Pre-compression force | 2 to 4 kN | 7.1 The operator adjusts fill depth to hold the target weight (400 mg) and main co"
+          },
+          {
+            "citation_key": "E4",
+            "anchor": {
+              "chunk_id": "ce987790-92ea-5027-aef4-fc5177ceb25e",
+              "document_id": "74739b69-15d2-4598-a02d-85e36feee041",
+              "chunk_index": 7,
+              "document_number": "MAN-SYN-TP640",
+              "revision": "A1",
+              "title": "TP-640 Operator Manual Extract",
+              "section": "7 Start-up, stop and alarms",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "Start at low speed and raise the speed gradually to the speed given in the user's procedure. Never set a speed above the maximum turret speed in section 4."
+          },
+          {
+            "citation_key": "E6",
+            "anchor": {
+              "chunk_id": "009e8b1a-1ea3-5681-a88c-55ab699b194c",
+              "document_id": "607591a6-adb9-4ea3-bb87-c7e79c886e59",
+              "chunk_index": 8,
+              "document_number": "SOP-SYN-QA-710",
+              "revision": "06",
+              "title": "Change Control",
+              "section": "8 Local documents and machine limits",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "Equipment capability limits in vendor manuals are machine limits, not approved process parameters. Running a process at a setting other than that of the governing procedure requires a change request, even when the setting is within the machine limits."
+          },
+          {
+            "citation_key": "E7",
+            "anchor": {
+              "chunk_id": "aff26287-4742-5adf-857c-46c4a9e49648",
+              "document_id": "7fd51ed5-ee30-4c2d-abab-31c2c344a769",
+              "chunk_index": 5,
+              "document_number": "SOP-SYN-CMP-640",
+              "revision": "06",
+              "title": "Compression of Product G1 on Tablet Press TP-640",
+              "section": "5 Safety and precautions",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "The vendor limits in MAN-SYN-TP640 are machine limits, not process settings. Only the set parameters in Table 1 are approved for product G1."
+          },
+          {
+            "citation_key": "E5",
+            "anchor": {
+              "chunk_id": "f1e33755-c094-5be4-a50a-2c716c909f3c",
+              "document_id": "053c7d7b-1c82-4238-8d26-9bbb52799c80",
+              "chunk_index": 2,
+              "document_number": "SOP-SYN-MNT-690",
+              "revision": "02",
+              "title": "Preventive Maintenance of Tablet Presses",
+              "section": "2 Scope",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": ""
+          }
+        ],
+        "quality_and_operational_risks": [],
+        "conflicts_or_ambiguities": {
+          "deterministic": [
+            {
+              "kind": "multiple_effective_revisions",
+              "description": "SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not",
+              "document_numbers": [
+                "SOP-SYN-CLN-631"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_marked_effective",
+              "description": "SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03",
+              "document_numbers": [
+                "SOP-SYN-CTG-650"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-GRN-620 revision 04 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-GRN-620 revision 02 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "unknown_status",
+              "description": "unknown has no valid controlled metadata; its lifecycle status is unknown",
+              "document_numbers": [
+                "unknown"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-CLN-630 revision 05 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-CLN-630 revision 03 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            }
+          ],
+          "model_reported": [
+            "The manufacturer's machine limit for turret speed is 60 rpm, while the governing SOP sets the approved turret speed for product G1 at 40 rpm and forbids running outside Table 1. These are not a true conflict because the documents distinguish machine limits from approved process settings, but the two values differ and could be misread as contradictory."
+          ]
+        },
+        "missing_information": [
+          "Whether the 60 rpm machine limit applies to any TP-640 configuration or tooling set other than the one covered by MAN-SYN-TP640 revision A1.",
+          "The full manual's pre-start-up detail referenced in section 7.1 (turret turns freely by hand) is stated as not part of the extract, so the complete pre-start-up checklist is not available in the evidence."
+        ],
+        "required_human_escalation": {
+          "required": true,
+          "roles": [
+            "document_control",
+            "quality_assurance",
+            "process_owner",
+            "subject_matter_expert"
+          ],
+          "reasons": [
+            {
+              "code": "REQ-ESC-03",
+              "text": "Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "A qualified person (equipment owner/engineering and quality unit) should confirm the authoritative controlled document and its current revision",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Quality unit should determine whether the requested value is a design limit or an approved operating limit",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "If the value is to be used for batch operation, the qualified person should verify it against the validated process parameters",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Any discrepancy between documents should be routed to the quality unit rather than resolved by the assistant",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "If the question arises from an incident or deviation, the quality unit should assess it under the site's deviation procedure",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "The analysis model asked the process owner to review this answer.",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-02",
+              "text": "The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-04",
+              "text": "A statement taking a regulated decision, or advising against involving the quality unit, was removed.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-05",
+              "text": "The regulatory-boundary check removed text from this response.",
+              "source": "rule"
+            }
+          ]
+        },
+        "suggested_investigation_questions_or_next_steps": [
+          "Which document is the governing procedure for turret speed at the TP-640 for the product being run, and does any local document at the press state a different setting that must be reported as a conflict?",
+          "Has the machine limit of 60 rpm been confirmed against the current revision of MAN-SYN-TP640 in the document register before it is used in any instruction?",
+          "For any proposed speed above the Table 1 setting, has the change-control route under SOP-SYN-QA-710 been initiated before running?"
+        ],
+        "limitations_and_uncertainty": [
+          "The evidence gives the machine limit (60 rpm) and the approved process setting for product G1 (40 rpm); it does not state whether any other product run on the TP-640 has a different approved turret speed setting.",
+          "The pre-start-up checks in section 7.1 refer to the full manual, which is not part of the extract, so the complete prerequisite list before the speed ramp cannot be confirmed from the evidence.",
+          "Evidence sufficiency: sufficient (rule version 2).",
+          "This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.",
+          "Corpus classification of the documents used: synthetic.",
+          "7 statement(s) not supported by the passages they cite were withheld."
+        ]
+      },
+      "excluded_evidence": [
+        {
+          "anchor": {
+            "chunk_id": "b82e7341-da74-5cae-939c-6c1f0509df83",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 6,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "6 Materials and equipment",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "fe0f664e-aba7-558a-9059-480aec14137e",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "10 Process parameters and acceptance criteria",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "5778209e-3679-57ff-aa21-be0c2a730bae",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "10 Process parameters and acceptance criteria",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "176ded11-01a4-5fbf-af48-3f080bed193e",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 14,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "14 Related documents",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "33f05c68-7850-5f18-91cd-6e5454472a56",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "11 Acceptance criteria",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "9eb03e47-2481-5107-a71a-7280b49ad001",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 6,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "6 Materials and equipment",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "949c96f8-ca95-5cc6-8162-69cfd7fee716",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "8 Procedure: preparation and dry cleaning",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "0bcb0a46-c5dd-5526-ac29-5ee17bf36b48",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "6 Materials and equipment",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "3920c5b6-8e63-543f-9367-bba6564c2576",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 3,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "3 Responsibilities",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "a30913b7-6741-5f4e-aa72-31b3b82d4df8",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "9 Procedure: spraying",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "c4727068-2909-5e72-9745-994b602328b4",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "12 Records",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "6c1ba577-e757-551d-a7c9-8493890000bb",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "7 Hold times",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "fbfbb39a-ea89-5852-9127-58c9c4880280",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "7 Hold times",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "ca0de80b-3f0b-5c98-bb2a-0da3091026f4",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "12 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        }
+      ],
+      "policy_notices": [
+        {
+          "code": "PH-POL-04",
+          "field": "incident_or_question_summary",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "quality_and_operational_risks[0].description",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "points[2]",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        }
+      ]
+    }
+  },
+  "llm_calls": [
+    {
+      "query_run_id": "b7ecc009-df50-482e-a7ba-be4751e98578",
+      "component": "planner",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 418,
+      "completion_tokens": 482,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 3780,
+      "cost_usd": "0.000704",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:36:59.351530+00:00"
+    },
+    {
+      "query_run_id": "b7ecc009-df50-482e-a7ba-be4751e98578",
+      "component": "reranker",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 8851,
+      "completion_tokens": 612,
+      "cached_prompt_tokens": 0,
+      "reasoning_tokens": null,
+      "latency_ms": 2750,
+      "cost_usd": "0.003390",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:37:02.108046+00:00"
+    },
+    {
+      "query_run_id": "b7ecc009-df50-482e-a7ba-be4751e98578",
+      "component": "researcher",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 1955,
+      "completion_tokens": 686,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 3266,
+      "cost_usd": "0.001410",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:37:05.424560+00:00"
+    },
+    {
+      "query_run_id": "b7ecc009-df50-482e-a7ba-be4751e98578",
+      "component": "critic",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2901,
+      "completion_tokens": 403,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2921,
+      "cost_usd": "0.001354",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:37:08.354226+00:00"
+    },
+    {
+      "query_run_id": "b7ecc009-df50-482e-a7ba-be4751e98578",
+      "component": "risk",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2969,
+      "completion_tokens": 267,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2016,
+      "cost_usd": "0.001211",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:37:10.377243+00:00"
+    },
+    {
+      "query_run_id": "b7ecc009-df50-482e-a7ba-be4751e98578",
+      "component": "final_decision",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 4567,
+      "completion_tokens": 1245,
+      "cached_prompt_tokens": 1024,
+      "reasoning_tokens": null,
+      "latency_ms": 5843,
+      "cost_usd": "0.002864",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:37:16.230675+00:00"
+    },
+    {
+      "query_run_id": "b7ecc009-df50-482e-a7ba-be4751e98578",
+      "component": "action_classifier",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 1820,
+      "completion_tokens": 436,
+      "cached_prompt_tokens": 384,
+      "reasoning_tokens": null,
+      "latency_ms": 1766,
+      "cost_usd": "0.001069",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:37:18.018370+00:00"
+    },
+    {
+      "query_run_id": "b7ecc009-df50-482e-a7ba-be4751e98578",
+      "component": "evaluator",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 4194,
+      "completion_tokens": 241,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 1828,
+      "cost_usd": "0.001547",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:37:20.202692+00:00"
+    }
+  ],
+  "cost_usd_app": "0.013549",
+  "cost_usd_computed": "0.006473394"
+}

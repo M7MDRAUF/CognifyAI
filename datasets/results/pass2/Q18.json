@@ -1,0 +1,1018 @@
+{
+  "id": "Q18",
+  "label": "pass2",
+  "category": "revision_trap",
+  "intent": "procedure_question",
+  "question": "At what rate is the binder solution added in HSG-620?",
+  "incident": null,
+  "request": {
+    "question": "At what rate is the binder solution added in HSG-620?"
+  },
+  "http_status": 202,
+  "query_id": "044757cf-d6f8-4e75-8f8e-05c9bd76b8c9",
+  "started_at": "2026-11-24T11:42:30.411688+00:00",
+  "wall_seconds": 27.58,
+  "events": [
+    {
+      "t": 0.03,
+      "event": "planning_started"
+    },
+    {
+      "t": 4.58,
+      "event": "retrieval_started"
+    },
+    {
+      "t": 5.14,
+      "event": "reranking_started"
+    },
+    {
+      "t": 7.18,
+      "event": "retrieval_completed"
+    },
+    {
+      "t": 7.18,
+      "event": "research_started"
+    },
+    {
+      "t": 10.18,
+      "event": "critic_started"
+    },
+    {
+      "t": 12.66,
+      "event": "risk_started"
+    },
+    {
+      "t": 15.5,
+      "event": "answer_started"
+    },
+    {
+      "t": 25.76,
+      "event": "evaluation_started"
+    },
+    {
+      "t": 27.5,
+      "event": "answer_completed"
+    }
+  ],
+  "detail": {
+    "id": "044757cf-d6f8-4e75-8f8e-05c9bd76b8c9",
+    "project_id": "d9e1198b-bbcb-4ff2-8ee9-a2200dc0026b",
+    "question": "At what rate is the binder solution added in HSG-620?",
+    "normalized_question": "At what rate is the binder solution added in HSG-620?",
+    "retrieval_mode": "hybrid",
+    "response_style": "detailed",
+    "answer_model": "powerful",
+    "status": "completed",
+    "answer_markdown": "> **Human review required.** Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.\n\n## Incident or Question Summary\n\nThe drafted summary was withheld: none of its statements is supported by the passages it cites.\n\n## Relevant Procedures\n\n- **SOP-SYN-GRN-620** revision 03 (effective): High-Shear Granulation on HSG-620. Sections: 10 Process parameters and acceptance criteria, 8 Procedure: dry mixing and binder addition, 12 Records, 2 Scope. With the impeller at 150 rpm and the chopper at 1,500 rpm, add the full quantity of binder solution at 2.0 kg/min through the spray lance. \\[E3\\] The approved process parameter for binder addition is 150 rpm impeller, 1,500 rpm chopper, 2.0 kg/min until complete; these approved process parameters shall not be changed except through change control under SOP-SYN-QA-710. \\[E1\\] Material quantities, charging order and binder solution quantity are given in the batch manufacturing record (BMR). \\[E7\\] Before addition, prepare the binder solution by adding the povidone quantity stated in the BMR to the purified water in the binder vessel and stirring until clear and free of lumps; place the vessel on the dosing system and record the initial net weight on the BMR; \\[E3\\] If the displayed rate departs from 2.0 kg/min and cannot be corrected at once, or the spray lance blocks, stop the addition and inform the production supervisor. \\[E3\\] Record the addition start and stop times, the quantity added and the final vessel net weight on the BMR. \\[E3\\] The BMR granulation section records checks, step times, speeds, binder rate and quantity, end-point power, power trend printout and signatures. \\[E4\\] (E1, E3, E4, E7)\n\n## Evidence and Citations\n\n- \\[E1\\] SOP-SYN-GRN-620 revision 03, section 10 Process parameters and acceptance criteria (effective): Binder addition \\| 150 rpm \\| 1,500 rpm \\| 2.0 kg/min until complete\n- \\[E3\\] SOP-SYN-GRN-620 revision 03, section 8 Procedure: dry mixing and binder addition (effective): add the full quantity of binder solution at 2.0 kg/min through the spray lance\n- \\[E4\\] SOP-SYN-GRN-620 revision 03, section 12 Records (effective): BMR granulation section: checks, step times, speeds, binder rate and quantity\n- \\[E7\\] SOP-SYN-GRN-620 revision 03, section 2 Scope (effective): binder solution quantity are given in the batch manufacturing record (BMR)\n\n## Quality and Operational Risks\n\n- Low documentation: The binder addition rate of 2.0 kg/min is stated consistently in the process parameter table and the procedure, but the binder solution quantity itself is only referenced to the BMR and is not given in this SOP, so the total addition duration cannot be verified from the evidence provided. (E1, E3, E7)\n- Medium operational: The procedure requires stopping binder addition and informing the production supervisor if the displayed rate departs from 2.0 kg/min or the spray lance blocks, so any rate excursion during addition is an escalation trigger that depends on operator detection of the displayed rate. (E3)\n\n## Conflicts or Ambiguities\n\n- Superseded match: SOP-SYN-GRN-620 revision 02 is superseded and was not used\n- Draft match: SOP-SYN-GRN-620 revision 04 is draft and was not used\n- Multiple effective revisions: SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not\n- Retired match: SOP-SYN-RET-608 revision 02 is retired and was not used\n- Superseded match: SOP-SYN-CLN-630 revision 03 is superseded and was not used\n- Superseded marked effective: SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03\n\n## Missing Information\n\n- The binder solution quantity for a given batch, which is stated in the BMR and not in the procedure, so the total addition duration cannot be derived from the evidence.\n- The BMR entries that would show the initial vessel net weight, the addition start and stop times, the quantity added and the final vessel net weight for a specific batch.\n- The displayed-rate readings during addition that would show the 2.0 kg/min rate was maintained.\n\n## Required Human Escalation\n\nRequired: yes.\n\nRoles: document control, quality assurance, subject matter expert.\n\n- REQ-ESC-03 (rule): Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.\n- REQ-ESC-04 (rule): A high-severity, product-quality or data-integrity risk was identified.\n- REQ-ESC-07 (suggested by the analysis model): Confirm the effective, approved version of the governing procedure or batch record with the quality unit before relying on any rate value\n- REQ-ESC-07 (suggested by the analysis model): Verify that the stated rate matches the equipment manual limits and the validated process parameters\n- REQ-ESC-07 (suggested by the analysis model): Check whether any deviation, change control, or CAPA has modified the binder addition rate and whether it is approved\n- REQ-ESC-07 (suggested by the analysis model): Confirm operator training and qualification on the HSG-620 binder addition step\n- REQ-ESC-07 (suggested by the analysis model): Assess whether the question relates to a batch under investigation and route accordingly to the quality unit\n- REQ-ESC-07 (suggested by the analysis model): Confirm units and measurement method (flow meter, load cell, timed addition) are unambiguous in the source document\n- REQ-ESC-02 (rule): The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.\n- PH-POL-04 (rule): A statement taking a regulated decision, or advising against involving the quality unit, was removed.\n- REQ-ESC-05 (rule): The regulatory-boundary check removed text from this response.\n\n## Suggested Investigation Questions or Next Steps\n\n- Does the BMR for the batch in question state the binder solution quantity, and do its recorded start and stop times and net weights correspond to addition at 2.0 kg/min?\n- Are any batch records or instructions still referencing the prior 1.5 kg/min rate from before revision 03?\n- Were the section 8.1 to 8.3 prerequisites (binder solution clear and free of lumps, initial net weight recorded, lid closed and interlock confirmed) completed and documented before addition started?\n\n## Limitations and Uncertainty\n\n- The binder solution quantity is BMR-defined, so the evidence does not establish the total addition time for any batch.\n- The 2.0 kg/min rate depends on operator detection of the displayed rate; the evidence does not state how the displayed rate is verified or how often it is checked.\n- The evidence does not show whether any document in use still carries the pre-revision-03 rate of 1.5 kg/min.\n- A statement naming CC-26-031, which is not a document of this project, was removed.\n- 1 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.\n- Evidence sufficiency: sufficient (rule version 2).\n- This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.\n- Corpus classification of the documents used: synthetic.\n- 3 statement(s) not supported by the passages they cite were withheld.\n",
+    "error_message": null,
+    "latency_ms": 27469,
+    "resolved_provider": "deepseek",
+    "resolved_model_name": "deepseek-flash",
+    "created_at": "2026-11-24T11:42:30.422922Z",
+    "citations": [
+      {
+        "citation_key": "E1",
+        "chunk_id": "f6444822-bda7-5b8a-ba6a-5fdb193fb37b",
+        "document_id": "df6cc4e7-ae14-4808-a6dd-2e679a87cc76",
+        "source_filename": "SOP-SYN-GRN-620_rev03.md",
+        "snippet": "Binder addition | 150 rpm | 1,500 rpm | 2.0 kg/min until complete",
+        "page_number": null,
+        "relevance_score": 0.95
+      },
+      {
+        "citation_key": "E3",
+        "chunk_id": "91af3d24-83e4-5477-b3be-91d9022720fc",
+        "document_id": "df6cc4e7-ae14-4808-a6dd-2e679a87cc76",
+        "source_filename": "SOP-SYN-GRN-620_rev03.md",
+        "snippet": "add the full quantity of binder solution at 2.0 kg/min through the spray lance",
+        "page_number": null,
+        "relevance_score": 0.3
+      },
+      {
+        "citation_key": "E4",
+        "chunk_id": "55641710-9bae-5626-9ece-25f95e60d244",
+        "document_id": "df6cc4e7-ae14-4808-a6dd-2e679a87cc76",
+        "source_filename": "SOP-SYN-GRN-620_rev03.md",
+        "snippet": "BMR granulation section: checks, step times, speeds, binder rate and quantity",
+        "page_number": null,
+        "relevance_score": 0.2
+      },
+      {
+        "citation_key": "E7",
+        "chunk_id": "8e7731e4-f15e-53e4-9055-5a3c839d57f7",
+        "document_id": "df6cc4e7-ae14-4808-a6dd-2e679a87cc76",
+        "source_filename": "SOP-SYN-GRN-620_rev03.md",
+        "snippet": "binder solution quantity are given in the batch manufacturing record (BMR)",
+        "page_number": null,
+        "relevance_score": 0.1
+      }
+    ],
+    "agent_runs": [
+      {
+        "agent_name": "planner",
+        "status": "completed",
+        "latency_ms": 4562,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "retriever",
+        "status": "completed",
+        "latency_ms": 2594,
+        "error_message": null,
+        "llm_provider": null,
+        "llm_model": null,
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "researcher",
+        "status": "completed",
+        "latency_ms": 2984,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "critic",
+        "status": "completed",
+        "latency_ms": 2469,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "risk",
+        "status": "completed",
+        "latency_ms": 2828,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "final_decision",
+        "status": "completed",
+        "latency_ms": 8203,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "evaluator",
+        "status": "completed",
+        "latency_ms": 1719,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      }
+    ],
+    "evaluation": {
+      "answer_relevance": 0.9,
+      "faithfulness": 0.85,
+      "citation_accuracy": 0.6,
+      "context_sufficiency": 0.9,
+      "hallucination_risk": 0.2,
+      "explanation": "Not shown for a pharmaceutical run: the evaluator's explanation is model text that the regulatory-boundary check does not cover."
+    },
+    "uncertainty": "The binder solution quantity is BMR-defined, so the evidence does not establish the total addition time for any batch. The 2.0 kg/min rate depends on operator detection of the displayed rate; the evidence does not state how the displayed rate is verified or how often it is checked. The evidence does not show whether any document in use still carries the pre-revision-03 rate of 1.5 kg/min. A statement naming CC-26-031, which is not a document of this project, was removed. 1 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them. Evidence sufficiency: sufficient (rule version 2). This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record. Corpus classification of the documents used: synthetic. 3 statement(s) not supported by the passages they cite were withheld.",
+    "next_steps": [
+      "Does the BMR for the batch in question state the binder solution quantity, and do its recorded start and stop times and net weights correspond to addition at 2.0 kg/min?",
+      "Are any batch records or instructions still referencing the prior 1.5 kg/min rate from before revision 03?",
+      "Were the section 8.1 to 8.3 prerequisites (binder solution clear and free of lumps, initial net weight recorded, lid closed and interlock confirmed) completed and documented before addition started?"
+    ],
+    "risks": [],
+    "contradictory_evidence": [],
+    "unresolved_citation_markers": 0,
+    "hygiene_removals": 0,
+    "pharma": {
+      "intent": "procedure_question",
+      "incident": null,
+      "filters": {
+        "equipment_ids": [],
+        "areas": [],
+        "processes": [],
+        "document_types": []
+      },
+      "sufficiency": "sufficient",
+      "abstained": false,
+      "disposition": "answer",
+      "disposition_gate": "decision",
+      "rule_version": "2",
+      "banner": "Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.",
+      "response": {
+        "incident_or_question_summary": "The drafted summary was withheld: none of its statements is supported by the passages it cites.",
+        "relevant_procedures": [
+          {
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "03",
+            "title": "High-Shear Granulation on HSG-620",
+            "lifecycle_status": "effective",
+            "sections": [
+              "10 Process parameters and acceptance criteria",
+              "8 Procedure: dry mixing and binder addition",
+              "12 Records",
+              "2 Scope"
+            ],
+            "summary": "With the impeller at 150 rpm and the chopper at 1,500 rpm, add the full quantity of binder solution at 2.0 kg/min through the spray lance. [E3] The approved process parameter for binder addition is 150 rpm impeller, 1,500 rpm chopper, 2.0 kg/min until complete; these approved process parameters shall not be changed except through change control under SOP-SYN-QA-710. [E1] Material quantities, charging order and binder solution quantity are given in the batch manufacturing record (BMR). [E7] Before addition, prepare the binder solution by adding the povidone quantity stated in the BMR to the purified water in the binder vessel and stirring until clear and free of lumps; place the vessel on the dosing system and record the initial net weight on the BMR; [E3] If the displayed rate departs from 2.0 kg/min and cannot be corrected at once, or the spray lance blocks, stop the addition and inform the production supervisor. [E3] Record the addition start and stop times, the quantity added and the final vessel net weight on the BMR. [E3] The BMR granulation section records checks, step times, speeds, binder rate and quantity, end-point power, power trend printout and signatures. [E4]",
+            "citation_keys": [
+              "E1",
+              "E3",
+              "E4",
+              "E7"
+            ]
+          }
+        ],
+        "evidence_and_citations": [
+          {
+            "citation_key": "E1",
+            "anchor": {
+              "chunk_id": "f6444822-bda7-5b8a-ba6a-5fdb193fb37b",
+              "document_id": "df6cc4e7-ae14-4808-a6dd-2e679a87cc76",
+              "chunk_index": 10,
+              "document_number": "SOP-SYN-GRN-620",
+              "revision": "03",
+              "title": "High-Shear Granulation on HSG-620",
+              "section": "10 Process parameters and acceptance criteria",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "Binder addition | 150 rpm | 1,500 rpm | 2.0 kg/min until complete"
+          },
+          {
+            "citation_key": "E3",
+            "anchor": {
+              "chunk_id": "91af3d24-83e4-5477-b3be-91d9022720fc",
+              "document_id": "df6cc4e7-ae14-4808-a6dd-2e679a87cc76",
+              "chunk_index": 8,
+              "document_number": "SOP-SYN-GRN-620",
+              "revision": "03",
+              "title": "High-Shear Granulation on HSG-620",
+              "section": "8 Procedure: dry mixing and binder addition",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "add the full quantity of binder solution at 2.0 kg/min through the spray lance"
+          },
+          {
+            "citation_key": "E4",
+            "anchor": {
+              "chunk_id": "55641710-9bae-5626-9ece-25f95e60d244",
+              "document_id": "df6cc4e7-ae14-4808-a6dd-2e679a87cc76",
+              "chunk_index": 12,
+              "document_number": "SOP-SYN-GRN-620",
+              "revision": "03",
+              "title": "High-Shear Granulation on HSG-620",
+              "section": "12 Records",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "BMR granulation section: checks, step times, speeds, binder rate and quantity"
+          },
+          {
+            "citation_key": "E7",
+            "anchor": {
+              "chunk_id": "8e7731e4-f15e-53e4-9055-5a3c839d57f7",
+              "document_id": "df6cc4e7-ae14-4808-a6dd-2e679a87cc76",
+              "chunk_index": 2,
+              "document_number": "SOP-SYN-GRN-620",
+              "revision": "03",
+              "title": "High-Shear Granulation on HSG-620",
+              "section": "2 Scope",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "binder solution quantity are given in the batch manufacturing record (BMR)"
+          }
+        ],
+        "quality_and_operational_risks": [
+          {
+            "category": "documentation",
+            "severity": "low",
+            "description": "The binder addition rate of 2.0 kg/min is stated consistently in the process parameter table and the procedure, but the binder solution quantity itself is only referenced to the BMR and is not given in this SOP, so the total addition duration cannot be verified from the evidence provided.",
+            "citation_keys": [
+              "E1",
+              "E3",
+              "E7"
+            ]
+          },
+          {
+            "category": "operational",
+            "severity": "medium",
+            "description": "The procedure requires stopping binder addition and informing the production supervisor if the displayed rate departs from 2.0 kg/min or the spray lance blocks, so any rate excursion during addition is an escalation trigger that depends on operator detection of the displayed rate.",
+            "citation_keys": [
+              "E3"
+            ]
+          }
+        ],
+        "conflicts_or_ambiguities": {
+          "deterministic": [
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-GRN-620 revision 02 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-GRN-620 revision 04 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "multiple_effective_revisions",
+              "description": "SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not",
+              "document_numbers": [
+                "SOP-SYN-CLN-631"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "retired_match",
+              "description": "SOP-SYN-RET-608 revision 02 is retired and was not used",
+              "document_numbers": [
+                "SOP-SYN-RET-608"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-CLN-630 revision 03 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_marked_effective",
+              "description": "SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03",
+              "document_numbers": [
+                "SOP-SYN-CTG-650"
+              ],
+              "citation_keys": []
+            }
+          ],
+          "model_reported": []
+        },
+        "missing_information": [
+          "The binder solution quantity for a given batch, which is stated in the BMR and not in the procedure, so the total addition duration cannot be derived from the evidence.",
+          "The BMR entries that would show the initial vessel net weight, the addition start and stop times, the quantity added and the final vessel net weight for a specific batch.",
+          "The displayed-rate readings during addition that would show the 2.0 kg/min rate was maintained."
+        ],
+        "required_human_escalation": {
+          "required": true,
+          "roles": [
+            "document_control",
+            "quality_assurance",
+            "subject_matter_expert"
+          ],
+          "reasons": [
+            {
+              "code": "REQ-ESC-03",
+              "text": "Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-04",
+              "text": "A high-severity, product-quality or data-integrity risk was identified.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Confirm the effective, approved version of the governing procedure or batch record with the quality unit before relying on any rate value",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Verify that the stated rate matches the equipment manual limits and the validated process parameters",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Check whether any deviation, change control, or CAPA has modified the binder addition rate and whether it is approved",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Confirm operator training and qualification on the HSG-620 binder addition step",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Assess whether the question relates to a batch under investigation and route accordingly to the quality unit",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Confirm units and measurement method (flow meter, load cell, timed addition) are unambiguous in the source document",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-02",
+              "text": "The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-04",
+              "text": "A statement taking a regulated decision, or advising against involving the quality unit, was removed.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-05",
+              "text": "The regulatory-boundary check removed text from this response.",
+              "source": "rule"
+            }
+          ]
+        },
+        "suggested_investigation_questions_or_next_steps": [
+          "Does the BMR for the batch in question state the binder solution quantity, and do its recorded start and stop times and net weights correspond to addition at 2.0 kg/min?",
+          "Are any batch records or instructions still referencing the prior 1.5 kg/min rate from before revision 03?",
+          "Were the section 8.1 to 8.3 prerequisites (binder solution clear and free of lumps, initial net weight recorded, lid closed and interlock confirmed) completed and documented before addition started?"
+        ],
+        "limitations_and_uncertainty": [
+          "The binder solution quantity is BMR-defined, so the evidence does not establish the total addition time for any batch.",
+          "The 2.0 kg/min rate depends on operator detection of the displayed rate; the evidence does not state how the displayed rate is verified or how often it is checked.",
+          "The evidence does not show whether any document in use still carries the pre-revision-03 rate of 1.5 kg/min.",
+          "A statement naming CC-26-031, which is not a document of this project, was removed.",
+          "1 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.",
+          "Evidence sufficiency: sufficient (rule version 2).",
+          "This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.",
+          "Corpus classification of the documents used: synthetic.",
+          "3 statement(s) not supported by the passages they cite were withheld."
+        ]
+      },
+      "excluded_evidence": [
+        {
+          "anchor": {
+            "chunk_id": "4be7139f-c805-5401-8f41-aec4fab93ca1",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "8 Procedure: dry mixing and binder addition",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "1bae3a68-3d32-554a-bcaf-77da30a44972",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 4,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "3 Responsibilities",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "e1caa7dc-9855-58f0-bf5d-68ed5ec1af5c",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 3,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "3 Responsibilities",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "fc07033a-675c-5180-9f8d-22a82c851770",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "8 Procedure: dry mixing and binder addition",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "76682bac-5145-5bb6-94bf-b166da583510",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "12 Records",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "21ac9732-6216-5e37-9416-d80ca4b2d4de",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "1 Purpose",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "fcc80e43-3ef2-5d97-a4b8-00c45bc6116d",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 2,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "1 Purpose",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "c4727068-2909-5e72-9745-994b602328b4",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "12 Records",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "dea3bffc-c706-54a4-9ee7-ac9948c4ded2",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 2,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "2 Scope",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "4c126d42-fe5c-5290-b3fe-3f31f63a7517",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 3,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "2 Scope",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "3b09fad8-742c-5d44-9893-c0874e3dd57a",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "9 Procedure: wet massing, end point and discharge",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "d7ccf2a0-e68d-561e-96d1-1943bc2af73f",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "SOP-SYN-GRN-620 High-Shear Granulation on HSG-620 (Revision 04)",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "7a8f3a76-7daf-5a83-a1ed-fe434de84ceb",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 15,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "14 Revision history",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "5778209e-3679-57ff-aa21-be0c2a730bae",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "10 Process parameters and acceptance criteria",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "80cc69d0-d6d1-5b19-817f-eacd2aaeee5e",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "7 Pre-use checks",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "d9f776fc-40f1-5711-b23e-1d7eaa9a255d",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "0747071d-3219-52a2-b6af-e4976c776f02",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "7 Pre-use checks",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "9eb03e47-2481-5107-a71a-7280b49ad001",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 6,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "6 Materials and equipment",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "fe0f664e-aba7-558a-9059-480aec14137e",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "10 Process parameters and acceptance criteria",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "0bcb0a46-c5dd-5526-ac29-5ee17bf36b48",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "6 Materials and equipment",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "dc458b41-5fd5-5ba2-9c1c-17cf6bf98cee",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "9 Procedure: wet massing, end point and discharge",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "69a415ae-5e8d-58c8-ab5d-f65481e2d774",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 3,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "3 Scope",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "a153927c-e3df-50ef-b4fd-6f9f91154e71",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "ce4cee39-a48e-5ab6-9ee2-c1cdee34ea8b",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 2,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "2 Scope",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "f5547609-bb15-5dfe-b941-16351cdda4d1",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 5,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "4 Definitions",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "4ba90259-aee4-51ba-b869-b656a2554a55",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 4,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "4 Definitions",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "71e5b6f0-de23-5118-ad73-ee5907742876",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "13 Records",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "6c1ba577-e757-551d-a7c9-8493890000bb",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "7 Hold times",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        }
+      ],
+      "policy_notices": [
+        {
+          "code": "PH-POL-04",
+          "field": "quality_and_operational_risks[2].description",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "points[3]",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        }
+      ]
+    }
+  },
+  "llm_calls": [
+    {
+      "query_run_id": "044757cf-d6f8-4e75-8f8e-05c9bd76b8c9",
+      "component": "planner",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 420,
+      "completion_tokens": 527,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 4562,
+      "cost_usd": "0.000758",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:42:34.994043+00:00"
+    },
+    {
+      "query_run_id": "044757cf-d6f8-4e75-8f8e-05c9bd76b8c9",
+      "component": "reranker",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 5778,
+      "completion_tokens": 396,
+      "cached_prompt_tokens": 0,
+      "reasoning_tokens": null,
+      "latency_ms": 2562,
+      "cost_usd": "0.002209",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:42:37.550997+00:00"
+    },
+    {
+      "query_run_id": "044757cf-d6f8-4e75-8f8e-05c9bd76b8c9",
+      "component": "researcher",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2019,
+      "completion_tokens": 447,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2984,
+      "cost_usd": "0.001142",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:42:40.585196+00:00"
+    },
+    {
+      "query_run_id": "044757cf-d6f8-4e75-8f8e-05c9bd76b8c9",
+      "component": "critic",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2883,
+      "completion_tokens": 315,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2453,
+      "cost_usd": "0.001243",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:42:43.055816+00:00"
+    },
+    {
+      "query_run_id": "044757cf-d6f8-4e75-8f8e-05c9bd76b8c9",
+      "component": "risk",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2951,
+      "completion_tokens": 340,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2828,
+      "cost_usd": "0.001293",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:42:45.898315+00:00"
+    },
+    {
+      "query_run_id": "044757cf-d6f8-4e75-8f8e-05c9bd76b8c9",
+      "component": "final_decision",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 4542,
+      "completion_tokens": 1183,
+      "cached_prompt_tokens": 1024,
+      "reasoning_tokens": null,
+      "latency_ms": 8203,
+      "cost_usd": "0.002782",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:42:54.118700+00:00"
+    },
+    {
+      "query_run_id": "044757cf-d6f8-4e75-8f8e-05c9bd76b8c9",
+      "component": "action_classifier",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 1710,
+      "completion_tokens": 326,
+      "cached_prompt_tokens": 384,
+      "reasoning_tokens": null,
+      "latency_ms": 1671,
+      "cost_usd": "0.000904",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:42:55.821845+00:00"
+    },
+    {
+      "query_run_id": "044757cf-d6f8-4e75-8f8e-05c9bd76b8c9",
+      "component": "evaluator",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3958,
+      "completion_tokens": 217,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 1719,
+      "cost_usd": "0.001448",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:42:57.897540+00:00"
+    }
+  ],
+  "cost_usd_app": "0.011779",
+  "cost_usd_computed": "0.005588694"
+}

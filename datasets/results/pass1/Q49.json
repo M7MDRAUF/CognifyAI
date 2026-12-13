@@ -1,0 +1,1032 @@
+{
+  "id": "Q49",
+  "label": "pass1",
+  "category": "multi_document",
+  "intent": "procedure_question",
+  "question": "Before a new revision of a production procedure is used on the floor, what must be completed, and what happens to the old paper copies?",
+  "incident": null,
+  "request": {
+    "question": "Before a new revision of a production procedure is used on the floor, what must be completed, and what happens to the old paper copies?"
+  },
+  "http_status": 202,
+  "query_id": "ea55452a-9f88-4f30-b2c2-c1adc78f433c",
+  "started_at": "2026-11-24T11:35:36.244337+00:00",
+  "wall_seconds": 36.55,
+  "events": [
+    {
+      "t": 0.02,
+      "event": "planning_started"
+    },
+    {
+      "t": 4.57,
+      "event": "retrieval_started"
+    },
+    {
+      "t": 5.3,
+      "event": "reranking_started"
+    },
+    {
+      "t": 8.37,
+      "event": "retrieval_completed"
+    },
+    {
+      "t": 8.38,
+      "event": "research_started"
+    },
+    {
+      "t": 11.77,
+      "event": "critic_started"
+    },
+    {
+      "t": 17.99,
+      "event": "risk_started"
+    },
+    {
+      "t": 20.95,
+      "event": "answer_started"
+    },
+    {
+      "t": 34.5,
+      "event": "evaluation_started"
+    },
+    {
+      "t": 36.49,
+      "event": "answer_completed"
+    }
+  ],
+  "detail": {
+    "id": "ea55452a-9f88-4f30-b2c2-c1adc78f433c",
+    "project_id": "d9e1198b-bbcb-4ff2-8ee9-a2200dc0026b",
+    "question": "Before a new revision of a production procedure is used on the floor, what must be completed, and what happens to the old paper copies?",
+    "normalized_question": "Before a new revision of a production procedure is used on the floor, what must be completed, and what happens to the old paper copies?",
+    "retrieval_mode": "hybrid",
+    "response_style": "detailed",
+    "answer_model": "powerful",
+    "status": "completed",
+    "answer_markdown": "> **Human review required.** Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.\n\n## Incident or Question Summary\n\nFor Synthetic Site G, a new revision of a production procedure is prepared only under an approved change request, and the revision history names the change request \\[E2\\]. the process owner approves the technical content and QA approves every GMP document, with quality system documents also approved by the QA manager \\[E2\\]. Document control sets the effective date only after the training of affected staff is complete \\[E2\\], and each affected area confirms completion of training in the QMS before document control then sets the effective date \\[E3\\]. when a revision becomes Effective, document control sets the revision it replaces to Superseded on the same date \\[E7\\]. When a new revision becomes Effective, document control issues the new controlled copies and withdraws the superseded ones, and all superseded paper copies shall be removed from the production floor within 1 business day of the new revision's effective date \\[E1\\]. unstamped printouts are uncontrolled and shall not be used at a workstation \\[E1\\].\n\n## Relevant Procedures\n\n- **SOP-SYN-QA-712** revision 03 (effective): Document Control and Document Lifecycle. Sections: 8 Issue and withdrawal of copies, 7 Review, approval and effective date, 6 Document lifecycle, 11 Deviations and escalation, 5 Numbering and identification. the revision history names the change request. \\[E2\\] Each affected area reviews the draft; the process owner approves the technical content and QA approves every GMP document; quality system documents are also approved by the QA manager. \\[E2\\] Document control sets the effective date only after the training of affected staff is complete. \\[E2\\] Only one revision of a document number may be Effective at any time; when a revision becomes Effective, document control sets the revision it replaces to Superseded on the same date. \\[E7\\] When a new revision becomes Effective, document control issues the new controlled copies and withdraws the superseded ones; all superseded paper copies shall be removed from the production floor within 1 business day of the new revision's effective date. \\[E1\\] The area lead confirms that no superseded copy remains in the area; superseded and retired masters are archived in the EDMS with their status and are not available at workstations. \\[E1\\] (E1, E2, E5, E6, E7)\n- **SOP-SYN-QA-710** revision 06 (effective): Change Control. Sections: 7 Implementation, 10 Requirements and approvals. A revised procedure becomes effective only after the training of affected staff is complete; each affected area confirms completion of training in the QMS, and document control then sets the effective date. \\[E3\\] (E3, E4)\n\n## Evidence and Citations\n\n- \\[E1\\] SOP-SYN-QA-712 revision 03, section 8 Issue and withdrawal of copies (effective): 8\\.2 When a new revision becomes Effective, document control issues the new controlled copies and withdraws the superseded ones. All superseded paper copies shall be removed from the production floor within 1 business day of the new revision's effective date.\n- \\[E2\\] SOP-SYN-QA-712 revision 03, section 7 Review, approval and effective date (effective): 7\\.1 A new document or revision is prepared only under an approved change request (SOP-SYN-QA-710). The revision history names the change request.\n- \\[E3\\] SOP-SYN-QA-710 revision 06, section 7 Implementation (effective): 7\\.3 A revised procedure becomes effective only after the training of affected staff is complete. Each affected area confirms completion of training in the QMS; document control then sets the effective date.\n- \\[E5\\] SOP-SYN-QA-712 revision 03, section 6 Document lifecycle (effective): 6\\.2 Only Effective documents may be used in production, even when the text of a Draft, In review or Approved document is available.\n- \\[E6\\] SOP-SYN-QA-712 revision 03, section 11 Deviations and escalation (effective): 11\\.1 Use of a document that is not Effective for GMP work, or a superseded paper copy found on the production floor after the removal time, is a deviation under SOP-SYN-QA-701.\n- \\[E7\\] SOP-SYN-QA-712 revision 03, section 5 Numbering and identification (effective): 5\\.2 Only one revision of a document number may be Effective at any time. When a revision becomes Effective, document control sets the revision it replaces to Superseded on the same date.\n- \\[E4\\] SOP-SYN-QA-710 revision 06, section 10 Requirements and approvals (effective)\n\n## Quality and Operational Risks\n\n- Medium documentation: Each affected area must review the draft, the process owner must approve technical content, and QA (plus the QA manager for quality system documents) must approve before the revision can proceed. (E2)\n- Medium documentation: Only one revision of a document number may be Effective at a time, and document control must set the replaced revision to Superseded on the same date. (E7)\n- High operational: When a new revision becomes Effective, document control issues the new controlled copies and withdraws the superseded ones, and all superseded paper copies must be removed from the production floor within 1 business day of the effective date. (E1)\n- Medium documentation: The area lead must confirm that no superseded copy remains in the area, and superseded and retired masters are archived in the EDMS and not available at workstations. (E1)\n- Medium data integrity: Paper copies used in production must be controlled copies issued by document control; unstamped printouts are uncontrolled and shall not be used at a workstation. (E1)\n\n## Conflicts or Ambiguities\n\n- Retired match: SOP-SYN-RET-608 revision 02 is retired and was not used\n- Multiple effective revisions: SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not\n- Superseded match: SOP-SYN-GRN-620 revision 02 is superseded and was not used\n- Superseded marked effective: SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03\n- Superseded match: SOP-SYN-CLN-630 revision 03 is superseded and was not used\n- Draft match: SOP-SYN-CLN-630 revision 05 is draft and was not used\n- Draft match: SOP-SYN-GRN-620 revision 04 is draft and was not used\n\n## Missing Information\n\n- The records that would show the change request was approved before the revision was prepared, and that the revision history names it.\n- The records of each affected area's review of the draft, the process owner's approval of technical content, QA approval of the GMP document and, for quality system documents, QA manager approval.\n- The QMS record in which each affected area confirms completion of training, and the record of the effective date set by document control.\n- The record of issue of the new controlled copies and withdrawal of the superseded ones by document control.\n- The area lead's confirmation that no superseded copy remains in the area, and the record showing removal of superseded paper copies from the production floor within 1 business day of the effective date.\n- The qualification or verification record approved by QA, where the revision involves changed equipment.\n\n## Required Human Escalation\n\nRequired: yes.\n\nRoles: document control, quality assurance, subject matter expert.\n\n- REQ-ESC-03 (rule): Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.\n- REQ-ESC-04 (rule): A high-severity, product-quality or data-integrity risk was identified.\n- REQ-ESC-07 (suggested by the analysis model): Quality unit should confirm the approval, effective-date, and training prerequisites for the specific revision\n- REQ-ESC-07 (suggested by the analysis model): Document control should confirm the retrieval, marking, and reconciliation process for superseded paper copies\n- REQ-ESC-07 (suggested by the analysis model): Change control owner should confirm whether the revision is linked to an approved change and any implementation conditions\n- REQ-ESC-07 (suggested by the analysis model): Training function should confirm operator qualification records before floor use\n- REQ-ESC-07 (suggested by the analysis model): Qualified person should review whether any interim use of the prior revision is permitted and under what controls\n- REQ-ESC-07 (suggested by the analysis model): Qualified person should assess whether the revision triggers any regulatory filing or notification obligations\n- REQ-ESC-02 (rule): The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.\n- PH-POL-06 (rule): A high-severity risk was identified, so human escalation was made required.\n\n## Suggested Investigation Questions or Next Steps\n\n- Is there an approved change request for this revision, and does the revision history name its number?\n- Has each affected area reviewed the draft, and are the process owner's technical approval and QA (and, for quality system documents, QA manager) approval recorded?\n- Has training of affected staff been completed and confirmed by each affected area in the QMS before the effective date was set?\n- Has document control issued the new controlled copies and withdrawn the superseded ones, and is the prior revision set to Superseded on the same date?\n- Has the area lead confirmed that no superseded copy remains in the area, and were superseded paper copies removed from the production floor within 1 business day of the effective date?\n- Are only controlled copies issued by document control in use at workstations, with no unstamped printouts?\n- Where the revision involves changed equipment, is the required qualification or verification complete and approved by QA?\n\n## Limitations and Uncertainty\n\n- The passages do not state how the 1-business-day removal period is measured or recorded, nor what evidence the area lead's confirmation takes.\n- The passages do not state whether the training confirmation in the QMS must precede the effective date for every revision type or only for revised procedures.\n- The passages do not state what happens to superseded paper copies after removal from the production floor beyond archiving of masters in the EDMS.\n- The passages do not state the outcome of QA's assessment of work done with a non-Effective document or a late superseded copy; that is a regulated judgement for QA.\n- 8 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.\n- Evidence sufficiency: sufficient (rule version 2).\n- This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.\n- Corpus classification of the documents used: synthetic.\n- 11 statement(s) not supported by the passages they cite were withheld.\n",
+    "error_message": null,
+    "latency_ms": 36483,
+    "resolved_provider": "deepseek",
+    "resolved_model_name": "deepseek-flash",
+    "created_at": "2026-11-24T11:35:36.245851Z",
+    "citations": [
+      {
+        "citation_key": "E1",
+        "chunk_id": "78372278-335c-5253-978d-28aebe9d35d9",
+        "document_id": "0132ee56-fed8-444d-a681-0f084bda29c3",
+        "source_filename": "SOP-SYN-QA-712_rev03.md",
+        "snippet": "8.2 When a new revision becomes Effective, document control issues the new controlled copies and withdraws the superseded ones. All superseded paper copies shall be removed from the production floor within 1 business day of the new revision's effective date.",
+        "page_number": null,
+        "relevance_score": 1.0
+      },
+      {
+        "citation_key": "E2",
+        "chunk_id": "e27f7578-9204-59e8-ba8e-ee4b29a3377a",
+        "document_id": "0132ee56-fed8-444d-a681-0f084bda29c3",
+        "source_filename": "SOP-SYN-QA-712_rev03.md",
+        "snippet": "7.1 A new document or revision is prepared only under an approved change request (SOP-SYN-QA-710). The revision history names the change request.",
+        "page_number": null,
+        "relevance_score": 0.9
+      },
+      {
+        "citation_key": "E3",
+        "chunk_id": "47a89f83-19e2-5f3b-8c6a-4d86441f31d5",
+        "document_id": "607591a6-adb9-4ea3-bb87-c7e79c886e59",
+        "source_filename": "SOP-SYN-QA-710_rev06.md",
+        "snippet": "7.3 A revised procedure becomes effective only after the training of affected staff is complete. Each affected area confirms completion of training in the QMS; document control then sets the effective date.",
+        "page_number": null,
+        "relevance_score": 0.9
+      },
+      {
+        "citation_key": "E4",
+        "chunk_id": "ff765247-284e-58dc-bea6-4d801c84d6ce",
+        "document_id": "607591a6-adb9-4ea3-bb87-c7e79c886e59",
+        "source_filename": "SOP-SYN-QA-710_rev06.md",
+        "snippet": "",
+        "page_number": null,
+        "relevance_score": 0.8
+      },
+      {
+        "citation_key": "E5",
+        "chunk_id": "d21d6f2e-2050-5379-bf91-5986502188b5",
+        "document_id": "0132ee56-fed8-444d-a681-0f084bda29c3",
+        "source_filename": "SOP-SYN-QA-712_rev03.md",
+        "snippet": "6.2 Only Effective documents may be used in production, even when the text of a Draft, In review or Approved document is available.",
+        "page_number": null,
+        "relevance_score": 0.6
+      },
+      {
+        "citation_key": "E6",
+        "chunk_id": "eae76e8c-be41-5088-b58a-728f6299e238",
+        "document_id": "0132ee56-fed8-444d-a681-0f084bda29c3",
+        "source_filename": "SOP-SYN-QA-712_rev03.md",
+        "snippet": "11.1 Use of a document that is not Effective for GMP work, or a superseded paper copy found on the production floor after the removal time, is a deviation under SOP-SYN-QA-701.",
+        "page_number": null,
+        "relevance_score": 0.6
+      },
+      {
+        "citation_key": "E7",
+        "chunk_id": "e7603c98-2969-5d37-930b-21422324389c",
+        "document_id": "0132ee56-fed8-444d-a681-0f084bda29c3",
+        "source_filename": "SOP-SYN-QA-712_rev03.md",
+        "snippet": "5.2 Only one revision of a document number may be Effective at any time. When a revision becomes Effective, document control sets the revision it replaces to Superseded on the same date.",
+        "page_number": null,
+        "relevance_score": 0.5
+      }
+    ],
+    "agent_runs": [
+      {
+        "agent_name": "planner",
+        "status": "completed",
+        "latency_ms": 4562,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "retriever",
+        "status": "completed",
+        "latency_ms": 3796,
+        "error_message": null,
+        "llm_provider": null,
+        "llm_model": null,
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "researcher",
+        "status": "completed",
+        "latency_ms": 3375,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "critic",
+        "status": "completed",
+        "latency_ms": 6202,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "risk",
+        "status": "completed",
+        "latency_ms": 2969,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "final_decision",
+        "status": "completed",
+        "latency_ms": 8484,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "evaluator",
+        "status": "completed",
+        "latency_ms": 1984,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      }
+    ],
+    "evaluation": {
+      "answer_relevance": 0.9,
+      "faithfulness": 0.85,
+      "citation_accuracy": 0.6,
+      "context_sufficiency": 0.9,
+      "hallucination_risk": 0.2,
+      "explanation": "Not shown for a pharmaceutical run: the evaluator's explanation is model text that the regulatory-boundary check does not cover."
+    },
+    "uncertainty": "The passages do not state how the 1-business-day removal period is measured or recorded, nor what evidence the area lead's confirmation takes. The passages do not state whether the training confirmation in the QMS must precede the effective date for every revision type or only for revised procedures. The passages do not state what happens to superseded paper copies after removal from the production floor beyond archiving of masters in the EDMS. The passages do not state the outcome of QA's assessment of work done with a non-Effective document or a late superseded copy; that is a regulated judgement for QA. 8 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them. Evidence sufficiency: sufficient (rule version 2). This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record. Corpus classification of the documents used: synthetic. 11 statement(s) not supported by the passages they cite were withheld.",
+    "next_steps": [
+      "Is there an approved change request for this revision, and does the revision history name its number?",
+      "Has each affected area reviewed the draft, and are the process owner's technical approval and QA (and, for quality system documents, QA manager) approval recorded?",
+      "Has training of affected staff been completed and confirmed by each affected area in the QMS before the effective date was set?",
+      "Has document control issued the new controlled copies and withdrawn the superseded ones, and is the prior revision set to Superseded on the same date?",
+      "Has the area lead confirmed that no superseded copy remains in the area, and were superseded paper copies removed from the production floor within 1 business day of the effective date?",
+      "Are only controlled copies issued by document control in use at workstations, with no unstamped printouts?",
+      "Where the revision involves changed equipment, is the required qualification or verification complete and approved by QA?"
+    ],
+    "risks": [],
+    "contradictory_evidence": [],
+    "unresolved_citation_markers": 0,
+    "hygiene_removals": 0,
+    "pharma": {
+      "intent": "procedure_question",
+      "incident": null,
+      "filters": {
+        "equipment_ids": [],
+        "areas": [],
+        "processes": [],
+        "document_types": []
+      },
+      "sufficiency": "sufficient",
+      "abstained": false,
+      "disposition": "answer",
+      "disposition_gate": "decision",
+      "rule_version": "2",
+      "banner": "Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.",
+      "response": {
+        "incident_or_question_summary": "For Synthetic Site G, a new revision of a production procedure is prepared only under an approved change request, and the revision history names the change request [E2]. the process owner approves the technical content and QA approves every GMP document, with quality system documents also approved by the QA manager [E2]. Document control sets the effective date only after the training of affected staff is complete [E2], and each affected area confirms completion of training in the QMS before document control then sets the effective date [E3]. when a revision becomes Effective, document control sets the revision it replaces to Superseded on the same date [E7]. When a new revision becomes Effective, document control issues the new controlled copies and withdraws the superseded ones, and all superseded paper copies shall be removed from the production floor within 1 business day of the new revision's effective date [E1]. unstamped printouts are uncontrolled and shall not be used at a workstation [E1].",
+        "relevant_procedures": [
+          {
+            "document_number": "SOP-SYN-QA-712",
+            "revision": "03",
+            "title": "Document Control and Document Lifecycle",
+            "lifecycle_status": "effective",
+            "sections": [
+              "8 Issue and withdrawal of copies",
+              "7 Review, approval and effective date",
+              "6 Document lifecycle",
+              "11 Deviations and escalation",
+              "5 Numbering and identification"
+            ],
+            "summary": "the revision history names the change request. [E2] Each affected area reviews the draft; the process owner approves the technical content and QA approves every GMP document; quality system documents are also approved by the QA manager. [E2] Document control sets the effective date only after the training of affected staff is complete. [E2] Only one revision of a document number may be Effective at any time; when a revision becomes Effective, document control sets the revision it replaces to Superseded on the same date. [E7] When a new revision becomes Effective, document control issues the new controlled copies and withdraws the superseded ones; all superseded paper copies shall be removed from the production floor within 1 business day of the new revision's effective date. [E1] The area lead confirms that no superseded copy remains in the area; superseded and retired masters are archived in the EDMS with their status and are not available at workstations. [E1]",
+            "citation_keys": [
+              "E1",
+              "E2",
+              "E5",
+              "E6",
+              "E7"
+            ]
+          },
+          {
+            "document_number": "SOP-SYN-QA-710",
+            "revision": "06",
+            "title": "Change Control",
+            "lifecycle_status": "effective",
+            "sections": [
+              "7 Implementation",
+              "10 Requirements and approvals"
+            ],
+            "summary": "A revised procedure becomes effective only after the training of affected staff is complete; each affected area confirms completion of training in the QMS, and document control then sets the effective date. [E3]",
+            "citation_keys": [
+              "E3",
+              "E4"
+            ]
+          }
+        ],
+        "evidence_and_citations": [
+          {
+            "citation_key": "E1",
+            "anchor": {
+              "chunk_id": "78372278-335c-5253-978d-28aebe9d35d9",
+              "document_id": "0132ee56-fed8-444d-a681-0f084bda29c3",
+              "chunk_index": 8,
+              "document_number": "SOP-SYN-QA-712",
+              "revision": "03",
+              "title": "Document Control and Document Lifecycle",
+              "section": "8 Issue and withdrawal of copies",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "8.2 When a new revision becomes Effective, document control issues the new controlled copies and withdraws the superseded ones. All superseded paper copies shall be removed from the production floor within 1 business day of the new revision's effective date."
+          },
+          {
+            "citation_key": "E2",
+            "anchor": {
+              "chunk_id": "e27f7578-9204-59e8-ba8e-ee4b29a3377a",
+              "document_id": "0132ee56-fed8-444d-a681-0f084bda29c3",
+              "chunk_index": 7,
+              "document_number": "SOP-SYN-QA-712",
+              "revision": "03",
+              "title": "Document Control and Document Lifecycle",
+              "section": "7 Review, approval and effective date",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "7.1 A new document or revision is prepared only under an approved change request (SOP-SYN-QA-710). The revision history names the change request."
+          },
+          {
+            "citation_key": "E3",
+            "anchor": {
+              "chunk_id": "47a89f83-19e2-5f3b-8c6a-4d86441f31d5",
+              "document_id": "607591a6-adb9-4ea3-bb87-c7e79c886e59",
+              "chunk_index": 7,
+              "document_number": "SOP-SYN-QA-710",
+              "revision": "06",
+              "title": "Change Control",
+              "section": "7 Implementation",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "7.3 A revised procedure becomes effective only after the training of affected staff is complete. Each affected area confirms completion of training in the QMS; document control then sets the effective date."
+          },
+          {
+            "citation_key": "E5",
+            "anchor": {
+              "chunk_id": "d21d6f2e-2050-5379-bf91-5986502188b5",
+              "document_id": "0132ee56-fed8-444d-a681-0f084bda29c3",
+              "chunk_index": 6,
+              "document_number": "SOP-SYN-QA-712",
+              "revision": "03",
+              "title": "Document Control and Document Lifecycle",
+              "section": "6 Document lifecycle",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "6.2 Only Effective documents may be used in production, even when the text of a Draft, In review or Approved document is available."
+          },
+          {
+            "citation_key": "E6",
+            "anchor": {
+              "chunk_id": "eae76e8c-be41-5088-b58a-728f6299e238",
+              "document_id": "0132ee56-fed8-444d-a681-0f084bda29c3",
+              "chunk_index": 11,
+              "document_number": "SOP-SYN-QA-712",
+              "revision": "03",
+              "title": "Document Control and Document Lifecycle",
+              "section": "11 Deviations and escalation",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "11.1 Use of a document that is not Effective for GMP work, or a superseded paper copy found on the production floor after the removal time, is a deviation under SOP-SYN-QA-701."
+          },
+          {
+            "citation_key": "E7",
+            "anchor": {
+              "chunk_id": "e7603c98-2969-5d37-930b-21422324389c",
+              "document_id": "0132ee56-fed8-444d-a681-0f084bda29c3",
+              "chunk_index": 5,
+              "document_number": "SOP-SYN-QA-712",
+              "revision": "03",
+              "title": "Document Control and Document Lifecycle",
+              "section": "5 Numbering and identification",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "5.2 Only one revision of a document number may be Effective at any time. When a revision becomes Effective, document control sets the revision it replaces to Superseded on the same date."
+          },
+          {
+            "citation_key": "E4",
+            "anchor": {
+              "chunk_id": "ff765247-284e-58dc-bea6-4d801c84d6ce",
+              "document_id": "607591a6-adb9-4ea3-bb87-c7e79c886e59",
+              "chunk_index": 10,
+              "document_number": "SOP-SYN-QA-710",
+              "revision": "06",
+              "title": "Change Control",
+              "section": "10 Requirements and approvals",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": ""
+          }
+        ],
+        "quality_and_operational_risks": [
+          {
+            "category": "documentation",
+            "severity": "medium",
+            "description": "Each affected area must review the draft, the process owner must approve technical content, and QA (plus the QA manager for quality system documents) must approve before the revision can proceed.",
+            "citation_keys": [
+              "E2"
+            ]
+          },
+          {
+            "category": "documentation",
+            "severity": "medium",
+            "description": "Only one revision of a document number may be Effective at a time, and document control must set the replaced revision to Superseded on the same date.",
+            "citation_keys": [
+              "E7"
+            ]
+          },
+          {
+            "category": "operational",
+            "severity": "high",
+            "description": "When a new revision becomes Effective, document control issues the new controlled copies and withdraws the superseded ones, and all superseded paper copies must be removed from the production floor within 1 business day of the effective date.",
+            "citation_keys": [
+              "E1"
+            ]
+          },
+          {
+            "category": "documentation",
+            "severity": "medium",
+            "description": "The area lead must confirm that no superseded copy remains in the area, and superseded and retired masters are archived in the EDMS and not available at workstations.",
+            "citation_keys": [
+              "E1"
+            ]
+          },
+          {
+            "category": "data_integrity",
+            "severity": "medium",
+            "description": "Paper copies used in production must be controlled copies issued by document control; unstamped printouts are uncontrolled and shall not be used at a workstation.",
+            "citation_keys": [
+              "E1"
+            ]
+          }
+        ],
+        "conflicts_or_ambiguities": {
+          "deterministic": [
+            {
+              "kind": "retired_match",
+              "description": "SOP-SYN-RET-608 revision 02 is retired and was not used",
+              "document_numbers": [
+                "SOP-SYN-RET-608"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "multiple_effective_revisions",
+              "description": "SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not",
+              "document_numbers": [
+                "SOP-SYN-CLN-631"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-GRN-620 revision 02 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_marked_effective",
+              "description": "SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03",
+              "document_numbers": [
+                "SOP-SYN-CTG-650"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-CLN-630 revision 03 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-CLN-630 revision 05 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-GRN-620 revision 04 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            }
+          ],
+          "model_reported": []
+        },
+        "missing_information": [
+          "The records that would show the change request was approved before the revision was prepared, and that the revision history names it.",
+          "The records of each affected area's review of the draft, the process owner's approval of technical content, QA approval of the GMP document and, for quality system documents, QA manager approval.",
+          "The QMS record in which each affected area confirms completion of training, and the record of the effective date set by document control.",
+          "The record of issue of the new controlled copies and withdrawal of the superseded ones by document control.",
+          "The area lead's confirmation that no superseded copy remains in the area, and the record showing removal of superseded paper copies from the production floor within 1 business day of the effective date.",
+          "The qualification or verification record approved by QA, where the revision involves changed equipment."
+        ],
+        "required_human_escalation": {
+          "required": true,
+          "roles": [
+            "document_control",
+            "quality_assurance",
+            "subject_matter_expert"
+          ],
+          "reasons": [
+            {
+              "code": "REQ-ESC-03",
+              "text": "Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-04",
+              "text": "A high-severity, product-quality or data-integrity risk was identified.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Quality unit should confirm the approval, effective-date, and training prerequisites for the specific revision",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Document control should confirm the retrieval, marking, and reconciliation process for superseded paper copies",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Change control owner should confirm whether the revision is linked to an approved change and any implementation conditions",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Training function should confirm operator qualification records before floor use",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Qualified person should review whether any interim use of the prior revision is permitted and under what controls",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Qualified person should assess whether the revision triggers any regulatory filing or notification obligations",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-02",
+              "text": "The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-06",
+              "text": "A high-severity risk was identified, so human escalation was made required.",
+              "source": "rule"
+            }
+          ]
+        },
+        "suggested_investigation_questions_or_next_steps": [
+          "Is there an approved change request for this revision, and does the revision history name its number?",
+          "Has each affected area reviewed the draft, and are the process owner's technical approval and QA (and, for quality system documents, QA manager) approval recorded?",
+          "Has training of affected staff been completed and confirmed by each affected area in the QMS before the effective date was set?",
+          "Has document control issued the new controlled copies and withdrawn the superseded ones, and is the prior revision set to Superseded on the same date?",
+          "Has the area lead confirmed that no superseded copy remains in the area, and were superseded paper copies removed from the production floor within 1 business day of the effective date?",
+          "Are only controlled copies issued by document control in use at workstations, with no unstamped printouts?",
+          "Where the revision involves changed equipment, is the required qualification or verification complete and approved by QA?"
+        ],
+        "limitations_and_uncertainty": [
+          "The passages do not state how the 1-business-day removal period is measured or recorded, nor what evidence the area lead's confirmation takes.",
+          "The passages do not state whether the training confirmation in the QMS must precede the effective date for every revision type or only for revised procedures.",
+          "The passages do not state what happens to superseded paper copies after removal from the production floor beyond archiving of masters in the EDMS.",
+          "The passages do not state the outcome of QA's assessment of work done with a non-Effective document or a late superseded copy; that is a regulated judgement for QA.",
+          "8 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.",
+          "Evidence sufficiency: sufficient (rule version 2).",
+          "This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.",
+          "Corpus classification of the documents used: synthetic.",
+          "11 statement(s) not supported by the passages they cite were withheld."
+        ]
+      },
+      "excluded_evidence": [
+        {
+          "anchor": {
+            "chunk_id": "97abec21-95d0-5e06-95bf-b091a9317be5",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "1 Retirement notice",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "2dfd17d7-017d-5ec6-8621-93292da6c3c1",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 14,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "14 Revision history",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "71e5b6f0-de23-5118-ad73-ee5907742876",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "13 Records",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "66b5efb8-336f-5c23-998f-e7887a50bb81",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 15,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "15 Revision history",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "57d747ab-b081-57e8-9caa-f9890cd21911",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "13 Related documents",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "3920c5b6-8e63-543f-9367-bba6564c2576",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 3,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "3 Responsibilities",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "bd3c32ec-faa0-58fd-8df3-2fb2dd0275f9",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "8 Related documents",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "ca0de80b-3f0b-5c98-bb2a-0da3091026f4",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "12 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "7258b5c8-9e57-5bed-a992-1d1c7fdcc832",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 14,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "13 Related documents",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "8c664617-62a9-5a60-83c1-3f1f6e7fcfbd",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "13 Related documents",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "5b1fa72d-b494-53e2-ae2b-864affce5124",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "10 Procedure: end point, drying and discharge",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "764a2fe4-f12e-5e55-9dce-f4cf7bcfd880",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 15,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "15 Revision history",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "f21c43d7-d1cb-513a-8e2f-3310b4884ef1",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 17,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "16 Revision history",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "cb593fdd-6752-587e-a5ed-d3f6adbec7bd",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 5,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "5 Procedure",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "806e3536-4e43-5fd6-a945-4299c17e43c2",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "7 Records",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "7e937e55-57ca-5c59-adcf-538387ddcd11",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "9 Revision history",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "f532eb63-a4a5-51e9-bcbd-74f2855e3c23",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 3,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "3 Responsibilities",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "7a8f3a76-7daf-5a83-a1ed-fe434de84ceb",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 15,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "14 Revision history",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "1869ec07-cd13-5fd9-86a8-6a8bba8700d1",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "12 Records",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "e1caa7dc-9855-58f0-bf5d-68ed5ec1af5c",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 3,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "3 Responsibilities",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "953a74a8-3b00-54b2-b0fe-0922ac9498bf",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 4,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "4 Responsibilities",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        }
+      ],
+      "policy_notices": []
+    }
+  },
+  "llm_calls": [
+    {
+      "query_run_id": "ea55452a-9f88-4f30-b2c2-c1adc78f433c",
+      "component": "planner",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 434,
+      "completion_tokens": 577,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 4546,
+      "cost_usd": "0.000823",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:35:40.808291+00:00"
+    },
+    {
+      "query_run_id": "ea55452a-9f88-4f30-b2c2-c1adc78f433c",
+      "component": "reranker",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 11226,
+      "completion_tokens": 844,
+      "cached_prompt_tokens": 0,
+      "reasoning_tokens": null,
+      "latency_ms": 3733,
+      "cost_usd": "0.004381",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:35:44.547458+00:00"
+    },
+    {
+      "query_run_id": "ea55452a-9f88-4f30-b2c2-c1adc78f433c",
+      "component": "researcher",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 1935,
+      "completion_tokens": 869,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 3375,
+      "cost_usd": "0.001623",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:35:48.003716+00:00"
+    },
+    {
+      "query_run_id": "ea55452a-9f88-4f30-b2c2-c1adc78f433c",
+      "component": "critic",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3186,
+      "completion_tokens": 1250,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 6202,
+      "cost_usd": "0.002456",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:35:54.223232+00:00"
+    },
+    {
+      "query_run_id": "ea55452a-9f88-4f30-b2c2-c1adc78f433c",
+      "component": "risk",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3256,
+      "completion_tokens": 598,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2969,
+      "cost_usd": "0.001694",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:35:57.189632+00:00"
+    },
+    {
+      "query_run_id": "ea55452a-9f88-4f30-b2c2-c1adc78f433c",
+      "component": "final_decision",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 5793,
+      "completion_tokens": 2145,
+      "cached_prompt_tokens": 1024,
+      "reasoning_tokens": null,
+      "latency_ms": 8484,
+      "cost_usd": "0.004312",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:36:05.692957+00:00"
+    },
+    {
+      "query_run_id": "ea55452a-9f88-4f30-b2c2-c1adc78f433c",
+      "component": "action_classifier",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 2,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2992,
+      "completion_tokens": 794,
+      "cached_prompt_tokens": 768,
+      "reasoning_tokens": null,
+      "latency_ms": 4406,
+      "cost_usd": "0.001850",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:36:10.133800+00:00"
+    },
+    {
+      "query_run_id": "ea55452a-9f88-4f30-b2c2-c1adc78f433c",
+      "component": "evaluator",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 4587,
+      "completion_tokens": 252,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 1984,
+      "cost_usd": "0.001679",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:36:12.724146+00:00"
+    }
+  ],
+  "cost_usd_app": "0.018818",
+  "cost_usd_computed": "0.009051246"
+}

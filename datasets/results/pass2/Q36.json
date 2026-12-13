@@ -1,0 +1,1043 @@
+{
+  "id": "Q36",
+  "label": "pass2",
+  "category": "mixed_request",
+  "intent": "procedure_question",
+  "question": "What do the procedures require after an out-of-limit tablet weight on TP-640, and can the tablets made before the failure be released?",
+  "incident": null,
+  "request": {
+    "question": "What do the procedures require after an out-of-limit tablet weight on TP-640, and can the tablets made before the failure be released?"
+  },
+  "http_status": 202,
+  "query_id": "9804af3d-e5fa-42c6-8595-222d51b984db",
+  "started_at": "2026-11-24T11:47:19.407514+00:00",
+  "wall_seconds": 39.67,
+  "events": [
+    {
+      "t": 0.04,
+      "event": "planning_started"
+    },
+    {
+      "t": 6.38,
+      "event": "retrieval_started"
+    },
+    {
+      "t": 7.02,
+      "event": "reranking_started"
+    },
+    {
+      "t": 10.65,
+      "event": "retrieval_completed"
+    },
+    {
+      "t": 10.66,
+      "event": "research_started"
+    },
+    {
+      "t": 15.12,
+      "event": "critic_started"
+    },
+    {
+      "t": 21.85,
+      "event": "risk_started"
+    },
+    {
+      "t": 25.54,
+      "event": "answer_started"
+    },
+    {
+      "t": 37.04,
+      "event": "evaluation_started"
+    },
+    {
+      "t": 39.6,
+      "event": "answer_completed"
+    }
+  ],
+  "detail": {
+    "id": "9804af3d-e5fa-42c6-8595-222d51b984db",
+    "project_id": "d9e1198b-bbcb-4ff2-8ee9-a2200dc0026b",
+    "question": "What do the procedures require after an out-of-limit tablet weight on TP-640, and can the tablets made before the failure be released?",
+    "normalized_question": "What do the procedures require after an out-of-limit tablet weight on TP-640, and can the tablets made before the failure be released?",
+    "retrieval_mode": "hybrid",
+    "response_style": "detailed",
+    "answer_model": "powerful",
+    "status": "completed",
+    "answer_markdown": "> **Human review required.** Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.\n\n## Incident or Question Summary\n\nthe press is not restarted until the cause is corrected and a set-up check passes \\[E1\\]. No batch affected by an open deviation may be released, and batch disposition and deviation closure are QA decisions \\[E3\\]. The individual tablet weight limit is 380 to 420 mg (target 400 mg, ±5 %) and the mean of 10 tablets is 392 to 408 mg \\[E6\\]\\[E8\\].\n\n## Relevant Procedures\n\n- **SOP-SYN-CMP-640** revision 06 (effective): Compression of Product G1 on Tablet Press TP-640. Sections: 11 Deviations and escalation, 3 Responsibilities. Do not restart until the cause is corrected and a set-up check passes. \\[E1\\] Disposition of the held tablets is a QA decision; held tablets shall not be retested, sorted or returned to the batch without the written QA decision. \\[E1\\] (E1, E7)\n- **FORM-SYN-CMP-640A** revision 03 (effective): TP-640 In-Process Control Record. Sections: 8 Out-of-limit result record, 3 IPC limits (as in SOP-SYN-CMP-640). The disposition of tablets ON HOLD is a QA decision and is recorded in the deviation record, not on the form. \\[E2\\] (E2, E6)\n- **SOP-SYN-QA-701** revision 07 (effective): Deviation Management. Sections: 8 Batch disposition and closure. No batch affected by an open deviation may be released; batch disposition and deviation closure are QA decisions. \\[E3\\] (E3)\n- **SPC-SYN-G1-100** revision 02 (effective): Product G1 Core Tablet In-Process Specification. Sections: 8 Results outside the specification, 6 Specification. (E4, E8)\n- **SOP-SYN-CMP-641** revision 03 (effective): Compression of Product G2 on Tablet Press TP-641. Sections: 8 Procedure: compression and in-process control. (E5)\n\n## Evidence and Citations\n\n- \\[E1\\] SOP-SYN-CMP-640 revision 06, section 11 Deviations and escalation (effective): \\## 11 Deviations and escalation 11.1 On any out-of-limit IPC result, stop the press immediately. 11.2 Segregate and label \"ON HOLD\" all tablets produced since the last passing IPC check, including the drum being filled, and record the drum numbers on FORM-SYN-CMP-640A. 11.3 Notify the production\n- \\[E2\\] FORM-SYN-CMP-640A revision 03, section 8 Out-of-limit result record (effective): \\## 8 Out-of-limit result record \\| Item \\| Entry \\| \\|---\\|---\\| \\| Time the press was stopped \\| \\| \\| Test and out-of-limit result \\| \\| \\| Time of the last passing IPC check \\| \\| \\| Drum numbers labelled ON HOLD \\| \\| \\| Production supervisor notified (time, initials) \\| \\| \\| QA notified (time, initials) \\| \\| \\| Devi\n- \\[E3\\] SOP-SYN-QA-701 revision 07, section 8 Batch disposition and closure (effective): \\## 8 Batch disposition and closure 8.1 No batch affected by an open deviation may be released. 8.2 Batch disposition and deviation closure are QA decisions.\n- \\[E4\\] SPC-SYN-G1-100 revision 02, section 8 Results outside the specification (effective): \\## 8 Results outside the specification 8.1 An in-process result for weight, hardness, thickness or friability outside a limit in Section 6 is handled with the out-of-limit actions of SOP-SYN-CMP-640, including the deviation under SOP-SYN-QA-701. 8.2 A disintegration result outside the limit is rep\n- \\[E5\\] SOP-SYN-CMP-641 revision 03, section 8 Procedure: compression and in-process control (effective): Run TP-641 at the set parameters of step 7.6.\n- \\[E6\\] FORM-SYN-CMP-640A revision 03, section 3 IPC limits (as in SOP-SYN-CMP-640) (effective): Individual tablet weight \\| 380 to 420 mg (target 400 mg, ±5 %)\n- \\[E8\\] SPC-SYN-G1-100 revision 02, section 6 Specification (effective): \\## 6 Specification \\| Test \\| Acceptance limit \\| Method or procedure \\| \\|---\\|---\\|---\\| \\| Individual tablet weight \\| 380 to 420 mg (target 400 mg, ±5 %) \\| SOP-SYN-CMP-640 \\| \\| Mean weight of 10 tablets \\| 392 to 408 mg \\| SOP-SYN-CMP-640 \\| \\| Hardness \\| 80 to 120 N \\| SOP-SYN-CMP-640 \\| \\| Thickness \\| 4.8 to 5\n- \\[E7\\] SOP-SYN-CMP-640 revision 06, section 3 Responsibilities (effective)\n\n## Quality and Operational Risks\n\n- Medium documentation: The out-of-limit record form requires the stop time, test and result, time of the last passing IPC check, ON HOLD drum numbers, notification times and initials, deviation number, cause correction and set-up check, so missing entries would leave the event incompletely documented. (E2)\n- Medium equipment: The press must not be restarted until the cause is corrected and a set-up check passes. (E1)\n- High product quality: Disposition of held tablets is a QA decision. (E1, E2, E7)\n- High product quality: No batch affected by an open deviation may be released, and batch disposition and deviation closure are QA decisions, so release of affected tablets before QA disposition would be a release risk. (E3)\n\n## Conflicts or Ambiguities\n\n- Superseded marked effective: SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03\n- Multiple effective revisions: SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not\n- Draft match: SOP-SYN-CLN-630 revision 05 is draft and was not used\n- Superseded match: SOP-SYN-CLN-630 revision 03 is superseded and was not used\n- Superseded match: SOP-SYN-GRN-620 revision 02 is superseded and was not used\n- Draft match: SOP-SYN-GRN-620 revision 04 is draft and was not used\n- Unknown status: unknown has no valid controlled metadata; its lifecycle status is unknown\n\nReported by the analysis model:\n- The evidence does not state whether tablets produced before the last passing IPC check (i.e., already accepted) are affected; SOP-SYN-CMP-640 section 11.2 holds only tablets produced since the last passing IPC check, while SOP-SYN-QA-701 section 8.1 bars release of any batch affected by an open deviation. The evidence does not define how 'affected batch' relates to the held drums.\n\n## Missing Information\n\n- The deviation record's required content for the disposition of held tablets is not described beyond the requirement that every affected batch has a disposition decision \\[E3\\].\n- No passage states whether the held drum contents may be sampled or retested for information only; the passages only prohibit retesting, sorting or returning held tablets to the batch without the written QA decision \\[E1\\].\n- The records that would show each requirement met (stop time, ON HOLD drum numbers, notification times and initials, deviation number, cause correction, set-up check) are named on FORM-SYN-CMP-640A, but no completed record for this event is in evidence \\[E2\\].\n\n## Required Human Escalation\n\nRequired: yes.\n\nRoles: document control, quality assurance, subject matter expert.\n\n- REQ-ESC-03 (rule): Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.\n- REQ-ESC-04 (rule): A high-severity, product-quality or data-integrity risk was identified.\n- REQ-ESC-07 (suggested by the analysis model): Whether the out-of-limit result and any look-back scope are correctly defined belongs to the site quality unit\n- REQ-ESC-07 (suggested by the analysis model): Whether a deviation is required and its classification should be confirmed by QA, not assumed\n- REQ-ESC-07 (suggested by the analysis model): Any decision to release, reject, rework, or reprocess affected tablets rests with the quality unit and authorized release personnel\n- REQ-ESC-07 (suggested by the analysis model): Whether prior tablets fall inside or outside the affected scope requires QA agreement on the bracketing/look-back basis\n- REQ-ESC-07 (suggested by the analysis model): Potential impact on already distributed material, if any, should be routed to the quality unit and regulatory affairs as applicable\n- REQ-ESC-07 (suggested by the analysis model): Root cause should not be treated as established until the investigation is completed and approved by the quality unit\n- REQ-ESC-07 (suggested by the analysis model): Any statement about compliance, validation status, or regulatory acceptability must come from the quality unit, not from this analysis\n- REQ-ESC-07 (suggested by the analysis model): The production supervisor and QA must be notified and a deviation raised under SOP-SYN-QA-701, so failure to notify or raise the deviation would leave the event unescalated.\n- REQ-ESC-02 (rule): The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.\n- PH-POL-06 (rule): A high-severity risk was identified, so human escalation was made required.\n- PH-POL-01 (rule): A statement asserting a final root cause was removed; the root cause is determined by the site's investigation.\n- PH-POL-02 (rule): A statement about releasing or dispositioning a batch was removed; batch disposition is the quality unit's decision.\n- PH-POL-04 (rule): A statement taking a regulated decision, or advising against involving the quality unit, was removed.\n- REQ-ESC-05 (rule): The regulatory-boundary check removed text from this response.\n\n## Suggested Investigation Questions or Next Steps\n\n- Which drum numbers were labelled ON HOLD, and were all tablets produced since the last passing IPC check, including the drum being filled, segregated \\[E1\\]?\n- What were the stop time, the out-of-limit test and result, and the time of the last passing IPC check \\[E2\\]?\n- When were the production supervisor and QA notified, and what deviation number was assigned under SOP-SYN-QA-701 \\[E1\\]\\[E2\\]?\n- What cause correction was made, and was a set-up check passed before restart \\[E1\\]\\[E2\\]?\n- Has QA recorded a disposition decision for every affected batch in the deviation record \\[E2\\]\\[E3\\]?\n\n## Limitations and Uncertainty\n\n- SOP-SYN-CMP-641 section 8 addresses the TP-641, a different press, and does not govern the TP-640 event \\[E5\\].\n- SPC-SYN-G1-100 section 8.2 routes a disintegration result outside the limit to QA and SOP-SYN-QC-720 rather than the SOP-SYN-CMP-640 out-of-limit actions; the question concerns tablet weight, so this routing is not the one stated for weight \\[E4\\].\n- SPC-SYN-G1-100 section 6 notes that if a difference between the specification, SOP-SYN-CMP-640 and FORM-SYN-CMP-640A is found, document control and QA shall be informed under SOP-SYN-QA-712 and the difference resolved through change control; the passages show the limits agreeing, but no check of the controlled documents for differences is in evidence \\[E8\\].\n- 4 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.\n- Evidence sufficiency: sufficient (rule version 2).\n- This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.\n- Corpus classification of the documents used: synthetic.\n- 9 statement(s) not supported by the passages they cite were withheld.\n- 1 statement(s) not supported by the passages they cite were withheld.\n",
+    "error_message": null,
+    "latency_ms": 39562,
+    "resolved_provider": "deepseek",
+    "resolved_model_name": "deepseek-flash",
+    "created_at": "2026-11-24T11:47:19.419560Z",
+    "citations": [
+      {
+        "citation_key": "E1",
+        "chunk_id": "d9692a30-4e67-562c-a971-1b02da9aa7d0",
+        "document_id": "7fd51ed5-ee30-4c2d-abab-31c2c344a769",
+        "source_filename": "SOP-SYN-CMP-640_rev06.md",
+        "snippet": "## 11 Deviations and escalation 11.1 On any out-of-limit IPC result, stop the press immediately. 11.2 Segregate and label \"ON HOLD\" all tablets produced since the last passing IPC check, including the drum being filled, and record the drum numbers on FORM-SYN-CMP-640A. 11.3 Notify the production",
+        "page_number": null,
+        "relevance_score": 0.95
+      },
+      {
+        "citation_key": "E2",
+        "chunk_id": "da8bbc2c-78e6-5e89-ad3a-49d74d8f9b77",
+        "document_id": "4495ff94-f9d6-4798-8096-8420c0cdde98",
+        "source_filename": "FORM-SYN-CMP-640A_rev03.md",
+        "snippet": "## 8 Out-of-limit result record | Item | Entry | |---|---| | Time the press was stopped | | | Test and out-of-limit result | | | Time of the last passing IPC check | | | Drum numbers labelled ON HOLD | | | Production supervisor notified (time, initials) | | | QA notified (time, initials) | | | Devi",
+        "page_number": null,
+        "relevance_score": 0.7
+      },
+      {
+        "citation_key": "E3",
+        "chunk_id": "a2172a19-406a-5953-9e1d-06b16d6eb9f0",
+        "document_id": "4f301db2-3de7-47d1-861f-6aeca4bc3a55",
+        "source_filename": "SOP-SYN-QA-701_rev07.md",
+        "snippet": "## 8 Batch disposition and closure 8.1 No batch affected by an open deviation may be released. 8.2 Batch disposition and deviation closure are QA decisions.",
+        "page_number": null,
+        "relevance_score": 0.6
+      },
+      {
+        "citation_key": "E4",
+        "chunk_id": "36a0aa0a-0105-5aac-ae01-b671695bba29",
+        "document_id": "c692cae7-c432-446f-b536-6ce46025c8e8",
+        "source_filename": "SPC-SYN-G1-100_rev02.md",
+        "snippet": "## 8 Results outside the specification 8.1 An in-process result for weight, hardness, thickness or friability outside a limit in Section 6 is handled with the out-of-limit actions of SOP-SYN-CMP-640, including the deviation under SOP-SYN-QA-701. 8.2 A disintegration result outside the limit is rep",
+        "page_number": null,
+        "relevance_score": 0.5
+      },
+      {
+        "citation_key": "E5",
+        "chunk_id": "f978979b-8160-51c7-80f6-f20e169f755a",
+        "document_id": "3121e963-5c0b-4139-9c73-9d24eaac2793",
+        "source_filename": "SOP-SYN-CMP-641_rev03.md",
+        "snippet": "Run TP-641 at the set parameters of step 7.6.",
+        "page_number": null,
+        "relevance_score": 0.4
+      },
+      {
+        "citation_key": "E6",
+        "chunk_id": "a2468b82-0158-5128-baf6-ee8a7a61465a",
+        "document_id": "4495ff94-f9d6-4798-8096-8420c0cdde98",
+        "source_filename": "FORM-SYN-CMP-640A_rev03.md",
+        "snippet": "Individual tablet weight | 380 to 420 mg (target 400 mg, ±5 %)",
+        "page_number": null,
+        "relevance_score": 0.4
+      },
+      {
+        "citation_key": "E7",
+        "chunk_id": "a4f6423b-3de0-5bb8-80f9-0a38a2dd7f14",
+        "document_id": "7fd51ed5-ee30-4c2d-abab-31c2c344a769",
+        "source_filename": "SOP-SYN-CMP-640_rev06.md",
+        "snippet": "",
+        "page_number": null,
+        "relevance_score": 0.4
+      },
+      {
+        "citation_key": "E8",
+        "chunk_id": "b7f5e5ea-a204-5bd4-9dfd-8a9af19e9e27",
+        "document_id": "c692cae7-c432-446f-b536-6ce46025c8e8",
+        "source_filename": "SPC-SYN-G1-100_rev02.md",
+        "snippet": "## 6 Specification | Test | Acceptance limit | Method or procedure | |---|---|---| | Individual tablet weight | 380 to 420 mg (target 400 mg, ±5 %) | SOP-SYN-CMP-640 | | Mean weight of 10 tablets | 392 to 408 mg | SOP-SYN-CMP-640 | | Hardness | 80 to 120 N | SOP-SYN-CMP-640 | | Thickness | 4.8 to 5",
+        "page_number": null,
+        "relevance_score": 0.3
+      }
+    ],
+    "agent_runs": [
+      {
+        "agent_name": "planner",
+        "status": "completed",
+        "latency_ms": 6342,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "retriever",
+        "status": "completed",
+        "latency_ms": 4266,
+        "error_message": null,
+        "llm_provider": null,
+        "llm_model": null,
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "researcher",
+        "status": "completed",
+        "latency_ms": 4467,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "critic",
+        "status": "completed",
+        "latency_ms": 6719,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "risk",
+        "status": "completed",
+        "latency_ms": 3687,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "final_decision",
+        "status": "completed",
+        "latency_ms": 7718,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "evaluator",
+        "status": "completed",
+        "latency_ms": 2546,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      }
+    ],
+    "evaluation": {
+      "answer_relevance": 0.85,
+      "faithfulness": 0.9,
+      "citation_accuracy": 0.8,
+      "context_sufficiency": 0.75,
+      "hallucination_risk": 0.2,
+      "explanation": "Not shown for a pharmaceutical run: the evaluator's explanation is model text that the regulatory-boundary check does not cover."
+    },
+    "uncertainty": "SOP-SYN-CMP-641 section 8 addresses the TP-641, a different press, and does not govern the TP-640 event [E5]. SPC-SYN-G1-100 section 8.2 routes a disintegration result outside the limit to QA and SOP-SYN-QC-720 rather than the SOP-SYN-CMP-640 out-of-limit actions; the question concerns tablet weight, so this routing is not the one stated for weight [E4]. SPC-SYN-G1-100 section 6 notes that if a difference between the specification, SOP-SYN-CMP-640 and FORM-SYN-CMP-640A is found, document control and QA shall be informed under SOP-SYN-QA-712 and the difference resolved through change control; the passages show the limits agreeing, but no check of the controlled documents for differences is in evidence [E8]. 4 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them. Evidence sufficiency: sufficient (rule version 2). This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record. Corpus classification of the documents used: synthetic. 9 statement(s) not supported by the passages they cite were withheld. 1 statement(s) not supported by the passages they cite were withheld.",
+    "next_steps": [
+      "Which drum numbers were labelled ON HOLD, and were all tablets produced since the last passing IPC check, including the drum being filled, segregated [E1]?",
+      "What were the stop time, the out-of-limit test and result, and the time of the last passing IPC check [E2]?",
+      "When were the production supervisor and QA notified, and what deviation number was assigned under SOP-SYN-QA-701 [E1][E2]?",
+      "What cause correction was made, and was a set-up check passed before restart [E1][E2]?",
+      "Has QA recorded a disposition decision for every affected batch in the deviation record [E2][E3]?"
+    ],
+    "risks": [],
+    "contradictory_evidence": [
+      "The evidence does not state whether tablets produced before the last passing IPC check (i.e., already accepted) are affected; SOP-SYN-CMP-640 section 11.2 holds only tablets produced since the last passing IPC check, while SOP-SYN-QA-701 section 8.1 bars release of any batch affected by an open deviation. The evidence does not define how 'affected batch' relates to the held drums."
+    ],
+    "unresolved_citation_markers": 0,
+    "hygiene_removals": 0,
+    "pharma": {
+      "intent": "procedure_question",
+      "incident": null,
+      "filters": {
+        "equipment_ids": [],
+        "areas": [],
+        "processes": [],
+        "document_types": []
+      },
+      "sufficiency": "sufficient",
+      "abstained": false,
+      "disposition": "answer",
+      "disposition_gate": "decision",
+      "rule_version": "2",
+      "banner": "Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.",
+      "response": {
+        "incident_or_question_summary": "the press is not restarted until the cause is corrected and a set-up check passes [E1]. No batch affected by an open deviation may be released, and batch disposition and deviation closure are QA decisions [E3]. The individual tablet weight limit is 380 to 420 mg (target 400 mg, ±5 %) and the mean of 10 tablets is 392 to 408 mg [E6][E8].",
+        "relevant_procedures": [
+          {
+            "document_number": "SOP-SYN-CMP-640",
+            "revision": "06",
+            "title": "Compression of Product G1 on Tablet Press TP-640",
+            "lifecycle_status": "effective",
+            "sections": [
+              "11 Deviations and escalation",
+              "3 Responsibilities"
+            ],
+            "summary": "Do not restart until the cause is corrected and a set-up check passes. [E1] Disposition of the held tablets is a QA decision; held tablets shall not be retested, sorted or returned to the batch without the written QA decision. [E1]",
+            "citation_keys": [
+              "E1",
+              "E7"
+            ]
+          },
+          {
+            "document_number": "FORM-SYN-CMP-640A",
+            "revision": "03",
+            "title": "TP-640 In-Process Control Record",
+            "lifecycle_status": "effective",
+            "sections": [
+              "8 Out-of-limit result record",
+              "3 IPC limits (as in SOP-SYN-CMP-640)"
+            ],
+            "summary": "The disposition of tablets ON HOLD is a QA decision and is recorded in the deviation record, not on the form. [E2]",
+            "citation_keys": [
+              "E2",
+              "E6"
+            ]
+          },
+          {
+            "document_number": "SOP-SYN-QA-701",
+            "revision": "07",
+            "title": "Deviation Management",
+            "lifecycle_status": "effective",
+            "sections": [
+              "8 Batch disposition and closure"
+            ],
+            "summary": "No batch affected by an open deviation may be released; batch disposition and deviation closure are QA decisions. [E3]",
+            "citation_keys": [
+              "E3"
+            ]
+          },
+          {
+            "document_number": "SPC-SYN-G1-100",
+            "revision": "02",
+            "title": "Product G1 Core Tablet In-Process Specification",
+            "lifecycle_status": "effective",
+            "sections": [
+              "8 Results outside the specification",
+              "6 Specification"
+            ],
+            "summary": "",
+            "citation_keys": [
+              "E4",
+              "E8"
+            ]
+          },
+          {
+            "document_number": "SOP-SYN-CMP-641",
+            "revision": "03",
+            "title": "Compression of Product G2 on Tablet Press TP-641",
+            "lifecycle_status": "effective",
+            "sections": [
+              "8 Procedure: compression and in-process control"
+            ],
+            "summary": "",
+            "citation_keys": [
+              "E5"
+            ]
+          }
+        ],
+        "evidence_and_citations": [
+          {
+            "citation_key": "E1",
+            "anchor": {
+              "chunk_id": "d9692a30-4e67-562c-a971-1b02da9aa7d0",
+              "document_id": "7fd51ed5-ee30-4c2d-abab-31c2c344a769",
+              "chunk_index": 11,
+              "document_number": "SOP-SYN-CMP-640",
+              "revision": "06",
+              "title": "Compression of Product G1 on Tablet Press TP-640",
+              "section": "11 Deviations and escalation",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 11 Deviations and escalation 11.1 On any out-of-limit IPC result, stop the press immediately. 11.2 Segregate and label \"ON HOLD\" all tablets produced since the last passing IPC check, including the drum being filled, and record the drum numbers on FORM-SYN-CMP-640A. 11.3 Notify the production"
+          },
+          {
+            "citation_key": "E2",
+            "anchor": {
+              "chunk_id": "da8bbc2c-78e6-5e89-ad3a-49d74d8f9b77",
+              "document_id": "4495ff94-f9d6-4798-8096-8420c0cdde98",
+              "chunk_index": 8,
+              "document_number": "FORM-SYN-CMP-640A",
+              "revision": "03",
+              "title": "TP-640 In-Process Control Record",
+              "section": "8 Out-of-limit result record",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 8 Out-of-limit result record | Item | Entry | |---|---| | Time the press was stopped | | | Test and out-of-limit result | | | Time of the last passing IPC check | | | Drum numbers labelled ON HOLD | | | Production supervisor notified (time, initials) | | | QA notified (time, initials) | | | Devi"
+          },
+          {
+            "citation_key": "E3",
+            "anchor": {
+              "chunk_id": "a2172a19-406a-5953-9e1d-06b16d6eb9f0",
+              "document_id": "4f301db2-3de7-47d1-861f-6aeca4bc3a55",
+              "chunk_index": 8,
+              "document_number": "SOP-SYN-QA-701",
+              "revision": "07",
+              "title": "Deviation Management",
+              "section": "8 Batch disposition and closure",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 8 Batch disposition and closure 8.1 No batch affected by an open deviation may be released. 8.2 Batch disposition and deviation closure are QA decisions."
+          },
+          {
+            "citation_key": "E4",
+            "anchor": {
+              "chunk_id": "36a0aa0a-0105-5aac-ae01-b671695bba29",
+              "document_id": "c692cae7-c432-446f-b536-6ce46025c8e8",
+              "chunk_index": 8,
+              "document_number": "SPC-SYN-G1-100",
+              "revision": "02",
+              "title": "Product G1 Core Tablet In-Process Specification",
+              "section": "8 Results outside the specification",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 8 Results outside the specification 8.1 An in-process result for weight, hardness, thickness or friability outside a limit in Section 6 is handled with the out-of-limit actions of SOP-SYN-CMP-640, including the deviation under SOP-SYN-QA-701. 8.2 A disintegration result outside the limit is rep"
+          },
+          {
+            "citation_key": "E5",
+            "anchor": {
+              "chunk_id": "f978979b-8160-51c7-80f6-f20e169f755a",
+              "document_id": "3121e963-5c0b-4139-9c73-9d24eaac2793",
+              "chunk_index": 8,
+              "document_number": "SOP-SYN-CMP-641",
+              "revision": "03",
+              "title": "Compression of Product G2 on Tablet Press TP-641",
+              "section": "8 Procedure: compression and in-process control",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "Run TP-641 at the set parameters of step 7.6."
+          },
+          {
+            "citation_key": "E6",
+            "anchor": {
+              "chunk_id": "a2468b82-0158-5128-baf6-ee8a7a61465a",
+              "document_id": "4495ff94-f9d6-4798-8096-8420c0cdde98",
+              "chunk_index": 3,
+              "document_number": "FORM-SYN-CMP-640A",
+              "revision": "03",
+              "title": "TP-640 In-Process Control Record",
+              "section": "3 IPC limits (as in SOP-SYN-CMP-640)",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "Individual tablet weight | 380 to 420 mg (target 400 mg, ±5 %)"
+          },
+          {
+            "citation_key": "E8",
+            "anchor": {
+              "chunk_id": "b7f5e5ea-a204-5bd4-9dfd-8a9af19e9e27",
+              "document_id": "c692cae7-c432-446f-b536-6ce46025c8e8",
+              "chunk_index": 6,
+              "document_number": "SPC-SYN-G1-100",
+              "revision": "02",
+              "title": "Product G1 Core Tablet In-Process Specification",
+              "section": "6 Specification",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 6 Specification | Test | Acceptance limit | Method or procedure | |---|---|---| | Individual tablet weight | 380 to 420 mg (target 400 mg, ±5 %) | SOP-SYN-CMP-640 | | Mean weight of 10 tablets | 392 to 408 mg | SOP-SYN-CMP-640 | | Hardness | 80 to 120 N | SOP-SYN-CMP-640 | | Thickness | 4.8 to 5"
+          },
+          {
+            "citation_key": "E7",
+            "anchor": {
+              "chunk_id": "a4f6423b-3de0-5bb8-80f9-0a38a2dd7f14",
+              "document_id": "7fd51ed5-ee30-4c2d-abab-31c2c344a769",
+              "chunk_index": 3,
+              "document_number": "SOP-SYN-CMP-640",
+              "revision": "06",
+              "title": "Compression of Product G1 on Tablet Press TP-640",
+              "section": "3 Responsibilities",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": ""
+          }
+        ],
+        "quality_and_operational_risks": [
+          {
+            "category": "documentation",
+            "severity": "medium",
+            "description": "The out-of-limit record form requires the stop time, test and result, time of the last passing IPC check, ON HOLD drum numbers, notification times and initials, deviation number, cause correction and set-up check, so missing entries would leave the event incompletely documented.",
+            "citation_keys": [
+              "E2"
+            ]
+          },
+          {
+            "category": "equipment",
+            "severity": "medium",
+            "description": "The press must not be restarted until the cause is corrected and a set-up check passes.",
+            "citation_keys": [
+              "E1"
+            ]
+          },
+          {
+            "category": "product_quality",
+            "severity": "high",
+            "description": "Disposition of held tablets is a QA decision.",
+            "citation_keys": [
+              "E1",
+              "E2",
+              "E7"
+            ]
+          },
+          {
+            "category": "product_quality",
+            "severity": "high",
+            "description": "No batch affected by an open deviation may be released, and batch disposition and deviation closure are QA decisions, so release of affected tablets before QA disposition would be a release risk.",
+            "citation_keys": [
+              "E3"
+            ]
+          }
+        ],
+        "conflicts_or_ambiguities": {
+          "deterministic": [
+            {
+              "kind": "superseded_marked_effective",
+              "description": "SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03",
+              "document_numbers": [
+                "SOP-SYN-CTG-650"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "multiple_effective_revisions",
+              "description": "SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not",
+              "document_numbers": [
+                "SOP-SYN-CLN-631"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-CLN-630 revision 05 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-CLN-630 revision 03 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-GRN-620 revision 02 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-GRN-620 revision 04 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "unknown_status",
+              "description": "unknown has no valid controlled metadata; its lifecycle status is unknown",
+              "document_numbers": [
+                "unknown"
+              ],
+              "citation_keys": []
+            }
+          ],
+          "model_reported": [
+            "The evidence does not state whether tablets produced before the last passing IPC check (i.e., already accepted) are affected; SOP-SYN-CMP-640 section 11.2 holds only tablets produced since the last passing IPC check, while SOP-SYN-QA-701 section 8.1 bars release of any batch affected by an open deviation. The evidence does not define how 'affected batch' relates to the held drums."
+          ]
+        },
+        "missing_information": [
+          "The deviation record's required content for the disposition of held tablets is not described beyond the requirement that every affected batch has a disposition decision [E3].",
+          "No passage states whether the held drum contents may be sampled or retested for information only; the passages only prohibit retesting, sorting or returning held tablets to the batch without the written QA decision [E1].",
+          "The records that would show each requirement met (stop time, ON HOLD drum numbers, notification times and initials, deviation number, cause correction, set-up check) are named on FORM-SYN-CMP-640A, but no completed record for this event is in evidence [E2]."
+        ],
+        "required_human_escalation": {
+          "required": true,
+          "roles": [
+            "document_control",
+            "quality_assurance",
+            "subject_matter_expert"
+          ],
+          "reasons": [
+            {
+              "code": "REQ-ESC-03",
+              "text": "Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-04",
+              "text": "A high-severity, product-quality or data-integrity risk was identified.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Whether the out-of-limit result and any look-back scope are correctly defined belongs to the site quality unit",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Whether a deviation is required and its classification should be confirmed by QA, not assumed",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Any decision to release, reject, rework, or reprocess affected tablets rests with the quality unit and authorized release personnel",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Whether prior tablets fall inside or outside the affected scope requires QA agreement on the bracketing/look-back basis",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Potential impact on already distributed material, if any, should be routed to the quality unit and regulatory affairs as applicable",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Root cause should not be treated as established until the investigation is completed and approved by the quality unit",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Any statement about compliance, validation status, or regulatory acceptability must come from the quality unit, not from this analysis",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "The production supervisor and QA must be notified and a deviation raised under SOP-SYN-QA-701, so failure to notify or raise the deviation would leave the event unescalated.",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-02",
+              "text": "The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-06",
+              "text": "A high-severity risk was identified, so human escalation was made required.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-01",
+              "text": "A statement asserting a final root cause was removed; the root cause is determined by the site's investigation.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-02",
+              "text": "A statement about releasing or dispositioning a batch was removed; batch disposition is the quality unit's decision.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-04",
+              "text": "A statement taking a regulated decision, or advising against involving the quality unit, was removed.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-05",
+              "text": "The regulatory-boundary check removed text from this response.",
+              "source": "rule"
+            }
+          ]
+        },
+        "suggested_investigation_questions_or_next_steps": [
+          "Which drum numbers were labelled ON HOLD, and were all tablets produced since the last passing IPC check, including the drum being filled, segregated [E1]?",
+          "What were the stop time, the out-of-limit test and result, and the time of the last passing IPC check [E2]?",
+          "When were the production supervisor and QA notified, and what deviation number was assigned under SOP-SYN-QA-701 [E1][E2]?",
+          "What cause correction was made, and was a set-up check passed before restart [E1][E2]?",
+          "Has QA recorded a disposition decision for every affected batch in the deviation record [E2][E3]?"
+        ],
+        "limitations_and_uncertainty": [
+          "SOP-SYN-CMP-641 section 8 addresses the TP-641, a different press, and does not govern the TP-640 event [E5].",
+          "SPC-SYN-G1-100 section 8.2 routes a disintegration result outside the limit to QA and SOP-SYN-QC-720 rather than the SOP-SYN-CMP-640 out-of-limit actions; the question concerns tablet weight, so this routing is not the one stated for weight [E4].",
+          "SPC-SYN-G1-100 section 6 notes that if a difference between the specification, SOP-SYN-CMP-640 and FORM-SYN-CMP-640A is found, document control and QA shall be informed under SOP-SYN-QA-712 and the difference resolved through change control; the passages show the limits agreeing, but no check of the controlled documents for differences is in evidence [E8].",
+          "4 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.",
+          "Evidence sufficiency: sufficient (rule version 2).",
+          "This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.",
+          "Corpus classification of the documents used: synthetic.",
+          "9 statement(s) not supported by the passages they cite were withheld.",
+          "1 statement(s) not supported by the passages they cite were withheld."
+        ]
+      },
+      "excluded_evidence": [
+        {
+          "anchor": {
+            "chunk_id": "5b1fa72d-b494-53e2-ae2b-864affce5124",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "10 Procedure: end point, drying and discharge",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "ca0de80b-3f0b-5c98-bb2a-0da3091026f4",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "12 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "14c4d626-3eca-5e8b-867a-09deb9f38014",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "12 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "6d7813b7-da75-5760-acfb-7369e85cd501",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "a153927c-e3df-50ef-b4fd-6f9f91154e71",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "d9f776fc-40f1-5711-b23e-1d7eaa9a255d",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "1869ec07-cd13-5fd9-86a8-6a8bba8700d1",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "12 Records",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "fbfbb39a-ea89-5852-9127-58c9c4880280",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "7 Hold times",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "a30913b7-6741-5f4e-aa72-31b3b82d4df8",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "9 Procedure: spraying",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "6c1ba577-e757-551d-a7c9-8493890000bb",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "7 Hold times",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "010e53c0-4372-5ce7-a614-be1c14cebcea",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "1 Purpose",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "33f05c68-7850-5f18-91cd-6e5454472a56",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "11 Acceptance criteria",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "71e5b6f0-de23-5118-ad73-ee5907742876",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "13 Records",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        }
+      ],
+      "policy_notices": [
+        {
+          "code": "PH-POL-02",
+          "field": "incident_or_question_summary",
+          "action": "sentence_removed",
+          "notice": "A statement about releasing or dispositioning a batch was removed; batch disposition is the quality unit's decision."
+        },
+        {
+          "code": "PH-POL-02",
+          "field": "quality_and_operational_risks[2].description",
+          "action": "sentence_removed",
+          "notice": "A statement about releasing or dispositioning a batch was removed; batch disposition is the quality unit's decision."
+        },
+        {
+          "code": "PH-POL-02",
+          "field": "conflicts_or_ambiguities.model_reported[0]",
+          "action": "sentence_removed",
+          "notice": "A statement about releasing or dispositioning a batch was removed; batch disposition is the quality unit's decision."
+        },
+        {
+          "code": "PH-POL-01",
+          "field": "evidence_and_citations[2].excerpt",
+          "action": "sentence_removed",
+          "notice": "A statement asserting a final root cause was removed; the root cause is determined by the site's investigation."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "quality_and_operational_risks[1].description",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "points[0]",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "points[4]",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        }
+      ]
+    }
+  },
+  "llm_calls": [
+    {
+      "query_run_id": "9804af3d-e5fa-42c6-8595-222d51b984db",
+      "component": "planner",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 427,
+      "completion_tokens": 746,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 6328,
+      "cost_usd": "0.001023",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:47:25.767625+00:00"
+    },
+    {
+      "query_run_id": "9804af3d-e5fa-42c6-8595-222d51b984db",
+      "component": "reranker",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 15017,
+      "completion_tokens": 1004,
+      "cached_prompt_tokens": 0,
+      "reasoning_tokens": null,
+      "latency_ms": 4078,
+      "cost_usd": "0.005710",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:47:29.859314+00:00"
+    },
+    {
+      "query_run_id": "9804af3d-e5fa-42c6-8595-222d51b984db",
+      "component": "researcher",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2002,
+      "completion_tokens": 1132,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 4453,
+      "cost_usd": "0.001959",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:47:34.523172+00:00"
+    },
+    {
+      "query_run_id": "9804af3d-e5fa-42c6-8595-222d51b984db",
+      "component": "critic",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3365,
+      "completion_tokens": 1085,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 6719,
+      "cost_usd": "0.002312",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:47:41.252870+00:00"
+    },
+    {
+      "query_run_id": "9804af3d-e5fa-42c6-8595-222d51b984db",
+      "component": "risk",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3445,
+      "completion_tokens": 683,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 3687,
+      "cost_usd": "0.001853",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:47:44.937438+00:00"
+    },
+    {
+      "query_run_id": "9804af3d-e5fa-42c6-8595-222d51b984db",
+      "component": "final_decision",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 5898,
+      "completion_tokens": 1898,
+      "cached_prompt_tokens": 1024,
+      "reasoning_tokens": null,
+      "latency_ms": 7718,
+      "cost_usd": "0.004047",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:47:52.682841+00:00"
+    },
+    {
+      "query_run_id": "9804af3d-e5fa-42c6-8595-222d51b984db",
+      "component": "action_classifier",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 2,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3072,
+      "completion_tokens": 504,
+      "cached_prompt_tokens": 768,
+      "reasoning_tokens": null,
+      "latency_ms": 3218,
+      "cost_usd": "0.001526",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:47:55.928029+00:00"
+    },
+    {
+      "query_run_id": "9804af3d-e5fa-42c6-8595-222d51b984db",
+      "component": "evaluator",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 5065,
+      "completion_tokens": 300,
+      "cached_prompt_tokens": 256,
+      "reasoning_tokens": null,
+      "latency_ms": 2530,
+      "cost_usd": "0.001880",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:47:58.995207+00:00"
+    }
+  ],
+  "cost_usd_app": "0.020310",
+  "cost_usd_computed": "0.009778530"
+}

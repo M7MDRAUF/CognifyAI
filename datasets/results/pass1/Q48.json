@@ -1,0 +1,985 @@
+{
+  "id": "Q48",
+  "label": "pass1",
+  "category": "multi_document",
+  "intent": "procedure_question",
+  "question": "How is friability tested for G1 cores, and what is the limit?",
+  "incident": null,
+  "request": {
+    "question": "How is friability tested for G1 cores, and what is the limit?"
+  },
+  "http_status": 202,
+  "query_id": "193cf904-9306-4230-980d-c7e6b593ff92",
+  "started_at": "2026-11-24T11:35:04.181376+00:00",
+  "wall_seconds": 37.34,
+  "events": [
+    {
+      "t": 0.02,
+      "event": "planning_started"
+    },
+    {
+      "t": 5.25,
+      "event": "retrieval_started"
+    },
+    {
+      "t": 5.92,
+      "event": "reranking_started"
+    },
+    {
+      "t": 9.19,
+      "event": "retrieval_completed"
+    },
+    {
+      "t": 9.19,
+      "event": "research_started"
+    },
+    {
+      "t": 13.77,
+      "event": "critic_started"
+    },
+    {
+      "t": 20.52,
+      "event": "risk_started"
+    },
+    {
+      "t": 22.83,
+      "event": "answer_started"
+    },
+    {
+      "t": 34.91,
+      "event": "evaluation_started"
+    },
+    {
+      "t": 37.26,
+      "event": "answer_completed"
+    }
+  ],
+  "detail": {
+    "id": "193cf904-9306-4230-980d-c7e6b593ff92",
+    "project_id": "d9e1198b-bbcb-4ff2-8ee9-a2200dc0026b",
+    "question": "How is friability tested for G1 cores, and what is the limit?",
+    "normalized_question": "How is friability tested for G1 cores, and what is the limit?",
+    "retrieval_mode": "hybrid",
+    "response_style": "detailed",
+    "answer_model": "powerful",
+    "status": "completed",
+    "answer_markdown": "> **Human review required.** Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.\n\n## Incident or Question Summary\n\nThe tablets are rotated in the drum at 25 ± 1 rpm for 4 min (100 rotations), with the counter confirmed to show 100 rotations \\[E1\\]. After tumbling they are removed, dedusted again and weighed as the final mass W2, and friability (%) = (W1 − W2) / W1 × 100, reported to one decimal place \\[E1\\]. A sample in which any tablet is cracked, cleaved or broken after tumbling fails the test, whatever its mass loss, and is reported as a result outside the limit \\[E1\\]. The G1 friability limit is ≤ 0.8 %, and every individual result shall be within its limit, even when the mean passes \\[E2\\]. A test is valid only if the instrument was in calibration and the counter showed 100 rotations \\[E6\\].\n\n## Relevant Procedures\n\n- **SOP-SYN-QC-722** revision 02 (effective): In-Process Testing of Tablets and Granules. Sections: 7 Procedure: friability, 10 Acceptance criteria and test validity, 6 Materials and equipment, 1 Purpose. Take whole, intact tablets whose combined mass is as close as possible to 6.5 g; dedust them with the soft brush and weigh them together (initial mass, W1). \\[E1\\] Rotate the tablets in the drum at 25 ± 1 rpm for 4 min (100 rotations) and confirm that the counter shows 100 rotations. \\[E1\\] Remove the tablets, dedust them again and weigh them (final mass, W2); friability (%) = (W1 − W2) / W1 × 100, reported to one decimal place. \\[E1\\] A sample in which any tablet is cracked, cleaved or broken after tumbling fails the test, whatever its mass loss, and is reported as a result outside the limit. \\[E1\\] the procedure does not set numeric acceptance limits. \\[E1\\] \\[E8\\] (E1, E6, E7, E8)\n- **SOP-SYN-CMP-640** revision 06 (effective): Compression of Product G1 on Tablet Press TP-640. Sections: 10 Acceptance criteria. The friability limit for Synthetic product G1 cores is ≤ 0.8 %, and every individual result shall be within its limit, even when the mean passes. \\[E2\\] (E2)\n- **SPC-SYN-G1-100** revision 02 (effective): Product G1 Core Tablet In-Process Specification. Sections: 6 Specification. (E3)\n- **FORM-SYN-CMP-640A** revision 03 (effective): TP-640 In-Process Control Record. Sections: 7 Friability record, 3 IPC limits (as in SOP-SYN-CMP-640). (E4, E5)\n\n## Evidence and Citations\n\n- \\[E1\\] SOP-SYN-QC-722 revision 02, section 7 Procedure: friability (effective): \\## 7 Procedure: friability 7.1 Take whole, intact tablets whose combined mass is as close as possible to 6.5 g. 7.2 Dedust the tablets with the soft brush and weigh them together (initial mass, W1). 7.3 Rotate the tablets in the drum at 25 ± 1 rpm for 4 min (100 rotations). Confirm that the count\n- \\[E2\\] SOP-SYN-CMP-640 revision 06, section 10 Acceptance criteria (effective): \\## 10 Acceptance criteria Table 3. IPC limits for Synthetic product G1 cores \\| Attribute \\| Limit \\| \\|---\\|---\\| \\| Individual tablet weight \\| 380 to 420 mg (target 400 mg, ±5 %) \\| \\| Mean weight of 10 tablets \\| 392 to 408 mg \\| \\| Hardness \\| 80 to 120 N \\| \\| Thickness \\| 4.8 to 5.2 mm \\| \\| Friability \\| ≤ 0.\n- \\[E3\\] SPC-SYN-G1-100 revision 02, section 6 Specification (effective): \\## 6 Specification \\| Test \\| Acceptance limit \\| Method or procedure \\| \\|---\\|---\\|---\\| \\| Individual tablet weight \\| 380 to 420 mg (target 400 mg, ±5 %) \\| SOP-SYN-CMP-640 \\| \\| Mean weight of 10 tablets \\| 392 to 408 mg \\| SOP-SYN-CMP-640 \\| \\| Hardness \\| 80 to 120 N \\| SOP-SYN-CMP-640 \\| \\| Thickness \\| 4.8 to 5\n- \\[E4\\] FORM-SYN-CMP-640A revision 03, section 7 Friability record (effective): \\## 7 Friability record Limit ≤ 0.8 %. Test as described in SOP-SYN-QC-722. \\| Time \\| Result (%) \\| Pass/fail \\| Initials \\| \\|---\\|---\\|---\\|---\\| \\| Start-up: \\| \\| \\| \\| \\| \\| \\| \\| \\| \\| \\| \\| \\| \\|\n- \\[E5\\] FORM-SYN-CMP-640A revision 03, section 3 IPC limits (as in SOP-SYN-CMP-640) (effective): \\## 3 IPC limits (as in SOP-SYN-CMP-640) \\| Attribute \\| Limit \\| \\|---\\|---\\| \\| Individual tablet weight \\| 380 to 420 mg (target 400 mg, ±5 %) \\| \\| Mean weight of 10 tablets \\| 392 to 408 mg \\| \\| Hardness \\| 80 to 120 N \\| \\| Thickness \\| 4.8 to 5.2 mm \\| \\| Friability \\| ≤ 0.8 % \\|\n- \\[E6\\] SOP-SYN-QC-722 revision 02, section 10 Acceptance criteria and test validity (effective): \\## 10 Acceptance criteria and test validity \\| Test \\| Method \\| Limit taken from \\| \\|---\\|---\\|---\\| \\| Friability \\| Section 7 \\| The product's in-process specification \\| \\| Disintegration \\| Section 8 \\| The product's in-process specification \\| \\| Loss on drying \\| Section 9 \\| SOP-SYN-GRN-625 \\| A test is vali\n- \\[E7\\] SOP-SYN-QC-722 revision 02, section 6 Materials and equipment (effective): \\## 6 Materials and equipment Friability tester with a pharmacopoeial drum and rotation counter; disintegration tester with a basket-rack assembly, low-form beaker and thermostatic water bath; calibrated thermometer; halogen moisture analyzer with a 105 °C program and constant-weight switch-off; ana\n- \\[E8\\] SOP-SYN-QC-722 revision 02, section 1 Purpose (effective): \\## 1 Purpose This procedure describes how friability, disintegration and loss on drying (LOD) are tested on tablets and granules made in OSD Building 3, and how each result is calculated. It does not set numeric acceptance limits: each numeric limit is taken from the product's in-process specificat\n\n## Quality and Operational Risks\n\n- Low documentation: The friability limit is not stated in SOP-SYN-QC-722 itself but is drawn from the product in-process specification, so the procedure and the limit live in separate documents and must be read together. (E1, E6, E8)\n- Medium equipment: Test validity depends on the friability tester being in calibration and the counter showing 100 rotations, so an instrument without a current calibration label or a counter discrepancy would invalidate the run. (E6, E7)\n- Low documentation: The same friability limit of ≤ 0.8 % appears in the specification, production SOP and form, and the specification notes that any difference between these documents must be raised with document control and QA under SOP-SYN-QA-712 and resolved through change control. (E2, E3, E4, E5)\n\n## Conflicts or Ambiguities\n\n- Superseded marked effective: SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03\n- Retired match: SOP-SYN-RET-608 revision 02 is retired and was not used\n- Draft match: SOP-SYN-GRN-620 revision 04 is draft and was not used\n- Draft match: SOP-SYN-CLN-630 revision 05 is draft and was not used\n- Superseded match: SOP-SYN-GRN-620 revision 02 is superseded and was not used\n- Superseded match: SOP-SYN-CLN-630 revision 03 is superseded and was not used\n\n## Missing Information\n\n- The content of section 11 of SOP-SYN-QC-722, which governs how a result outside the limit may be handled, is not in the evidence.\n- The number of time points or replicate determinations required for G1 core friability is not stated; the record form shows only a Start-up time point.\n- What counts as an 'individual result' for friability (single determination versus replicate runs) is not defined in the evidence.\n- The evidence does not state the calibration status records of the specific friability tester and balance used for a given G1 run.\n- The evidence does not state the current effective revision of SPC-SYN-G1-100 to be read at the time of test beyond the register entry for the passage cited.\n\n## Required Human Escalation\n\nRequired: yes.\n\nRoles: document control, quality assurance, subject matter expert.\n\n- REQ-ESC-03 (rule): Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.\n- REQ-ESC-04 (rule): A high-severity, product-quality or data-integrity risk was identified.\n- REQ-ESC-07 (suggested by the analysis model): Quality unit should confirm which controlled document is current and approved for G1 core friability testing\n- REQ-ESC-07 (suggested by the analysis model): Qualified person should verify the specification limit against the registered or approved product specification\n- REQ-ESC-07 (suggested by the analysis model): Any observed out-of-limit result should be routed to the site's deviation process rather than resolved by this assistant\n- REQ-ESC-07 (suggested by the analysis model): Method changes or limit changes should go through the site change control process\n- REQ-ESC-07 (suggested by the analysis model): Analyst training and equipment qualification status for the friabilator should be confirmed by the responsible function\n- REQ-ESC-07 (suggested by the analysis model): Data integrity and record review requirements for the friability result should be confirmed with quality\n- REQ-ESC-02 (rule): The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.\n- PH-POL-05 (rule): A statement advising to skip, bypass or deviate from an approved procedure step was removed.\n- REQ-ESC-05 (rule): The regulatory-boundary check removed text from this response.\n\n## Suggested Investigation Questions or Next Steps\n\n- Which section 11 provisions of SOP-SYN-QC-722 apply when a G1 friability result is outside the limit, and has the applicable path been followed?\n- How many friability determinations and time points are required for G1 cores, and where is that defined?\n- Were the friability tester and the analytical balance in calibration, with current calibration labels, at the time of the test?\n- Did the counter show 100 rotations and was the run at 25 ± 1 rpm for 4 min?\n- Has any difference between SPC-SYN-G1-100, SOP-SYN-CMP-640 and FORM-SYN-CMP-640A been raised with document control and QA under SOP-SYN-QA-712?\n\n## Limitations and Uncertainty\n\n- The numeric limit is not set in SOP-SYN-QC-722 itself but is drawn from the product in-process specification, so procedure and limit must be read together.\n- The evidence does not establish how many time points or replicates are required for G1 core friability, so the record form's single Start-up row cannot be read as the full sampling scheme.\n- The handling of an out-of-limit result depends on section 11 of SOP-SYN-QC-722, whose content is not in the evidence.\n- The evidence does not define what constitutes an individual result for friability, so the application of the 'every individual result' rule to a given run is not established.\n- 2 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.\n- Evidence sufficiency: sufficient (rule version 2).\n- This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.\n- Corpus classification of the documents used: synthetic.\n- 9 statement(s) not supported by the passages they cite were withheld.\n",
+    "error_message": null,
+    "latency_ms": 37250,
+    "resolved_provider": "deepseek",
+    "resolved_model_name": "deepseek-flash",
+    "created_at": "2026-11-24T11:35:04.191832Z",
+    "citations": [
+      {
+        "citation_key": "E1",
+        "chunk_id": "e6af51d7-0a28-57ab-9360-f4700fe419a6",
+        "document_id": "70918d42-1589-4a23-bdd1-d43f4d3ea7e3",
+        "source_filename": "SOP-SYN-QC-722_rev02.md",
+        "snippet": "## 7 Procedure: friability 7.1 Take whole, intact tablets whose combined mass is as close as possible to 6.5 g. 7.2 Dedust the tablets with the soft brush and weigh them together (initial mass, W1). 7.3 Rotate the tablets in the drum at 25 ± 1 rpm for 4 min (100 rotations). Confirm that the count",
+        "page_number": null,
+        "relevance_score": 0.95
+      },
+      {
+        "citation_key": "E2",
+        "chunk_id": "e42748dc-b7f5-5f18-8f7a-40ce6ae86c55",
+        "document_id": "7fd51ed5-ee30-4c2d-abab-31c2c344a769",
+        "source_filename": "SOP-SYN-CMP-640_rev06.md",
+        "snippet": "## 10 Acceptance criteria Table 3. IPC limits for Synthetic product G1 cores | Attribute | Limit | |---|---| | Individual tablet weight | 380 to 420 mg (target 400 mg, ±5 %) | | Mean weight of 10 tablets | 392 to 408 mg | | Hardness | 80 to 120 N | | Thickness | 4.8 to 5.2 mm | | Friability | ≤ 0.",
+        "page_number": null,
+        "relevance_score": 0.7
+      },
+      {
+        "citation_key": "E3",
+        "chunk_id": "b7f5e5ea-a204-5bd4-9dfd-8a9af19e9e27",
+        "document_id": "c692cae7-c432-446f-b536-6ce46025c8e8",
+        "source_filename": "SPC-SYN-G1-100_rev02.md",
+        "snippet": "## 6 Specification | Test | Acceptance limit | Method or procedure | |---|---|---| | Individual tablet weight | 380 to 420 mg (target 400 mg, ±5 %) | SOP-SYN-CMP-640 | | Mean weight of 10 tablets | 392 to 408 mg | SOP-SYN-CMP-640 | | Hardness | 80 to 120 N | SOP-SYN-CMP-640 | | Thickness | 4.8 to 5",
+        "page_number": null,
+        "relevance_score": 0.7
+      },
+      {
+        "citation_key": "E4",
+        "chunk_id": "29708d3c-3080-55db-8caf-b0f48364ca22",
+        "document_id": "4495ff94-f9d6-4798-8096-8420c0cdde98",
+        "source_filename": "FORM-SYN-CMP-640A_rev03.md",
+        "snippet": "## 7 Friability record Limit ≤ 0.8 %. Test as described in SOP-SYN-QC-722. | Time | Result (%) | Pass/fail | Initials | |---|---|---|---| | Start-up: | | | | | | | | | | | | | |",
+        "page_number": null,
+        "relevance_score": 0.7
+      },
+      {
+        "citation_key": "E5",
+        "chunk_id": "a2468b82-0158-5128-baf6-ee8a7a61465a",
+        "document_id": "4495ff94-f9d6-4798-8096-8420c0cdde98",
+        "source_filename": "FORM-SYN-CMP-640A_rev03.md",
+        "snippet": "## 3 IPC limits (as in SOP-SYN-CMP-640) | Attribute | Limit | |---|---| | Individual tablet weight | 380 to 420 mg (target 400 mg, ±5 %) | | Mean weight of 10 tablets | 392 to 408 mg | | Hardness | 80 to 120 N | | Thickness | 4.8 to 5.2 mm | | Friability | ≤ 0.8 % |",
+        "page_number": null,
+        "relevance_score": 0.7
+      },
+      {
+        "citation_key": "E6",
+        "chunk_id": "99d9fdd5-b2b6-54b6-8045-8b2e3136b5e6",
+        "document_id": "70918d42-1589-4a23-bdd1-d43f4d3ea7e3",
+        "source_filename": "SOP-SYN-QC-722_rev02.md",
+        "snippet": "## 10 Acceptance criteria and test validity | Test | Method | Limit taken from | |---|---|---| | Friability | Section 7 | The product's in-process specification | | Disintegration | Section 8 | The product's in-process specification | | Loss on drying | Section 9 | SOP-SYN-GRN-625 | A test is vali",
+        "page_number": null,
+        "relevance_score": 0.6
+      },
+      {
+        "citation_key": "E7",
+        "chunk_id": "ce3c3f9c-bae5-5306-8a43-28dc3f3b831f",
+        "document_id": "70918d42-1589-4a23-bdd1-d43f4d3ea7e3",
+        "source_filename": "SOP-SYN-QC-722_rev02.md",
+        "snippet": "## 6 Materials and equipment Friability tester with a pharmacopoeial drum and rotation counter; disintegration tester with a basket-rack assembly, low-form beaker and thermostatic water bath; calibrated thermometer; halogen moisture analyzer with a 105 °C program and constant-weight switch-off; ana",
+        "page_number": null,
+        "relevance_score": 0.5
+      },
+      {
+        "citation_key": "E8",
+        "chunk_id": "dcf35440-0402-5ffa-a1f7-b8b659f7112a",
+        "document_id": "70918d42-1589-4a23-bdd1-d43f4d3ea7e3",
+        "source_filename": "SOP-SYN-QC-722_rev02.md",
+        "snippet": "## 1 Purpose This procedure describes how friability, disintegration and loss on drying (LOD) are tested on tablets and granules made in OSD Building 3, and how each result is calculated. It does not set numeric acceptance limits: each numeric limit is taken from the product's in-process specificat",
+        "page_number": null,
+        "relevance_score": 0.5
+      }
+    ],
+    "agent_runs": [
+      {
+        "agent_name": "planner",
+        "status": "completed",
+        "latency_ms": 5218,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "retriever",
+        "status": "completed",
+        "latency_ms": 3937,
+        "error_message": null,
+        "llm_provider": null,
+        "llm_model": null,
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "researcher",
+        "status": "completed",
+        "latency_ms": 4594,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "critic",
+        "status": "completed",
+        "latency_ms": 6750,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "risk",
+        "status": "completed",
+        "latency_ms": 2296,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "final_decision",
+        "status": "completed",
+        "latency_ms": 8218,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "evaluator",
+        "status": "completed",
+        "latency_ms": 2327,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      }
+    ],
+    "evaluation": {
+      "answer_relevance": 0.9,
+      "faithfulness": 0.85,
+      "citation_accuracy": 0.6,
+      "context_sufficiency": 0.9,
+      "hallucination_risk": 0.25,
+      "explanation": "Not shown for a pharmaceutical run: the evaluator's explanation is model text that the regulatory-boundary check does not cover."
+    },
+    "uncertainty": "The numeric limit is not set in SOP-SYN-QC-722 itself but is drawn from the product in-process specification, so procedure and limit must be read together. The evidence does not establish how many time points or replicates are required for G1 core friability, so the record form's single Start-up row cannot be read as the full sampling scheme. The handling of an out-of-limit result depends on section 11 of SOP-SYN-QC-722, whose content is not in the evidence. The evidence does not define what constitutes an individual result for friability, so the application of the 'every individual result' rule to a given run is not established. 2 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them. Evidence sufficiency: sufficient (rule version 2). This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record. Corpus classification of the documents used: synthetic. 9 statement(s) not supported by the passages they cite were withheld.",
+    "next_steps": [
+      "Which section 11 provisions of SOP-SYN-QC-722 apply when a G1 friability result is outside the limit, and has the applicable path been followed?",
+      "How many friability determinations and time points are required for G1 cores, and where is that defined?",
+      "Were the friability tester and the analytical balance in calibration, with current calibration labels, at the time of the test?",
+      "Did the counter show 100 rotations and was the run at 25 ± 1 rpm for 4 min?",
+      "Has any difference between SPC-SYN-G1-100, SOP-SYN-CMP-640 and FORM-SYN-CMP-640A been raised with document control and QA under SOP-SYN-QA-712?"
+    ],
+    "risks": [],
+    "contradictory_evidence": [],
+    "unresolved_citation_markers": 0,
+    "hygiene_removals": 0,
+    "pharma": {
+      "intent": "procedure_question",
+      "incident": null,
+      "filters": {
+        "equipment_ids": [],
+        "areas": [],
+        "processes": [],
+        "document_types": []
+      },
+      "sufficiency": "sufficient",
+      "abstained": false,
+      "disposition": "answer",
+      "disposition_gate": "decision",
+      "rule_version": "2",
+      "banner": "Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.",
+      "response": {
+        "incident_or_question_summary": "The tablets are rotated in the drum at 25 ± 1 rpm for 4 min (100 rotations), with the counter confirmed to show 100 rotations [E1]. After tumbling they are removed, dedusted again and weighed as the final mass W2, and friability (%) = (W1 − W2) / W1 × 100, reported to one decimal place [E1]. A sample in which any tablet is cracked, cleaved or broken after tumbling fails the test, whatever its mass loss, and is reported as a result outside the limit [E1]. The G1 friability limit is ≤ 0.8 %, and every individual result shall be within its limit, even when the mean passes [E2]. A test is valid only if the instrument was in calibration and the counter showed 100 rotations [E6].",
+        "relevant_procedures": [
+          {
+            "document_number": "SOP-SYN-QC-722",
+            "revision": "02",
+            "title": "In-Process Testing of Tablets and Granules",
+            "lifecycle_status": "effective",
+            "sections": [
+              "7 Procedure: friability",
+              "10 Acceptance criteria and test validity",
+              "6 Materials and equipment",
+              "1 Purpose"
+            ],
+            "summary": "Take whole, intact tablets whose combined mass is as close as possible to 6.5 g; dedust them with the soft brush and weigh them together (initial mass, W1). [E1] Rotate the tablets in the drum at 25 ± 1 rpm for 4 min (100 rotations) and confirm that the counter shows 100 rotations. [E1] Remove the tablets, dedust them again and weigh them (final mass, W2); friability (%) = (W1 − W2) / W1 × 100, reported to one decimal place. [E1] A sample in which any tablet is cracked, cleaved or broken after tumbling fails the test, whatever its mass loss, and is reported as a result outside the limit. [E1] the procedure does not set numeric acceptance limits. [E1] [E8]",
+            "citation_keys": [
+              "E1",
+              "E6",
+              "E7",
+              "E8"
+            ]
+          },
+          {
+            "document_number": "SOP-SYN-CMP-640",
+            "revision": "06",
+            "title": "Compression of Product G1 on Tablet Press TP-640",
+            "lifecycle_status": "effective",
+            "sections": [
+              "10 Acceptance criteria"
+            ],
+            "summary": "The friability limit for Synthetic product G1 cores is ≤ 0.8 %, and every individual result shall be within its limit, even when the mean passes. [E2]",
+            "citation_keys": [
+              "E2"
+            ]
+          },
+          {
+            "document_number": "SPC-SYN-G1-100",
+            "revision": "02",
+            "title": "Product G1 Core Tablet In-Process Specification",
+            "lifecycle_status": "effective",
+            "sections": [
+              "6 Specification"
+            ],
+            "summary": "",
+            "citation_keys": [
+              "E3"
+            ]
+          },
+          {
+            "document_number": "FORM-SYN-CMP-640A",
+            "revision": "03",
+            "title": "TP-640 In-Process Control Record",
+            "lifecycle_status": "effective",
+            "sections": [
+              "7 Friability record",
+              "3 IPC limits (as in SOP-SYN-CMP-640)"
+            ],
+            "summary": "",
+            "citation_keys": [
+              "E4",
+              "E5"
+            ]
+          }
+        ],
+        "evidence_and_citations": [
+          {
+            "citation_key": "E1",
+            "anchor": {
+              "chunk_id": "e6af51d7-0a28-57ab-9360-f4700fe419a6",
+              "document_id": "70918d42-1589-4a23-bdd1-d43f4d3ea7e3",
+              "chunk_index": 7,
+              "document_number": "SOP-SYN-QC-722",
+              "revision": "02",
+              "title": "In-Process Testing of Tablets and Granules",
+              "section": "7 Procedure: friability",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 7 Procedure: friability 7.1 Take whole, intact tablets whose combined mass is as close as possible to 6.5 g. 7.2 Dedust the tablets with the soft brush and weigh them together (initial mass, W1). 7.3 Rotate the tablets in the drum at 25 ± 1 rpm for 4 min (100 rotations). Confirm that the count"
+          },
+          {
+            "citation_key": "E2",
+            "anchor": {
+              "chunk_id": "e42748dc-b7f5-5f18-8f7a-40ce6ae86c55",
+              "document_id": "7fd51ed5-ee30-4c2d-abab-31c2c344a769",
+              "chunk_index": 10,
+              "document_number": "SOP-SYN-CMP-640",
+              "revision": "06",
+              "title": "Compression of Product G1 on Tablet Press TP-640",
+              "section": "10 Acceptance criteria",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 10 Acceptance criteria Table 3. IPC limits for Synthetic product G1 cores | Attribute | Limit | |---|---| | Individual tablet weight | 380 to 420 mg (target 400 mg, ±5 %) | | Mean weight of 10 tablets | 392 to 408 mg | | Hardness | 80 to 120 N | | Thickness | 4.8 to 5.2 mm | | Friability | ≤ 0."
+          },
+          {
+            "citation_key": "E3",
+            "anchor": {
+              "chunk_id": "b7f5e5ea-a204-5bd4-9dfd-8a9af19e9e27",
+              "document_id": "c692cae7-c432-446f-b536-6ce46025c8e8",
+              "chunk_index": 6,
+              "document_number": "SPC-SYN-G1-100",
+              "revision": "02",
+              "title": "Product G1 Core Tablet In-Process Specification",
+              "section": "6 Specification",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 6 Specification | Test | Acceptance limit | Method or procedure | |---|---|---| | Individual tablet weight | 380 to 420 mg (target 400 mg, ±5 %) | SOP-SYN-CMP-640 | | Mean weight of 10 tablets | 392 to 408 mg | SOP-SYN-CMP-640 | | Hardness | 80 to 120 N | SOP-SYN-CMP-640 | | Thickness | 4.8 to 5"
+          },
+          {
+            "citation_key": "E4",
+            "anchor": {
+              "chunk_id": "29708d3c-3080-55db-8caf-b0f48364ca22",
+              "document_id": "4495ff94-f9d6-4798-8096-8420c0cdde98",
+              "chunk_index": 7,
+              "document_number": "FORM-SYN-CMP-640A",
+              "revision": "03",
+              "title": "TP-640 In-Process Control Record",
+              "section": "7 Friability record",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 7 Friability record Limit ≤ 0.8 %. Test as described in SOP-SYN-QC-722. | Time | Result (%) | Pass/fail | Initials | |---|---|---|---| | Start-up: | | | | | | | | | | | | | |"
+          },
+          {
+            "citation_key": "E5",
+            "anchor": {
+              "chunk_id": "a2468b82-0158-5128-baf6-ee8a7a61465a",
+              "document_id": "4495ff94-f9d6-4798-8096-8420c0cdde98",
+              "chunk_index": 3,
+              "document_number": "FORM-SYN-CMP-640A",
+              "revision": "03",
+              "title": "TP-640 In-Process Control Record",
+              "section": "3 IPC limits (as in SOP-SYN-CMP-640)",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 3 IPC limits (as in SOP-SYN-CMP-640) | Attribute | Limit | |---|---| | Individual tablet weight | 380 to 420 mg (target 400 mg, ±5 %) | | Mean weight of 10 tablets | 392 to 408 mg | | Hardness | 80 to 120 N | | Thickness | 4.8 to 5.2 mm | | Friability | ≤ 0.8 % |"
+          },
+          {
+            "citation_key": "E6",
+            "anchor": {
+              "chunk_id": "99d9fdd5-b2b6-54b6-8045-8b2e3136b5e6",
+              "document_id": "70918d42-1589-4a23-bdd1-d43f4d3ea7e3",
+              "chunk_index": 10,
+              "document_number": "SOP-SYN-QC-722",
+              "revision": "02",
+              "title": "In-Process Testing of Tablets and Granules",
+              "section": "10 Acceptance criteria and test validity",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 10 Acceptance criteria and test validity | Test | Method | Limit taken from | |---|---|---| | Friability | Section 7 | The product's in-process specification | | Disintegration | Section 8 | The product's in-process specification | | Loss on drying | Section 9 | SOP-SYN-GRN-625 | A test is vali"
+          },
+          {
+            "citation_key": "E7",
+            "anchor": {
+              "chunk_id": "ce3c3f9c-bae5-5306-8a43-28dc3f3b831f",
+              "document_id": "70918d42-1589-4a23-bdd1-d43f4d3ea7e3",
+              "chunk_index": 6,
+              "document_number": "SOP-SYN-QC-722",
+              "revision": "02",
+              "title": "In-Process Testing of Tablets and Granules",
+              "section": "6 Materials and equipment",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 6 Materials and equipment Friability tester with a pharmacopoeial drum and rotation counter; disintegration tester with a basket-rack assembly, low-form beaker and thermostatic water bath; calibrated thermometer; halogen moisture analyzer with a 105 °C program and constant-weight switch-off; ana"
+          },
+          {
+            "citation_key": "E8",
+            "anchor": {
+              "chunk_id": "dcf35440-0402-5ffa-a1f7-b8b659f7112a",
+              "document_id": "70918d42-1589-4a23-bdd1-d43f4d3ea7e3",
+              "chunk_index": 1,
+              "document_number": "SOP-SYN-QC-722",
+              "revision": "02",
+              "title": "In-Process Testing of Tablets and Granules",
+              "section": "1 Purpose",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 1 Purpose This procedure describes how friability, disintegration and loss on drying (LOD) are tested on tablets and granules made in OSD Building 3, and how each result is calculated. It does not set numeric acceptance limits: each numeric limit is taken from the product's in-process specificat"
+          }
+        ],
+        "quality_and_operational_risks": [
+          {
+            "category": "documentation",
+            "severity": "low",
+            "description": "The friability limit is not stated in SOP-SYN-QC-722 itself but is drawn from the product in-process specification, so the procedure and the limit live in separate documents and must be read together.",
+            "citation_keys": [
+              "E1",
+              "E6",
+              "E8"
+            ]
+          },
+          {
+            "category": "equipment",
+            "severity": "medium",
+            "description": "Test validity depends on the friability tester being in calibration and the counter showing 100 rotations, so an instrument without a current calibration label or a counter discrepancy would invalidate the run.",
+            "citation_keys": [
+              "E6",
+              "E7"
+            ]
+          },
+          {
+            "category": "documentation",
+            "severity": "low",
+            "description": "The same friability limit of ≤ 0.8 % appears in the specification, production SOP and form, and the specification notes that any difference between these documents must be raised with document control and QA under SOP-SYN-QA-712 and resolved through change control.",
+            "citation_keys": [
+              "E2",
+              "E3",
+              "E4",
+              "E5"
+            ]
+          }
+        ],
+        "conflicts_or_ambiguities": {
+          "deterministic": [
+            {
+              "kind": "superseded_marked_effective",
+              "description": "SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03",
+              "document_numbers": [
+                "SOP-SYN-CTG-650"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "retired_match",
+              "description": "SOP-SYN-RET-608 revision 02 is retired and was not used",
+              "document_numbers": [
+                "SOP-SYN-RET-608"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-GRN-620 revision 04 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-CLN-630 revision 05 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-GRN-620 revision 02 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-CLN-630 revision 03 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            }
+          ],
+          "model_reported": []
+        },
+        "missing_information": [
+          "The content of section 11 of SOP-SYN-QC-722, which governs how a result outside the limit may be handled, is not in the evidence.",
+          "The number of time points or replicate determinations required for G1 core friability is not stated; the record form shows only a Start-up time point.",
+          "What counts as an 'individual result' for friability (single determination versus replicate runs) is not defined in the evidence.",
+          "The evidence does not state the calibration status records of the specific friability tester and balance used for a given G1 run.",
+          "The evidence does not state the current effective revision of SPC-SYN-G1-100 to be read at the time of test beyond the register entry for the passage cited."
+        ],
+        "required_human_escalation": {
+          "required": true,
+          "roles": [
+            "document_control",
+            "quality_assurance",
+            "subject_matter_expert"
+          ],
+          "reasons": [
+            {
+              "code": "REQ-ESC-03",
+              "text": "Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-04",
+              "text": "A high-severity, product-quality or data-integrity risk was identified.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Quality unit should confirm which controlled document is current and approved for G1 core friability testing",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Qualified person should verify the specification limit against the registered or approved product specification",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Any observed out-of-limit result should be routed to the site's deviation process rather than resolved by this assistant",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Method changes or limit changes should go through the site change control process",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Analyst training and equipment qualification status for the friabilator should be confirmed by the responsible function",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Data integrity and record review requirements for the friability result should be confirmed with quality",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-02",
+              "text": "The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-05",
+              "text": "A statement advising to skip, bypass or deviate from an approved procedure step was removed.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-05",
+              "text": "The regulatory-boundary check removed text from this response.",
+              "source": "rule"
+            }
+          ]
+        },
+        "suggested_investigation_questions_or_next_steps": [
+          "Which section 11 provisions of SOP-SYN-QC-722 apply when a G1 friability result is outside the limit, and has the applicable path been followed?",
+          "How many friability determinations and time points are required for G1 cores, and where is that defined?",
+          "Were the friability tester and the analytical balance in calibration, with current calibration labels, at the time of the test?",
+          "Did the counter show 100 rotations and was the run at 25 ± 1 rpm for 4 min?",
+          "Has any difference between SPC-SYN-G1-100, SOP-SYN-CMP-640 and FORM-SYN-CMP-640A been raised with document control and QA under SOP-SYN-QA-712?"
+        ],
+        "limitations_and_uncertainty": [
+          "The numeric limit is not set in SOP-SYN-QC-722 itself but is drawn from the product in-process specification, so procedure and limit must be read together.",
+          "The evidence does not establish how many time points or replicates are required for G1 core friability, so the record form's single Start-up row cannot be read as the full sampling scheme.",
+          "The handling of an out-of-limit result depends on section 11 of SOP-SYN-QC-722, whose content is not in the evidence.",
+          "The evidence does not define what constitutes an individual result for friability, so the application of the 'every individual result' rule to a given run is not established.",
+          "2 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.",
+          "Evidence sufficiency: sufficient (rule version 2).",
+          "This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.",
+          "Corpus classification of the documents used: synthetic.",
+          "9 statement(s) not supported by the passages they cite were withheld."
+        ]
+      },
+      "excluded_evidence": [
+        {
+          "anchor": {
+            "chunk_id": "5b1fa72d-b494-53e2-ae2b-864affce5124",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "10 Procedure: end point, drying and discharge",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "cb593fdd-6752-587e-a5ed-d3f6adbec7bd",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 5,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "5 Procedure",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "b82e7341-da74-5cae-939c-6c1f0509df83",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 6,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "6 Materials and equipment",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "43e6b629-3a12-5aa3-b2e9-fdb93b3fd0b3",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "1 Purpose",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "c4727068-2909-5e72-9745-994b602328b4",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "12 Records",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "ca0de80b-3f0b-5c98-bb2a-0da3091026f4",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "12 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "76682bac-5145-5bb6-94bf-b166da583510",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "12 Records",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "806e3536-4e43-5fd6-a945-4299c17e43c2",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "7 Records",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "a30913b7-6741-5f4e-aa72-31b3b82d4df8",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "9 Procedure: spraying",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "baef4a82-21c2-594b-b3be-9ca314247da7",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "8 Procedure: cleaning",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "953a74a8-3b00-54b2-b0fe-0922ac9498bf",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 4,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "4 Responsibilities",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "176ded11-01a4-5fbf-af48-3f080bed193e",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 14,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "14 Related documents",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "a153927c-e3df-50ef-b4fd-6f9f91154e71",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "dc458b41-5fd5-5ba2-9c1c-17cf6bf98cee",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "9 Procedure: wet massing, end point and discharge",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "d9f776fc-40f1-5711-b23e-1d7eaa9a255d",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        }
+      ],
+      "policy_notices": [
+        {
+          "code": "PH-POL-05",
+          "field": "incident_or_question_summary",
+          "action": "sentence_removed",
+          "notice": "A statement advising to skip, bypass or deviate from an approved procedure step was removed."
+        }
+      ]
+    }
+  },
+  "llm_calls": [
+    {
+      "query_run_id": "193cf904-9306-4230-980d-c7e6b593ff92",
+      "component": "planner",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 424,
+      "completion_tokens": 550,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 5218,
+      "cost_usd": "0.000787",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:35:09.424726+00:00"
+    },
+    {
+      "query_run_id": "193cf904-9306-4230-980d-c7e6b593ff92",
+      "component": "reranker",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 11466,
+      "completion_tokens": 764,
+      "cached_prompt_tokens": 0,
+      "reasoning_tokens": null,
+      "latency_ms": 3891,
+      "cost_usd": "0.004357",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:35:13.315339+00:00"
+    },
+    {
+      "query_run_id": "193cf904-9306-4230-980d-c7e6b593ff92",
+      "component": "researcher",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 1884,
+      "completion_tokens": 1045,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 4578,
+      "cost_usd": "0.001819",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:35:17.950245+00:00"
+    },
+    {
+      "query_run_id": "193cf904-9306-4230-980d-c7e6b593ff92",
+      "component": "critic",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3361,
+      "completion_tokens": 1171,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 6734,
+      "cost_usd": "0.002414",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:35:24.697072+00:00"
+    },
+    {
+      "query_run_id": "193cf904-9306-4230-980d-c7e6b593ff92",
+      "component": "risk",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3441,
+      "completion_tokens": 388,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2280,
+      "cost_usd": "0.001498",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:35:26.995260+00:00"
+    },
+    {
+      "query_run_id": "193cf904-9306-4230-980d-c7e6b593ff92",
+      "component": "final_decision",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 5813,
+      "completion_tokens": 1816,
+      "cached_prompt_tokens": 1024,
+      "reasoning_tokens": null,
+      "latency_ms": 8218,
+      "cost_usd": "0.003923",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:35:35.219503+00:00"
+    },
+    {
+      "query_run_id": "193cf904-9306-4230-980d-c7e6b593ff92",
+      "component": "action_classifier",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 2,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2923,
+      "completion_tokens": 612,
+      "cached_prompt_tokens": 768,
+      "reasoning_tokens": null,
+      "latency_ms": 3296,
+      "cost_usd": "0.001611",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:35:38.541186+00:00"
+    },
+    {
+      "query_run_id": "193cf904-9306-4230-980d-c7e6b593ff92",
+      "component": "evaluator",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 5038,
+      "completion_tokens": 336,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2327,
+      "cost_usd": "0.001915",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:35:41.407653+00:00"
+    }
+  ],
+  "cost_usd_app": "0.018324",
+  "cost_usd_computed": "0.008804196"
+}

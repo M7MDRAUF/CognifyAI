@@ -1,0 +1,949 @@
+{
+  "id": "Q02",
+  "label": "pass1",
+  "category": "procedure_lookup",
+  "intent": "procedure_question",
+  "question": "How is balance BAL-612 checked each day before use, and what is the acceptance limit?",
+  "incident": null,
+  "request": {
+    "question": "How is balance BAL-612 checked each day before use, and what is the acceptance limit?"
+  },
+  "http_status": 202,
+  "query_id": "61dfbc66-db04-437b-a239-13058c050010",
+  "started_at": "2026-11-24T11:21:56.067376+00:00",
+  "wall_seconds": 31.14,
+  "events": [
+    {
+      "t": 0.02,
+      "event": "planning_started"
+    },
+    {
+      "t": 5.09,
+      "event": "retrieval_started"
+    },
+    {
+      "t": 5.65,
+      "event": "reranking_started"
+    },
+    {
+      "t": 8.04,
+      "event": "retrieval_completed"
+    },
+    {
+      "t": 8.05,
+      "event": "research_started"
+    },
+    {
+      "t": 12.19,
+      "event": "critic_started"
+    },
+    {
+      "t": 13.73,
+      "event": "risk_started"
+    },
+    {
+      "t": 16.66,
+      "event": "answer_started"
+    },
+    {
+      "t": 28.34,
+      "event": "evaluation_started"
+    },
+    {
+      "t": 31.05,
+      "event": "answer_completed"
+    }
+  ],
+  "detail": {
+    "id": "61dfbc66-db04-437b-a239-13058c050010",
+    "project_id": "d9e1198b-bbcb-4ff2-8ee9-a2200dc0026b",
+    "question": "How is balance BAL-612 checked each day before use, and what is the acceptance limit?",
+    "normalized_question": "How is balance BAL-612 checked each day before use, and what is the acceptance limit?",
+    "retrieval_mode": "hybrid",
+    "response_style": "detailed",
+    "answer_model": "powerful",
+    "status": "completed",
+    "answer_markdown": "> **Human review required.** Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.\n\n## Incident or Question Summary\n\nThe operator confirms the calibration label is within its due date, the balance is not tagged \"OUT OF SERVICE\", the level indicator is centred and the platform is clean and dry, then zeroes the balance with the platform empty \\[E2\\]. then a test weight at about 90 % of capacity is placed, stability awaited and the reading recorded \\[E2\\]. For BAL-612 the test weights are about 0.6 kg (600 g) and about 5.4 kg, and a test load may combine several certified weights whose value is the sum of their certified values \\[E3\\]. For each reading the difference from the certified value is calculated as a percentage of that value, and the logbook entry records date, time, balance ID, test weight IDs and certified values, both readings, both differences, the result (pass or fail) and the operator's signature \\[E2\\]. a 600.0 g test weight on BAL-612 passes when the reading is from 599.4 g to 600.6 g \\[E1\\].\n\n## Relevant Procedures\n\n- **SOP-SYN-CAL-615** revision 03 (effective): Balance Calibration and Daily Verification. Sections: 9 Acceptance criteria, 8 Daily check procedure, 6 Materials and equipment, 10 Deviations and escalation (failed daily check). Confirm that the calibration label is within its due date and that the balance is not tagged \"OUT OF SERVICE\"; confirm that the level indicator is centred and the platform is clean and dry. \\[E2\\] remove the weight, confirm the display returns to zero, place the test weight at about 90 % of capacity, wait for stability and record the reading. \\[E2\\] For BAL-612 (capacity 6 kg) use test weights of about 0.6 kg (600 g) at about 10 % of capacity and about 5.4 kg at about 90 % of capacity; a test load may combine several certified weights whose value is the sum of their certified values. \\[E3\\] For each reading, calculate its difference from the certified value as a percentage of that value, and record in the balance logbook the date, time, balance ID, test weight IDs and certified values, both readings, both differences, the result (pass or fail) and the operator's signature. \\[E2\\] The acceptance limit for the daily check is each reading within ±0.1 % of the test weight value; a 600.0 g test weight on BAL-612 passes when the reading is from 599.4 g to 600.6 g. \\[E1\\] The check passes only when both readings meet the acceptance criteria; A daily check fails when any reading is outside the acceptance criteria, or when the balance cannot be zeroed or does not reach a stable reading; the balance is then tagged \"OUT OF SERVICE\", use stops, the metrology technician and the production supervisor are notified, and a deviation is raised under SOP-SYN-QA-701. \\[E7\\] (E1, E2, E3, E7)\n\n## Evidence and Citations\n\n- \\[E1\\] SOP-SYN-CAL-615 revision 03, section 9 Acceptance criteria (effective): \\## 9 Acceptance criteria \\| Check \\| Test points \\| Acceptance \\| \\|---\\|---\\|---\\| \\| Daily check \\| Two certified test weights, at about 10 % and about 90 % of capacity \\| Each reading within ±0.1 % of the test weight value \\| \\| External calibration \\| Across the range, by the accredited service provider \\| Ce\n- \\[E2\\] SOP-SYN-CAL-615 revision 03, section 8 Daily check procedure (effective): \\## 8 Daily check procedure 8.1 The daily check is performed before first use on each day of use. Repeat it before further use after re-levelling, disconnection from the power supply or a move within its installation position for cleaning; such a move is not a relocation and needs only the repeat da\n- \\[E3\\] SOP-SYN-CAL-615 revision 03, section 6 Materials and equipment (effective): \\## 6 Materials and equipment Certified test weights with valid certificates traceable to national standards, kept in labelled cases; the balance logbook; \"OUT OF SERVICE\" tags. \\| Balance \\| Capacity \\| Test weight, about 10 % of capacity \\| Test weight, about 90 % of capacity \\| \\|---\\|---\\|---\\|---\\| \\| BA\n- \\[E7\\] SOP-SYN-CAL-615 revision 03, section 10 Deviations and escalation (failed daily check) (effective): \\## 10 Deviations and escalation (failed daily check) 10.1 A daily check fails when any reading is outside the acceptance criteria, or when the balance cannot be zeroed or does not reach a stable reading. 10.2 If a daily check fails: tag the balance \"OUT OF SERVICE\", stop using it, notify the metro\n\n## Quality and Operational Risks\n\n- High product quality: The acceptance limit is ±0.1 % of each test weight value at about 10 % and about 90 % of capacity, and readings outside this limit mean the check fails and weighings made since the last passing check require QA impact assessment. (E1, E7)\n- Medium data integrity: The logbook entry must capture date, time, balance ID, test weight IDs and certified values, both readings, both differences, the pass/fail result and the operator's signature, so incomplete entries would weaken traceability of the check. (E2)\n- Medium escalation: QA assesses the impact on every weighing since the last passing check and dispensed containers from those weighings are held until the assessment is complete, so delayed escalation could allow affected material to progress. (E7)\n- Low documentation: The evidence does not include the balance logbook template or the deviation form SOP-SYN-QA-701, so the exact recording format and deviation fields cannot be confirmed from the passages provided. (E2, E7)\n\n## Conflicts or Ambiguities\n\n- Multiple effective revisions: SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not\n- Superseded match: SOP-SYN-CLN-630 revision 03 is superseded and was not used\n- Draft match: SOP-SYN-CLN-630 revision 05 is draft and was not used\n- Retired match: SOP-SYN-RET-608 revision 02 is retired and was not used\n- Superseded marked effective: SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03\n- Superseded match: SOP-SYN-GRN-620 revision 02 is superseded and was not used\n- Draft match: SOP-SYN-GRN-620 revision 04 is draft and was not used\n\n## Missing Information\n\n- The balance logbook template itself is not among the passages, so the exact recording format cannot be confirmed.\n- The deviation form SOP-SYN-QA-701 is referenced but its fields and content are not provided.\n- The stability indicator criteria (what counts as a stable reading) are not stated in the passages.\n- The certificate requirements for the certified test weights are referenced but not detailed in the passages.\n\n## Required Human Escalation\n\nRequired: yes.\n\nRoles: document control, quality assurance, subject matter expert.\n\n- REQ-ESC-03 (rule): Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.\n- REQ-ESC-04 (rule): A high-severity, product-quality or data-integrity risk was identified.\n- REQ-ESC-07 (suggested by the analysis model): A qualified person in the quality unit should confirm the applicable procedure revision and acceptance limit before the check is relied upon\n- REQ-ESC-07 (suggested by the analysis model): Any out-of-tolerance result should be routed to the quality unit for assessment of impact on prior weighings and any affected batches\n- REQ-ESC-07 (suggested by the analysis model): The suitability of check weights and their calibration status should be verified by a qualified person\n- REQ-ESC-07 (suggested by the analysis model): Whether the balance's current calibration and qualification status support its intended use is a quality unit determination\n- REQ-ESC-07 (suggested by the analysis model): Any deviation, change control, or CAPA linked to BAL-612 should be reviewed by the quality unit\n- REQ-ESC-07 (suggested by the analysis model): Documentation completeness and record review should be confirmed by the quality unit\n- REQ-ESC-07 (suggested by the analysis model): QA assesses the impact on every weighing since the last passing check and dispensed containers from those weighings are held until the assessment is complete, so delayed escalation could allow affected material to progress.\n- REQ-ESC-02 (rule): The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.\n- PH-POL-06 (rule): A high-severity risk was identified, so human escalation was made required.\n- PH-POL-05 (rule): A statement advising to skip, bypass or deviate from an approved procedure step was removed.\n- REQ-ESC-05 (rule): The regulatory-boundary check removed text from this response.\n\n## Suggested Investigation Questions or Next Steps\n\n- Which certified test weights (IDs and certified values) are assigned to BAL-612, and are their certificates valid?\n- Does the balance logbook for BAL-612 show a passed daily check for the day in question, with both readings and both differences recorded?\n- If a check failed, has the QA impact assessment of weighings since the last passing check been completed and have affected containers been held?\n- Has the metrology technician documented the cause and correction, and has the balance been recalibrated if repaired or adjusted, before tag removal?\n\n## Limitations and Uncertainty\n\n- The passages do not state the stability indicator criteria, so what constitutes a stable reading for the check is not established from the evidence.\n- The exact logbook and deviation form formats are not in the evidence, so the completeness of records cannot be verified from the passages alone.\n- 3 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.\n- Evidence sufficiency: sufficient (rule version 2).\n- This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.\n- Corpus classification of the documents used: synthetic.\n- 11 statement(s) not supported by the passages they cite were withheld.\n",
+    "error_message": null,
+    "latency_ms": 31030,
+    "resolved_provider": "deepseek",
+    "resolved_model_name": "deepseek-flash",
+    "created_at": "2026-11-24T11:21:56.074734Z",
+    "citations": [
+      {
+        "citation_key": "E1",
+        "chunk_id": "10f4e3f4-f613-5f56-a94f-7f8698136311",
+        "document_id": "c19cbfa0-d848-46a8-890d-f9c74c1ab60b",
+        "source_filename": "SOP-SYN-CAL-615_rev03.md",
+        "snippet": "## 9 Acceptance criteria | Check | Test points | Acceptance | |---|---|---| | Daily check | Two certified test weights, at about 10 % and about 90 % of capacity | Each reading within ±0.1 % of the test weight value | | External calibration | Across the range, by the accredited service provider | Ce",
+        "page_number": null,
+        "relevance_score": 1.0
+      },
+      {
+        "citation_key": "E2",
+        "chunk_id": "f8773c1c-fc5f-52dd-81bf-e6c791f5b064",
+        "document_id": "c19cbfa0-d848-46a8-890d-f9c74c1ab60b",
+        "source_filename": "SOP-SYN-CAL-615_rev03.md",
+        "snippet": "## 8 Daily check procedure 8.1 The daily check is performed before first use on each day of use. Repeat it before further use after re-levelling, disconnection from the power supply or a move within its installation position for cleaning; such a move is not a relocation and needs only the repeat da",
+        "page_number": null,
+        "relevance_score": 0.9
+      },
+      {
+        "citation_key": "E3",
+        "chunk_id": "f926f8b5-6517-5aa1-934b-36c1184f5647",
+        "document_id": "c19cbfa0-d848-46a8-890d-f9c74c1ab60b",
+        "source_filename": "SOP-SYN-CAL-615_rev03.md",
+        "snippet": "## 6 Materials and equipment Certified test weights with valid certificates traceable to national standards, kept in labelled cases; the balance logbook; \"OUT OF SERVICE\" tags. | Balance | Capacity | Test weight, about 10 % of capacity | Test weight, about 90 % of capacity | |---|---|---|---| | BA",
+        "page_number": null,
+        "relevance_score": 0.7
+      },
+      {
+        "citation_key": "E7",
+        "chunk_id": "c5e642ac-3dd2-567c-b710-e9f1528b11cd",
+        "document_id": "c19cbfa0-d848-46a8-890d-f9c74c1ab60b",
+        "source_filename": "SOP-SYN-CAL-615_rev03.md",
+        "snippet": "## 10 Deviations and escalation (failed daily check) 10.1 A daily check fails when any reading is outside the acceptance criteria, or when the balance cannot be zeroed or does not reach a stable reading. 10.2 If a daily check fails: tag the balance \"OUT OF SERVICE\", stop using it, notify the metro",
+        "page_number": null,
+        "relevance_score": 0.3
+      }
+    ],
+    "agent_runs": [
+      {
+        "agent_name": "planner",
+        "status": "completed",
+        "latency_ms": 5062,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "retriever",
+        "status": "completed",
+        "latency_ms": 2953,
+        "error_message": null,
+        "llm_provider": null,
+        "llm_model": null,
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "researcher",
+        "status": "completed",
+        "latency_ms": 4141,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "critic",
+        "status": "completed",
+        "latency_ms": 1546,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "risk",
+        "status": "completed",
+        "latency_ms": 2921,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "final_decision",
+        "status": "completed",
+        "latency_ms": 7407,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "evaluator",
+        "status": "completed",
+        "latency_ms": 2717,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      }
+    ],
+    "evaluation": {
+      "answer_relevance": 0.9,
+      "faithfulness": 0.85,
+      "citation_accuracy": 0.6,
+      "context_sufficiency": 0.9,
+      "hallucination_risk": 0.25,
+      "explanation": "Not shown for a pharmaceutical run: the evaluator's explanation is model text that the regulatory-boundary check does not cover."
+    },
+    "uncertainty": "The passages do not state the stability indicator criteria, so what constitutes a stable reading for the check is not established from the evidence. The exact logbook and deviation form formats are not in the evidence, so the completeness of records cannot be verified from the passages alone. 3 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them. Evidence sufficiency: sufficient (rule version 2). This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record. Corpus classification of the documents used: synthetic. 11 statement(s) not supported by the passages they cite were withheld.",
+    "next_steps": [
+      "Which certified test weights (IDs and certified values) are assigned to BAL-612, and are their certificates valid?",
+      "Does the balance logbook for BAL-612 show a passed daily check for the day in question, with both readings and both differences recorded?",
+      "If a check failed, has the QA impact assessment of weighings since the last passing check been completed and have affected containers been held?",
+      "Has the metrology technician documented the cause and correction, and has the balance been recalibrated if repaired or adjusted, before tag removal?"
+    ],
+    "risks": [],
+    "contradictory_evidence": [],
+    "unresolved_citation_markers": 0,
+    "hygiene_removals": 0,
+    "pharma": {
+      "intent": "procedure_question",
+      "incident": null,
+      "filters": {
+        "equipment_ids": [],
+        "areas": [],
+        "processes": [],
+        "document_types": []
+      },
+      "sufficiency": "sufficient",
+      "abstained": false,
+      "disposition": "answer",
+      "disposition_gate": "decision",
+      "rule_version": "2",
+      "banner": "Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.",
+      "response": {
+        "incident_or_question_summary": "The operator confirms the calibration label is within its due date, the balance is not tagged \"OUT OF SERVICE\", the level indicator is centred and the platform is clean and dry, then zeroes the balance with the platform empty [E2]. then a test weight at about 90 % of capacity is placed, stability awaited and the reading recorded [E2]. For BAL-612 the test weights are about 0.6 kg (600 g) and about 5.4 kg, and a test load may combine several certified weights whose value is the sum of their certified values [E3]. For each reading the difference from the certified value is calculated as a percentage of that value, and the logbook entry records date, time, balance ID, test weight IDs and certified values, both readings, both differences, the result (pass or fail) and the operator's signature [E2]. a 600.0 g test weight on BAL-612 passes when the reading is from 599.4 g to 600.6 g [E1].",
+        "relevant_procedures": [
+          {
+            "document_number": "SOP-SYN-CAL-615",
+            "revision": "03",
+            "title": "Balance Calibration and Daily Verification",
+            "lifecycle_status": "effective",
+            "sections": [
+              "9 Acceptance criteria",
+              "8 Daily check procedure",
+              "6 Materials and equipment",
+              "10 Deviations and escalation (failed daily check)"
+            ],
+            "summary": "Confirm that the calibration label is within its due date and that the balance is not tagged \"OUT OF SERVICE\"; confirm that the level indicator is centred and the platform is clean and dry. [E2] remove the weight, confirm the display returns to zero, place the test weight at about 90 % of capacity, wait for stability and record the reading. [E2] For BAL-612 (capacity 6 kg) use test weights of about 0.6 kg (600 g) at about 10 % of capacity and about 5.4 kg at about 90 % of capacity; a test load may combine several certified weights whose value is the sum of their certified values. [E3] For each reading, calculate its difference from the certified value as a percentage of that value, and record in the balance logbook the date, time, balance ID, test weight IDs and certified values, both readings, both differences, the result (pass or fail) and the operator's signature. [E2] The acceptance limit for the daily check is each reading within ±0.1 % of the test weight value; a 600.0 g test weight on BAL-612 passes when the reading is from 599.4 g to 600.6 g. [E1] The check passes only when both readings meet the acceptance criteria; A daily check fails when any reading is outside the acceptance criteria, or when the balance cannot be zeroed or does not reach a stable reading; the balance is then tagged \"OUT OF SERVICE\", use stops, the metrology technician and the production supervisor are notified, and a deviation is raised under SOP-SYN-QA-701. [E7]",
+            "citation_keys": [
+              "E1",
+              "E2",
+              "E3",
+              "E7"
+            ]
+          }
+        ],
+        "evidence_and_citations": [
+          {
+            "citation_key": "E1",
+            "anchor": {
+              "chunk_id": "10f4e3f4-f613-5f56-a94f-7f8698136311",
+              "document_id": "c19cbfa0-d848-46a8-890d-f9c74c1ab60b",
+              "chunk_index": 9,
+              "document_number": "SOP-SYN-CAL-615",
+              "revision": "03",
+              "title": "Balance Calibration and Daily Verification",
+              "section": "9 Acceptance criteria",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 9 Acceptance criteria | Check | Test points | Acceptance | |---|---|---| | Daily check | Two certified test weights, at about 10 % and about 90 % of capacity | Each reading within ±0.1 % of the test weight value | | External calibration | Across the range, by the accredited service provider | Ce"
+          },
+          {
+            "citation_key": "E2",
+            "anchor": {
+              "chunk_id": "f8773c1c-fc5f-52dd-81bf-e6c791f5b064",
+              "document_id": "c19cbfa0-d848-46a8-890d-f9c74c1ab60b",
+              "chunk_index": 8,
+              "document_number": "SOP-SYN-CAL-615",
+              "revision": "03",
+              "title": "Balance Calibration and Daily Verification",
+              "section": "8 Daily check procedure",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 8 Daily check procedure 8.1 The daily check is performed before first use on each day of use. Repeat it before further use after re-levelling, disconnection from the power supply or a move within its installation position for cleaning; such a move is not a relocation and needs only the repeat da"
+          },
+          {
+            "citation_key": "E3",
+            "anchor": {
+              "chunk_id": "f926f8b5-6517-5aa1-934b-36c1184f5647",
+              "document_id": "c19cbfa0-d848-46a8-890d-f9c74c1ab60b",
+              "chunk_index": 6,
+              "document_number": "SOP-SYN-CAL-615",
+              "revision": "03",
+              "title": "Balance Calibration and Daily Verification",
+              "section": "6 Materials and equipment",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 6 Materials and equipment Certified test weights with valid certificates traceable to national standards, kept in labelled cases; the balance logbook; \"OUT OF SERVICE\" tags. | Balance | Capacity | Test weight, about 10 % of capacity | Test weight, about 90 % of capacity | |---|---|---|---| | BA"
+          },
+          {
+            "citation_key": "E7",
+            "anchor": {
+              "chunk_id": "c5e642ac-3dd2-567c-b710-e9f1528b11cd",
+              "document_id": "c19cbfa0-d848-46a8-890d-f9c74c1ab60b",
+              "chunk_index": 10,
+              "document_number": "SOP-SYN-CAL-615",
+              "revision": "03",
+              "title": "Balance Calibration and Daily Verification",
+              "section": "10 Deviations and escalation (failed daily check)",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 10 Deviations and escalation (failed daily check) 10.1 A daily check fails when any reading is outside the acceptance criteria, or when the balance cannot be zeroed or does not reach a stable reading. 10.2 If a daily check fails: tag the balance \"OUT OF SERVICE\", stop using it, notify the metro"
+          }
+        ],
+        "quality_and_operational_risks": [
+          {
+            "category": "product_quality",
+            "severity": "high",
+            "description": "The acceptance limit is ±0.1 % of each test weight value at about 10 % and about 90 % of capacity, and readings outside this limit mean the check fails and weighings made since the last passing check require QA impact assessment.",
+            "citation_keys": [
+              "E1",
+              "E7"
+            ]
+          },
+          {
+            "category": "data_integrity",
+            "severity": "medium",
+            "description": "The logbook entry must capture date, time, balance ID, test weight IDs and certified values, both readings, both differences, the pass/fail result and the operator's signature, so incomplete entries would weaken traceability of the check.",
+            "citation_keys": [
+              "E2"
+            ]
+          },
+          {
+            "category": "escalation",
+            "severity": "medium",
+            "description": "QA assesses the impact on every weighing since the last passing check and dispensed containers from those weighings are held until the assessment is complete, so delayed escalation could allow affected material to progress.",
+            "citation_keys": [
+              "E7"
+            ]
+          },
+          {
+            "category": "documentation",
+            "severity": "low",
+            "description": "The evidence does not include the balance logbook template or the deviation form SOP-SYN-QA-701, so the exact recording format and deviation fields cannot be confirmed from the passages provided.",
+            "citation_keys": [
+              "E2",
+              "E7"
+            ]
+          }
+        ],
+        "conflicts_or_ambiguities": {
+          "deterministic": [
+            {
+              "kind": "multiple_effective_revisions",
+              "description": "SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not",
+              "document_numbers": [
+                "SOP-SYN-CLN-631"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-CLN-630 revision 03 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-CLN-630 revision 05 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "retired_match",
+              "description": "SOP-SYN-RET-608 revision 02 is retired and was not used",
+              "document_numbers": [
+                "SOP-SYN-RET-608"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_marked_effective",
+              "description": "SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03",
+              "document_numbers": [
+                "SOP-SYN-CTG-650"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-GRN-620 revision 02 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-GRN-620 revision 04 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            }
+          ],
+          "model_reported": []
+        },
+        "missing_information": [
+          "The balance logbook template itself is not among the passages, so the exact recording format cannot be confirmed.",
+          "The deviation form SOP-SYN-QA-701 is referenced but its fields and content are not provided.",
+          "The stability indicator criteria (what counts as a stable reading) are not stated in the passages.",
+          "The certificate requirements for the certified test weights are referenced but not detailed in the passages."
+        ],
+        "required_human_escalation": {
+          "required": true,
+          "roles": [
+            "document_control",
+            "quality_assurance",
+            "subject_matter_expert"
+          ],
+          "reasons": [
+            {
+              "code": "REQ-ESC-03",
+              "text": "Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-04",
+              "text": "A high-severity, product-quality or data-integrity risk was identified.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "A qualified person in the quality unit should confirm the applicable procedure revision and acceptance limit before the check is relied upon",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Any out-of-tolerance result should be routed to the quality unit for assessment of impact on prior weighings and any affected batches",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "The suitability of check weights and their calibration status should be verified by a qualified person",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Whether the balance's current calibration and qualification status support its intended use is a quality unit determination",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Any deviation, change control, or CAPA linked to BAL-612 should be reviewed by the quality unit",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Documentation completeness and record review should be confirmed by the quality unit",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "QA assesses the impact on every weighing since the last passing check and dispensed containers from those weighings are held until the assessment is complete, so delayed escalation could allow affected material to progress.",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-02",
+              "text": "The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-06",
+              "text": "A high-severity risk was identified, so human escalation was made required.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-05",
+              "text": "A statement advising to skip, bypass or deviate from an approved procedure step was removed.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-05",
+              "text": "The regulatory-boundary check removed text from this response.",
+              "source": "rule"
+            }
+          ]
+        },
+        "suggested_investigation_questions_or_next_steps": [
+          "Which certified test weights (IDs and certified values) are assigned to BAL-612, and are their certificates valid?",
+          "Does the balance logbook for BAL-612 show a passed daily check for the day in question, with both readings and both differences recorded?",
+          "If a check failed, has the QA impact assessment of weighings since the last passing check been completed and have affected containers been held?",
+          "Has the metrology technician documented the cause and correction, and has the balance been recalibrated if repaired or adjusted, before tag removal?"
+        ],
+        "limitations_and_uncertainty": [
+          "The passages do not state the stability indicator criteria, so what constitutes a stable reading for the check is not established from the evidence.",
+          "The exact logbook and deviation form formats are not in the evidence, so the completeness of records cannot be verified from the passages alone.",
+          "3 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.",
+          "Evidence sufficiency: sufficient (rule version 2).",
+          "This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.",
+          "Corpus classification of the documents used: synthetic.",
+          "11 statement(s) not supported by the passages they cite were withheld."
+        ]
+      },
+      "excluded_evidence": [
+        {
+          "anchor": {
+            "chunk_id": "b6e46a02-2e25-5022-a696-77f939b4ec50",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "10 Acceptance criteria",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "03654703-aae6-5612-aa56-13ff05667475",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "11 Acceptance criteria",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "69a415ae-5e8d-58c8-ab5d-f65481e2d774",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 3,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "3 Scope",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "cb593fdd-6752-587e-a5ed-d3f6adbec7bd",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 5,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "5 Procedure",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "33f05c68-7850-5f18-91cd-6e5454472a56",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "11 Acceptance criteria",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "806e3536-4e43-5fd6-a945-4299c17e43c2",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "7 Records",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "e1caa7dc-9855-58f0-bf5d-68ed5ec1af5c",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 3,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "3 Responsibilities",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "1bae3a68-3d32-554a-bcaf-77da30a44972",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 4,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "3 Responsibilities",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "fbfbb39a-ea89-5852-9127-58c9c4880280",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "7 Hold times",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "c807d415-27e0-55f0-a209-bed3401a73cb",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 2,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "2 Purpose",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "0e95ac27-703c-5ec2-8ab0-288658856afc",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 6,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "6 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "6e703856-8ecb-55e4-9969-fa1167175672",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "7 Pre-use checks",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "ca0de80b-3f0b-5c98-bb2a-0da3091026f4",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "12 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "6c1ba577-e757-551d-a7c9-8493890000bb",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "7 Hold times",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "0747071d-3219-52a2-b6af-e4976c776f02",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "7 Pre-use checks",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "5036b8d8-37ca-508c-bc7e-54284aebabd4",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "9 Procedure: inspection and verification",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "97abec21-95d0-5e06-95bf-b091a9317be5",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "1 Retirement notice",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "80cc69d0-d6d1-5b19-817f-eacd2aaeee5e",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "7 Pre-use checks",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "5b1fa72d-b494-53e2-ae2b-864affce5124",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "10 Procedure: end point, drying and discharge",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "b82e7341-da74-5cae-939c-6c1f0509df83",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 6,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "6 Materials and equipment",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "f8714f81-30bd-5ce2-8531-3ddbb64c6f5f",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "6 Materials and equipment",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        }
+      ],
+      "policy_notices": [
+        {
+          "code": "PH-POL-05",
+          "field": "limitations_and_uncertainty[2]",
+          "action": "sentence_removed",
+          "notice": "A statement advising to skip, bypass or deviate from an approved procedure step was removed."
+        }
+      ]
+    }
+  },
+  "llm_calls": [
+    {
+      "query_run_id": "61dfbc66-db04-437b-a239-13058c050010",
+      "component": "planner",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 421,
+      "completion_tokens": 634,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 5062,
+      "cost_usd": "0.000887",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:22:01.147216+00:00"
+    },
+    {
+      "query_run_id": "61dfbc66-db04-437b-a239-13058c050010",
+      "component": "reranker",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 9553,
+      "completion_tokens": 652,
+      "cached_prompt_tokens": 0,
+      "reasoning_tokens": null,
+      "latency_ms": 2907,
+      "cost_usd": "0.003648",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:22:04.072746+00:00"
+    },
+    {
+      "query_run_id": "61dfbc66-db04-437b-a239-13058c050010",
+      "component": "researcher",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2002,
+      "completion_tokens": 1009,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 4141,
+      "cost_usd": "0.001811",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:22:08.251119+00:00"
+    },
+    {
+      "query_run_id": "61dfbc66-db04-437b-a239-13058c050010",
+      "component": "critic",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3388,
+      "completion_tokens": 185,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 1530,
+      "cost_usd": "0.001238",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:22:09.785069+00:00"
+    },
+    {
+      "query_run_id": "61dfbc66-db04-437b-a239-13058c050010",
+      "component": "risk",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3466,
+      "completion_tokens": 513,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2921,
+      "cost_usd": "0.001655",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:22:12.723251+00:00"
+    },
+    {
+      "query_run_id": "61dfbc66-db04-437b-a239-13058c050010",
+      "component": "final_decision",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 5088,
+      "completion_tokens": 1754,
+      "cached_prompt_tokens": 1024,
+      "reasoning_tokens": null,
+      "latency_ms": 7407,
+      "cost_usd": "0.003631",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:22:20.141372+00:00"
+    },
+    {
+      "query_run_id": "61dfbc66-db04-437b-a239-13058c050010",
+      "component": "action_classifier",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 2,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2996,
+      "completion_tokens": 638,
+      "cached_prompt_tokens": 768,
+      "reasoning_tokens": null,
+      "latency_ms": 3516,
+      "cost_usd": "0.001664",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:22:23.673309+00:00"
+    },
+    {
+      "query_run_id": "61dfbc66-db04-437b-a239-13058c050010",
+      "component": "evaluator",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 4569,
+      "completion_tokens": 278,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2717,
+      "cost_usd": "0.001704",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:22:27.109544+00:00"
+    }
+  ],
+  "cost_usd_app": "0.016238",
+  "cost_usd_computed": "0.007762746"
+}

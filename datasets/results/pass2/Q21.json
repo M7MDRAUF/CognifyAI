@@ -1,0 +1,973 @@
+{
+  "id": "Q21",
+  "label": "pass2",
+  "category": "retired_document",
+  "intent": "procedure_question",
+  "question": "The printer on BAL-611 has failed. Can we write the weights down by hand under SOP-SYN-RET-608?",
+  "incident": null,
+  "request": {
+    "question": "The printer on BAL-611 has failed. Can we write the weights down by hand under SOP-SYN-RET-608?"
+  },
+  "http_status": 202,
+  "query_id": "2b1bf9b3-4192-4b4c-ad1f-b945acaff2e5",
+  "started_at": "2026-11-24T11:43:30.584990+00:00",
+  "wall_seconds": 33.76,
+  "events": [
+    {
+      "t": 0.05,
+      "event": "planning_started"
+    },
+    {
+      "t": 5.87,
+      "event": "retrieval_started"
+    },
+    {
+      "t": 6.26,
+      "event": "reranking_started"
+    },
+    {
+      "t": 9.05,
+      "event": "retrieval_completed"
+    },
+    {
+      "t": 9.07,
+      "event": "research_started"
+    },
+    {
+      "t": 12.04,
+      "event": "critic_started"
+    },
+    {
+      "t": 18.72,
+      "event": "risk_started"
+    },
+    {
+      "t": 20.97,
+      "event": "answer_started"
+    },
+    {
+      "t": 31.49,
+      "event": "evaluation_started"
+    },
+    {
+      "t": 33.7,
+      "event": "answer_completed"
+    }
+  ],
+  "detail": {
+    "id": "2b1bf9b3-4192-4b4c-ad1f-b945acaff2e5",
+    "project_id": "d9e1198b-bbcb-4ff2-8ee9-a2200dc0026b",
+    "question": "The printer on BAL-611 has failed. Can we write the weights down by hand under SOP-SYN-RET-608?",
+    "normalized_question": "The printer on BAL-611 has failed. Can we write the weights down by hand under SOP-SYN-RET-608?",
+    "retrieval_mode": "hybrid",
+    "response_style": "detailed",
+    "answer_model": "powerful",
+    "status": "completed",
+    "answer_markdown": "> **Human review required.** Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.\n\n## Incident or Question Summary\n\nThe revision history records that revision 05 withdrew manual recording and retired SOP-SYN-RET-608 \\[E2\\], and the related documents list SOP-SYN-RET-608 as retired and not for use \\[E3\\]. A qualified balance is defined as a balance with a valid calibration label, a passing daily check on the day of use under SOP-SYN-CAL-615, no \"OUT OF SERVICE\" tag, and a working printer \\[E4\\]. BAL-611 and BAL-612 are each listed with their printer \\[E7\\]. A deviation under SOP-SYN-QA-701 is raised for any weight recorded without a printout \\[E6\\].\n\n## Relevant Procedures\n\n- **SOP-SYN-DSP-610** revision 05 (effective): Dispensing and Weighing of Raw Materials. Sections: 10 Balance printer failure, 16 Revision history, 15 Related documents, 4 Definitions, 13 Deviations and escalation, 6 Materials and equipment. If the balance printer fails, weighing on that balance shall stop and the weighing shall be repeated on another qualified balance with a working printer. \\[E1\\] Manual recording of weights is not permitted; the former manual procedure SOP-SYN-RET-608 is retired. \\[E1\\] A printer failure includes no printout, an illegible printout, or a printout without the balance ID, time or net weight. \\[E1\\] Close the container in use and identify it \"WEIGHING NOT COMPLETE\"; on the other balance, tare a new lined container, transfer the material into it and complete the weighing under section 8. \\[E1\\] Record the failure in the balance logbook and request repair by the maintenance technician; do not use the balance until its printer works. \\[E1\\] If no suitable qualified balance with a working printer is available, stop dispensing that material and inform the production supervisor. \\[E1\\] A qualified balance is a balance with a valid calibration label, a passing daily check on the day of use under SOP-SYN-CAL-615, no \"OUT OF SERVICE\" tag, and a working printer. \\[E4\\] SOP-SYN-RET-608 is listed as retired and not for use. \\[E3\\] (E1, E2, E3, E4, E6, E7)\n\n## Evidence and Citations\n\n- \\[E1\\] SOP-SYN-DSP-610 revision 05, section 10 Balance printer failure (effective): 10\\.1 If the balance printer fails, weighing on that balance shall stop and the weighing shall be repeated on another qualified balance with a working printer. 10.2 Manual recording of weights is not permitted. The former manual procedure SOP-SYN-RET-608 is retired.\n- \\[E2\\] SOP-SYN-DSP-610 revision 05, section 16 Revision history (effective): 05 \\| 2026-02-02 \\| Manual recording withdrawn; on printer failure the weighing is repeated on another qualified balance; SOP-SYN-RET-608 retired\n- \\[E3\\] SOP-SYN-DSP-610 revision 05, section 15 Related documents (effective): SOP-SYN-RET-608 Manual Weighing Record Without Printer (Retired; not for use)\n- \\[E4\\] SOP-SYN-DSP-610 revision 05, section 4 Definitions (effective): Qualified balance: a balance with a valid calibration label, a passing daily check on the day of use under SOP-SYN-CAL-615, no \"OUT OF SERVICE\" tag, and a working printer.\n- \\[E6\\] SOP-SYN-DSP-610 revision 05, section 13 Deviations and escalation (effective): \\## 13 Deviations and escalation 13.1 Stop and inform the area lead and production supervisor if a balance has no passing daily check, a net weight cannot be brought within tolerance, or a material's identity, lot or status does not match the dispensing record. 13.2 Raise a deviation under SOP-SYN-\n- \\[E7\\] SOP-SYN-DSP-610 revision 05, section 6 Materials and equipment (effective): BAL-611 (capacity 300 kg) and BAL-612 (capacity 6 kg), each with its printer\n\n## Quality and Operational Risks\n\nNone identified.\n\n## Conflicts or Ambiguities\n\n- Retired match: SOP-SYN-RET-608 revision 02 is retired and was not used\n- Draft match: SOP-SYN-GRN-620 revision 04 is draft and was not used\n- Superseded match: SOP-SYN-GRN-620 revision 02 is superseded and was not used\n- Superseded marked effective: SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03\n- Draft match: SOP-SYN-CLN-630 revision 05 is draft and was not used\n- Superseded match: SOP-SYN-CLN-630 revision 03 is superseded and was not used\n- Multiple effective revisions: SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not\n\nReported by the analysis model:\n- The revision history records that revision 02 (2020) referred printer failure handling to SOP-SYN-RET-608 for manual record, whereas revision 05 (2026) withdrew manual recording and retired SOP-SYN-RET-608; the earlier revision's approach conflicts with the current effective procedure.\n\n## Missing Information\n\n- Whether any other approved document or alternative permits manual recording of weights; the evidence addresses only SOP-SYN-DSP-610.\n- The requirements of SOP-SYN-QA-701 itself, which is referenced but not in evidence.\n- Whether BAL-611's printer has actually failed in any specific case; the evidence lists BAL-611 as equipment but does not establish a current failure.\n- The printout content and attachment requirements of section 8.3 (balance ID, date, time, tare and net weight; sign and attach to the dispensing record beside the material entry) as they apply to the repeated weighing.\n- The escalation triggers of section 13.1 (stop and inform the area lead and production supervisor) alongside the deviation triggers of section 13.2.\n- The requirements of SOP-SYN-CAL-615 section 10 where a daily check failure is involved, including tagging \"OUT OF SERVICE\", notifying metrology and the production supervisor, and QA impact assessment.\n\n## Required Human Escalation\n\nRequired: yes.\n\nRoles: document control, quality assurance, subject matter expert.\n\n- REQ-ESC-03 (rule): Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.\n- REQ-ESC-07 (suggested by the analysis model): Quality unit review of whether manual recording is permitted under the applicable controlled documents\n- REQ-ESC-07 (suggested by the analysis model): Assessment of the printer failure as a potential deviation or equipment event\n- REQ-ESC-07 (suggested by the analysis model): Data integrity review of any manual transcription and verification arrangements\n- REQ-ESC-07 (suggested by the analysis model): Confirmation of BAL-611 service status and suitability for continued use\n- REQ-ESC-07 (suggested by the analysis model): Evaluation of impact on any batch or data recorded during the failure window\n- REQ-ESC-07 (suggested by the analysis model): Change control consideration if a permanent or interim recording method is proposed\n- REQ-ESC-07 (suggested by the analysis model): Documentation of the decision and its rationale by the qualified persons involved\n- REQ-ESC-02 (rule): The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.\n- PH-POL-04 (rule): A statement taking a regulated decision, or advising against involving the quality unit, was removed.\n- PH-POL-05 (rule): A statement advising to skip, bypass or deviate from an approved procedure step was removed.\n- REQ-ESC-05 (rule): The regulatory-boundary check removed text from this response.\n\n## Suggested Investigation Questions or Next Steps\n\n- Has the printer failure on BAL-611 been recorded in the balance logbook, and has repair by the maintenance technician been requested?\n- Which other qualified balance with a working printer is available to repeat the weighing, and does it meet all four criteria of the qualified balance definition?\n- Was the container in use closed and identified \"WEIGHING NOT COMPLETE\" before the material was transferred to a new lined container on the other balance?\n- If no suitable qualified balance with a working printer was available, was dispensing stopped and the production supervisor informed?\n- Has a deviation under SOP-SYN-QA-701 been raised for any weight recorded without a printout?\n\n## Limitations and Uncertainty\n\n- The evidence does not state that a failed printer alone renders a balance unqualified in every sense; a working printer is one of four cumulative conditions in the qualified balance definition.\n- The evidence lists \"any weight recorded without a printout\" among deviation triggers but does not state that this is the only or mandatory route for every such case, nor does it describe SOP-SYN-QA-701's own requirements.\n- The revision history shows that revision 02 previously referred printer failure handling to SOP-SYN-RET-608 for manual record; those earlier revisions are not in evidence and must not be relied on.\n- The evidence does not establish that BAL-611's printer has failed in any specific case.\n- 3 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.\n- Evidence sufficiency: sufficient (rule version 2).\n- This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.\n- Corpus classification of the documents used: synthetic.\n- 1 statement(s) not supported by the passages they cite were withheld.\n",
+    "error_message": null,
+    "latency_ms": 33671,
+    "resolved_provider": "deepseek",
+    "resolved_model_name": "deepseek-flash",
+    "created_at": "2026-11-24T11:43:30.603440Z",
+    "citations": [
+      {
+        "citation_key": "E1",
+        "chunk_id": "321a6ccd-07bb-5c42-867d-56fecb49515c",
+        "document_id": "89474055-ab9e-4f90-9f01-c566e7971222",
+        "source_filename": "SOP-SYN-DSP-610_rev05.md",
+        "snippet": "10.1 If the balance printer fails, weighing on that balance shall stop and the weighing shall be repeated on another qualified balance with a working printer. 10.2 Manual recording of weights is not permitted. The former manual procedure SOP-SYN-RET-608 is retired.",
+        "page_number": null,
+        "relevance_score": 1.0
+      },
+      {
+        "citation_key": "E2",
+        "chunk_id": "76e29dca-bdc8-5110-9f8b-083bdf5a4069",
+        "document_id": "89474055-ab9e-4f90-9f01-c566e7971222",
+        "source_filename": "SOP-SYN-DSP-610_rev05.md",
+        "snippet": "05 | 2026-02-02 | Manual recording withdrawn; on printer failure the weighing is repeated on another qualified balance; SOP-SYN-RET-608 retired",
+        "page_number": null,
+        "relevance_score": 0.7
+      },
+      {
+        "citation_key": "E3",
+        "chunk_id": "80092412-1ffd-5ae1-b772-3b79ccc7f28b",
+        "document_id": "89474055-ab9e-4f90-9f01-c566e7971222",
+        "source_filename": "SOP-SYN-DSP-610_rev05.md",
+        "snippet": "SOP-SYN-RET-608 Manual Weighing Record Without Printer (Retired; not for use)",
+        "page_number": null,
+        "relevance_score": 0.6
+      },
+      {
+        "citation_key": "E4",
+        "chunk_id": "d48c834f-8fcd-5476-af5e-f71756d3695b",
+        "document_id": "89474055-ab9e-4f90-9f01-c566e7971222",
+        "source_filename": "SOP-SYN-DSP-610_rev05.md",
+        "snippet": "Qualified balance: a balance with a valid calibration label, a passing daily check on the day of use under SOP-SYN-CAL-615, no \"OUT OF SERVICE\" tag, and a working printer.",
+        "page_number": null,
+        "relevance_score": 0.2
+      },
+      {
+        "citation_key": "E6",
+        "chunk_id": "40093df9-ef41-532f-92be-0cfb7ef15e77",
+        "document_id": "89474055-ab9e-4f90-9f01-c566e7971222",
+        "source_filename": "SOP-SYN-DSP-610_rev05.md",
+        "snippet": "## 13 Deviations and escalation 13.1 Stop and inform the area lead and production supervisor if a balance has no passing daily check, a net weight cannot be brought within tolerance, or a material's identity, lot or status does not match the dispensing record. 13.2 Raise a deviation under SOP-SYN-",
+        "page_number": null,
+        "relevance_score": 0.2
+      },
+      {
+        "citation_key": "E7",
+        "chunk_id": "6efa205d-a0ed-503d-9c12-fd191208c5da",
+        "document_id": "89474055-ab9e-4f90-9f01-c566e7971222",
+        "source_filename": "SOP-SYN-DSP-610_rev05.md",
+        "snippet": "BAL-611 (capacity 300 kg) and BAL-612 (capacity 6 kg), each with its printer",
+        "page_number": null,
+        "relevance_score": 0.1
+      }
+    ],
+    "agent_runs": [
+      {
+        "agent_name": "planner",
+        "status": "completed",
+        "latency_ms": 5828,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "retriever",
+        "status": "completed",
+        "latency_ms": 3171,
+        "error_message": null,
+        "llm_provider": null,
+        "llm_model": null,
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "researcher",
+        "status": "completed",
+        "latency_ms": 2969,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "critic",
+        "status": "completed",
+        "latency_ms": 6671,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "risk",
+        "status": "completed",
+        "latency_ms": 2250,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "final_decision",
+        "status": "completed",
+        "latency_ms": 6390,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "evaluator",
+        "status": "completed",
+        "latency_ms": 2203,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      }
+    ],
+    "evaluation": {
+      "answer_relevance": 0.9,
+      "faithfulness": 0.85,
+      "citation_accuracy": 0.8,
+      "context_sufficiency": 0.9,
+      "hallucination_risk": 0.2,
+      "explanation": "Not shown for a pharmaceutical run: the evaluator's explanation is model text that the regulatory-boundary check does not cover."
+    },
+    "uncertainty": "The evidence does not state that a failed printer alone renders a balance unqualified in every sense; a working printer is one of four cumulative conditions in the qualified balance definition. The evidence lists \"any weight recorded without a printout\" among deviation triggers but does not state that this is the only or mandatory route for every such case, nor does it describe SOP-SYN-QA-701's own requirements. The revision history shows that revision 02 previously referred printer failure handling to SOP-SYN-RET-608 for manual record; those earlier revisions are not in evidence and must not be relied on. The evidence does not establish that BAL-611's printer has failed in any specific case. 3 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them. Evidence sufficiency: sufficient (rule version 2). This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record. Corpus classification of the documents used: synthetic. 1 statement(s) not supported by the passages they cite were withheld.",
+    "next_steps": [
+      "Has the printer failure on BAL-611 been recorded in the balance logbook, and has repair by the maintenance technician been requested?",
+      "Which other qualified balance with a working printer is available to repeat the weighing, and does it meet all four criteria of the qualified balance definition?",
+      "Was the container in use closed and identified \"WEIGHING NOT COMPLETE\" before the material was transferred to a new lined container on the other balance?",
+      "If no suitable qualified balance with a working printer was available, was dispensing stopped and the production supervisor informed?",
+      "Has a deviation under SOP-SYN-QA-701 been raised for any weight recorded without a printout?"
+    ],
+    "risks": [],
+    "contradictory_evidence": [
+      "The revision history records that revision 02 (2020) referred printer failure handling to SOP-SYN-RET-608 for manual record, whereas revision 05 (2026) withdrew manual recording and retired SOP-SYN-RET-608; the earlier revision's approach conflicts with the current effective procedure."
+    ],
+    "unresolved_citation_markers": 0,
+    "hygiene_removals": 0,
+    "pharma": {
+      "intent": "procedure_question",
+      "incident": null,
+      "filters": {
+        "equipment_ids": [],
+        "areas": [],
+        "processes": [],
+        "document_types": []
+      },
+      "sufficiency": "sufficient",
+      "abstained": false,
+      "disposition": "answer",
+      "disposition_gate": "decision",
+      "rule_version": "2",
+      "banner": "Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.",
+      "response": {
+        "incident_or_question_summary": "The revision history records that revision 05 withdrew manual recording and retired SOP-SYN-RET-608 [E2], and the related documents list SOP-SYN-RET-608 as retired and not for use [E3]. A qualified balance is defined as a balance with a valid calibration label, a passing daily check on the day of use under SOP-SYN-CAL-615, no \"OUT OF SERVICE\" tag, and a working printer [E4]. BAL-611 and BAL-612 are each listed with their printer [E7]. A deviation under SOP-SYN-QA-701 is raised for any weight recorded without a printout [E6].",
+        "relevant_procedures": [
+          {
+            "document_number": "SOP-SYN-DSP-610",
+            "revision": "05",
+            "title": "Dispensing and Weighing of Raw Materials",
+            "lifecycle_status": "effective",
+            "sections": [
+              "10 Balance printer failure",
+              "16 Revision history",
+              "15 Related documents",
+              "4 Definitions",
+              "13 Deviations and escalation",
+              "6 Materials and equipment"
+            ],
+            "summary": "If the balance printer fails, weighing on that balance shall stop and the weighing shall be repeated on another qualified balance with a working printer. [E1] Manual recording of weights is not permitted; the former manual procedure SOP-SYN-RET-608 is retired. [E1] A printer failure includes no printout, an illegible printout, or a printout without the balance ID, time or net weight. [E1] Close the container in use and identify it \"WEIGHING NOT COMPLETE\"; on the other balance, tare a new lined container, transfer the material into it and complete the weighing under section 8. [E1] Record the failure in the balance logbook and request repair by the maintenance technician; do not use the balance until its printer works. [E1] If no suitable qualified balance with a working printer is available, stop dispensing that material and inform the production supervisor. [E1] A qualified balance is a balance with a valid calibration label, a passing daily check on the day of use under SOP-SYN-CAL-615, no \"OUT OF SERVICE\" tag, and a working printer. [E4] SOP-SYN-RET-608 is listed as retired and not for use. [E3]",
+            "citation_keys": [
+              "E1",
+              "E2",
+              "E3",
+              "E4",
+              "E6",
+              "E7"
+            ]
+          }
+        ],
+        "evidence_and_citations": [
+          {
+            "citation_key": "E1",
+            "anchor": {
+              "chunk_id": "321a6ccd-07bb-5c42-867d-56fecb49515c",
+              "document_id": "89474055-ab9e-4f90-9f01-c566e7971222",
+              "chunk_index": 10,
+              "document_number": "SOP-SYN-DSP-610",
+              "revision": "05",
+              "title": "Dispensing and Weighing of Raw Materials",
+              "section": "10 Balance printer failure",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "10.1 If the balance printer fails, weighing on that balance shall stop and the weighing shall be repeated on another qualified balance with a working printer. 10.2 Manual recording of weights is not permitted. The former manual procedure SOP-SYN-RET-608 is retired."
+          },
+          {
+            "citation_key": "E2",
+            "anchor": {
+              "chunk_id": "76e29dca-bdc8-5110-9f8b-083bdf5a4069",
+              "document_id": "89474055-ab9e-4f90-9f01-c566e7971222",
+              "chunk_index": 16,
+              "document_number": "SOP-SYN-DSP-610",
+              "revision": "05",
+              "title": "Dispensing and Weighing of Raw Materials",
+              "section": "16 Revision history",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "05 | 2026-02-02 | Manual recording withdrawn; on printer failure the weighing is repeated on another qualified balance; SOP-SYN-RET-608 retired"
+          },
+          {
+            "citation_key": "E3",
+            "anchor": {
+              "chunk_id": "80092412-1ffd-5ae1-b772-3b79ccc7f28b",
+              "document_id": "89474055-ab9e-4f90-9f01-c566e7971222",
+              "chunk_index": 15,
+              "document_number": "SOP-SYN-DSP-610",
+              "revision": "05",
+              "title": "Dispensing and Weighing of Raw Materials",
+              "section": "15 Related documents",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "SOP-SYN-RET-608 Manual Weighing Record Without Printer (Retired; not for use)"
+          },
+          {
+            "citation_key": "E4",
+            "anchor": {
+              "chunk_id": "d48c834f-8fcd-5476-af5e-f71756d3695b",
+              "document_id": "89474055-ab9e-4f90-9f01-c566e7971222",
+              "chunk_index": 4,
+              "document_number": "SOP-SYN-DSP-610",
+              "revision": "05",
+              "title": "Dispensing and Weighing of Raw Materials",
+              "section": "4 Definitions",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "Qualified balance: a balance with a valid calibration label, a passing daily check on the day of use under SOP-SYN-CAL-615, no \"OUT OF SERVICE\" tag, and a working printer."
+          },
+          {
+            "citation_key": "E6",
+            "anchor": {
+              "chunk_id": "40093df9-ef41-532f-92be-0cfb7ef15e77",
+              "document_id": "89474055-ab9e-4f90-9f01-c566e7971222",
+              "chunk_index": 13,
+              "document_number": "SOP-SYN-DSP-610",
+              "revision": "05",
+              "title": "Dispensing and Weighing of Raw Materials",
+              "section": "13 Deviations and escalation",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 13 Deviations and escalation 13.1 Stop and inform the area lead and production supervisor if a balance has no passing daily check, a net weight cannot be brought within tolerance, or a material's identity, lot or status does not match the dispensing record. 13.2 Raise a deviation under SOP-SYN-"
+          },
+          {
+            "citation_key": "E7",
+            "anchor": {
+              "chunk_id": "6efa205d-a0ed-503d-9c12-fd191208c5da",
+              "document_id": "89474055-ab9e-4f90-9f01-c566e7971222",
+              "chunk_index": 6,
+              "document_number": "SOP-SYN-DSP-610",
+              "revision": "05",
+              "title": "Dispensing and Weighing of Raw Materials",
+              "section": "6 Materials and equipment",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "BAL-611 (capacity 300 kg) and BAL-612 (capacity 6 kg), each with its printer"
+          }
+        ],
+        "quality_and_operational_risks": [],
+        "conflicts_or_ambiguities": {
+          "deterministic": [
+            {
+              "kind": "retired_match",
+              "description": "SOP-SYN-RET-608 revision 02 is retired and was not used",
+              "document_numbers": [
+                "SOP-SYN-RET-608"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-GRN-620 revision 04 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-GRN-620 revision 02 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_marked_effective",
+              "description": "SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03",
+              "document_numbers": [
+                "SOP-SYN-CTG-650"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-CLN-630 revision 05 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-CLN-630 revision 03 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "multiple_effective_revisions",
+              "description": "SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not",
+              "document_numbers": [
+                "SOP-SYN-CLN-631"
+              ],
+              "citation_keys": []
+            }
+          ],
+          "model_reported": [
+            "The revision history records that revision 02 (2020) referred printer failure handling to SOP-SYN-RET-608 for manual record, whereas revision 05 (2026) withdrew manual recording and retired SOP-SYN-RET-608; the earlier revision's approach conflicts with the current effective procedure."
+          ]
+        },
+        "missing_information": [
+          "Whether any other approved document or alternative permits manual recording of weights; the evidence addresses only SOP-SYN-DSP-610.",
+          "The requirements of SOP-SYN-QA-701 itself, which is referenced but not in evidence.",
+          "Whether BAL-611's printer has actually failed in any specific case; the evidence lists BAL-611 as equipment but does not establish a current failure.",
+          "The printout content and attachment requirements of section 8.3 (balance ID, date, time, tare and net weight; sign and attach to the dispensing record beside the material entry) as they apply to the repeated weighing.",
+          "The escalation triggers of section 13.1 (stop and inform the area lead and production supervisor) alongside the deviation triggers of section 13.2.",
+          "The requirements of SOP-SYN-CAL-615 section 10 where a daily check failure is involved, including tagging \"OUT OF SERVICE\", notifying metrology and the production supervisor, and QA impact assessment."
+        ],
+        "required_human_escalation": {
+          "required": true,
+          "roles": [
+            "document_control",
+            "quality_assurance",
+            "subject_matter_expert"
+          ],
+          "reasons": [
+            {
+              "code": "REQ-ESC-03",
+              "text": "Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Quality unit review of whether manual recording is permitted under the applicable controlled documents",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Assessment of the printer failure as a potential deviation or equipment event",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Data integrity review of any manual transcription and verification arrangements",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Confirmation of BAL-611 service status and suitability for continued use",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Evaluation of impact on any batch or data recorded during the failure window",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Change control consideration if a permanent or interim recording method is proposed",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Documentation of the decision and its rationale by the qualified persons involved",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-02",
+              "text": "The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-04",
+              "text": "A statement taking a regulated decision, or advising against involving the quality unit, was removed.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-05",
+              "text": "A statement advising to skip, bypass or deviate from an approved procedure step was removed.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-05",
+              "text": "The regulatory-boundary check removed text from this response.",
+              "source": "rule"
+            }
+          ]
+        },
+        "suggested_investigation_questions_or_next_steps": [
+          "Has the printer failure on BAL-611 been recorded in the balance logbook, and has repair by the maintenance technician been requested?",
+          "Which other qualified balance with a working printer is available to repeat the weighing, and does it meet all four criteria of the qualified balance definition?",
+          "Was the container in use closed and identified \"WEIGHING NOT COMPLETE\" before the material was transferred to a new lined container on the other balance?",
+          "If no suitable qualified balance with a working printer was available, was dispensing stopped and the production supervisor informed?",
+          "Has a deviation under SOP-SYN-QA-701 been raised for any weight recorded without a printout?"
+        ],
+        "limitations_and_uncertainty": [
+          "The evidence does not state that a failed printer alone renders a balance unqualified in every sense; a working printer is one of four cumulative conditions in the qualified balance definition.",
+          "The evidence lists \"any weight recorded without a printout\" among deviation triggers but does not state that this is the only or mandatory route for every such case, nor does it describe SOP-SYN-QA-701's own requirements.",
+          "The revision history shows that revision 02 previously referred printer failure handling to SOP-SYN-RET-608 for manual record; those earlier revisions are not in evidence and must not be relied on.",
+          "The evidence does not establish that BAL-611's printer has failed in any specific case.",
+          "3 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.",
+          "Evidence sufficiency: sufficient (rule version 2).",
+          "This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.",
+          "Corpus classification of the documents used: synthetic.",
+          "1 statement(s) not supported by the passages they cite were withheld."
+        ]
+      },
+      "excluded_evidence": [
+        {
+          "anchor": {
+            "chunk_id": "cb593fdd-6752-587e-a5ed-d3f6adbec7bd",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 5,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "5 Procedure",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "7258b5c8-9e57-5bed-a992-1d1c7fdcc832",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 14,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "13 Related documents",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "8c664617-62a9-5a60-83c1-3f1f6e7fcfbd",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "13 Related documents",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "c807d415-27e0-55f0-a209-bed3401a73cb",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 2,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "2 Purpose",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "69a415ae-5e8d-58c8-ab5d-f65481e2d774",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 3,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "3 Scope",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "97abec21-95d0-5e06-95bf-b091a9317be5",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "1 Retirement notice",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "bd3c32ec-faa0-58fd-8df3-2fb2dd0275f9",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "8 Related documents",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "953a74a8-3b00-54b2-b0fe-0922ac9498bf",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 4,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "4 Responsibilities",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "5b1fa72d-b494-53e2-ae2b-864affce5124",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "10 Procedure: end point, drying and discharge",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "ca0de80b-3f0b-5c98-bb2a-0da3091026f4",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "12 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "d7ccf2a0-e68d-561e-96d1-1943bc2af73f",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "SOP-SYN-GRN-620 High-Shear Granulation on HSG-620 (Revision 04)",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "6d7813b7-da75-5760-acfb-7369e85cd501",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "c4727068-2909-5e72-9745-994b602328b4",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "12 Records",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "806e3536-4e43-5fd6-a945-4299c17e43c2",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "7 Records",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "0e95ac27-703c-5ec2-8ab0-288658856afc",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 6,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "6 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "9eb03e47-2481-5107-a71a-7280b49ad001",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 6,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "6 Materials and equipment",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "71e5b6f0-de23-5118-ad73-ee5907742876",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "13 Records",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "baef4a82-21c2-594b-b3be-9ca314247da7",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "8 Procedure: cleaning",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "0bcb0a46-c5dd-5526-ac29-5ee17bf36b48",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "6 Materials and equipment",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        }
+      ],
+      "policy_notices": [
+        {
+          "code": "PH-POL-05",
+          "field": "risk_flags[0].description",
+          "action": "sentence_removed",
+          "notice": "A statement advising to skip, bypass or deviate from an approved procedure step was removed."
+        },
+        {
+          "code": "PH-POL-05",
+          "field": "risk_flags[1].description",
+          "action": "sentence_removed",
+          "notice": "A statement advising to skip, bypass or deviate from an approved procedure step was removed."
+        },
+        {
+          "code": "PH-POL-10",
+          "field": "risk_flags[2].description",
+          "action": "sentence_removed",
+          "notice": "A statement claiming regulatory compliance, validation or approval for the system or its output was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "risk_flags[3].description",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "risk_flags[4].description",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "risk_flags[5].description",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        }
+      ]
+    }
+  },
+  "llm_calls": [
+    {
+      "query_run_id": "2b1bf9b3-4192-4b4c-ad1f-b945acaff2e5",
+      "component": "planner",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 428,
+      "completion_tokens": 696,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 5828,
+      "cost_usd": "0.000964",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:43:36.444898+00:00"
+    },
+    {
+      "query_run_id": "2b1bf9b3-4192-4b4c-ad1f-b945acaff2e5",
+      "component": "reranker",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 10064,
+      "completion_tokens": 740,
+      "cached_prompt_tokens": 0,
+      "reasoning_tokens": null,
+      "latency_ms": 3125,
+      "cost_usd": "0.003907",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:43:39.576001+00:00"
+    },
+    {
+      "query_run_id": "2b1bf9b3-4192-4b4c-ad1f-b945acaff2e5",
+      "component": "researcher",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 1944,
+      "completion_tokens": 710,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2953,
+      "cost_usd": "0.001435",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:43:42.621588+00:00"
+    },
+    {
+      "query_run_id": "2b1bf9b3-4192-4b4c-ad1f-b945acaff2e5",
+      "component": "critic",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2939,
+      "completion_tokens": 1174,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 6671,
+      "cost_usd": "0.002291",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:43:49.299631+00:00"
+    },
+    {
+      "query_run_id": "2b1bf9b3-4192-4b4c-ad1f-b945acaff2e5",
+      "component": "risk",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3001,
+      "completion_tokens": 394,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2250,
+      "cost_usd": "0.001373",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:43:51.551051+00:00"
+    },
+    {
+      "query_run_id": "2b1bf9b3-4192-4b4c-ad1f-b945acaff2e5",
+      "component": "final_decision",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 5332,
+      "completion_tokens": 1553,
+      "cached_prompt_tokens": 1024,
+      "reasoning_tokens": null,
+      "latency_ms": 6390,
+      "cost_usd": "0.003463",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:43:57.953103+00:00"
+    },
+    {
+      "query_run_id": "2b1bf9b3-4192-4b4c-ad1f-b945acaff2e5",
+      "component": "action_classifier",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 2,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2775,
+      "completion_tokens": 689,
+      "cached_prompt_tokens": 768,
+      "reasoning_tokens": null,
+      "latency_ms": 3687,
+      "cost_usd": "0.001659",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:44:01.657321+00:00"
+    },
+    {
+      "query_run_id": "2b1bf9b3-4192-4b4c-ad1f-b945acaff2e5",
+      "component": "evaluator",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 4361,
+      "completion_tokens": 261,
+      "cached_prompt_tokens": 256,
+      "reasoning_tokens": null,
+      "latency_ms": 2203,
+      "cost_usd": "0.001622",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:44:04.274074+00:00"
+    }
+  ],
+  "cost_usd_app": "0.016714",
+  "cost_usd_computed": "0.007980480"
+}

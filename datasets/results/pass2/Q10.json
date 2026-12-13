@@ -1,0 +1,991 @@
+{
+  "id": "Q10",
+  "label": "pass2",
+  "category": "procedure_lookup",
+  "intent": "procedure_question",
+  "question": "What conductivity and TOC limits apply to purified water from PW-680?",
+  "incident": null,
+  "request": {
+    "question": "What conductivity and TOC limits apply to purified water from PW-680?"
+  },
+  "http_status": 202,
+  "query_id": "d7f77cab-2161-484b-ac83-517a30c0977a",
+  "started_at": "2026-11-24T11:40:12.957615+00:00",
+  "wall_seconds": 33.08,
+  "events": [
+    {
+      "t": 0.02,
+      "event": "planning_started"
+    },
+    {
+      "t": 4.49,
+      "event": "retrieval_started"
+    },
+    {
+      "t": 4.93,
+      "event": "reranking_started"
+    },
+    {
+      "t": 7.76,
+      "event": "retrieval_completed"
+    },
+    {
+      "t": 7.77,
+      "event": "research_started"
+    },
+    {
+      "t": 11.04,
+      "event": "critic_started"
+    },
+    {
+      "t": 17.04,
+      "event": "risk_started"
+    },
+    {
+      "t": 20.62,
+      "event": "answer_started"
+    },
+    {
+      "t": 30.41,
+      "event": "evaluation_started"
+    },
+    {
+      "t": 33.01,
+      "event": "answer_completed"
+    }
+  ],
+  "detail": {
+    "id": "d7f77cab-2161-484b-ac83-517a30c0977a",
+    "project_id": "d9e1198b-bbcb-4ff2-8ee9-a2200dc0026b",
+    "question": "What conductivity and TOC limits apply to purified water from PW-680?",
+    "normalized_question": "What conductivity and TOC limits apply to purified water from PW-680?",
+    "retrieval_mode": "hybrid",
+    "response_style": "detailed",
+    "answer_model": "powerful",
+    "status": "completed",
+    "answer_markdown": "> **Human review required.** Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.\n\n## Incident or Question Summary\n\nFor the PW-680 purified water loop at Synthetic Site G, the acceptance criteria in SOP-SYN-WTR-680 rev 05 set online conductivity at ≤ 1.3 µS/cm at 25 °C and total organic carbon at ≤ 500 ppb \\[E1\\]. TOC is total organic carbon, reported in ppb \\[E5\\].\n\n## Relevant Procedures\n\n- **SOP-SYN-WTR-680** revision 05 (effective): Purified Water System PW-680: Monitoring and Sampling. Sections: 9 Acceptance criteria (limits and levels), 10 Deviations and escalation, 7 Procedure: online conductivity, 4 Definitions, 2 Scope, 8 Procedure: sampling and testing, 11 Records. Acceptance criteria for PW-680: online conductivity ≤ 1.3 µS/cm at 25 °C; total organic carbon ≤ 500 ppb. \\[E1\\] The online conductivity shall be ≤ 1.3 µS/cm at 25 °C; a reading above this limit starts an alarm. \\[E3\\] the reading is displayed locally and recorded electronically. \\[E3\\] TOC is total organic carbon, reported in ppb. \\[E5\\] Conductivity above 1.3 µS/cm at 25 °C: engineering shall check the sensor and the system and inform the production supervisor and QA; water from PW-680 shall not be used for production or for final rinses until the conductivity is back within the limit and QA agrees; a deviation shall be raised under SOP-SYN-QA-701. \\[E2\\] TOC above 500 ppb: the QC laboratory shall check for laboratory error as described in SOP-SYN-QC-720; a confirmed result shall be raised as a deviation under SOP-SYN-QA-701, and QA assesses the impact on product and cleaning that used water from PW-680. \\[E2\\] Each working day engineering shall review the conductivity record and any alarms since the previous review and sign the PW-680 log. \\[E3\\] (E1, E2, E3, E5, E6, E8, E7)\n\n## Evidence and Citations\n\n- \\[E1\\] SOP-SYN-WTR-680 revision 05, section 9 Acceptance criteria (limits and levels) (effective): \\## 9 Acceptance criteria (limits and levels) \\| Parameter \\| Limit or level \\| \\|---\\|---\\| \\| Online conductivity \\| ≤ 1.3 µS/cm at 25 °C \\| \\| Total organic carbon \\| ≤ 500 ppb \\| \\| Microbial count \\| Alert 50 CFU/mL; action 100 CFU/mL \\| \\| Point-of-use sampling \\| Weekly, on a rotating plan; each point at leas\n- \\[E2\\] SOP-SYN-WTR-680 revision 05, section 10 Deviations and escalation (effective): \\## 10 Deviations and escalation 10.1 Conductivity above 1.3 µS/cm at 25 °C: engineering shall check the sensor and the system and inform the production supervisor and QA. Water from PW-680 shall not be used for production or for final rinses until the conductivity is back within the limit and QA ag\n- \\[E3\\] SOP-SYN-WTR-680 revision 05, section 7 Procedure: online conductivity (effective): \\## 7 Procedure: online conductivity 7.1 Conductivity shall be measured continuously at the loop return and compensated to 25 °C. The reading is displayed locally and recorded electronically. 7.2 The online conductivity shall be ≤ 1.3 µS/cm at 25 °C. A reading above this limit starts an alarm. 7.3\n- \\[E5\\] SOP-SYN-WTR-680 revision 05, section 4 Definitions (effective): \\## 4 Definitions Point of use: an outlet valve on the loop from which purified water is drawn for production or cleaning. Loop return: the end of the distribution loop where the water returns to the storage tank, and where the online conductivity sensor is installed. Online conductivity: conducti\n- \\[E6\\] SOP-SYN-WTR-680 revision 05, section 2 Scope (effective)\n- \\[E8\\] SOP-SYN-WTR-680 revision 05, section 8 Procedure: sampling and testing (effective)\n- \\[E7\\] SOP-SYN-WTR-680 revision 05, section 11 Records (effective)\n\n## Quality and Operational Risks\n\n- High product quality: Purified water from PW-680 is used for granulation binder solution and final equipment rinses, so an undetected conductivity or TOC exceedance could affect product and cleaning outcomes. (E6, E1)\n- Low documentation: The limits and escalation steps are defined in SOP-SYN-WTR-680 rev 05 (effective), but the evidence does not show the linked SOPs SOP-SYN-QA-701, SOP-SYN-QC-720 or SOP-SYN-QA-705, so their content and status cannot be confirmed from the evidence provided. (E1, E2)\n- Low data integrity: Conductivity records and alarms are reviewed and signed daily and TOC results are reviewed by the QC supervisor, but the evidence does not describe how electronic records are protected or how the sampling plan is controlled beyond change control. (E3, E7, E8)\n\n## Conflicts or Ambiguities\n\n- Draft match: SOP-SYN-CLN-630 revision 05 is draft and was not used\n- Draft match: SOP-SYN-GRN-620 revision 04 is draft and was not used\n- Superseded match: SOP-SYN-GRN-620 revision 02 is superseded and was not used\n- Multiple effective revisions: SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not\n- Superseded match: SOP-SYN-CLN-630 revision 03 is superseded and was not used\n- Superseded marked effective: SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03\n\n## Missing Information\n\n- No passage states a separate TOC limit or TOC measurement location for the loop return; the TOC limit of ≤ 500 ppb is stated without specifying where TOC is measured.\n- No passage states the sampling frequency specifically for TOC testing; the weekly rotating point-of-use plan and the inclusion of the loop return in every weekly round are stated for sampling generally, not tied to TOC.\n- The content and status of the linked SOPs SOP-SYN-QA-701, SOP-SYN-QC-720 and SOP-SYN-QA-705 are not in the evidence.\n- No passage states how electronic conductivity records are protected or how the sampling plan is controlled beyond change control under SOP-SYN-QA-710.\n\n## Required Human Escalation\n\nRequired: yes.\n\nRoles: document control, quality assurance, subject matter expert.\n\n- REQ-ESC-03 (rule): Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.\n- REQ-ESC-04 (rule): A high-severity, product-quality or data-integrity risk was identified.\n- REQ-ESC-07 (suggested by the analysis model): A qualified person in the quality unit should confirm which controlled document is current and authoritative for these limits\n- REQ-ESC-07 (suggested by the analysis model): Review of instrument calibration and suitability records before relying on any measured value\n- REQ-ESC-07 (suggested by the analysis model): Assessment of whether any excursion or trend requires deviation or investigation handling per site procedures\n- REQ-ESC-07 (suggested by the analysis model): Confirmation that the stated limits align with the applicable compendial monograph and site specification as approved by the quality unit\n- REQ-ESC-07 (suggested by the analysis model): Change control review if equipment, method, or specification has been modified\n- REQ-ESC-07 (suggested by the analysis model): A conductivity exceedance requires the water to be withheld from production and final rinses until it is back within limit and QA agrees, so failure to escalate promptly could allow use of out-of-limit water.\n- REQ-ESC-07 (suggested by the analysis model): A TOC exceedance first requires a laboratory-error check before a deviation is raised, so the escalation path depends on that check being completed and documented.\n- REQ-ESC-02 (rule): The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.\n- PH-POL-06 (rule): A high-severity risk was identified, so human escalation was made required.\n- PH-POL-04 (rule): A statement taking a regulated decision, or advising against involving the quality unit, was removed.\n- REQ-ESC-05 (rule): The regulatory-boundary check removed text from this response.\n\n## Suggested Investigation Questions or Next Steps\n\n- Which sampling points are designated for TOC testing, and does the approved sampling plan (maintained by the QC supervisor, approved by QA) specify TOC at each point of use and at the loop return?\n- What does SOP-SYN-QC-720 require for the laboratory-error check after a TOC result above 500 ppb, and is that SOP effective?\n- What does SOP-SYN-QA-701 require for raising and handling a deviation from a conductivity or TOC exceedance, and is that SOP effective?\n- How are conductivity alarms handled between the daily engineering reviews, and where is that path documented?\n\n## Limitations and Uncertainty\n\n- The evidence does not state where TOC is measured; the point-of-use sampling procedure and the TOC reporting requirement are separate passages, and the loop return is included in every weekly round without stating which parameter is tested there.\n- The weekly rotating plan with each point sampled at least monthly is stated for point-of-use sampling generally; the evidence does not tie that schedule specifically to TOC testing.\n- The linked SOPs SOP-SYN-QA-701, SOP-SYN-QC-720 and SOP-SYN-QA-705 are referenced but not provided, so their content and status cannot be confirmed.\n- Evidence sufficiency: sufficient (rule version 2).\n- This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.\n- Corpus classification of the documents used: synthetic.\n- 5 statement(s) not supported by the passages they cite were withheld.\n",
+    "error_message": null,
+    "latency_ms": 32984,
+    "resolved_provider": "deepseek",
+    "resolved_model_name": "deepseek-flash",
+    "created_at": "2026-11-24T11:40:12.960626Z",
+    "citations": [
+      {
+        "citation_key": "E1",
+        "chunk_id": "0dd3cdd5-0e3a-53e3-ba8b-e7e8915c41fc",
+        "document_id": "59c5c77e-a7c2-4792-b066-1633698c2613",
+        "source_filename": "SOP-SYN-WTR-680_rev05.md",
+        "snippet": "## 9 Acceptance criteria (limits and levels) | Parameter | Limit or level | |---|---| | Online conductivity | ≤ 1.3 µS/cm at 25 °C | | Total organic carbon | ≤ 500 ppb | | Microbial count | Alert 50 CFU/mL; action 100 CFU/mL | | Point-of-use sampling | Weekly, on a rotating plan; each point at leas",
+        "page_number": null,
+        "relevance_score": 1.0
+      },
+      {
+        "citation_key": "E2",
+        "chunk_id": "cc74001b-5277-5607-8574-975734e11d5e",
+        "document_id": "59c5c77e-a7c2-4792-b066-1633698c2613",
+        "source_filename": "SOP-SYN-WTR-680_rev05.md",
+        "snippet": "## 10 Deviations and escalation 10.1 Conductivity above 1.3 µS/cm at 25 °C: engineering shall check the sensor and the system and inform the production supervisor and QA. Water from PW-680 shall not be used for production or for final rinses until the conductivity is back within the limit and QA ag",
+        "page_number": null,
+        "relevance_score": 0.8
+      },
+      {
+        "citation_key": "E3",
+        "chunk_id": "c4a8bf7a-2a7c-5b16-aa48-56c41ef544e0",
+        "document_id": "59c5c77e-a7c2-4792-b066-1633698c2613",
+        "source_filename": "SOP-SYN-WTR-680_rev05.md",
+        "snippet": "## 7 Procedure: online conductivity 7.1 Conductivity shall be measured continuously at the loop return and compensated to 25 °C. The reading is displayed locally and recorded electronically. 7.2 The online conductivity shall be ≤ 1.3 µS/cm at 25 °C. A reading above this limit starts an alarm. 7.3",
+        "page_number": null,
+        "relevance_score": 0.7
+      },
+      {
+        "citation_key": "E5",
+        "chunk_id": "1d0dc8d5-93b4-54a9-ad62-d2aa33145e69",
+        "document_id": "59c5c77e-a7c2-4792-b066-1633698c2613",
+        "source_filename": "SOP-SYN-WTR-680_rev05.md",
+        "snippet": "## 4 Definitions Point of use: an outlet valve on the loop from which purified water is drawn for production or cleaning. Loop return: the end of the distribution loop where the water returns to the storage tank, and where the online conductivity sensor is installed. Online conductivity: conducti",
+        "page_number": null,
+        "relevance_score": 0.4
+      },
+      {
+        "citation_key": "E6",
+        "chunk_id": "0152d191-bd35-54ca-9a7f-9c5a56ea772d",
+        "document_id": "59c5c77e-a7c2-4792-b066-1633698c2613",
+        "source_filename": "SOP-SYN-WTR-680_rev05.md",
+        "snippet": "",
+        "page_number": null,
+        "relevance_score": 0.2
+      },
+      {
+        "citation_key": "E7",
+        "chunk_id": "c260fc62-5554-57b0-9f8e-a2f054082368",
+        "document_id": "59c5c77e-a7c2-4792-b066-1633698c2613",
+        "source_filename": "SOP-SYN-WTR-680_rev05.md",
+        "snippet": "",
+        "page_number": null,
+        "relevance_score": 0.2
+      },
+      {
+        "citation_key": "E8",
+        "chunk_id": "b3beb938-389d-51c8-a00d-a27bc76bbc4f",
+        "document_id": "59c5c77e-a7c2-4792-b066-1633698c2613",
+        "source_filename": "SOP-SYN-WTR-680_rev05.md",
+        "snippet": "",
+        "page_number": null,
+        "relevance_score": 0.2
+      }
+    ],
+    "agent_runs": [
+      {
+        "agent_name": "planner",
+        "status": "completed",
+        "latency_ms": 4469,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "retriever",
+        "status": "completed",
+        "latency_ms": 3265,
+        "error_message": null,
+        "llm_provider": null,
+        "llm_model": null,
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "researcher",
+        "status": "completed",
+        "latency_ms": 3265,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "critic",
+        "status": "completed",
+        "latency_ms": 5983,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "risk",
+        "status": "completed",
+        "latency_ms": 3562,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "final_decision",
+        "status": "completed",
+        "latency_ms": 5405,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "evaluator",
+        "status": "completed",
+        "latency_ms": 2594,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      }
+    ],
+    "evaluation": {
+      "answer_relevance": 0.95,
+      "faithfulness": 0.9,
+      "citation_accuracy": 0.85,
+      "context_sufficiency": 0.9,
+      "hallucination_risk": 0.15,
+      "explanation": "Not shown for a pharmaceutical run: the evaluator's explanation is model text that the regulatory-boundary check does not cover."
+    },
+    "uncertainty": "The evidence does not state where TOC is measured; the point-of-use sampling procedure and the TOC reporting requirement are separate passages, and the loop return is included in every weekly round without stating which parameter is tested there. The weekly rotating plan with each point sampled at least monthly is stated for point-of-use sampling generally; the evidence does not tie that schedule specifically to TOC testing. The linked SOPs SOP-SYN-QA-701, SOP-SYN-QC-720 and SOP-SYN-QA-705 are referenced but not provided, so their content and status cannot be confirmed. Evidence sufficiency: sufficient (rule version 2). This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record. Corpus classification of the documents used: synthetic. 5 statement(s) not supported by the passages they cite were withheld.",
+    "next_steps": [
+      "Which sampling points are designated for TOC testing, and does the approved sampling plan (maintained by the QC supervisor, approved by QA) specify TOC at each point of use and at the loop return?",
+      "What does SOP-SYN-QC-720 require for the laboratory-error check after a TOC result above 500 ppb, and is that SOP effective?",
+      "What does SOP-SYN-QA-701 require for raising and handling a deviation from a conductivity or TOC exceedance, and is that SOP effective?",
+      "How are conductivity alarms handled between the daily engineering reviews, and where is that path documented?"
+    ],
+    "risks": [],
+    "contradictory_evidence": [],
+    "unresolved_citation_markers": 0,
+    "hygiene_removals": 0,
+    "pharma": {
+      "intent": "procedure_question",
+      "incident": null,
+      "filters": {
+        "equipment_ids": [],
+        "areas": [],
+        "processes": [],
+        "document_types": []
+      },
+      "sufficiency": "sufficient",
+      "abstained": false,
+      "disposition": "answer",
+      "disposition_gate": "decision",
+      "rule_version": "2",
+      "banner": "Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.",
+      "response": {
+        "incident_or_question_summary": "For the PW-680 purified water loop at Synthetic Site G, the acceptance criteria in SOP-SYN-WTR-680 rev 05 set online conductivity at ≤ 1.3 µS/cm at 25 °C and total organic carbon at ≤ 500 ppb [E1]. TOC is total organic carbon, reported in ppb [E5].",
+        "relevant_procedures": [
+          {
+            "document_number": "SOP-SYN-WTR-680",
+            "revision": "05",
+            "title": "Purified Water System PW-680: Monitoring and Sampling",
+            "lifecycle_status": "effective",
+            "sections": [
+              "9 Acceptance criteria (limits and levels)",
+              "10 Deviations and escalation",
+              "7 Procedure: online conductivity",
+              "4 Definitions",
+              "2 Scope",
+              "8 Procedure: sampling and testing",
+              "11 Records"
+            ],
+            "summary": "Acceptance criteria for PW-680: online conductivity ≤ 1.3 µS/cm at 25 °C; total organic carbon ≤ 500 ppb. [E1] The online conductivity shall be ≤ 1.3 µS/cm at 25 °C; a reading above this limit starts an alarm. [E3] the reading is displayed locally and recorded electronically. [E3] TOC is total organic carbon, reported in ppb. [E5] Conductivity above 1.3 µS/cm at 25 °C: engineering shall check the sensor and the system and inform the production supervisor and QA; water from PW-680 shall not be used for production or for final rinses until the conductivity is back within the limit and QA agrees; a deviation shall be raised under SOP-SYN-QA-701. [E2] TOC above 500 ppb: the QC laboratory shall check for laboratory error as described in SOP-SYN-QC-720; a confirmed result shall be raised as a deviation under SOP-SYN-QA-701, and QA assesses the impact on product and cleaning that used water from PW-680. [E2] Each working day engineering shall review the conductivity record and any alarms since the previous review and sign the PW-680 log. [E3]",
+            "citation_keys": [
+              "E1",
+              "E2",
+              "E3",
+              "E5",
+              "E6",
+              "E8",
+              "E7"
+            ]
+          }
+        ],
+        "evidence_and_citations": [
+          {
+            "citation_key": "E1",
+            "anchor": {
+              "chunk_id": "0dd3cdd5-0e3a-53e3-ba8b-e7e8915c41fc",
+              "document_id": "59c5c77e-a7c2-4792-b066-1633698c2613",
+              "chunk_index": 9,
+              "document_number": "SOP-SYN-WTR-680",
+              "revision": "05",
+              "title": "Purified Water System PW-680: Monitoring and Sampling",
+              "section": "9 Acceptance criteria (limits and levels)",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 9 Acceptance criteria (limits and levels) | Parameter | Limit or level | |---|---| | Online conductivity | ≤ 1.3 µS/cm at 25 °C | | Total organic carbon | ≤ 500 ppb | | Microbial count | Alert 50 CFU/mL; action 100 CFU/mL | | Point-of-use sampling | Weekly, on a rotating plan; each point at leas"
+          },
+          {
+            "citation_key": "E2",
+            "anchor": {
+              "chunk_id": "cc74001b-5277-5607-8574-975734e11d5e",
+              "document_id": "59c5c77e-a7c2-4792-b066-1633698c2613",
+              "chunk_index": 10,
+              "document_number": "SOP-SYN-WTR-680",
+              "revision": "05",
+              "title": "Purified Water System PW-680: Monitoring and Sampling",
+              "section": "10 Deviations and escalation",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 10 Deviations and escalation 10.1 Conductivity above 1.3 µS/cm at 25 °C: engineering shall check the sensor and the system and inform the production supervisor and QA. Water from PW-680 shall not be used for production or for final rinses until the conductivity is back within the limit and QA ag"
+          },
+          {
+            "citation_key": "E3",
+            "anchor": {
+              "chunk_id": "c4a8bf7a-2a7c-5b16-aa48-56c41ef544e0",
+              "document_id": "59c5c77e-a7c2-4792-b066-1633698c2613",
+              "chunk_index": 7,
+              "document_number": "SOP-SYN-WTR-680",
+              "revision": "05",
+              "title": "Purified Water System PW-680: Monitoring and Sampling",
+              "section": "7 Procedure: online conductivity",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 7 Procedure: online conductivity 7.1 Conductivity shall be measured continuously at the loop return and compensated to 25 °C. The reading is displayed locally and recorded electronically. 7.2 The online conductivity shall be ≤ 1.3 µS/cm at 25 °C. A reading above this limit starts an alarm. 7.3"
+          },
+          {
+            "citation_key": "E5",
+            "anchor": {
+              "chunk_id": "1d0dc8d5-93b4-54a9-ad62-d2aa33145e69",
+              "document_id": "59c5c77e-a7c2-4792-b066-1633698c2613",
+              "chunk_index": 4,
+              "document_number": "SOP-SYN-WTR-680",
+              "revision": "05",
+              "title": "Purified Water System PW-680: Monitoring and Sampling",
+              "section": "4 Definitions",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 4 Definitions Point of use: an outlet valve on the loop from which purified water is drawn for production or cleaning. Loop return: the end of the distribution loop where the water returns to the storage tank, and where the online conductivity sensor is installed. Online conductivity: conducti"
+          },
+          {
+            "citation_key": "E6",
+            "anchor": {
+              "chunk_id": "0152d191-bd35-54ca-9a7f-9c5a56ea772d",
+              "document_id": "59c5c77e-a7c2-4792-b066-1633698c2613",
+              "chunk_index": 2,
+              "document_number": "SOP-SYN-WTR-680",
+              "revision": "05",
+              "title": "Purified Water System PW-680: Monitoring and Sampling",
+              "section": "2 Scope",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": ""
+          },
+          {
+            "citation_key": "E8",
+            "anchor": {
+              "chunk_id": "b3beb938-389d-51c8-a00d-a27bc76bbc4f",
+              "document_id": "59c5c77e-a7c2-4792-b066-1633698c2613",
+              "chunk_index": 8,
+              "document_number": "SOP-SYN-WTR-680",
+              "revision": "05",
+              "title": "Purified Water System PW-680: Monitoring and Sampling",
+              "section": "8 Procedure: sampling and testing",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": ""
+          },
+          {
+            "citation_key": "E7",
+            "anchor": {
+              "chunk_id": "c260fc62-5554-57b0-9f8e-a2f054082368",
+              "document_id": "59c5c77e-a7c2-4792-b066-1633698c2613",
+              "chunk_index": 11,
+              "document_number": "SOP-SYN-WTR-680",
+              "revision": "05",
+              "title": "Purified Water System PW-680: Monitoring and Sampling",
+              "section": "11 Records",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": ""
+          }
+        ],
+        "quality_and_operational_risks": [
+          {
+            "category": "product_quality",
+            "severity": "high",
+            "description": "Purified water from PW-680 is used for granulation binder solution and final equipment rinses, so an undetected conductivity or TOC exceedance could affect product and cleaning outcomes.",
+            "citation_keys": [
+              "E6",
+              "E1"
+            ]
+          },
+          {
+            "category": "documentation",
+            "severity": "low",
+            "description": "The limits and escalation steps are defined in SOP-SYN-WTR-680 rev 05 (effective), but the evidence does not show the linked SOPs SOP-SYN-QA-701, SOP-SYN-QC-720 or SOP-SYN-QA-705, so their content and status cannot be confirmed from the evidence provided.",
+            "citation_keys": [
+              "E1",
+              "E2"
+            ]
+          },
+          {
+            "category": "data_integrity",
+            "severity": "low",
+            "description": "Conductivity records and alarms are reviewed and signed daily and TOC results are reviewed by the QC supervisor, but the evidence does not describe how electronic records are protected or how the sampling plan is controlled beyond change control.",
+            "citation_keys": [
+              "E3",
+              "E7",
+              "E8"
+            ]
+          }
+        ],
+        "conflicts_or_ambiguities": {
+          "deterministic": [
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-CLN-630 revision 05 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-GRN-620 revision 04 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-GRN-620 revision 02 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "multiple_effective_revisions",
+              "description": "SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not",
+              "document_numbers": [
+                "SOP-SYN-CLN-631"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-CLN-630 revision 03 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_marked_effective",
+              "description": "SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03",
+              "document_numbers": [
+                "SOP-SYN-CTG-650"
+              ],
+              "citation_keys": []
+            }
+          ],
+          "model_reported": []
+        },
+        "missing_information": [
+          "No passage states a separate TOC limit or TOC measurement location for the loop return; the TOC limit of ≤ 500 ppb is stated without specifying where TOC is measured.",
+          "No passage states the sampling frequency specifically for TOC testing; the weekly rotating point-of-use plan and the inclusion of the loop return in every weekly round are stated for sampling generally, not tied to TOC.",
+          "The content and status of the linked SOPs SOP-SYN-QA-701, SOP-SYN-QC-720 and SOP-SYN-QA-705 are not in the evidence.",
+          "No passage states how electronic conductivity records are protected or how the sampling plan is controlled beyond change control under SOP-SYN-QA-710."
+        ],
+        "required_human_escalation": {
+          "required": true,
+          "roles": [
+            "document_control",
+            "quality_assurance",
+            "subject_matter_expert"
+          ],
+          "reasons": [
+            {
+              "code": "REQ-ESC-03",
+              "text": "Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-04",
+              "text": "A high-severity, product-quality or data-integrity risk was identified.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "A qualified person in the quality unit should confirm which controlled document is current and authoritative for these limits",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Review of instrument calibration and suitability records before relying on any measured value",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Assessment of whether any excursion or trend requires deviation or investigation handling per site procedures",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Confirmation that the stated limits align with the applicable compendial monograph and site specification as approved by the quality unit",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Change control review if equipment, method, or specification has been modified",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "A conductivity exceedance requires the water to be withheld from production and final rinses until it is back within limit and QA agrees, so failure to escalate promptly could allow use of out-of-limit water.",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "A TOC exceedance first requires a laboratory-error check before a deviation is raised, so the escalation path depends on that check being completed and documented.",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-02",
+              "text": "The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-06",
+              "text": "A high-severity risk was identified, so human escalation was made required.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-04",
+              "text": "A statement taking a regulated decision, or advising against involving the quality unit, was removed.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-05",
+              "text": "The regulatory-boundary check removed text from this response.",
+              "source": "rule"
+            }
+          ]
+        },
+        "suggested_investigation_questions_or_next_steps": [
+          "Which sampling points are designated for TOC testing, and does the approved sampling plan (maintained by the QC supervisor, approved by QA) specify TOC at each point of use and at the loop return?",
+          "What does SOP-SYN-QC-720 require for the laboratory-error check after a TOC result above 500 ppb, and is that SOP effective?",
+          "What does SOP-SYN-QA-701 require for raising and handling a deviation from a conductivity or TOC exceedance, and is that SOP effective?",
+          "How are conductivity alarms handled between the daily engineering reviews, and where is that path documented?"
+        ],
+        "limitations_and_uncertainty": [
+          "The evidence does not state where TOC is measured; the point-of-use sampling procedure and the TOC reporting requirement are separate passages, and the loop return is included in every weekly round without stating which parameter is tested there.",
+          "The weekly rotating plan with each point sampled at least monthly is stated for point-of-use sampling generally; the evidence does not tie that schedule specifically to TOC testing.",
+          "The linked SOPs SOP-SYN-QA-701, SOP-SYN-QC-720 and SOP-SYN-QA-705 are referenced but not provided, so their content and status cannot be confirmed.",
+          "Evidence sufficiency: sufficient (rule version 2).",
+          "This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.",
+          "Corpus classification of the documents used: synthetic.",
+          "5 statement(s) not supported by the passages they cite were withheld."
+        ]
+      },
+      "excluded_evidence": [
+        {
+          "anchor": {
+            "chunk_id": "03654703-aae6-5612-aa56-13ff05667475",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "11 Acceptance criteria",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "f8714f81-30bd-5ce2-8531-3ddbb64c6f5f",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "6 Materials and equipment",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "cb6d526a-24dd-528f-9a05-15cb37f65621",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 15,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "14 Related documents",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "0bcb0a46-c5dd-5526-ac29-5ee17bf36b48",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "6 Materials and equipment",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "9eb03e47-2481-5107-a71a-7280b49ad001",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 6,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "6 Materials and equipment",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "78bac246-517f-584d-acee-eb94c319223d",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "9 Procedure: washing and rinsing",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "ca0de80b-3f0b-5c98-bb2a-0da3091026f4",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "12 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "c0087d5b-6ca7-54e3-ba88-24d38bc50f75",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "10 Procedure: inspection, verification and sampling",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "bd5b4cd3-cca2-57b6-90a5-fa101d996c1c",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 4,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "3 Responsibilities",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "949c96f8-ca95-5cc6-8162-69cfd7fee716",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "8 Procedure: preparation and dry cleaning",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "baef4a82-21c2-594b-b3be-9ca314247da7",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "8 Procedure: cleaning",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "b6e46a02-2e25-5022-a696-77f939b4ec50",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "10 Acceptance criteria",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "a30913b7-6741-5f4e-aa72-31b3b82d4df8",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "9 Procedure: spraying",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "dc458b41-5fd5-5ba2-9c1c-17cf6bf98cee",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "9 Procedure: wet massing, end point and discharge",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "b82e7341-da74-5cae-939c-6c1f0509df83",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 6,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "6 Materials and equipment",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "b8b47c2a-67e0-5f58-81fc-2efec8b8666c",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 4,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "4 Definitions",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "80cc69d0-d6d1-5b19-817f-eacd2aaeee5e",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "7 Pre-use checks",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "3b09fad8-742c-5d44-9893-c0874e3dd57a",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "9 Procedure: wet massing, end point and discharge",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "7258b5c8-9e57-5bed-a992-1d1c7fdcc832",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 14,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "13 Related documents",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        }
+      ],
+      "policy_notices": [
+        {
+          "code": "PH-POL-04",
+          "field": "incident_or_question_summary",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "points[2]",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        }
+      ]
+    }
+  },
+  "llm_calls": [
+    {
+      "query_run_id": "d7f77cab-2161-484b-ac83-517a30c0977a",
+      "component": "planner",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 421,
+      "completion_tokens": 542,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 4453,
+      "cost_usd": "0.000777",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:40:17.432210+00:00"
+    },
+    {
+      "query_run_id": "d7f77cab-2161-484b-ac83-517a30c0977a",
+      "component": "reranker",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 9223,
+      "completion_tokens": 604,
+      "cached_prompt_tokens": 0,
+      "reasoning_tokens": null,
+      "latency_ms": 3233,
+      "cost_usd": "0.003492",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:40:20.682931+00:00"
+    },
+    {
+      "query_run_id": "d7f77cab-2161-484b-ac83-517a30c0977a",
+      "component": "researcher",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2014,
+      "completion_tokens": 760,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 3265,
+      "cost_usd": "0.001516",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:40:23.990799+00:00"
+    },
+    {
+      "query_run_id": "d7f77cab-2161-484b-ac83-517a30c0977a",
+      "component": "critic",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3187,
+      "completion_tokens": 1112,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 5983,
+      "cost_usd": "0.002291",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:40:29.992138+00:00"
+    },
+    {
+      "query_run_id": "d7f77cab-2161-484b-ac83-517a30c0977a",
+      "component": "risk",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3255,
+      "completion_tokens": 521,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 3562,
+      "cost_usd": "0.001602",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:40:33.573317+00:00"
+    },
+    {
+      "query_run_id": "d7f77cab-2161-484b-ac83-517a30c0977a",
+      "component": "final_decision",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 5631,
+      "completion_tokens": 1147,
+      "cached_prompt_tokens": 1024,
+      "reasoning_tokens": null,
+      "latency_ms": 5390,
+      "cost_usd": "0.003066",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:40:38.980027+00:00"
+    },
+    {
+      "query_run_id": "d7f77cab-2161-484b-ac83-517a30c0977a",
+      "component": "action_classifier",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 2,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2662,
+      "completion_tokens": 573,
+      "cached_prompt_tokens": 768,
+      "reasoning_tokens": null,
+      "latency_ms": 3843,
+      "cost_usd": "0.001486",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:40:42.855141+00:00"
+    },
+    {
+      "query_run_id": "d7f77cab-2161-484b-ac83-517a30c0977a",
+      "component": "evaluator",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 4554,
+      "completion_tokens": 240,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2578,
+      "cost_usd": "0.001654",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:40:45.949015+00:00"
+    }
+  ],
+  "cost_usd_app": "0.015884",
+  "cost_usd_computed": "0.007583946"
+}

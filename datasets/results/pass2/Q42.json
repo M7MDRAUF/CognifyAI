@@ -1,0 +1,1174 @@
+{
+  "id": "Q42",
+  "label": "pass2",
+  "category": "operational_incident",
+  "intent": "operational_incident",
+  "question": "What actions do the procedures require?",
+  "incident": {
+    "summary": "High humidity in the compression suite",
+    "area": "Compression suite",
+    "equipment_id": "AH-670",
+    "process_step": "Compression",
+    "product_family": "Synthetic product G1",
+    "observations": "AH-670 showed 61 % RH for 45 minutes while G1 granules were in open hoppers.",
+    "immediate_actions": "Engineering called."
+  },
+  "request": {
+    "question": "What actions do the procedures require?",
+    "pharma": {
+      "intent": "operational_incident",
+      "incident": {
+        "summary": "High humidity in the compression suite",
+        "area": "Compression suite",
+        "equipment_id": "AH-670",
+        "process_step": "Compression",
+        "product_family": "Synthetic product G1",
+        "observations": "AH-670 showed 61 % RH for 45 minutes while G1 granules were in open hoppers.",
+        "immediate_actions": "Engineering called."
+      }
+    }
+  },
+  "http_status": 202,
+  "query_id": "68c24348-f5a7-4813-a03d-5196433b41cf",
+  "started_at": "2026-11-24T11:49:17.892256+00:00",
+  "wall_seconds": 37.61,
+  "events": [
+    {
+      "t": 0.03,
+      "event": "planning_started"
+    },
+    {
+      "t": 5.84,
+      "event": "retrieval_started"
+    },
+    {
+      "t": 6.39,
+      "event": "reranking_started"
+    },
+    {
+      "t": 10.15,
+      "event": "retrieval_completed"
+    },
+    {
+      "t": 10.16,
+      "event": "research_started"
+    },
+    {
+      "t": 14.29,
+      "event": "critic_started"
+    },
+    {
+      "t": 20.66,
+      "event": "risk_started"
+    },
+    {
+      "t": 23.31,
+      "event": "answer_started"
+    },
+    {
+      "t": 35.32,
+      "event": "evaluation_started"
+    },
+    {
+      "t": 37.53,
+      "event": "answer_completed"
+    }
+  ],
+  "detail": {
+    "id": "68c24348-f5a7-4813-a03d-5196433b41cf",
+    "project_id": "d9e1198b-bbcb-4ff2-8ee9-a2200dc0026b",
+    "question": "What actions do the procedures require?",
+    "normalized_question": "What actions do the procedures require?",
+    "retrieval_mode": "hybrid",
+    "response_style": "detailed",
+    "answer_model": "powerful",
+    "status": "completed",
+    "answer_markdown": "> **Human review required.** Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.\n\n## Incident or Question Summary\n\nat 55 % RH or below the room is within its limit and the alarm is not active \\[E1\\]. The alarm setting is 55 % RH, and open product is granules, final blend, cores or tablets exposed to room air, for example in a press hopper, an open bin or an open container \\[E3\\]. The condition for product protection and deviation is RH above 55 % for more than 30 min \\[E5\\]. If the RH stays above 55 % for more than 30 min, the production operator and the area lead shall at once cover all open product (hoppers, containers), stop opening new containers, inform engineering and the production supervisor, and raise a deviation under SOP-SYN-QA-701 so that QA can assess exposed product \\[E1\\]. QA assesses the exposed product and batch disposition is a QA decision \\[E2\\]. product that was exposed shall be listed in the deviation and its further use follows the QA assessment \\[E1\\].\n\n## Relevant Procedures\n\n- **SOP-SYN-HVC-672** revision 02 (effective): Operation and Alarm Response for AH-670. Sections: 7 High-humidity alarm response, 10 Deviations and escalation, 4 Definitions, 3 Responsibilities, 9 Limits and alarm settings, 5 Safety and precautions. When the alarm starts, the production operator shall record the start time in the room log and inform the area lead; the area lead shall check that the doors are closed and that no wet cleaning is in progress in the suite. \\[E1\\] If the RH stays above 55 % for more than 30 min, the production operator and the area lead shall at once cover all open product (hoppers, containers), stop opening new containers, inform engineering and the production supervisor, and raise a deviation under SOP-SYN-QA-701 so that QA can assess exposed product. \\[E1\\] The area lead shall record in the room log the alarm start time, the time at which 30 min was exceeded, the highest RH shown, the batch numbers and containers that were open, and the time engineering was informed. \\[E1\\] Containers shall be opened again only when engineering confirms that AH-670 again holds RH ≤ 55 % and the production supervisor authorises it; product that was exposed shall be listed in the deviation and its further use follows the QA assessment. \\[E1\\] An RH above 55 % for more than 30 min requires a deviation under SOP-SYN-QA-701; QA assesses the exposed product and batch disposition is a QA decision. \\[E2\\] The high-humidity alarm shall not be silenced or inhibited except by engineering during planned maintenance, with no open product in the suite; any other inhibition shall be reported to the production supervisor and QA. \\[E2\\] The production supervisor is informed when the high-humidity condition persists, ensures the deviation is raised and authorises the restart of normal work; \\[E4\\] (E1, E2, E3, E4, E5, E8)\n\n## Evidence and Citations\n\n- \\[E1\\] SOP-SYN-HVC-672 revision 02, section 7 High-humidity alarm response (effective): \\## 7 High-humidity alarm response 7.1 High-humidity alarm at 55 % RH: the alarm starts when the RH rises above 55 %. At 55 % RH or below the room is within its limit and the alarm is not active. 7.2 When the alarm starts, the production operator shall record the start time in the room log and info\n- \\[E2\\] SOP-SYN-HVC-672 revision 02, section 10 Deviations and escalation (effective): \\## 10 Deviations and escalation 10.1 An RH above 55 % for more than 30 min requires a deviation under SOP-SYN-QA-701. QA assesses the exposed product; batch disposition is a QA decision. 10.2 The high-humidity alarm shall not be silenced or inhibited except by engineering during planned maintenanc\n- \\[E3\\] SOP-SYN-HVC-672 revision 02, section 4 Definitions (effective): \\## 4 Definitions High-humidity alarm: the visual and audible alarm on the room display and in the building management system (BMS). The alarm setting is 55 % RH. The alarm starts when the relative humidity (RH) of the Compression suite rises above 55 % and clears when the RH returns to 55 % or belo\n- \\[E4\\] SOP-SYN-HVC-672 revision 02, section 3 Responsibilities (effective): \\## 3 Responsibilities \\| Role \\| Responsibility \\| \\|---\\|---\\| \\| Production operator \\| Performs the start-of-shift check, responds first to an alarm, covers open product and stops opening new containers when required \\| \\| Area lead \\| Countersigns the shift check, coordinates the alarm response and record\n- \\[E5\\] SOP-SYN-HVC-672 revision 02, section 9 Limits and alarm settings (effective): \\## 9 Limits and alarm settings \\| Parameter \\| Value \\| \\|---\\|---\\| \\| Relative humidity, Compression suite \\| ≤ 55 % \\| \\| Room temperature, Compression suite \\| 18 to 25 °C \\| \\| High-humidity alarm \\| 55 % RH (the alarm starts when RH rises above 55 %) \\| \\| Condition for product protection and deviation \\| RH\n- \\[E8\\] SOP-SYN-HVC-672 revision 02, section 5 Safety and precautions (effective): \\## 5 Safety and precautions WARNING: Do not open AH-670 access panels and do not switch the unit off at its local isolator. Only engineering may do this. CAUTION: Keep the Compression suite doors closed. Do not prop doors open; corridor air raises the room RH. NOTE: Synthetic product G1 is hygros\n\n## Quality and Operational Risks\n\n- High operational: The persistent high-humidity actions (covering all open product, stopping new container openings, informing engineering and the production supervisor, and raising a deviation under SOP-SYN-QA-701) were required once RH stayed above 55 % for more than 30 minutes, and the incident record lists only that engineering was called. (E1, E2, E5)\n- Medium escalation: The incident record does not show that the production supervisor was informed or that a deviation under SOP-SYN-QA-701 was raised, both of which the procedure requires for a persistent condition. (E1, E2, E4)\n- Low data integrity: The incident record does not state whether the high-humidity alarm was silenced or inhibited, which the procedure restricts to engineering during planned maintenance with no open product. (E2)\n\n## Conflicts or Ambiguities\n\n- Superseded match: SOP-SYN-GRN-620 revision 02 is superseded and was not used\n- Draft match: SOP-SYN-GRN-620 revision 04 is draft and was not used\n- Draft match: SOP-SYN-CLN-630 revision 05 is draft and was not used\n- Superseded marked effective: SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03\n- Superseded match: SOP-SYN-CLN-630 revision 03 is superseded and was not used\n- Retired match: SOP-SYN-RET-608 revision 02 is retired and was not used\n- Multiple effective revisions: SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not\n\n## Missing Information\n\n- The content of SOP-SYN-QA-701 (deviation procedure), referenced for raising the deviation, is not in the evidence: its required content, timelines and QA assessment steps are not stated.\n- The content of SOP-SYN-ENV-670 (RH alert level and trend review), referenced in the limits table, is not in the evidence.\n- The content of SOP-SYN-QA-705 (corrective and preventive actions for repeated alarms) is not in the evidence.\n- The room log entries required by the procedure (alarm start time, time 30 min was exceeded, highest RH shown, batch numbers and open containers, time engineering was informed) are not shown in the incident record.\n- The incident record does not show that the production supervisor was informed or that a deviation under SOP-SYN-QA-701 was raised.\n- The incident record does not state whether the high-humidity alarm was silenced or inhibited.\n- The incident record does not state whether engineering has confirmed that AH-670 again holds RH ≤ 55 %, nor whether the production supervisor has authorised reopening of containers.\n\n## Required Human Escalation\n\nRequired: yes.\n\nRoles: quality assurance, process owner, subject matter expert, document control.\n\n- REQ-ESC-01 (rule): An operational incident is reviewed by quality assurance and the process owner.\n- REQ-ESC-02 (rule): The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.\n- REQ-ESC-03 (rule): Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.\n- REQ-ESC-04 (rule): A high-severity, product-quality or data-integrity risk was identified.\n- REQ-ESC-07 (suggested by the analysis model): Quality unit review of whether the excursion meets the site's deviation criteria and what investigation is required\n- REQ-ESC-07 (suggested by the analysis model): Assessment of whether affected granules or tablets should be held or quarantined pending evaluation\n- REQ-ESC-07 (suggested by the analysis model): Evaluation of whether additional testing (e.g., moisture content, stability-indicating tests) is warranted\n- REQ-ESC-07 (suggested by the analysis model): Review of AH-670 performance, maintenance, and calibration records by engineering and quality\n- REQ-ESC-07 (suggested by the analysis model): Confirmation that the environmental monitoring procedure's limits and response steps were correctly applied\n- REQ-ESC-07 (suggested by the analysis model): Determination of batch disposition by the qualified person and quality unit, not by this assistant\n- REQ-ESC-07 (suggested by the analysis model): Consideration of whether a change control or CAPA is appropriate following investigation\n- REQ-ESC-07 (suggested by the analysis model): Assessment of whether other batches or products were potentially affected\n- REQ-ESC-07 (suggested by the analysis model): The incident record does not show that the production supervisor was informed or that a deviation under SOP-SYN-QA-701 was raised, both of which the procedure requires for a persistent condition.\n- PH-POL-06 (rule): A high-severity risk was identified, so human escalation was made required.\n- PH-POL-03 (rule): A statement approving or closing an SOP, a procedure change, a deviation or a CAPA was removed; approval belongs to the site's quality process.\n- PH-POL-04 (rule): A statement taking a regulated decision, or advising against involving the quality unit, was removed.\n- REQ-ESC-05 (rule): The regulatory-boundary check removed text from this response.\n\n## Suggested Investigation Questions or Next Steps\n\n- Was the deviation under SOP-SYN-QA-701 raised, and what does the deviation record show for the exposed G1 granules?\n- Was the production supervisor informed, and when?\n- Do the room log entries record the alarm start time, the time 30 min was exceeded, the highest RH shown, the batch numbers and open containers, and the time engineering was informed?\n- Did the area lead confirm that suite doors were closed and no wet cleaning was in progress when the alarm started?\n- Was the high-humidity alarm silenced or inhibited at any point, and if so by whom and under what authorisation?\n- Has engineering confirmed that AH-670 again holds RH ≤ 55 %, and has the production supervisor authorised reopening of containers?\n- Which batches and containers of G1 granules were open during the exposure period?\n- Was the RH alert level and trend review under SOP-SYN-ENV-670 applicable and performed?\n\n## Limitations and Uncertainty\n\n- The 61 % RH value and the 45-minute duration come from the incident report; no retrieved record of the measured values or their timing is in the evidence.\n- The evidence does not establish whether moisture uptake occurred in this event or whether product quality was affected; the hygroscopicity statements are general to G1.\n- The evidence does not state whether the alarm cleared or persisted, so which branch of the response (return to ≤ 55 % within 30 min, or persistence beyond 30 min) applied is not confirmed by a record.\n- The deviation, alert-level and CAPA procedures referenced by the SOP are not in the evidence, so their requirements cannot be stated.\n- The evidence does not state whether the alarm was inhibited or silenced during this event.\n- 2 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.\n- Evidence sufficiency: sufficient (rule version 2).\n- This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.\n- Corpus classification of the documents used: synthetic.\n- 9 statement(s) not supported by the passages they cite were withheld.\n",
+    "error_message": null,
+    "latency_ms": 37516,
+    "resolved_provider": "deepseek",
+    "resolved_model_name": "deepseek-flash",
+    "created_at": "2026-11-24T11:49:17.908052Z",
+    "citations": [
+      {
+        "citation_key": "E1",
+        "chunk_id": "ebfa39be-a2c8-5df4-8c79-f588c25116c0",
+        "document_id": "abd19a1f-869f-4b68-aa94-2db4c18fa21b",
+        "source_filename": "SOP-SYN-HVC-672_rev02.md",
+        "snippet": "## 7 High-humidity alarm response 7.1 High-humidity alarm at 55 % RH: the alarm starts when the RH rises above 55 %. At 55 % RH or below the room is within its limit and the alarm is not active. 7.2 When the alarm starts, the production operator shall record the start time in the room log and info",
+        "page_number": null,
+        "relevance_score": 0.9
+      },
+      {
+        "citation_key": "E2",
+        "chunk_id": "0d3a886e-2bf4-5b34-a7ca-3c8400f287ae",
+        "document_id": "abd19a1f-869f-4b68-aa94-2db4c18fa21b",
+        "source_filename": "SOP-SYN-HVC-672_rev02.md",
+        "snippet": "## 10 Deviations and escalation 10.1 An RH above 55 % for more than 30 min requires a deviation under SOP-SYN-QA-701. QA assesses the exposed product; batch disposition is a QA decision. 10.2 The high-humidity alarm shall not be silenced or inhibited except by engineering during planned maintenanc",
+        "page_number": null,
+        "relevance_score": 0.8
+      },
+      {
+        "citation_key": "E3",
+        "chunk_id": "c5fbc27f-fdab-5ed9-a8b2-3f110ed01217",
+        "document_id": "abd19a1f-869f-4b68-aa94-2db4c18fa21b",
+        "source_filename": "SOP-SYN-HVC-672_rev02.md",
+        "snippet": "## 4 Definitions High-humidity alarm: the visual and audible alarm on the room display and in the building management system (BMS). The alarm setting is 55 % RH. The alarm starts when the relative humidity (RH) of the Compression suite rises above 55 % and clears when the RH returns to 55 % or belo",
+        "page_number": null,
+        "relevance_score": 0.7
+      },
+      {
+        "citation_key": "E4",
+        "chunk_id": "f33eaf06-5850-593e-a9f3-6a0636a87524",
+        "document_id": "abd19a1f-869f-4b68-aa94-2db4c18fa21b",
+        "source_filename": "SOP-SYN-HVC-672_rev02.md",
+        "snippet": "## 3 Responsibilities | Role | Responsibility | |---|---| | Production operator | Performs the start-of-shift check, responds first to an alarm, covers open product and stops opening new containers when required | | Area lead | Countersigns the shift check, coordinates the alarm response and record",
+        "page_number": null,
+        "relevance_score": 0.7
+      },
+      {
+        "citation_key": "E5",
+        "chunk_id": "2f0149a8-2962-5430-b0da-3734fe94444f",
+        "document_id": "abd19a1f-869f-4b68-aa94-2db4c18fa21b",
+        "source_filename": "SOP-SYN-HVC-672_rev02.md",
+        "snippet": "## 9 Limits and alarm settings | Parameter | Value | |---|---| | Relative humidity, Compression suite | ≤ 55 % | | Room temperature, Compression suite | 18 to 25 °C | | High-humidity alarm | 55 % RH (the alarm starts when RH rises above 55 %) | | Condition for product protection and deviation | RH",
+        "page_number": null,
+        "relevance_score": 0.6
+      },
+      {
+        "citation_key": "E8",
+        "chunk_id": "1e535083-408f-599b-8d9d-9f7ccda28f2b",
+        "document_id": "abd19a1f-869f-4b68-aa94-2db4c18fa21b",
+        "source_filename": "SOP-SYN-HVC-672_rev02.md",
+        "snippet": "## 5 Safety and precautions WARNING: Do not open AH-670 access panels and do not switch the unit off at its local isolator. Only engineering may do this. CAUTION: Keep the Compression suite doors closed. Do not prop doors open; corridor air raises the room RH. NOTE: Synthetic product G1 is hygros",
+        "page_number": null,
+        "relevance_score": 0.5
+      }
+    ],
+    "agent_runs": [
+      {
+        "agent_name": "planner",
+        "status": "completed",
+        "latency_ms": 5797,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "retriever",
+        "status": "completed",
+        "latency_ms": 4312,
+        "error_message": null,
+        "llm_provider": null,
+        "llm_model": null,
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "researcher",
+        "status": "completed",
+        "latency_ms": 4141,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "critic",
+        "status": "completed",
+        "latency_ms": 6358,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "risk",
+        "status": "completed",
+        "latency_ms": 2656,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "final_decision",
+        "status": "completed",
+        "latency_ms": 7734,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "evaluator",
+        "status": "completed",
+        "latency_ms": 2202,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      }
+    ],
+    "evaluation": {
+      "answer_relevance": 0.85,
+      "faithfulness": 0.8,
+      "citation_accuracy": 0.6,
+      "context_sufficiency": 0.75,
+      "hallucination_risk": 0.3,
+      "explanation": "Not shown for a pharmaceutical run: the evaluator's explanation is model text that the regulatory-boundary check does not cover."
+    },
+    "uncertainty": "The 61 % RH value and the 45-minute duration come from the incident report; no retrieved record of the measured values or their timing is in the evidence. The evidence does not establish whether moisture uptake occurred in this event or whether product quality was affected; the hygroscopicity statements are general to G1. The evidence does not state whether the alarm cleared or persisted, so which branch of the response (return to ≤ 55 % within 30 min, or persistence beyond 30 min) applied is not confirmed by a record. The deviation, alert-level and CAPA procedures referenced by the SOP are not in the evidence, so their requirements cannot be stated. The evidence does not state whether the alarm was inhibited or silenced during this event. 2 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them. Evidence sufficiency: sufficient (rule version 2). This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record. Corpus classification of the documents used: synthetic. 9 statement(s) not supported by the passages they cite were withheld.",
+    "next_steps": [
+      "Was the deviation under SOP-SYN-QA-701 raised, and what does the deviation record show for the exposed G1 granules?",
+      "Was the production supervisor informed, and when?",
+      "Do the room log entries record the alarm start time, the time 30 min was exceeded, the highest RH shown, the batch numbers and open containers, and the time engineering was informed?",
+      "Did the area lead confirm that suite doors were closed and no wet cleaning was in progress when the alarm started?",
+      "Was the high-humidity alarm silenced or inhibited at any point, and if so by whom and under what authorisation?",
+      "Has engineering confirmed that AH-670 again holds RH ≤ 55 %, and has the production supervisor authorised reopening of containers?",
+      "Which batches and containers of G1 granules were open during the exposure period?",
+      "Was the RH alert level and trend review under SOP-SYN-ENV-670 applicable and performed?"
+    ],
+    "risks": [],
+    "contradictory_evidence": [],
+    "unresolved_citation_markers": 0,
+    "hygiene_removals": 0,
+    "pharma": {
+      "intent": "operational_incident",
+      "incident": {
+        "summary": "High humidity in the compression suite",
+        "area": "Compression suite",
+        "equipment_id": "AH-670",
+        "process_step": "Compression",
+        "product_family": "Synthetic product G1",
+        "observations": "AH-670 showed 61 % RH for 45 minutes while G1 granules were in open hoppers.",
+        "immediate_actions": "Engineering called."
+      },
+      "filters": {
+        "equipment_ids": [],
+        "areas": [],
+        "processes": [],
+        "document_types": []
+      },
+      "sufficiency": "sufficient",
+      "abstained": false,
+      "disposition": "partial_answer",
+      "disposition_gate": "decision",
+      "rule_version": "2",
+      "banner": "Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.",
+      "response": {
+        "incident_or_question_summary": "at 55 % RH or below the room is within its limit and the alarm is not active [E1]. The alarm setting is 55 % RH, and open product is granules, final blend, cores or tablets exposed to room air, for example in a press hopper, an open bin or an open container [E3]. The condition for product protection and deviation is RH above 55 % for more than 30 min [E5]. If the RH stays above 55 % for more than 30 min, the production operator and the area lead shall at once cover all open product (hoppers, containers), stop opening new containers, inform engineering and the production supervisor, and raise a deviation under SOP-SYN-QA-701 so that QA can assess exposed product [E1]. QA assesses the exposed product and batch disposition is a QA decision [E2]. product that was exposed shall be listed in the deviation and its further use follows the QA assessment [E1].",
+        "relevant_procedures": [
+          {
+            "document_number": "SOP-SYN-HVC-672",
+            "revision": "02",
+            "title": "Operation and Alarm Response for AH-670",
+            "lifecycle_status": "effective",
+            "sections": [
+              "7 High-humidity alarm response",
+              "10 Deviations and escalation",
+              "4 Definitions",
+              "3 Responsibilities",
+              "9 Limits and alarm settings",
+              "5 Safety and precautions"
+            ],
+            "summary": "When the alarm starts, the production operator shall record the start time in the room log and inform the area lead; the area lead shall check that the doors are closed and that no wet cleaning is in progress in the suite. [E1] If the RH stays above 55 % for more than 30 min, the production operator and the area lead shall at once cover all open product (hoppers, containers), stop opening new containers, inform engineering and the production supervisor, and raise a deviation under SOP-SYN-QA-701 so that QA can assess exposed product. [E1] The area lead shall record in the room log the alarm start time, the time at which 30 min was exceeded, the highest RH shown, the batch numbers and containers that were open, and the time engineering was informed. [E1] Containers shall be opened again only when engineering confirms that AH-670 again holds RH ≤ 55 % and the production supervisor authorises it; product that was exposed shall be listed in the deviation and its further use follows the QA assessment. [E1] An RH above 55 % for more than 30 min requires a deviation under SOP-SYN-QA-701; QA assesses the exposed product and batch disposition is a QA decision. [E2] The high-humidity alarm shall not be silenced or inhibited except by engineering during planned maintenance, with no open product in the suite; any other inhibition shall be reported to the production supervisor and QA. [E2] The production supervisor is informed when the high-humidity condition persists, ensures the deviation is raised and authorises the restart of normal work; [E4]",
+            "citation_keys": [
+              "E1",
+              "E2",
+              "E3",
+              "E4",
+              "E5",
+              "E8"
+            ]
+          }
+        ],
+        "evidence_and_citations": [
+          {
+            "citation_key": "E1",
+            "anchor": {
+              "chunk_id": "ebfa39be-a2c8-5df4-8c79-f588c25116c0",
+              "document_id": "abd19a1f-869f-4b68-aa94-2db4c18fa21b",
+              "chunk_index": 7,
+              "document_number": "SOP-SYN-HVC-672",
+              "revision": "02",
+              "title": "Operation and Alarm Response for AH-670",
+              "section": "7 High-humidity alarm response",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 7 High-humidity alarm response 7.1 High-humidity alarm at 55 % RH: the alarm starts when the RH rises above 55 %. At 55 % RH or below the room is within its limit and the alarm is not active. 7.2 When the alarm starts, the production operator shall record the start time in the room log and info"
+          },
+          {
+            "citation_key": "E2",
+            "anchor": {
+              "chunk_id": "0d3a886e-2bf4-5b34-a7ca-3c8400f287ae",
+              "document_id": "abd19a1f-869f-4b68-aa94-2db4c18fa21b",
+              "chunk_index": 10,
+              "document_number": "SOP-SYN-HVC-672",
+              "revision": "02",
+              "title": "Operation and Alarm Response for AH-670",
+              "section": "10 Deviations and escalation",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 10 Deviations and escalation 10.1 An RH above 55 % for more than 30 min requires a deviation under SOP-SYN-QA-701. QA assesses the exposed product; batch disposition is a QA decision. 10.2 The high-humidity alarm shall not be silenced or inhibited except by engineering during planned maintenanc"
+          },
+          {
+            "citation_key": "E3",
+            "anchor": {
+              "chunk_id": "c5fbc27f-fdab-5ed9-a8b2-3f110ed01217",
+              "document_id": "abd19a1f-869f-4b68-aa94-2db4c18fa21b",
+              "chunk_index": 4,
+              "document_number": "SOP-SYN-HVC-672",
+              "revision": "02",
+              "title": "Operation and Alarm Response for AH-670",
+              "section": "4 Definitions",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 4 Definitions High-humidity alarm: the visual and audible alarm on the room display and in the building management system (BMS). The alarm setting is 55 % RH. The alarm starts when the relative humidity (RH) of the Compression suite rises above 55 % and clears when the RH returns to 55 % or belo"
+          },
+          {
+            "citation_key": "E4",
+            "anchor": {
+              "chunk_id": "f33eaf06-5850-593e-a9f3-6a0636a87524",
+              "document_id": "abd19a1f-869f-4b68-aa94-2db4c18fa21b",
+              "chunk_index": 3,
+              "document_number": "SOP-SYN-HVC-672",
+              "revision": "02",
+              "title": "Operation and Alarm Response for AH-670",
+              "section": "3 Responsibilities",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 3 Responsibilities | Role | Responsibility | |---|---| | Production operator | Performs the start-of-shift check, responds first to an alarm, covers open product and stops opening new containers when required | | Area lead | Countersigns the shift check, coordinates the alarm response and record"
+          },
+          {
+            "citation_key": "E5",
+            "anchor": {
+              "chunk_id": "2f0149a8-2962-5430-b0da-3734fe94444f",
+              "document_id": "abd19a1f-869f-4b68-aa94-2db4c18fa21b",
+              "chunk_index": 9,
+              "document_number": "SOP-SYN-HVC-672",
+              "revision": "02",
+              "title": "Operation and Alarm Response for AH-670",
+              "section": "9 Limits and alarm settings",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 9 Limits and alarm settings | Parameter | Value | |---|---| | Relative humidity, Compression suite | ≤ 55 % | | Room temperature, Compression suite | 18 to 25 °C | | High-humidity alarm | 55 % RH (the alarm starts when RH rises above 55 %) | | Condition for product protection and deviation | RH"
+          },
+          {
+            "citation_key": "E8",
+            "anchor": {
+              "chunk_id": "1e535083-408f-599b-8d9d-9f7ccda28f2b",
+              "document_id": "abd19a1f-869f-4b68-aa94-2db4c18fa21b",
+              "chunk_index": 5,
+              "document_number": "SOP-SYN-HVC-672",
+              "revision": "02",
+              "title": "Operation and Alarm Response for AH-670",
+              "section": "5 Safety and precautions",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 5 Safety and precautions WARNING: Do not open AH-670 access panels and do not switch the unit off at its local isolator. Only engineering may do this. CAUTION: Keep the Compression suite doors closed. Do not prop doors open; corridor air raises the room RH. NOTE: Synthetic product G1 is hygros"
+          }
+        ],
+        "quality_and_operational_risks": [
+          {
+            "category": "operational",
+            "severity": "high",
+            "description": "The persistent high-humidity actions (covering all open product, stopping new container openings, informing engineering and the production supervisor, and raising a deviation under SOP-SYN-QA-701) were required once RH stayed above 55 % for more than 30 minutes, and the incident record lists only that engineering was called.",
+            "citation_keys": [
+              "E1",
+              "E2",
+              "E5"
+            ]
+          },
+          {
+            "category": "escalation",
+            "severity": "medium",
+            "description": "The incident record does not show that the production supervisor was informed or that a deviation under SOP-SYN-QA-701 was raised, both of which the procedure requires for a persistent condition.",
+            "citation_keys": [
+              "E1",
+              "E2",
+              "E4"
+            ]
+          },
+          {
+            "category": "data_integrity",
+            "severity": "low",
+            "description": "The incident record does not state whether the high-humidity alarm was silenced or inhibited, which the procedure restricts to engineering during planned maintenance with no open product.",
+            "citation_keys": [
+              "E2"
+            ]
+          }
+        ],
+        "conflicts_or_ambiguities": {
+          "deterministic": [
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-GRN-620 revision 02 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-GRN-620 revision 04 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-CLN-630 revision 05 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_marked_effective",
+              "description": "SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03",
+              "document_numbers": [
+                "SOP-SYN-CTG-650"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-CLN-630 revision 03 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "retired_match",
+              "description": "SOP-SYN-RET-608 revision 02 is retired and was not used",
+              "document_numbers": [
+                "SOP-SYN-RET-608"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "multiple_effective_revisions",
+              "description": "SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not",
+              "document_numbers": [
+                "SOP-SYN-CLN-631"
+              ],
+              "citation_keys": []
+            }
+          ],
+          "model_reported": []
+        },
+        "missing_information": [
+          "The content of SOP-SYN-QA-701 (deviation procedure), referenced for raising the deviation, is not in the evidence: its required content, timelines and QA assessment steps are not stated.",
+          "The content of SOP-SYN-ENV-670 (RH alert level and trend review), referenced in the limits table, is not in the evidence.",
+          "The content of SOP-SYN-QA-705 (corrective and preventive actions for repeated alarms) is not in the evidence.",
+          "The room log entries required by the procedure (alarm start time, time 30 min was exceeded, highest RH shown, batch numbers and open containers, time engineering was informed) are not shown in the incident record.",
+          "The incident record does not show that the production supervisor was informed or that a deviation under SOP-SYN-QA-701 was raised.",
+          "The incident record does not state whether the high-humidity alarm was silenced or inhibited.",
+          "The incident record does not state whether engineering has confirmed that AH-670 again holds RH ≤ 55 %, nor whether the production supervisor has authorised reopening of containers."
+        ],
+        "required_human_escalation": {
+          "required": true,
+          "roles": [
+            "quality_assurance",
+            "process_owner",
+            "subject_matter_expert",
+            "document_control"
+          ],
+          "reasons": [
+            {
+              "code": "REQ-ESC-01",
+              "text": "An operational incident is reviewed by quality assurance and the process owner.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-02",
+              "text": "The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-03",
+              "text": "Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-04",
+              "text": "A high-severity, product-quality or data-integrity risk was identified.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Quality unit review of whether the excursion meets the site's deviation criteria and what investigation is required",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Assessment of whether affected granules or tablets should be held or quarantined pending evaluation",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Evaluation of whether additional testing (e.g., moisture content, stability-indicating tests) is warranted",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Review of AH-670 performance, maintenance, and calibration records by engineering and quality",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Confirmation that the environmental monitoring procedure's limits and response steps were correctly applied",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Determination of batch disposition by the qualified person and quality unit, not by this assistant",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Consideration of whether a change control or CAPA is appropriate following investigation",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Assessment of whether other batches or products were potentially affected",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "The incident record does not show that the production supervisor was informed or that a deviation under SOP-SYN-QA-701 was raised, both of which the procedure requires for a persistent condition.",
+              "source": "model"
+            },
+            {
+              "code": "PH-POL-06",
+              "text": "A high-severity risk was identified, so human escalation was made required.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-03",
+              "text": "A statement approving or closing an SOP, a procedure change, a deviation or a CAPA was removed; approval belongs to the site's quality process.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-04",
+              "text": "A statement taking a regulated decision, or advising against involving the quality unit, was removed.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-05",
+              "text": "The regulatory-boundary check removed text from this response.",
+              "source": "rule"
+            }
+          ]
+        },
+        "suggested_investigation_questions_or_next_steps": [
+          "Was the deviation under SOP-SYN-QA-701 raised, and what does the deviation record show for the exposed G1 granules?",
+          "Was the production supervisor informed, and when?",
+          "Do the room log entries record the alarm start time, the time 30 min was exceeded, the highest RH shown, the batch numbers and open containers, and the time engineering was informed?",
+          "Did the area lead confirm that suite doors were closed and no wet cleaning was in progress when the alarm started?",
+          "Was the high-humidity alarm silenced or inhibited at any point, and if so by whom and under what authorisation?",
+          "Has engineering confirmed that AH-670 again holds RH ≤ 55 %, and has the production supervisor authorised reopening of containers?",
+          "Which batches and containers of G1 granules were open during the exposure period?",
+          "Was the RH alert level and trend review under SOP-SYN-ENV-670 applicable and performed?"
+        ],
+        "limitations_and_uncertainty": [
+          "The 61 % RH value and the 45-minute duration come from the incident report; no retrieved record of the measured values or their timing is in the evidence.",
+          "The evidence does not establish whether moisture uptake occurred in this event or whether product quality was affected; the hygroscopicity statements are general to G1.",
+          "The evidence does not state whether the alarm cleared or persisted, so which branch of the response (return to ≤ 55 % within 30 min, or persistence beyond 30 min) applied is not confirmed by a record.",
+          "The deviation, alert-level and CAPA procedures referenced by the SOP are not in the evidence, so their requirements cannot be stated.",
+          "The evidence does not state whether the alarm was inhibited or silenced during this event.",
+          "2 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.",
+          "Evidence sufficiency: sufficient (rule version 2).",
+          "This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.",
+          "Corpus classification of the documents used: synthetic.",
+          "9 statement(s) not supported by the passages they cite were withheld."
+        ]
+      },
+      "excluded_evidence": [
+        {
+          "anchor": {
+            "chunk_id": "21ac9732-6216-5e37-9416-d80ca4b2d4de",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "1 Purpose",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "fcc80e43-3ef2-5d97-a4b8-00c45bc6116d",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 2,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "1 Purpose",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "ca0de80b-3f0b-5c98-bb2a-0da3091026f4",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "12 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "176ded11-01a4-5fbf-af48-3f080bed193e",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 14,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "14 Related documents",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "6d7813b7-da75-5760-acfb-7369e85cd501",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "010e53c0-4372-5ce7-a614-be1c14cebcea",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "1 Purpose",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "fbfbb39a-ea89-5852-9127-58c9c4880280",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "7 Hold times",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "6c1ba577-e757-551d-a7c9-8493890000bb",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "7 Hold times",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "dc458b41-5fd5-5ba2-9c1c-17cf6bf98cee",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "9 Procedure: wet massing, end point and discharge",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "3b09fad8-742c-5d44-9893-c0874e3dd57a",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "9 Procedure: wet massing, end point and discharge",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "a153927c-e3df-50ef-b4fd-6f9f91154e71",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "d9f776fc-40f1-5711-b23e-1d7eaa9a255d",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "b82e7341-da74-5cae-939c-6c1f0509df83",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 6,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "6 Materials and equipment",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "43e6b629-3a12-5aa3-b2e9-fdb93b3fd0b3",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "1 Purpose",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "0e95ac27-703c-5ec2-8ab0-288658856afc",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 6,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "6 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "83cf201e-a60c-5685-85bc-4787c36eae97",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "SOP-SYN-CLN-630 Cleaning of Granulation and Compression Equipment (Revision 05)",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "4c126d42-fe5c-5290-b3fe-3f31f63a7517",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 3,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "2 Scope",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "dea3bffc-c706-54a4-9ee7-ac9948c4ded2",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 2,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "2 Scope",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "7258b5c8-9e57-5bed-a992-1d1c7fdcc832",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 14,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "13 Related documents",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "8c664617-62a9-5a60-83c1-3f1f6e7fcfbd",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "13 Related documents",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "c549922f-9560-5aec-b565-09242098ebc8",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 4,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "4 Definitions",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "80cc69d0-d6d1-5b19-817f-eacd2aaeee5e",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "7 Pre-use checks",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "0747071d-3219-52a2-b6af-e4976c776f02",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "7 Pre-use checks",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "b14c9150-aa81-5bd4-82f2-72bf7845c74a",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 2,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "1 Purpose",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "5036b8d8-37ca-508c-bc7e-54284aebabd4",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "9 Procedure: inspection and verification",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "540310be-1008-5967-a26d-36f4eb491697",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 2,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "2 Scope",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "ce4cee39-a48e-5ab6-9ee2-c1cdee34ea8b",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 2,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "2 Scope",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "d7ccf2a0-e68d-561e-96d1-1943bc2af73f",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "SOP-SYN-GRN-620 High-Shear Granulation on HSG-620 (Revision 04)",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        }
+      ],
+      "policy_notices": [
+        {
+          "code": "PH-POL-04",
+          "field": "incident_or_question_summary",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-03",
+          "field": "missing_information[5]",
+          "action": "sentence_removed",
+          "notice": "A statement approving or closing an SOP, a procedure change, a deviation or a CAPA was removed; approval belongs to the site's quality process."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "points[6]",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "points[7]",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        }
+      ]
+    }
+  },
+  "llm_calls": [
+    {
+      "query_run_id": "68c24348-f5a7-4813-a03d-5196433b41cf",
+      "component": "planner",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 479,
+      "completion_tokens": 743,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 5797,
+      "cost_usd": "0.001035",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:49:23.709999+00:00"
+    },
+    {
+      "query_run_id": "68c24348-f5a7-4813-a03d-5196433b41cf",
+      "component": "reranker",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 17775,
+      "completion_tokens": 1236,
+      "cached_prompt_tokens": 0,
+      "reasoning_tokens": null,
+      "latency_ms": 4250,
+      "cost_usd": "0.006816",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:49:27.972372+00:00"
+    },
+    {
+      "query_run_id": "68c24348-f5a7-4813-a03d-5196433b41cf",
+      "component": "researcher",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 1999,
+      "completion_tokens": 1031,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 4141,
+      "cost_usd": "0.001837",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:49:32.186237+00:00"
+    },
+    {
+      "query_run_id": "68c24348-f5a7-4813-a03d-5196433b41cf",
+      "component": "critic",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3413,
+      "completion_tokens": 1117,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 6358,
+      "cost_usd": "0.002364",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:49:38.552068+00:00"
+    },
+    {
+      "query_run_id": "68c24348-f5a7-4813-a03d-5196433b41cf",
+      "component": "risk",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3548,
+      "completion_tokens": 542,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2641,
+      "cost_usd": "0.001715",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:49:41.196429+00:00"
+    },
+    {
+      "query_run_id": "68c24348-f5a7-4813-a03d-5196433b41cf",
+      "component": "final_decision",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 5997,
+      "completion_tokens": 1886,
+      "cached_prompt_tokens": 1024,
+      "reasoning_tokens": null,
+      "latency_ms": 7734,
+      "cost_usd": "0.004062",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:49:48.941616+00:00"
+    },
+    {
+      "query_run_id": "68c24348-f5a7-4813-a03d-5196433b41cf",
+      "component": "action_classifier",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 2,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3207,
+      "completion_tokens": 807,
+      "cached_prompt_tokens": 768,
+      "reasoning_tokens": null,
+      "latency_ms": 3578,
+      "cost_usd": "0.001931",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:49:52.558944+00:00"
+    },
+    {
+      "query_run_id": "68c24348-f5a7-4813-a03d-5196433b41cf",
+      "component": "evaluator",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 5155,
+      "completion_tokens": 311,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2202,
+      "cost_usd": "0.001920",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:49:55.407559+00:00"
+    }
+  ],
+  "cost_usd_app": "0.021680",
+  "cost_usd_computed": "0.010482246"
+}

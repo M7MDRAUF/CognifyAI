@@ -1,0 +1,921 @@
+{
+  "id": "Q09",
+  "label": "pass1",
+  "category": "procedure_lookup",
+  "intent": "procedure_question",
+  "question": "What are the alert and action limits for settle plates in the OSD production areas?",
+  "incident": null,
+  "request": {
+    "question": "What are the alert and action limits for settle plates in the OSD production areas?"
+  },
+  "http_status": 202,
+  "query_id": "9b72946c-b6dc-4f68-b2ea-3605c9d874d6",
+  "started_at": "2026-11-24T11:24:03.547302+00:00",
+  "wall_seconds": 37.15,
+  "events": [
+    {
+      "t": 0.03,
+      "event": "planning_started"
+    },
+    {
+      "t": 9.46,
+      "event": "retrieval_started"
+    },
+    {
+      "t": 10.05,
+      "event": "reranking_started"
+    },
+    {
+      "t": 13.52,
+      "event": "retrieval_completed"
+    },
+    {
+      "t": 13.53,
+      "event": "research_started"
+    },
+    {
+      "t": 17.06,
+      "event": "critic_started"
+    },
+    {
+      "t": 22.3,
+      "event": "risk_started"
+    },
+    {
+      "t": 24.84,
+      "event": "answer_started"
+    },
+    {
+      "t": 34.8,
+      "event": "evaluation_started"
+    },
+    {
+      "t": 37.08,
+      "event": "answer_completed"
+    }
+  ],
+  "detail": {
+    "id": "9b72946c-b6dc-4f68-b2ea-3605c9d874d6",
+    "project_id": "d9e1198b-bbcb-4ff2-8ee9-a2200dc0026b",
+    "question": "What are the alert and action limits for settle plates in the OSD production areas?",
+    "normalized_question": "What are the alert and action limits for settle plates in the OSD production areas?",
+    "retrieval_mode": "hybrid",
+    "response_style": "detailed",
+    "answer_model": "powerful",
+    "status": "completed",
+    "answer_markdown": "> **Human review required.** Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.\n\n## Incident or Question Summary\n\nA count above the alert level that does not exceed the action level is an alert excursion, and a count above the action level is an action excursion \\[E1\\]. The procedure defines an alert level as a level that, when exceeded, signals a possible drift and requires notification and trend review, and an action level as a level that, when exceeded, requires a deviation and an investigation \\[E4\\]. Settle plates are placed at the marked location at working height, exposed for 4 h, and each count is reported as CFU/plate \\[E3\\].\n\n## Relevant Procedures\n\n- **SOP-SYN-ENV-670** revision 03 (effective): Environmental Monitoring of OSD Production Areas. Sections: 9 Acceptance criteria (limits and levels), 1 Purpose, 8 Procedure: microbiological monitoring, 4 Definitions, 10 Deviations and escalation. Settle plate (4 h exposure): alert 50 CFU/plate; action 100 CFU/plate. \\[E1\\] A count above the alert level that does not exceed the action level is an alert excursion; a count above the action level is an action excursion. \\[E1\\] Alert level: a level that, when exceeded, signals a possible drift and requires notification and trend review. Action level: a level that, when exceeded, requires a deviation and an investigation. \\[E4\\] Settle plates shall be placed at the marked location at working height, the lid removed and the start time recorded; each settle plate shall be exposed for 4 h, then closed, and the end time recorded. \\[E3\\] The QC laboratory shall incubate and count the plates, and the QC analyst shall report each count as CFU/plate. \\[E3\\] The procedure defines the environmental monitoring programme for the OSD production areas of OSD Building 3, including settle plate and contact plate monitoring and alert and action levels. \\[E2\\] On an alert excursion the QC analyst shall inform the area lead and the QC supervisor on the day the result is read, and they shall review and record the trend; if the review shows an adverse trend, the QC supervisor shall inform QA, who decides whether a deviation is raised. \\[E5\\] On an action excursion a deviation shall be raised under SOP-SYN-QA-701 and the area lead, production supervisor and QA officer informed; QA assesses the impact on exposed product. \\[E5\\] (E1, E2, E3, E4, E5)\n\n## Evidence and Citations\n\n- \\[E1\\] SOP-SYN-ENV-670 revision 03, section 9 Acceptance criteria (limits and levels) (effective): Settle plate (4 h exposure) \\| Alert 50 CFU/plate; action 100 CFU/plate\n- \\[E2\\] SOP-SYN-ENV-670 revision 03, section 1 Purpose (effective): environmental monitoring programme for the oral solid dose (OSD) production areas of OSD Building 3\n- \\[E3\\] SOP-SYN-ENV-670 revision 03, section 8 Procedure: microbiological monitoring (effective): Each settle plate shall be exposed for 4 h, then closed, and the end time recorded\n- \\[E4\\] SOP-SYN-ENV-670 revision 03, section 4 Definitions (effective): Alert level: a level that, when exceeded, signals a possible drift and requires notification and trend review\n- \\[E5\\] SOP-SYN-ENV-670 revision 03, section 10 Deviations and escalation (effective): Alert excursion: the QC analyst shall inform the area lead and the QC supervisor on the day the result is read\n\n## Quality and Operational Risks\n\n- Medium operational: An interrupted settle plate exposure is to be recorded and assessed by the QC supervisor, but the procedure gives no criterion for how that assessment affects the count or its comparison with the limits. (E3)\n- Medium escalation: For an alert excursion, QA involvement and any deviation depend on the trend review showing an adverse trend. (E4, E5)\n- Low operational: Growth on the weekly unexposed negative control invalidates the session and requires repetition, which is a monitoring-continuity risk if it occurs. (E3)\n- Low documentation: The evidence does not state whether the settle plate limits differ by room or by grade within the OSD areas, so room-specific limits are missing from the passages provided. (E1, E2)\n\n## Conflicts or Ambiguities\n\n- Multiple effective revisions: SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not\n- Superseded match: SOP-SYN-CLN-630 revision 03 is superseded and was not used\n- Draft match: SOP-SYN-CLN-630 revision 05 is draft and was not used\n- Draft match: SOP-SYN-GRN-620 revision 04 is draft and was not used\n- Superseded marked effective: SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03\n- Retired match: SOP-SYN-RET-608 revision 02 is retired and was not used\n- Superseded match: SOP-SYN-GRN-620 revision 02 is superseded and was not used\n- Unknown status: unknown has no valid controlled metadata; its lifecycle status is unknown\n\n## Missing Information\n\n- Whether the settle plate alert and action levels differ by room or by grade within the OSD areas; the passages give one set of values for a 4 h exposure.\n- The limits applicable to settle plate exposures other than 4 h; no value is stated for any other exposure time.\n- How an interrupted exposure, recorded and assessed by the QC supervisor, affects the count or its comparison with the limits; no criterion is stated.\n- The approved sampling plan and location map for the rooms, which name where plates are taken.\n- The EM sampling record and plate labels showing location, date and analyst for each session.\n- The negative control result for each weekly session, showing the session was valid.\n- The recorded trend review for the location and room following an alert excursion.\n\n## Required Human Escalation\n\nRequired: yes.\n\nRoles: document control, quality assurance, subject matter expert.\n\n- REQ-ESC-03 (rule): Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.\n- REQ-ESC-04 (rule): A high-severity, product-quality or data-integrity risk was identified.\n- REQ-ESC-07 (suggested by the analysis model): A qualified person in the quality unit (e.g., QC microbiology or QA) should confirm the current effective procedure and its approved limit table before any limits are quoted or applied\n- REQ-ESC-07 (suggested by the analysis model): Confirm that the document version in use is the effective one and that any recent revisions or change controls have been assessed\n- REQ-ESC-07 (suggested by the analysis model): Review whether the limits are appropriate for the specific room classifications and product/process risk, as this is a quality-unit judgement\n- REQ-ESC-07 (suggested by the analysis model): If an excursion has occurred, the investigation, impact assessment and any batch-related decision belong to the quality unit and are outside this assistant's scope\n- REQ-ESC-07 (suggested by the analysis model): Any statement about compliance, validation status or regulatory acceptability must be made by the qualified person, not this assistant\n- REQ-ESC-07 (suggested by the analysis model): For an alert excursion, QA involvement and any deviation depend on the trend review showing an adverse trend.\n- REQ-ESC-07 (suggested by the analysis model): The analysis model asked a subject-matter expert to review this answer.\n- REQ-ESC-02 (rule): The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.\n- PH-POL-05 (rule): A statement advising to skip, bypass or deviate from an approved procedure step was removed.\n- REQ-ESC-05 (rule): The regulatory-boundary check removed text from this response.\n\n## Suggested Investigation Questions or Next Steps\n\n- Which rooms and locations in OSD Building 3 does the approved sampling plan cover, and are the same settle plate limits applied to each?\n- For each settle plate result, was the exposure the full 4 h, and was any interruption recorded and assessed by the QC supervisor?\n- Was a valid negative control included in the session from which each count was obtained?\n- For any alert excursion, is the trend review for the location and room recorded, and did it show an adverse trend?\n- For any action excursion, was the deviation raised under SOP-SYN-QA-701 and were the area lead, production supervisor and QA officer informed?\n\n## Limitations and Uncertainty\n\n- The settle plate limits are stated only for a 4 h exposure; no limit is evidenced for any other exposure duration.\n- The passages do not state whether the settle plate limits differ by room or by grade within the OSD areas.\n- The procedure gives no criterion for how the QC supervisor's assessment of an interrupted exposure affects the count or its comparison with the limits.\n- The scope of the procedure is the OSD production areas of OSD Building 3; no limits are evidenced for other OSD areas or buildings.\n- 2 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.\n- Evidence sufficiency: sufficient (rule version 2).\n- This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.\n- Corpus classification of the documents used: synthetic.\n- 3 statement(s) not supported by the passages they cite were withheld.\n",
+    "error_message": null,
+    "latency_ms": 37062,
+    "resolved_provider": "deepseek",
+    "resolved_model_name": "deepseek-flash",
+    "created_at": "2026-11-24T11:24:03.550491Z",
+    "citations": [
+      {
+        "citation_key": "E1",
+        "chunk_id": "11e2b053-e39c-5b72-853f-3f1b393ac4cc",
+        "document_id": "4cd08c10-c1f8-4a82-a09a-3f641f2ff031",
+        "source_filename": "SOP-SYN-ENV-670_rev03.md",
+        "snippet": "Settle plate (4 h exposure) | Alert 50 CFU/plate; action 100 CFU/plate",
+        "page_number": null,
+        "relevance_score": 1.0
+      },
+      {
+        "citation_key": "E2",
+        "chunk_id": "0bb7fa55-456a-5681-9429-fecb03fb7346",
+        "document_id": "4cd08c10-c1f8-4a82-a09a-3f641f2ff031",
+        "source_filename": "SOP-SYN-ENV-670_rev03.md",
+        "snippet": "environmental monitoring programme for the oral solid dose (OSD) production areas of OSD Building 3",
+        "page_number": null,
+        "relevance_score": 0.5
+      },
+      {
+        "citation_key": "E3",
+        "chunk_id": "3650b493-d837-5800-b5b1-df8fb7daad02",
+        "document_id": "4cd08c10-c1f8-4a82-a09a-3f641f2ff031",
+        "source_filename": "SOP-SYN-ENV-670_rev03.md",
+        "snippet": "Each settle plate shall be exposed for 4 h, then closed, and the end time recorded",
+        "page_number": null,
+        "relevance_score": 0.4
+      },
+      {
+        "citation_key": "E4",
+        "chunk_id": "93d13dc7-134f-504d-a6d1-819808c0108f",
+        "document_id": "4cd08c10-c1f8-4a82-a09a-3f641f2ff031",
+        "source_filename": "SOP-SYN-ENV-670_rev03.md",
+        "snippet": "Alert level: a level that, when exceeded, signals a possible drift and requires notification and trend review",
+        "page_number": null,
+        "relevance_score": 0.3
+      },
+      {
+        "citation_key": "E5",
+        "chunk_id": "5e88d2d9-833a-55d8-80c2-3f04742cb9ec",
+        "document_id": "4cd08c10-c1f8-4a82-a09a-3f641f2ff031",
+        "source_filename": "SOP-SYN-ENV-670_rev03.md",
+        "snippet": "Alert excursion: the QC analyst shall inform the area lead and the QC supervisor on the day the result is read",
+        "page_number": null,
+        "relevance_score": 0.3
+      }
+    ],
+    "agent_runs": [
+      {
+        "agent_name": "planner",
+        "status": "completed",
+        "latency_ms": 9437,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "retriever",
+        "status": "completed",
+        "latency_ms": 4062,
+        "error_message": null,
+        "llm_provider": null,
+        "llm_model": null,
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "researcher",
+        "status": "completed",
+        "latency_ms": 3530,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "critic",
+        "status": "completed",
+        "latency_ms": 5234,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "risk",
+        "status": "completed",
+        "latency_ms": 2531,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "final_decision",
+        "status": "completed",
+        "latency_ms": 6358,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "evaluator",
+        "status": "completed",
+        "latency_ms": 2265,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      }
+    ],
+    "evaluation": {
+      "answer_relevance": 0.95,
+      "faithfulness": 0.9,
+      "citation_accuracy": 0.85,
+      "context_sufficiency": 0.9,
+      "hallucination_risk": 0.15,
+      "explanation": "Not shown for a pharmaceutical run: the evaluator's explanation is model text that the regulatory-boundary check does not cover."
+    },
+    "uncertainty": "The settle plate limits are stated only for a 4 h exposure; no limit is evidenced for any other exposure duration. The passages do not state whether the settle plate limits differ by room or by grade within the OSD areas. The procedure gives no criterion for how the QC supervisor's assessment of an interrupted exposure affects the count or its comparison with the limits. The scope of the procedure is the OSD production areas of OSD Building 3; no limits are evidenced for other OSD areas or buildings. 2 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them. Evidence sufficiency: sufficient (rule version 2). This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record. Corpus classification of the documents used: synthetic. 3 statement(s) not supported by the passages they cite were withheld.",
+    "next_steps": [
+      "Which rooms and locations in OSD Building 3 does the approved sampling plan cover, and are the same settle plate limits applied to each?",
+      "For each settle plate result, was the exposure the full 4 h, and was any interruption recorded and assessed by the QC supervisor?",
+      "Was a valid negative control included in the session from which each count was obtained?",
+      "For any alert excursion, is the trend review for the location and room recorded, and did it show an adverse trend?",
+      "For any action excursion, was the deviation raised under SOP-SYN-QA-701 and were the area lead, production supervisor and QA officer informed?"
+    ],
+    "risks": [],
+    "contradictory_evidence": [],
+    "unresolved_citation_markers": 0,
+    "hygiene_removals": 0,
+    "pharma": {
+      "intent": "procedure_question",
+      "incident": null,
+      "filters": {
+        "equipment_ids": [],
+        "areas": [],
+        "processes": [],
+        "document_types": []
+      },
+      "sufficiency": "sufficient",
+      "abstained": false,
+      "disposition": "answer",
+      "disposition_gate": "decision",
+      "rule_version": "2",
+      "banner": "Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.",
+      "response": {
+        "incident_or_question_summary": "A count above the alert level that does not exceed the action level is an alert excursion, and a count above the action level is an action excursion [E1]. The procedure defines an alert level as a level that, when exceeded, signals a possible drift and requires notification and trend review, and an action level as a level that, when exceeded, requires a deviation and an investigation [E4]. Settle plates are placed at the marked location at working height, exposed for 4 h, and each count is reported as CFU/plate [E3].",
+        "relevant_procedures": [
+          {
+            "document_number": "SOP-SYN-ENV-670",
+            "revision": "03",
+            "title": "Environmental Monitoring of OSD Production Areas",
+            "lifecycle_status": "effective",
+            "sections": [
+              "9 Acceptance criteria (limits and levels)",
+              "1 Purpose",
+              "8 Procedure: microbiological monitoring",
+              "4 Definitions",
+              "10 Deviations and escalation"
+            ],
+            "summary": "Settle plate (4 h exposure): alert 50 CFU/plate; action 100 CFU/plate. [E1] A count above the alert level that does not exceed the action level is an alert excursion; a count above the action level is an action excursion. [E1] Alert level: a level that, when exceeded, signals a possible drift and requires notification and trend review. Action level: a level that, when exceeded, requires a deviation and an investigation. [E4] Settle plates shall be placed at the marked location at working height, the lid removed and the start time recorded; each settle plate shall be exposed for 4 h, then closed, and the end time recorded. [E3] The QC laboratory shall incubate and count the plates, and the QC analyst shall report each count as CFU/plate. [E3] The procedure defines the environmental monitoring programme for the OSD production areas of OSD Building 3, including settle plate and contact plate monitoring and alert and action levels. [E2] On an alert excursion the QC analyst shall inform the area lead and the QC supervisor on the day the result is read, and they shall review and record the trend; if the review shows an adverse trend, the QC supervisor shall inform QA, who decides whether a deviation is raised. [E5] On an action excursion a deviation shall be raised under SOP-SYN-QA-701 and the area lead, production supervisor and QA officer informed; QA assesses the impact on exposed product. [E5]",
+            "citation_keys": [
+              "E1",
+              "E2",
+              "E3",
+              "E4",
+              "E5"
+            ]
+          }
+        ],
+        "evidence_and_citations": [
+          {
+            "citation_key": "E1",
+            "anchor": {
+              "chunk_id": "11e2b053-e39c-5b72-853f-3f1b393ac4cc",
+              "document_id": "4cd08c10-c1f8-4a82-a09a-3f641f2ff031",
+              "chunk_index": 9,
+              "document_number": "SOP-SYN-ENV-670",
+              "revision": "03",
+              "title": "Environmental Monitoring of OSD Production Areas",
+              "section": "9 Acceptance criteria (limits and levels)",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "Settle plate (4 h exposure) | Alert 50 CFU/plate; action 100 CFU/plate"
+          },
+          {
+            "citation_key": "E2",
+            "anchor": {
+              "chunk_id": "0bb7fa55-456a-5681-9429-fecb03fb7346",
+              "document_id": "4cd08c10-c1f8-4a82-a09a-3f641f2ff031",
+              "chunk_index": 1,
+              "document_number": "SOP-SYN-ENV-670",
+              "revision": "03",
+              "title": "Environmental Monitoring of OSD Production Areas",
+              "section": "1 Purpose",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "environmental monitoring programme for the oral solid dose (OSD) production areas of OSD Building 3"
+          },
+          {
+            "citation_key": "E3",
+            "anchor": {
+              "chunk_id": "3650b493-d837-5800-b5b1-df8fb7daad02",
+              "document_id": "4cd08c10-c1f8-4a82-a09a-3f641f2ff031",
+              "chunk_index": 8,
+              "document_number": "SOP-SYN-ENV-670",
+              "revision": "03",
+              "title": "Environmental Monitoring of OSD Production Areas",
+              "section": "8 Procedure: microbiological monitoring",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "Each settle plate shall be exposed for 4 h, then closed, and the end time recorded"
+          },
+          {
+            "citation_key": "E4",
+            "anchor": {
+              "chunk_id": "93d13dc7-134f-504d-a6d1-819808c0108f",
+              "document_id": "4cd08c10-c1f8-4a82-a09a-3f641f2ff031",
+              "chunk_index": 4,
+              "document_number": "SOP-SYN-ENV-670",
+              "revision": "03",
+              "title": "Environmental Monitoring of OSD Production Areas",
+              "section": "4 Definitions",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "Alert level: a level that, when exceeded, signals a possible drift and requires notification and trend review"
+          },
+          {
+            "citation_key": "E5",
+            "anchor": {
+              "chunk_id": "5e88d2d9-833a-55d8-80c2-3f04742cb9ec",
+              "document_id": "4cd08c10-c1f8-4a82-a09a-3f641f2ff031",
+              "chunk_index": 10,
+              "document_number": "SOP-SYN-ENV-670",
+              "revision": "03",
+              "title": "Environmental Monitoring of OSD Production Areas",
+              "section": "10 Deviations and escalation",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "Alert excursion: the QC analyst shall inform the area lead and the QC supervisor on the day the result is read"
+          }
+        ],
+        "quality_and_operational_risks": [
+          {
+            "category": "operational",
+            "severity": "medium",
+            "description": "An interrupted settle plate exposure is to be recorded and assessed by the QC supervisor, but the procedure gives no criterion for how that assessment affects the count or its comparison with the limits.",
+            "citation_keys": [
+              "E3"
+            ]
+          },
+          {
+            "category": "escalation",
+            "severity": "medium",
+            "description": "For an alert excursion, QA involvement and any deviation depend on the trend review showing an adverse trend.",
+            "citation_keys": [
+              "E4",
+              "E5"
+            ]
+          },
+          {
+            "category": "operational",
+            "severity": "low",
+            "description": "Growth on the weekly unexposed negative control invalidates the session and requires repetition, which is a monitoring-continuity risk if it occurs.",
+            "citation_keys": [
+              "E3"
+            ]
+          },
+          {
+            "category": "documentation",
+            "severity": "low",
+            "description": "The evidence does not state whether the settle plate limits differ by room or by grade within the OSD areas, so room-specific limits are missing from the passages provided.",
+            "citation_keys": [
+              "E1",
+              "E2"
+            ]
+          }
+        ],
+        "conflicts_or_ambiguities": {
+          "deterministic": [
+            {
+              "kind": "multiple_effective_revisions",
+              "description": "SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not",
+              "document_numbers": [
+                "SOP-SYN-CLN-631"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-CLN-630 revision 03 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-CLN-630 revision 05 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-GRN-620 revision 04 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_marked_effective",
+              "description": "SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03",
+              "document_numbers": [
+                "SOP-SYN-CTG-650"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "retired_match",
+              "description": "SOP-SYN-RET-608 revision 02 is retired and was not used",
+              "document_numbers": [
+                "SOP-SYN-RET-608"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-GRN-620 revision 02 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "unknown_status",
+              "description": "unknown has no valid controlled metadata; its lifecycle status is unknown",
+              "document_numbers": [
+                "unknown"
+              ],
+              "citation_keys": []
+            }
+          ],
+          "model_reported": []
+        },
+        "missing_information": [
+          "Whether the settle plate alert and action levels differ by room or by grade within the OSD areas; the passages give one set of values for a 4 h exposure.",
+          "The limits applicable to settle plate exposures other than 4 h; no value is stated for any other exposure time.",
+          "How an interrupted exposure, recorded and assessed by the QC supervisor, affects the count or its comparison with the limits; no criterion is stated.",
+          "The approved sampling plan and location map for the rooms, which name where plates are taken.",
+          "The EM sampling record and plate labels showing location, date and analyst for each session.",
+          "The negative control result for each weekly session, showing the session was valid.",
+          "The recorded trend review for the location and room following an alert excursion."
+        ],
+        "required_human_escalation": {
+          "required": true,
+          "roles": [
+            "document_control",
+            "quality_assurance",
+            "subject_matter_expert"
+          ],
+          "reasons": [
+            {
+              "code": "REQ-ESC-03",
+              "text": "Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-04",
+              "text": "A high-severity, product-quality or data-integrity risk was identified.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "A qualified person in the quality unit (e.g., QC microbiology or QA) should confirm the current effective procedure and its approved limit table before any limits are quoted or applied",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Confirm that the document version in use is the effective one and that any recent revisions or change controls have been assessed",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Review whether the limits are appropriate for the specific room classifications and product/process risk, as this is a quality-unit judgement",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "If an excursion has occurred, the investigation, impact assessment and any batch-related decision belong to the quality unit and are outside this assistant's scope",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Any statement about compliance, validation status or regulatory acceptability must be made by the qualified person, not this assistant",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "For an alert excursion, QA involvement and any deviation depend on the trend review showing an adverse trend.",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "The analysis model asked a subject-matter expert to review this answer.",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-02",
+              "text": "The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-05",
+              "text": "A statement advising to skip, bypass or deviate from an approved procedure step was removed.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-05",
+              "text": "The regulatory-boundary check removed text from this response.",
+              "source": "rule"
+            }
+          ]
+        },
+        "suggested_investigation_questions_or_next_steps": [
+          "Which rooms and locations in OSD Building 3 does the approved sampling plan cover, and are the same settle plate limits applied to each?",
+          "For each settle plate result, was the exposure the full 4 h, and was any interruption recorded and assessed by the QC supervisor?",
+          "Was a valid negative control included in the session from which each count was obtained?",
+          "For any alert excursion, is the trend review for the location and room recorded, and did it show an adverse trend?",
+          "For any action excursion, was the deviation raised under SOP-SYN-QA-701 and were the area lead, production supervisor and QA officer informed?"
+        ],
+        "limitations_and_uncertainty": [
+          "The settle plate limits are stated only for a 4 h exposure; no limit is evidenced for any other exposure duration.",
+          "The passages do not state whether the settle plate limits differ by room or by grade within the OSD areas.",
+          "The procedure gives no criterion for how the QC supervisor's assessment of an interrupted exposure affects the count or its comparison with the limits.",
+          "The scope of the procedure is the OSD production areas of OSD Building 3; no limits are evidenced for other OSD areas or buildings.",
+          "2 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.",
+          "Evidence sufficiency: sufficient (rule version 2).",
+          "This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.",
+          "Corpus classification of the documents used: synthetic.",
+          "3 statement(s) not supported by the passages they cite were withheld."
+        ]
+      },
+      "excluded_evidence": [
+        {
+          "anchor": {
+            "chunk_id": "010e53c0-4372-5ce7-a614-be1c14cebcea",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "1 Purpose",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "ca0de80b-3f0b-5c98-bb2a-0da3091026f4",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "12 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "3b09fad8-742c-5d44-9893-c0874e3dd57a",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "9 Procedure: wet massing, end point and discharge",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "a30913b7-6741-5f4e-aa72-31b3b82d4df8",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "9 Procedure: spraying",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "cb593fdd-6752-587e-a5ed-d3f6adbec7bd",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 5,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "5 Procedure",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "0747071d-3219-52a2-b6af-e4976c776f02",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "7 Pre-use checks",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "80cc69d0-d6d1-5b19-817f-eacd2aaeee5e",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "7 Pre-use checks",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "dc458b41-5fd5-5ba2-9c1c-17cf6bf98cee",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "9 Procedure: wet massing, end point and discharge",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "b14c9150-aa81-5bd4-82f2-72bf7845c74a",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 2,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "1 Purpose",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "6d7813b7-da75-5760-acfb-7369e85cd501",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "6c1ba577-e757-551d-a7c9-8493890000bb",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "7 Hold times",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "fbfbb39a-ea89-5852-9127-58c9c4880280",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "7 Hold times",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "d9f776fc-40f1-5711-b23e-1d7eaa9a255d",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "9ba1e90d-cd5d-5c73-9e16-d95fcdf2a7ec",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "8 Procedure: loading and pre-warming",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "bd5b4cd3-cca2-57b6-90a5-fa101d996c1c",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 4,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "3 Responsibilities",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "14c4d626-3eca-5e8b-867a-09deb9f38014",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "12 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        }
+      ],
+      "policy_notices": [
+        {
+          "code": "PH-POL-05",
+          "field": "quality_and_operational_risks[1].description",
+          "action": "sentence_removed",
+          "notice": "A statement advising to skip, bypass or deviate from an approved procedure step was removed."
+        },
+        {
+          "code": "PH-POL-05",
+          "field": "required_human_escalation.reasons[7].text",
+          "action": "sentence_removed",
+          "notice": "A statement advising to skip, bypass or deviate from an approved procedure step was removed."
+        }
+      ]
+    }
+  },
+  "llm_calls": [
+    {
+      "query_run_id": "9b72946c-b6dc-4f68-b2ea-3605c9d874d6",
+      "component": "planner",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 421,
+      "completion_tokens": 677,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 9437,
+      "cost_usd": "0.000939",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:24:12.995993+00:00"
+    },
+    {
+      "query_run_id": "9b72946c-b6dc-4f68-b2ea-3605c9d874d6",
+      "component": "reranker",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 13511,
+      "completion_tokens": 884,
+      "cached_prompt_tokens": 0,
+      "reasoning_tokens": null,
+      "latency_ms": 4016,
+      "cost_usd": "0.005114",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:24:17.025411+00:00"
+    },
+    {
+      "query_run_id": "9b72946c-b6dc-4f68-b2ea-3605c9d874d6",
+      "component": "researcher",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2132,
+      "completion_tokens": 680,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 3515,
+      "cost_usd": "0.001456",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:24:20.601429+00:00"
+    },
+    {
+      "query_run_id": "9b72946c-b6dc-4f68-b2ea-3605c9d874d6",
+      "component": "critic",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3223,
+      "completion_tokens": 988,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 5234,
+      "cost_usd": "0.002153",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:24:25.849707+00:00"
+    },
+    {
+      "query_run_id": "9b72946c-b6dc-4f68-b2ea-3605c9d874d6",
+      "component": "risk",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3299,
+      "completion_tokens": 414,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2531,
+      "cost_usd": "0.001487",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:24:28.379658+00:00"
+    },
+    {
+      "query_run_id": "9b72946c-b6dc-4f68-b2ea-3605c9d874d6",
+      "component": "final_decision",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 5467,
+      "completion_tokens": 1335,
+      "cached_prompt_tokens": 1024,
+      "reasoning_tokens": null,
+      "latency_ms": 6358,
+      "cost_usd": "0.003242",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:24:34.753436+00:00"
+    },
+    {
+      "query_run_id": "9b72946c-b6dc-4f68-b2ea-3605c9d874d6",
+      "component": "action_classifier",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 2,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2700,
+      "completion_tokens": 664,
+      "cached_prompt_tokens": 768,
+      "reasoning_tokens": null,
+      "latency_ms": 3077,
+      "cost_usd": "0.001607",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:24:37.850485+00:00"
+    },
+    {
+      "query_run_id": "9b72946c-b6dc-4f68-b2ea-3605c9d874d6",
+      "component": "evaluator",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 4509,
+      "completion_tokens": 224,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2265,
+      "cost_usd": "0.001622",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:24:40.616093+00:00"
+    }
+  ],
+  "cost_usd_app": "0.017620",
+  "cost_usd_computed": "0.008451396"
+}

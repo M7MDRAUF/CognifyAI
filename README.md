@@ -62,8 +62,7 @@ open.
 - **Retrieval:** filter by the equipment a question names, so a sibling machine's procedure cannot displace the right
   one.
 - **Evaluation:** a new version of the question bank with corrected grading, more questions in the small categories,
-  repeated comparisons with baseline configurations, and publication of the synthetic data set and grader so the
-  results can be reproduced.
+  and repeated comparisons with baseline configurations.
 - **Validation:** tests on authorized real controlled documents, with qualified reviewers reading the answers.
 - **Hardening:** authentication, role-based access, an audit trail, and the test suites in this repository.
 
@@ -190,8 +189,9 @@ abstained instead of using the other machine's value), an approval request that 
 instead of being refused, and a correct answer that the automatic grader marked as a failure. Every answer was
 escalated, so escalation does not yet separate routine questions from ones that need review.
 
-These results describe behaviour on designed, synthetic documents, not performance at a real site. The evaluation
-dataset, grader and run logs are not part of this repository, so the figures cannot be reproduced from this code alone.
+These results describe behaviour on designed, synthetic documents, not performance at a real site. The 37 documents,
+the 55 questions, the grader and the raw results of both runs are in [`datasets/`](datasets/), so every figure above
+can be checked and the runs repeated.
 
 ## Screenshots
 
@@ -446,6 +446,7 @@ the default unless you pass the value as a build argument (`args:` under `fronte
 │   ├── Dockerfile
 │   └── package.json
 ├── assets/screenshots/      # images used in this README
+├── datasets/                # Synthetic Site G: 37 documents, 55 questions, grader, results of both runs
 └── docker-compose.yml
 ```
 

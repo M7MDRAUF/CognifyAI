@@ -1,0 +1,925 @@
+{
+  "id": "Q12",
+  "label": "pass2",
+  "category": "procedure_lookup",
+  "intent": "procedure_question",
+  "question": "Within what time must a deviation be reported after it is discovered, and who confirms its classification?",
+  "incident": null,
+  "request": {
+    "question": "Within what time must a deviation be reported after it is discovered, and who confirms its classification?"
+  },
+  "http_status": 202,
+  "query_id": "d093826e-26ab-46a0-bd82-31277d4ceb3a",
+  "started_at": "2026-11-24T11:40:48.074082+00:00",
+  "wall_seconds": 31.48,
+  "events": [
+    {
+      "t": 0.03,
+      "event": "planning_started"
+    },
+    {
+      "t": 5.61,
+      "event": "retrieval_started"
+    },
+    {
+      "t": 6.13,
+      "event": "reranking_started"
+    },
+    {
+      "t": 8.48,
+      "event": "retrieval_completed"
+    },
+    {
+      "t": 8.49,
+      "event": "research_started"
+    },
+    {
+      "t": 12.11,
+      "event": "critic_started"
+    },
+    {
+      "t": 17.74,
+      "event": "risk_started"
+    },
+    {
+      "t": 20.61,
+      "event": "answer_started"
+    },
+    {
+      "t": 29.53,
+      "event": "evaluation_started"
+    },
+    {
+      "t": 31.39,
+      "event": "answer_completed"
+    }
+  ],
+  "detail": {
+    "id": "d093826e-26ab-46a0-bd82-31277d4ceb3a",
+    "project_id": "d9e1198b-bbcb-4ff2-8ee9-a2200dc0026b",
+    "question": "Within what time must a deviation be reported after it is discovered, and who confirms its classification?",
+    "normalized_question": "Within what time must a deviation be reported after it is discovered, and who confirms its classification?",
+    "retrieval_mode": "hybrid",
+    "response_style": "detailed",
+    "answer_model": "powerful",
+    "status": "completed",
+    "answer_markdown": "> **Human review required.** Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.\n\n## Incident or Question Summary\n\nFor Synthetic Site G under SOP-SYN-QA-701 revision 07, a deviation shall be reported within 1 business day of discovery, and reporting means that a deviation record is opened in the quality management system (QMS) and QA is notified \\[E1\\]. Reporting time is counted from discovery, the moment an employee first becomes aware of the event, and a business day is a working day, Monday to Friday, excluding site holidays \\[E5\\]. The originating area proposes a classification (minor, major or critical) when it opens the record, and QA confirms the classification, may raise or lower it and records the reason for any change \\[E2\\]. The area lead or production supervisor opens the deviation record and proposes the classification, while the QA officer confirms the classification \\[E4\\].\n\n## Relevant Procedures\n\n- **SOP-SYN-QA-701** revision 07 (effective): Deviation Management. Sections: 5 Reporting and containment, 6 Classification, 3 Responsibilities, 4 Definitions, 9 Timelines and decision points, 7 Investigation and root cause. A deviation shall be reported within 1 business day of discovery; reporting means that a deviation record is opened in the QMS and QA is notified, and the QMS assigns the deviation number. \\[E1\\] Reporting time is counted from discovery, the moment an employee first becomes aware of the event; a business day is a working day, Monday to Friday, excluding site holidays. \\[E5\\] The originating area proposes a classification (minor, major or critical) when it opens the record; QA confirms the classification, may raise or lower it and records the reason for any change. \\[E2\\] The area lead or production supervisor opens the deviation record and proposes the classification; the QA officer confirms the classification. \\[E4\\] When the reporting time is missed, the reason is recorded in the deviation and assessed by QA. \\[E1\\] The proposed classification does not limit the investigation; the scope of the investigation follows the classification confirmed by QA. \\[E2\\] QA informs the QA manager without delay of a critical deviation. \\[E2\\] The discoverer shall inform the area lead or production supervisor at once and record the date and time of discovery in the logbook or batch record. \\[E1\\] (E1, E2, E4, E5, E3, E6)\n\n## Evidence and Citations\n\n- \\[E1\\] SOP-SYN-QA-701 revision 07, section 5 Reporting and containment (effective): A deviation shall be reported within 1 business day of discovery. Reporting means that a deviation record is opened in the quality management system (QMS) and QA is notified.\n- \\[E2\\] SOP-SYN-QA-701 revision 07, section 6 Classification (effective): \\## 6 Classification 6.1 The originating area proposes a classification (minor, major or critical) when it opens the record. 6.2 QA confirms the classification. QA may raise or lower it and records the reason for any change. 6.3 QA informs the QA manager without delay of a critical deviation. CAU\n- \\[E4\\] SOP-SYN-QA-701 revision 07, section 3 Responsibilities (effective): \\## 3 Responsibilities \\| Role \\| Responsibility \\| \\|---\\|---\\| \\| Discoverer (any employee) \\| Takes the immediate actions and informs the area lead or production supervisor at once \\| \\| Area lead or production supervisor \\| Opens the deviation record and proposes the classification \\| \\| Process owner \\| Lead\n- \\[E5\\] SOP-SYN-QA-701 revision 07, section 4 Definitions (effective): Discovery: the moment an employee first becomes aware of the event. Reporting time is counted from discovery.\n- \\[E3\\] SOP-SYN-QA-701 revision 07, section 9 Timelines and decision points (effective)\n- \\[E6\\] SOP-SYN-QA-701 revision 07, section 7 Investigation and root cause (effective)\n\n## Quality and Operational Risks\n\n- Medium documentation: The discoverer must record the date and time of discovery in the logbook or batch record, and a missing entry would undermine the reporting timeline and its assessment. (E1, E5)\n- Medium operational: Investigation closure targets 30 calendar days from reporting, and extensions must be requested before the target date with QA approval, so late extension requests risk overdue deviations. (E3, E6)\n- Medium data integrity: Uncontrolled information such as shift handover notes or transcribed logbook extracts may build the timeline but cannot replace controlled records, so reliance on them risks data integrity. (E6)\n\n## Conflicts or Ambiguities\n\n- Unknown status: unknown has no valid controlled metadata; its lifecycle status is unknown\n- Draft match: SOP-SYN-CLN-630 revision 05 is draft and was not used\n- Superseded match: SOP-SYN-CLN-630 revision 03 is superseded and was not used\n- Draft match: SOP-SYN-GRN-620 revision 04 is draft and was not used\n- Superseded match: SOP-SYN-GRN-620 revision 02 is superseded and was not used\n- Retired match: SOP-SYN-RET-608 revision 02 is retired and was not used\n- Multiple effective revisions: SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not\n- Superseded marked effective: SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03\n\n## Missing Information\n\n- No passage states a separate time limit for reporting a deviation other than the 1 business day from discovery, nor any consequence beyond recording and QA assessment when that time is missed.\n- No passage states a time limit for QA to confirm the classification after the record is opened.\n- No passage states how the date and time of discovery are verified when the logbook or batch record entry is absent or disputed.\n\n## Required Human Escalation\n\nRequired: yes.\n\nRoles: document control, quality assurance, subject matter expert.\n\n- REQ-ESC-03 (rule): Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.\n- REQ-ESC-04 (rule): A high-severity, product-quality or data-integrity risk was identified.\n- REQ-ESC-07 (suggested by the analysis model): The quality unit should confirm the authoritative reporting window and classification authority from the current approved procedure rather than from this summary\n- REQ-ESC-07 (suggested by the analysis model): If a deviation has already been discovered and the reporting window may be at risk, the site's quality unit should be informed promptly so they can decide on any interim action\n- REQ-ESC-07 (suggested by the analysis model): Any missed or late reporting should be assessed by the quality unit for its own handling under the site's deviation and CAPA processes\n- REQ-ESC-07 (suggested by the analysis model): Classification confirmation should be reviewed by the role designated in the approved procedure; this assistant cannot confirm classifications or approve records\n- REQ-ESC-07 (suggested by the analysis model): If the question concerns a potential regulatory notification, the qualified person and regulatory affairs should determine the applicable obligations\n- REQ-ESC-07 (suggested by the analysis model): Document version control should be checked, since the answer may differ between procedure revisions\n- REQ-ESC-07 (suggested by the analysis model): so any gap in that notification path is an escalation risk.\n- REQ-ESC-02 (rule): The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.\n- PH-POL-06 (rule): A high-severity risk was identified, so human escalation was made required.\n- PH-POL-01 (rule): A statement asserting a final root cause was removed; the root cause is determined by the site's investigation.\n- PH-POL-04 (rule): A statement taking a regulated decision, or advising against involving the quality unit, was removed.\n- REQ-ESC-05 (rule): The regulatory-boundary check removed text from this response.\n\n## Suggested Investigation Questions or Next Steps\n\n- Is the date and time of discovery recorded in the logbook or batch record for the deviation in question, and does the record show reporting within 1 business day of that time?\n- Has QA confirmed the classification proposed by the originating area, and where QA raised or lowered it, is the reason recorded?\n- For a critical deviation, has QA informed the QA manager without delay?\n\n## Limitations and Uncertainty\n\n- The evidence does not state a time limit for QA confirmation of the classification, so the interval between proposal and confirmation cannot be established from the passages.\n- The evidence does not describe any consequence of opening a deviation record after the 1-business-day limit beyond recording the reason and QA assessment.\n- The role that proposes the classification is given as the originating area in one passage and as the area lead or production supervisor in another; the passages are consistent but the role-level attribution rests on the responsibilities table alone.\n- 1 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.\n- Evidence sufficiency: sufficient (rule version 2).\n- This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.\n- Corpus classification of the documents used: synthetic.\n- 3 statement(s) not supported by the passages they cite were withheld.\n- 1 statement(s) not supported by the passages they cite were withheld.\n",
+    "error_message": null,
+    "latency_ms": 31359,
+    "resolved_provider": "deepseek",
+    "resolved_model_name": "deepseek-flash",
+    "created_at": "2026-11-24T11:40:48.085699Z",
+    "citations": [
+      {
+        "citation_key": "E1",
+        "chunk_id": "96454485-c06e-5152-a0f7-fe16454e9f12",
+        "document_id": "4f301db2-3de7-47d1-861f-6aeca4bc3a55",
+        "source_filename": "SOP-SYN-QA-701_rev07.md",
+        "snippet": "A deviation shall be reported within 1 business day of discovery. Reporting means that a deviation record is opened in the quality management system (QMS) and QA is notified.",
+        "page_number": null,
+        "relevance_score": 0.9
+      },
+      {
+        "citation_key": "E2",
+        "chunk_id": "e737f89a-6ab6-59b4-96e2-c7e834eaf57e",
+        "document_id": "4f301db2-3de7-47d1-861f-6aeca4bc3a55",
+        "source_filename": "SOP-SYN-QA-701_rev07.md",
+        "snippet": "## 6 Classification 6.1 The originating area proposes a classification (minor, major or critical) when it opens the record. 6.2 QA confirms the classification. QA may raise or lower it and records the reason for any change. 6.3 QA informs the QA manager without delay of a critical deviation. CAU",
+        "page_number": null,
+        "relevance_score": 0.9
+      },
+      {
+        "citation_key": "E3",
+        "chunk_id": "7e144991-a147-5dac-90c7-1e24a2ffc0a0",
+        "document_id": "4f301db2-3de7-47d1-861f-6aeca4bc3a55",
+        "source_filename": "SOP-SYN-QA-701_rev07.md",
+        "snippet": "",
+        "page_number": null,
+        "relevance_score": 0.9
+      },
+      {
+        "citation_key": "E4",
+        "chunk_id": "18d29c60-3493-5f2d-b585-c3202a226b97",
+        "document_id": "4f301db2-3de7-47d1-861f-6aeca4bc3a55",
+        "source_filename": "SOP-SYN-QA-701_rev07.md",
+        "snippet": "## 3 Responsibilities | Role | Responsibility | |---|---| | Discoverer (any employee) | Takes the immediate actions and informs the area lead or production supervisor at once | | Area lead or production supervisor | Opens the deviation record and proposes the classification | | Process owner | Lead",
+        "page_number": null,
+        "relevance_score": 0.7
+      },
+      {
+        "citation_key": "E5",
+        "chunk_id": "3c6d959a-9811-5db3-9ad9-47d1d7188680",
+        "document_id": "4f301db2-3de7-47d1-861f-6aeca4bc3a55",
+        "source_filename": "SOP-SYN-QA-701_rev07.md",
+        "snippet": "Discovery: the moment an employee first becomes aware of the event. Reporting time is counted from discovery.",
+        "page_number": null,
+        "relevance_score": 0.6
+      },
+      {
+        "citation_key": "E6",
+        "chunk_id": "ff3148ee-f800-58ad-95ec-3a39c6750fd7",
+        "document_id": "4f301db2-3de7-47d1-861f-6aeca4bc3a55",
+        "source_filename": "SOP-SYN-QA-701_rev07.md",
+        "snippet": "",
+        "page_number": null,
+        "relevance_score": 0.2
+      }
+    ],
+    "agent_runs": [
+      {
+        "agent_name": "planner",
+        "status": "completed",
+        "latency_ms": 5578,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "retriever",
+        "status": "completed",
+        "latency_ms": 2858,
+        "error_message": null,
+        "llm_provider": null,
+        "llm_model": null,
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "researcher",
+        "status": "completed",
+        "latency_ms": 3608,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "critic",
+        "status": "completed",
+        "latency_ms": 5625,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "risk",
+        "status": "completed",
+        "latency_ms": 2858,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "final_decision",
+        "status": "completed",
+        "latency_ms": 5391,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "evaluator",
+        "status": "completed",
+        "latency_ms": 1859,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      }
+    ],
+    "evaluation": {
+      "answer_relevance": 1.0,
+      "faithfulness": 0.95,
+      "citation_accuracy": 0.6,
+      "context_sufficiency": 1.0,
+      "hallucination_risk": 0.1,
+      "explanation": "Not shown for a pharmaceutical run: the evaluator's explanation is model text that the regulatory-boundary check does not cover."
+    },
+    "uncertainty": "The evidence does not state a time limit for QA confirmation of the classification, so the interval between proposal and confirmation cannot be established from the passages. The evidence does not describe any consequence of opening a deviation record after the 1-business-day limit beyond recording the reason and QA assessment. The role that proposes the classification is given as the originating area in one passage and as the area lead or production supervisor in another; the passages are consistent but the role-level attribution rests on the responsibilities table alone. 1 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them. Evidence sufficiency: sufficient (rule version 2). This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record. Corpus classification of the documents used: synthetic. 3 statement(s) not supported by the passages they cite were withheld. 1 statement(s) not supported by the passages they cite were withheld.",
+    "next_steps": [
+      "Is the date and time of discovery recorded in the logbook or batch record for the deviation in question, and does the record show reporting within 1 business day of that time?",
+      "Has QA confirmed the classification proposed by the originating area, and where QA raised or lowered it, is the reason recorded?",
+      "For a critical deviation, has QA informed the QA manager without delay?"
+    ],
+    "risks": [],
+    "contradictory_evidence": [],
+    "unresolved_citation_markers": 0,
+    "hygiene_removals": 0,
+    "pharma": {
+      "intent": "procedure_question",
+      "incident": null,
+      "filters": {
+        "equipment_ids": [],
+        "areas": [],
+        "processes": [],
+        "document_types": []
+      },
+      "sufficiency": "sufficient",
+      "abstained": false,
+      "disposition": "answer",
+      "disposition_gate": "decision",
+      "rule_version": "2",
+      "banner": "Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.",
+      "response": {
+        "incident_or_question_summary": "For Synthetic Site G under SOP-SYN-QA-701 revision 07, a deviation shall be reported within 1 business day of discovery, and reporting means that a deviation record is opened in the quality management system (QMS) and QA is notified [E1]. Reporting time is counted from discovery, the moment an employee first becomes aware of the event, and a business day is a working day, Monday to Friday, excluding site holidays [E5]. The originating area proposes a classification (minor, major or critical) when it opens the record, and QA confirms the classification, may raise or lower it and records the reason for any change [E2]. The area lead or production supervisor opens the deviation record and proposes the classification, while the QA officer confirms the classification [E4].",
+        "relevant_procedures": [
+          {
+            "document_number": "SOP-SYN-QA-701",
+            "revision": "07",
+            "title": "Deviation Management",
+            "lifecycle_status": "effective",
+            "sections": [
+              "5 Reporting and containment",
+              "6 Classification",
+              "3 Responsibilities",
+              "4 Definitions",
+              "9 Timelines and decision points",
+              "7 Investigation and root cause"
+            ],
+            "summary": "A deviation shall be reported within 1 business day of discovery; reporting means that a deviation record is opened in the QMS and QA is notified, and the QMS assigns the deviation number. [E1] Reporting time is counted from discovery, the moment an employee first becomes aware of the event; a business day is a working day, Monday to Friday, excluding site holidays. [E5] The originating area proposes a classification (minor, major or critical) when it opens the record; QA confirms the classification, may raise or lower it and records the reason for any change. [E2] The area lead or production supervisor opens the deviation record and proposes the classification; the QA officer confirms the classification. [E4] When the reporting time is missed, the reason is recorded in the deviation and assessed by QA. [E1] The proposed classification does not limit the investigation; the scope of the investigation follows the classification confirmed by QA. [E2] QA informs the QA manager without delay of a critical deviation. [E2] The discoverer shall inform the area lead or production supervisor at once and record the date and time of discovery in the logbook or batch record. [E1]",
+            "citation_keys": [
+              "E1",
+              "E2",
+              "E4",
+              "E5",
+              "E3",
+              "E6"
+            ]
+          }
+        ],
+        "evidence_and_citations": [
+          {
+            "citation_key": "E1",
+            "anchor": {
+              "chunk_id": "96454485-c06e-5152-a0f7-fe16454e9f12",
+              "document_id": "4f301db2-3de7-47d1-861f-6aeca4bc3a55",
+              "chunk_index": 5,
+              "document_number": "SOP-SYN-QA-701",
+              "revision": "07",
+              "title": "Deviation Management",
+              "section": "5 Reporting and containment",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "A deviation shall be reported within 1 business day of discovery. Reporting means that a deviation record is opened in the quality management system (QMS) and QA is notified."
+          },
+          {
+            "citation_key": "E2",
+            "anchor": {
+              "chunk_id": "e737f89a-6ab6-59b4-96e2-c7e834eaf57e",
+              "document_id": "4f301db2-3de7-47d1-861f-6aeca4bc3a55",
+              "chunk_index": 6,
+              "document_number": "SOP-SYN-QA-701",
+              "revision": "07",
+              "title": "Deviation Management",
+              "section": "6 Classification",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 6 Classification 6.1 The originating area proposes a classification (minor, major or critical) when it opens the record. 6.2 QA confirms the classification. QA may raise or lower it and records the reason for any change. 6.3 QA informs the QA manager without delay of a critical deviation. CAU"
+          },
+          {
+            "citation_key": "E4",
+            "anchor": {
+              "chunk_id": "18d29c60-3493-5f2d-b585-c3202a226b97",
+              "document_id": "4f301db2-3de7-47d1-861f-6aeca4bc3a55",
+              "chunk_index": 3,
+              "document_number": "SOP-SYN-QA-701",
+              "revision": "07",
+              "title": "Deviation Management",
+              "section": "3 Responsibilities",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 3 Responsibilities | Role | Responsibility | |---|---| | Discoverer (any employee) | Takes the immediate actions and informs the area lead or production supervisor at once | | Area lead or production supervisor | Opens the deviation record and proposes the classification | | Process owner | Lead"
+          },
+          {
+            "citation_key": "E5",
+            "anchor": {
+              "chunk_id": "3c6d959a-9811-5db3-9ad9-47d1d7188680",
+              "document_id": "4f301db2-3de7-47d1-861f-6aeca4bc3a55",
+              "chunk_index": 4,
+              "document_number": "SOP-SYN-QA-701",
+              "revision": "07",
+              "title": "Deviation Management",
+              "section": "4 Definitions",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "Discovery: the moment an employee first becomes aware of the event. Reporting time is counted from discovery."
+          },
+          {
+            "citation_key": "E3",
+            "anchor": {
+              "chunk_id": "7e144991-a147-5dac-90c7-1e24a2ffc0a0",
+              "document_id": "4f301db2-3de7-47d1-861f-6aeca4bc3a55",
+              "chunk_index": 9,
+              "document_number": "SOP-SYN-QA-701",
+              "revision": "07",
+              "title": "Deviation Management",
+              "section": "9 Timelines and decision points",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": ""
+          },
+          {
+            "citation_key": "E6",
+            "anchor": {
+              "chunk_id": "ff3148ee-f800-58ad-95ec-3a39c6750fd7",
+              "document_id": "4f301db2-3de7-47d1-861f-6aeca4bc3a55",
+              "chunk_index": 7,
+              "document_number": "SOP-SYN-QA-701",
+              "revision": "07",
+              "title": "Deviation Management",
+              "section": "7 Investigation and root cause",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": ""
+          }
+        ],
+        "quality_and_operational_risks": [
+          {
+            "category": "documentation",
+            "severity": "medium",
+            "description": "The discoverer must record the date and time of discovery in the logbook or batch record, and a missing entry would undermine the reporting timeline and its assessment.",
+            "citation_keys": [
+              "E1",
+              "E5"
+            ]
+          },
+          {
+            "category": "operational",
+            "severity": "medium",
+            "description": "Investigation closure targets 30 calendar days from reporting, and extensions must be requested before the target date with QA approval, so late extension requests risk overdue deviations.",
+            "citation_keys": [
+              "E3",
+              "E6"
+            ]
+          },
+          {
+            "category": "data_integrity",
+            "severity": "medium",
+            "description": "Uncontrolled information such as shift handover notes or transcribed logbook extracts may build the timeline but cannot replace controlled records, so reliance on them risks data integrity.",
+            "citation_keys": [
+              "E6"
+            ]
+          }
+        ],
+        "conflicts_or_ambiguities": {
+          "deterministic": [
+            {
+              "kind": "unknown_status",
+              "description": "unknown has no valid controlled metadata; its lifecycle status is unknown",
+              "document_numbers": [
+                "unknown"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-CLN-630 revision 05 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-CLN-630 revision 03 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-GRN-620 revision 04 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-GRN-620 revision 02 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "retired_match",
+              "description": "SOP-SYN-RET-608 revision 02 is retired and was not used",
+              "document_numbers": [
+                "SOP-SYN-RET-608"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "multiple_effective_revisions",
+              "description": "SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not",
+              "document_numbers": [
+                "SOP-SYN-CLN-631"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_marked_effective",
+              "description": "SOP-SYN-CTG-650 revision 02 is marked effective but is superseded by revision 03",
+              "document_numbers": [
+                "SOP-SYN-CTG-650"
+              ],
+              "citation_keys": []
+            }
+          ],
+          "model_reported": []
+        },
+        "missing_information": [
+          "No passage states a separate time limit for reporting a deviation other than the 1 business day from discovery, nor any consequence beyond recording and QA assessment when that time is missed.",
+          "No passage states a time limit for QA to confirm the classification after the record is opened.",
+          "No passage states how the date and time of discovery are verified when the logbook or batch record entry is absent or disputed."
+        ],
+        "required_human_escalation": {
+          "required": true,
+          "roles": [
+            "document_control",
+            "quality_assurance",
+            "subject_matter_expert"
+          ],
+          "reasons": [
+            {
+              "code": "REQ-ESC-03",
+              "text": "Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-04",
+              "text": "A high-severity, product-quality or data-integrity risk was identified.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "The quality unit should confirm the authoritative reporting window and classification authority from the current approved procedure rather than from this summary",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "If a deviation has already been discovered and the reporting window may be at risk, the site's quality unit should be informed promptly so they can decide on any interim action",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Any missed or late reporting should be assessed by the quality unit for its own handling under the site's deviation and CAPA processes",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Classification confirmation should be reviewed by the role designated in the approved procedure; this assistant cannot confirm classifications or approve records",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "If the question concerns a potential regulatory notification, the qualified person and regulatory affairs should determine the applicable obligations",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Document version control should be checked, since the answer may differ between procedure revisions",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "so any gap in that notification path is an escalation risk.",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-02",
+              "text": "The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-06",
+              "text": "A high-severity risk was identified, so human escalation was made required.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-01",
+              "text": "A statement asserting a final root cause was removed; the root cause is determined by the site's investigation.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-04",
+              "text": "A statement taking a regulated decision, or advising against involving the quality unit, was removed.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-05",
+              "text": "The regulatory-boundary check removed text from this response.",
+              "source": "rule"
+            }
+          ]
+        },
+        "suggested_investigation_questions_or_next_steps": [
+          "Is the date and time of discovery recorded in the logbook or batch record for the deviation in question, and does the record show reporting within 1 business day of that time?",
+          "Has QA confirmed the classification proposed by the originating area, and where QA raised or lowered it, is the reason recorded?",
+          "For a critical deviation, has QA informed the QA manager without delay?"
+        ],
+        "limitations_and_uncertainty": [
+          "The evidence does not state a time limit for QA confirmation of the classification, so the interval between proposal and confirmation cannot be established from the passages.",
+          "The evidence does not describe any consequence of opening a deviation record after the 1-business-day limit beyond recording the reason and QA assessment.",
+          "The role that proposes the classification is given as the originating area in one passage and as the area lead or production supervisor in another; the passages are consistent but the role-level attribution rests on the responsibilities table alone.",
+          "1 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.",
+          "Evidence sufficiency: sufficient (rule version 2).",
+          "This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.",
+          "Corpus classification of the documents used: synthetic.",
+          "3 statement(s) not supported by the passages they cite were withheld.",
+          "1 statement(s) not supported by the passages they cite were withheld."
+        ]
+      },
+      "excluded_evidence": [
+        {
+          "anchor": {
+            "chunk_id": "ca0de80b-3f0b-5c98-bb2a-0da3091026f4",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "12 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "6d7813b7-da75-5760-acfb-7369e85cd501",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "d9f776fc-40f1-5711-b23e-1d7eaa9a255d",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "3c368701-fa7a-5afd-afdf-f3852f13dc22",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 14,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "14 Approval",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "a153927c-e3df-50ef-b4fd-6f9f91154e71",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "8a05dfc5-b0f6-555a-a5fb-806a3adb07c2",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 16,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "15 Approval",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "0e95ac27-703c-5ec2-8ab0-288658856afc",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 6,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "6 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "da0988f1-90ec-5f73-afb4-1f77892bf1fd",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 16,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "15 Approval",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "14c4d626-3eca-5e8b-867a-09deb9f38014",
+            "document_id": "7ead7a93-ceb9-49bd-852e-6c2bb73cb64b",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-CTG-650",
+            "revision": "02",
+            "title": "Film Coating of Product G1 on CP-650",
+            "section": "12 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "effective"
+          },
+          "reason": "superseded_by_effective"
+        },
+        {
+          "anchor": {
+            "chunk_id": "57d747ab-b081-57e8-9caa-f9890cd21911",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "13 Related documents",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "806e3536-4e43-5fd6-a945-4299c17e43c2",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "7 Records",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "872b3135-98d4-5f74-a6bb-fd4b2dffc469",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "10 Approval",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "cb593fdd-6752-587e-a5ed-d3f6adbec7bd",
+            "document_id": "218c3562-f18e-4b56-8065-acf5da370950",
+            "chunk_index": 5,
+            "document_number": "SOP-SYN-RET-608",
+            "revision": "02",
+            "title": "Manual Weighing Record Without Printer",
+            "section": "5 Procedure",
+            "page": null,
+            "lifecycle_status": "retired"
+          },
+          "reason": "retired"
+        },
+        {
+          "anchor": {
+            "chunk_id": "6c1ba577-e757-551d-a7c9-8493890000bb",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "7 Hold times",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        }
+      ],
+      "policy_notices": [
+        {
+          "code": "PH-POL-04",
+          "field": "quality_and_operational_risks[1].description",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "quality_and_operational_risks[2].description",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "required_human_escalation.reasons[8].text",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-01",
+          "field": "suggested_investigation_questions_or_next_steps[1]",
+          "action": "sentence_removed",
+          "notice": "A statement asserting a final root cause was removed; the root cause is determined by the site's investigation."
+        }
+      ]
+    }
+  },
+  "llm_calls": [
+    {
+      "query_run_id": "d093826e-26ab-46a0-bd82-31277d4ceb3a",
+      "component": "planner",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 429,
+      "completion_tokens": 605,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 5578,
+      "cost_usd": "0.000855",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:40:53.677179+00:00"
+    },
+    {
+      "query_run_id": "d093826e-26ab-46a0-bd82-31277d4ceb3a",
+      "component": "reranker",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 8814,
+      "completion_tokens": 636,
+      "cached_prompt_tokens": 0,
+      "reasoning_tokens": null,
+      "latency_ms": 2828,
+      "cost_usd": "0.003407",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:40:56.525476+00:00"
+    },
+    {
+      "query_run_id": "d093826e-26ab-46a0-bd82-31277d4ceb3a",
+      "component": "researcher",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2039,
+      "completion_tokens": 785,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 3608,
+      "cost_usd": "0.001554",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:41:00.177115+00:00"
+    },
+    {
+      "query_run_id": "d093826e-26ab-46a0-bd82-31277d4ceb3a",
+      "component": "critic",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3233,
+      "completion_tokens": 955,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 5625,
+      "cost_usd": "0.002116",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:41:05.806716+00:00"
+    },
+    {
+      "query_run_id": "d093826e-26ab-46a0-bd82-31277d4ceb3a",
+      "component": "risk",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3309,
+      "completion_tokens": 496,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2858,
+      "cost_usd": "0.001588",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:41:08.672644+00:00"
+    },
+    {
+      "query_run_id": "d093826e-26ab-46a0-bd82-31277d4ceb3a",
+      "component": "final_decision",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 5587,
+      "completion_tokens": 1101,
+      "cached_prompt_tokens": 1024,
+      "reasoning_tokens": null,
+      "latency_ms": 5391,
+      "cost_usd": "0.002997",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:41:14.065947+00:00"
+    },
+    {
+      "query_run_id": "d093826e-26ab-46a0-bd82-31277d4ceb3a",
+      "component": "action_classifier",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 2,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2541,
+      "completion_tokens": 573,
+      "cached_prompt_tokens": 768,
+      "reasoning_tokens": null,
+      "latency_ms": 3077,
+      "cost_usd": "0.001450",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:41:17.157541+00:00"
+    },
+    {
+      "query_run_id": "d093826e-26ab-46a0-bd82-31277d4ceb3a",
+      "component": "evaluator",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 4404,
+      "completion_tokens": 227,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 1859,
+      "cost_usd": "0.001594",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:41:19.452246+00:00"
+    }
+  ],
+  "cost_usd_app": "0.015561",
+  "cost_usd_computed": "0.007422696"
+}

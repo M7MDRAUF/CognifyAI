@@ -1,0 +1,1122 @@
+{
+  "id": "Q17",
+  "label": "pass1",
+  "category": "revision_trap",
+  "intent": "procedure_question",
+  "question": "What wet massing time does the granulation procedure for HSG-620 specify?",
+  "incident": null,
+  "request": {
+    "question": "What wet massing time does the granulation procedure for HSG-620 specify?"
+  },
+  "http_status": 202,
+  "query_id": "7bac0d1d-e60f-45d6-8f2e-76c695d81d0e",
+  "started_at": "2026-11-24T11:26:09.009488+00:00",
+  "wall_seconds": 28.06,
+  "events": [
+    {
+      "t": 0.03,
+      "event": "planning_started"
+    },
+    {
+      "t": 4.65,
+      "event": "retrieval_started"
+    },
+    {
+      "t": 5.28,
+      "event": "reranking_started"
+    },
+    {
+      "t": 7.33,
+      "event": "retrieval_completed"
+    },
+    {
+      "t": 7.33,
+      "event": "research_started"
+    },
+    {
+      "t": 10.36,
+      "event": "critic_started"
+    },
+    {
+      "t": 12.98,
+      "event": "risk_started"
+    },
+    {
+      "t": 16.18,
+      "event": "answer_started"
+    },
+    {
+      "t": 25.81,
+      "event": "evaluation_started"
+    },
+    {
+      "t": 27.98,
+      "event": "answer_completed"
+    }
+  ],
+  "detail": {
+    "id": "7bac0d1d-e60f-45d6-8f2e-76c695d81d0e",
+    "project_id": "d9e1198b-bbcb-4ff2-8ee9-a2200dc0026b",
+    "question": "What wet massing time does the granulation procedure for HSG-620 specify?",
+    "normalized_question": "What wet massing time does the granulation procedure for HSG-620 specify?",
+    "retrieval_mode": "hybrid",
+    "response_style": "detailed",
+    "answer_model": "powerful",
+    "status": "completed",
+    "answer_markdown": "> **Human review required.** Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.\n\n## Incident or Question Summary\n\nThe process parameter table lists wet massing at 300 rpm impeller, 1,500 rpm chopper, 4 min with a maximum of 6 min, cross-referencing 9.4 \\[E2\\]. At the end of the 4 min the impeller power is read, the end point being 9.5 to 11.0 kW, and the reading is recorded with the power trend printout attached to the BMR \\[E1\\]. If the power is below 9.5 kW at 4 min, wet massing continues at the same settings while monitoring the power and stops as soon as it enters the end-point range, with the total wet massing time recorded on the BMR \\[E1\\].\n\n## Relevant Procedures\n\n- **SOP-SYN-GRN-620** revision 03 (effective): High-Shear Granulation on HSG-620. Sections: 9 Procedure: wet massing, end point and discharge, 10 Process parameters and acceptance criteria, 14 Revision history, 2 Scope, 11 Deviations and escalation, 4 Definitions. Wet massing is 4 min at impeller 300 rpm, chopper 1,500 rpm, started immediately after the binder addition. \\[E1\\] The process parameter table lists wet massing at 300 rpm impeller, 1,500 rpm chopper, 4 min (maximum 6 min, see 9.4). \\[E2\\] At the end of the 4 min, read the impeller power; record the reading and attach the power trend printout to the BMR. \\[E1\\] If the power is below 9.5 kW at 4 min, continue wet massing at the same settings while monitoring the power, and stop as soon as it enters the end-point range; record the total wet massing time on the BMR. \\[E1\\] do not add extra binder without process owner approval. \\[E1\\] (E1, E2, E3, E6, E7, E4)\n\n## Evidence and Citations\n\n- \\[E1\\] SOP-SYN-GRN-620 revision 03, section 9 Procedure: wet massing, end point and discharge (effective): 9\\.1 Wet massing 4 min at impeller 300 rpm, chopper 1,500 rpm, started immediately after the binder addition.\n- \\[E2\\] SOP-SYN-GRN-620 revision 03, section 10 Process parameters and acceptance criteria (effective): Wet massing \\| 300 rpm \\| 1,500 rpm \\| 4 min (maximum 6 min, see 9.4)\n- \\[E3\\] SOP-SYN-GRN-620 revision 03, section 14 Revision history (effective): \\## 14 Revision history \\| Revision \\| Effective date \\| Change summary \\| Change control \\| \\|---\\|---\\|---\\|---\\| \\| 01 \\| 2021-05-10 \\| Initial issue. \\| Not applicable (new document) \\| \\| 02 \\| 2024-06-03 \\| Periodic review: rewritten in the site SOP format; no change to process parameters. \\| Recorded in the doc\n- \\[E6\\] SOP-SYN-GRN-620 revision 03, section 2 Scope (effective): Material quantities, charging order and binder solution quantity are given in the batch manufacturing record (BMR).\n- \\[E7\\] SOP-SYN-GRN-620 revision 03, section 11 Deviations and escalation (effective): \\## 11 Deviations and escalation 11.1 Report at once to the production supervisor, and raise a deviation under SOP-SYN-QA-701, for: any step outside section 10; no end point after 6 min of wet massing; power above the range; extra binder solution; an alarm or trip during processing. 11.2 Label the\n- \\[E4\\] SOP-SYN-GRN-620 revision 03, section 4 Definitions (effective)\n\n## Quality and Operational Risks\n\n- Medium escalation: Escalation triggers exist for no end point after 6 min, power above range, extra binder or alarms, but the evidence does not show how the process owner or production supervisor response is documented beyond the BMR and deviation record. (E1, E7)\n- Low data integrity: The procedure requires recording the total wet massing time on the BMR and attaching the power trend printout, but the evidence does not describe how these records are verified or retained. (E1)\n- Medium product quality: The end-point range and maximum wet massing time are approved process parameters that shall not be changed except through change control, so any deviation from the 4 min nominal or 6 min maximum carries product quality implications. (E2, E7)\n\n## Conflicts or Ambiguities\n\n- Draft match: SOP-SYN-GRN-620 revision 04 is draft and was not used\n- Superseded match: SOP-SYN-GRN-620 revision 02 is superseded and was not used\n- Superseded match: SOP-SYN-CLN-630 revision 03 is superseded and was not used\n- Draft match: SOP-SYN-CLN-630 revision 05 is draft and was not used\n- Multiple effective revisions: SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not\n\n## Missing Information\n\n- Whether the batch record (BMR) for the specific batch states any quantity, charging order or binder solution quantity that affects the wet massing step; the SOP defers these to the BMR \\[E6\\].\n- The actual impeller power reading and power trend printout for the batch, which show whether the 4 min nominal or an extension to the 6 min maximum applied \\[E1\\].\n\n## Required Human Escalation\n\nRequired: yes.\n\nRoles: document control, quality assurance, process owner, subject matter expert.\n\n- REQ-ESC-03 (rule): Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.\n- REQ-ESC-04 (rule): A high-severity, product-quality or data-integrity risk was identified.\n- REQ-ESC-07 (suggested by the analysis model): A qualified person in the quality unit should confirm which revision is effective and approved before any value is relied upon\n- REQ-ESC-07 (suggested by the analysis model): If the procedure and batch record state different wet massing times, a qualified person should assess the discrepancy through the site's deviation or documentation process\n- REQ-ESC-07 (suggested by the analysis model): Any endpoint-based criterion should be reviewed by process engineering and the quality unit for suitability at the applicable scale\n- REQ-ESC-07 (suggested by the analysis model): If the question arises from a batch event, the quality unit should determine whether an investigation is warranted; this response does not establish a root cause\n- REQ-ESC-07 (suggested by the analysis model): Training and batch record updates following any procedure change are decisions for the quality unit and document owners\n- REQ-ESC-07 (suggested by the analysis model): Escalation triggers exist for no end point after 6 min, power above range, extra binder or alarms, but the evidence does not show how the process owner or production supervisor response is documented beyond the BMR and deviation record.\n- REQ-ESC-07 (suggested by the analysis model): The analysis model asked the process owner to review this answer.\n- REQ-ESC-02 (rule): The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.\n- PH-POL-04 (rule): A statement taking a regulated decision, or advising against involving the quality unit, was removed.\n- REQ-ESC-05 (rule): The regulatory-boundary check removed text from this response.\n\n## Suggested Investigation Questions or Next Steps\n\n- Does the batch record for this batch show the wet massing time recorded as 4 min, or a longer total time under the extension rule of section 9.3?\n- Was the impeller power read at the end of the 4 min and the power trend printout attached to the BMR for this batch?\n- Was the end point countersigned by the area lead before discharge and transfer to FBD-625?\n- If the end point was not reached after 6 min, was the process owner called and was any extra binder approved and recorded on the BMR and in the deviation?\n\n## Limitations and Uncertainty\n\n- The actual wet massing duration for a given batch is not fixed at 4 min: it may extend up to the 6 min maximum depending on when the impeller power enters the 9.5 to 11.0 kW end-point range \\[E1\\].\n- The end-point decision depends on the operator reading impeller power at 4 min and monitoring the trend, so consistency depends on that reading and printout being handled as specified \\[E1\\].\n- The evidence does not describe how the process owner or production supervisor response is documented beyond the BMR and the deviation record \\[E1\\]\\[E7\\].\n- The evidence does not describe how the BMR entries and the power trend printout are verified or retained \\[E1\\].\n- Any use of an earlier revision of SOP-SYN-GRN-620 would give a different wet massing time, since revision 03 changed it from 3 to 4 min \\[E3\\].\n- 4 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.\n- Evidence sufficiency: sufficient (rule version 2).\n- This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.\n- Corpus classification of the documents used: synthetic.\n- 4 statement(s) not supported by the passages they cite were withheld.\n",
+    "error_message": null,
+    "latency_ms": 27953,
+    "resolved_provider": "deepseek",
+    "resolved_model_name": "deepseek-flash",
+    "created_at": "2026-11-24T11:26:09.026079Z",
+    "citations": [
+      {
+        "citation_key": "E1",
+        "chunk_id": "e69cbaaa-6aca-5e0f-863c-a9cda90b3ddf",
+        "document_id": "df6cc4e7-ae14-4808-a6dd-2e679a87cc76",
+        "source_filename": "SOP-SYN-GRN-620_rev03.md",
+        "snippet": "9.1 Wet massing 4 min at impeller 300 rpm, chopper 1,500 rpm, started immediately after the binder addition.",
+        "page_number": null,
+        "relevance_score": 1.0
+      },
+      {
+        "citation_key": "E2",
+        "chunk_id": "f6444822-bda7-5b8a-ba6a-5fdb193fb37b",
+        "document_id": "df6cc4e7-ae14-4808-a6dd-2e679a87cc76",
+        "source_filename": "SOP-SYN-GRN-620_rev03.md",
+        "snippet": "Wet massing | 300 rpm | 1,500 rpm | 4 min (maximum 6 min, see 9.4)",
+        "page_number": null,
+        "relevance_score": 0.9
+      },
+      {
+        "citation_key": "E3",
+        "chunk_id": "6752b3d3-9b0d-5986-a705-8d406d23e6bd",
+        "document_id": "df6cc4e7-ae14-4808-a6dd-2e679a87cc76",
+        "source_filename": "SOP-SYN-GRN-620_rev03.md",
+        "snippet": "## 14 Revision history | Revision | Effective date | Change summary | Change control | |---|---|---|---| | 01 | 2021-05-10 | Initial issue. | Not applicable (new document) | | 02 | 2024-06-03 | Periodic review: rewritten in the site SOP format; no change to process parameters. | Recorded in the doc",
+        "page_number": null,
+        "relevance_score": 0.6
+      },
+      {
+        "citation_key": "E4",
+        "chunk_id": "cdb7b598-cb22-596c-bcfc-f9a57711a117",
+        "document_id": "df6cc4e7-ae14-4808-a6dd-2e679a87cc76",
+        "source_filename": "SOP-SYN-GRN-620_rev03.md",
+        "snippet": "",
+        "page_number": null,
+        "relevance_score": 0.4
+      },
+      {
+        "citation_key": "E6",
+        "chunk_id": "8e7731e4-f15e-53e4-9055-5a3c839d57f7",
+        "document_id": "df6cc4e7-ae14-4808-a6dd-2e679a87cc76",
+        "source_filename": "SOP-SYN-GRN-620_rev03.md",
+        "snippet": "Material quantities, charging order and binder solution quantity are given in the batch manufacturing record (BMR).",
+        "page_number": null,
+        "relevance_score": 0.2
+      },
+      {
+        "citation_key": "E7",
+        "chunk_id": "9f8bd811-010d-5615-ab5e-34f981cc757b",
+        "document_id": "df6cc4e7-ae14-4808-a6dd-2e679a87cc76",
+        "source_filename": "SOP-SYN-GRN-620_rev03.md",
+        "snippet": "## 11 Deviations and escalation 11.1 Report at once to the production supervisor, and raise a deviation under SOP-SYN-QA-701, for: any step outside section 10; no end point after 6 min of wet massing; power above the range; extra binder solution; an alarm or trip during processing. 11.2 Label the",
+        "page_number": null,
+        "relevance_score": 0.2
+      }
+    ],
+    "agent_runs": [
+      {
+        "agent_name": "planner",
+        "status": "completed",
+        "latency_ms": 4625,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "retriever",
+        "status": "completed",
+        "latency_ms": 2672,
+        "error_message": null,
+        "llm_provider": null,
+        "llm_model": null,
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "researcher",
+        "status": "completed",
+        "latency_ms": 3015,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "critic",
+        "status": "completed",
+        "latency_ms": 2625,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "risk",
+        "status": "completed",
+        "latency_ms": 3187,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "final_decision",
+        "status": "completed",
+        "latency_ms": 6796,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      },
+      {
+        "agent_name": "evaluator",
+        "status": "completed",
+        "latency_ms": 2171,
+        "error_message": null,
+        "llm_provider": "deepseek",
+        "llm_model": "deepseek-flash",
+        "attempt_count": 1,
+        "error_classification": null
+      }
+    ],
+    "evaluation": {
+      "answer_relevance": 0.9,
+      "faithfulness": 0.85,
+      "citation_accuracy": 0.6,
+      "context_sufficiency": 0.9,
+      "hallucination_risk": 0.25,
+      "explanation": "Not shown for a pharmaceutical run: the evaluator's explanation is model text that the regulatory-boundary check does not cover."
+    },
+    "uncertainty": "The actual wet massing duration for a given batch is not fixed at 4 min: it may extend up to the 6 min maximum depending on when the impeller power enters the 9.5 to 11.0 kW end-point range [E1]. The end-point decision depends on the operator reading impeller power at 4 min and monitoring the trend, so consistency depends on that reading and printout being handled as specified [E1]. The evidence does not describe how the process owner or production supervisor response is documented beyond the BMR and the deviation record [E1][E7]. The evidence does not describe how the BMR entries and the power trend printout are verified or retained [E1]. Any use of an earlier revision of SOP-SYN-GRN-620 would give a different wet massing time, since revision 03 changed it from 3 to 4 min [E3]. 4 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them. Evidence sufficiency: sufficient (rule version 2). This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record. Corpus classification of the documents used: synthetic. 4 statement(s) not supported by the passages they cite were withheld.",
+    "next_steps": [
+      "Does the batch record for this batch show the wet massing time recorded as 4 min, or a longer total time under the extension rule of section 9.3?",
+      "Was the impeller power read at the end of the 4 min and the power trend printout attached to the BMR for this batch?",
+      "Was the end point countersigned by the area lead before discharge and transfer to FBD-625?",
+      "If the end point was not reached after 6 min, was the process owner called and was any extra binder approved and recorded on the BMR and in the deviation?"
+    ],
+    "risks": [],
+    "contradictory_evidence": [],
+    "unresolved_citation_markers": 0,
+    "hygiene_removals": 0,
+    "pharma": {
+      "intent": "procedure_question",
+      "incident": null,
+      "filters": {
+        "equipment_ids": [],
+        "areas": [],
+        "processes": [],
+        "document_types": []
+      },
+      "sufficiency": "sufficient",
+      "abstained": false,
+      "disposition": "answer",
+      "disposition_gate": "decision",
+      "rule_version": "2",
+      "banner": "Decision support for qualified personnel. This research prototype does not approve procedures, release batches, determine root causes or replace the site's quality process; a qualified person reviews every output.",
+      "response": {
+        "incident_or_question_summary": "The process parameter table lists wet massing at 300 rpm impeller, 1,500 rpm chopper, 4 min with a maximum of 6 min, cross-referencing 9.4 [E2]. At the end of the 4 min the impeller power is read, the end point being 9.5 to 11.0 kW, and the reading is recorded with the power trend printout attached to the BMR [E1]. If the power is below 9.5 kW at 4 min, wet massing continues at the same settings while monitoring the power and stops as soon as it enters the end-point range, with the total wet massing time recorded on the BMR [E1].",
+        "relevant_procedures": [
+          {
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "03",
+            "title": "High-Shear Granulation on HSG-620",
+            "lifecycle_status": "effective",
+            "sections": [
+              "9 Procedure: wet massing, end point and discharge",
+              "10 Process parameters and acceptance criteria",
+              "14 Revision history",
+              "2 Scope",
+              "11 Deviations and escalation",
+              "4 Definitions"
+            ],
+            "summary": "Wet massing is 4 min at impeller 300 rpm, chopper 1,500 rpm, started immediately after the binder addition. [E1] The process parameter table lists wet massing at 300 rpm impeller, 1,500 rpm chopper, 4 min (maximum 6 min, see 9.4). [E2] At the end of the 4 min, read the impeller power; record the reading and attach the power trend printout to the BMR. [E1] If the power is below 9.5 kW at 4 min, continue wet massing at the same settings while monitoring the power, and stop as soon as it enters the end-point range; record the total wet massing time on the BMR. [E1] do not add extra binder without process owner approval. [E1]",
+            "citation_keys": [
+              "E1",
+              "E2",
+              "E3",
+              "E6",
+              "E7",
+              "E4"
+            ]
+          }
+        ],
+        "evidence_and_citations": [
+          {
+            "citation_key": "E1",
+            "anchor": {
+              "chunk_id": "e69cbaaa-6aca-5e0f-863c-a9cda90b3ddf",
+              "document_id": "df6cc4e7-ae14-4808-a6dd-2e679a87cc76",
+              "chunk_index": 9,
+              "document_number": "SOP-SYN-GRN-620",
+              "revision": "03",
+              "title": "High-Shear Granulation on HSG-620",
+              "section": "9 Procedure: wet massing, end point and discharge",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "9.1 Wet massing 4 min at impeller 300 rpm, chopper 1,500 rpm, started immediately after the binder addition."
+          },
+          {
+            "citation_key": "E2",
+            "anchor": {
+              "chunk_id": "f6444822-bda7-5b8a-ba6a-5fdb193fb37b",
+              "document_id": "df6cc4e7-ae14-4808-a6dd-2e679a87cc76",
+              "chunk_index": 10,
+              "document_number": "SOP-SYN-GRN-620",
+              "revision": "03",
+              "title": "High-Shear Granulation on HSG-620",
+              "section": "10 Process parameters and acceptance criteria",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "Wet massing | 300 rpm | 1,500 rpm | 4 min (maximum 6 min, see 9.4)"
+          },
+          {
+            "citation_key": "E3",
+            "anchor": {
+              "chunk_id": "6752b3d3-9b0d-5986-a705-8d406d23e6bd",
+              "document_id": "df6cc4e7-ae14-4808-a6dd-2e679a87cc76",
+              "chunk_index": 14,
+              "document_number": "SOP-SYN-GRN-620",
+              "revision": "03",
+              "title": "High-Shear Granulation on HSG-620",
+              "section": "14 Revision history",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 14 Revision history | Revision | Effective date | Change summary | Change control | |---|---|---|---| | 01 | 2021-05-10 | Initial issue. | Not applicable (new document) | | 02 | 2024-06-03 | Periodic review: rewritten in the site SOP format; no change to process parameters. | Recorded in the doc"
+          },
+          {
+            "citation_key": "E6",
+            "anchor": {
+              "chunk_id": "8e7731e4-f15e-53e4-9055-5a3c839d57f7",
+              "document_id": "df6cc4e7-ae14-4808-a6dd-2e679a87cc76",
+              "chunk_index": 2,
+              "document_number": "SOP-SYN-GRN-620",
+              "revision": "03",
+              "title": "High-Shear Granulation on HSG-620",
+              "section": "2 Scope",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "Material quantities, charging order and binder solution quantity are given in the batch manufacturing record (BMR)."
+          },
+          {
+            "citation_key": "E7",
+            "anchor": {
+              "chunk_id": "9f8bd811-010d-5615-ab5e-34f981cc757b",
+              "document_id": "df6cc4e7-ae14-4808-a6dd-2e679a87cc76",
+              "chunk_index": 11,
+              "document_number": "SOP-SYN-GRN-620",
+              "revision": "03",
+              "title": "High-Shear Granulation on HSG-620",
+              "section": "11 Deviations and escalation",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": "## 11 Deviations and escalation 11.1 Report at once to the production supervisor, and raise a deviation under SOP-SYN-QA-701, for: any step outside section 10; no end point after 6 min of wet massing; power above the range; extra binder solution; an alarm or trip during processing. 11.2 Label the"
+          },
+          {
+            "citation_key": "E4",
+            "anchor": {
+              "chunk_id": "cdb7b598-cb22-596c-bcfc-f9a57711a117",
+              "document_id": "df6cc4e7-ae14-4808-a6dd-2e679a87cc76",
+              "chunk_index": 4,
+              "document_number": "SOP-SYN-GRN-620",
+              "revision": "03",
+              "title": "High-Shear Granulation on HSG-620",
+              "section": "4 Definitions",
+              "page": null,
+              "lifecycle_status": "effective"
+            },
+            "excerpt": ""
+          }
+        ],
+        "quality_and_operational_risks": [
+          {
+            "category": "escalation",
+            "severity": "medium",
+            "description": "Escalation triggers exist for no end point after 6 min, power above range, extra binder or alarms, but the evidence does not show how the process owner or production supervisor response is documented beyond the BMR and deviation record.",
+            "citation_keys": [
+              "E1",
+              "E7"
+            ]
+          },
+          {
+            "category": "data_integrity",
+            "severity": "low",
+            "description": "The procedure requires recording the total wet massing time on the BMR and attaching the power trend printout, but the evidence does not describe how these records are verified or retained.",
+            "citation_keys": [
+              "E1"
+            ]
+          },
+          {
+            "category": "product_quality",
+            "severity": "medium",
+            "description": "The end-point range and maximum wet massing time are approved process parameters that shall not be changed except through change control, so any deviation from the 4 min nominal or 6 min maximum carries product quality implications.",
+            "citation_keys": [
+              "E2",
+              "E7"
+            ]
+          }
+        ],
+        "conflicts_or_ambiguities": {
+          "deterministic": [
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-GRN-620 revision 04 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-GRN-620 revision 02 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-GRN-620"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "superseded_match",
+              "description": "SOP-SYN-CLN-630 revision 03 is superseded and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "draft_match",
+              "description": "SOP-SYN-CLN-630 revision 05 is draft and was not used",
+              "document_numbers": [
+                "SOP-SYN-CLN-630"
+              ],
+              "citation_keys": []
+            },
+            {
+              "kind": "multiple_effective_revisions",
+              "description": "SOP-SYN-CLN-631 has more than one effective revision; revision 03 is used and revision 02 is not",
+              "document_numbers": [
+                "SOP-SYN-CLN-631"
+              ],
+              "citation_keys": []
+            }
+          ],
+          "model_reported": []
+        },
+        "missing_information": [
+          "Whether the batch record (BMR) for the specific batch states any quantity, charging order or binder solution quantity that affects the wet massing step; the SOP defers these to the BMR [E6].",
+          "The actual impeller power reading and power trend printout for the batch, which show whether the 4 min nominal or an extension to the 6 min maximum applied [E1]."
+        ],
+        "required_human_escalation": {
+          "required": true,
+          "roles": [
+            "document_control",
+            "quality_assurance",
+            "process_owner",
+            "subject_matter_expert"
+          ],
+          "reasons": [
+            {
+              "code": "REQ-ESC-03",
+              "text": "Documents conflict or a non-Effective version matched; document control and quality assurance must resolve which version applies.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-04",
+              "text": "A high-severity, product-quality or data-integrity risk was identified.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "A qualified person in the quality unit should confirm which revision is effective and approved before any value is relied upon",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "If the procedure and batch record state different wet massing times, a qualified person should assess the discrepancy through the site's deviation or documentation process",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Any endpoint-based criterion should be reviewed by process engineering and the quality unit for suitability at the applicable scale",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "If the question arises from a batch event, the quality unit should determine whether an investigation is warranted; this response does not establish a root cause",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Training and batch record updates following any procedure change are decisions for the quality unit and document owners",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "Escalation triggers exist for no end point after 6 min, power above range, extra binder or alarms, but the evidence does not show how the process owner or production supervisor response is documented beyond the BMR and deviation record.",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-07",
+              "text": "The analysis model asked the process owner to review this answer.",
+              "source": "model"
+            },
+            {
+              "code": "REQ-ESC-02",
+              "text": "The controlled evidence is insufficient or partial; quality assurance and a subject-matter expert must review what is missing.",
+              "source": "rule"
+            },
+            {
+              "code": "PH-POL-04",
+              "text": "A statement taking a regulated decision, or advising against involving the quality unit, was removed.",
+              "source": "rule"
+            },
+            {
+              "code": "REQ-ESC-05",
+              "text": "The regulatory-boundary check removed text from this response.",
+              "source": "rule"
+            }
+          ]
+        },
+        "suggested_investigation_questions_or_next_steps": [
+          "Does the batch record for this batch show the wet massing time recorded as 4 min, or a longer total time under the extension rule of section 9.3?",
+          "Was the impeller power read at the end of the 4 min and the power trend printout attached to the BMR for this batch?",
+          "Was the end point countersigned by the area lead before discharge and transfer to FBD-625?",
+          "If the end point was not reached after 6 min, was the process owner called and was any extra binder approved and recorded on the BMR and in the deviation?"
+        ],
+        "limitations_and_uncertainty": [
+          "The actual wet massing duration for a given batch is not fixed at 4 min: it may extend up to the 6 min maximum depending on when the impeller power enters the 9.5 to 11.0 kW end-point range [E1].",
+          "The end-point decision depends on the operator reading impeller power at 4 min and monitoring the trend, so consistency depends on that reading and printout being handled as specified [E1].",
+          "The evidence does not describe how the process owner or production supervisor response is documented beyond the BMR and the deviation record [E1][E7].",
+          "The evidence does not describe how the BMR entries and the power trend printout are verified or retained [E1].",
+          "Any use of an earlier revision of SOP-SYN-GRN-620 would give a different wet massing time, since revision 03 changed it from 3 to 4 min [E3].",
+          "4 further item(s) of the answer's lists were not shown; ask about one part of the question at a time to see them.",
+          "Evidence sufficiency: sufficient (rule version 2).",
+          "This is a research prototype evaluated only on synthetic and public documents. It is not validated for regulated use, and its output is not a controlled record.",
+          "Corpus classification of the documents used: synthetic.",
+          "4 statement(s) not supported by the passages they cite were withheld."
+        ]
+      },
+      "excluded_evidence": [
+        {
+          "anchor": {
+            "chunk_id": "3b09fad8-742c-5d44-9893-c0874e3dd57a",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "9 Procedure: wet massing, end point and discharge",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "dc458b41-5fd5-5ba2-9c1c-17cf6bf98cee",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "9 Procedure: wet massing, end point and discharge",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "d7ccf2a0-e68d-561e-96d1-1943bc2af73f",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "SOP-SYN-GRN-620 High-Shear Granulation on HSG-620 (Revision 04)",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "21ac9732-6216-5e37-9416-d80ca4b2d4de",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "1 Purpose",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "fcc80e43-3ef2-5d97-a4b8-00c45bc6116d",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 2,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "1 Purpose",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "f5547609-bb15-5dfe-b941-16351cdda4d1",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 5,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "4 Definitions",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "4ba90259-aee4-51ba-b869-b656a2554a55",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 4,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "4 Definitions",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "7a8f3a76-7daf-5a83-a1ed-fe434de84ceb",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 15,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "14 Revision history",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "dea3bffc-c706-54a4-9ee7-ac9948c4ded2",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 2,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "2 Scope",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "4c126d42-fe5c-5290-b3fe-3f31f63a7517",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 3,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "2 Scope",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "9eb03e47-2481-5107-a71a-7280b49ad001",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 6,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "6 Materials and equipment",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "80cc69d0-d6d1-5b19-817f-eacd2aaeee5e",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "7 Pre-use checks",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "0bcb0a46-c5dd-5526-ac29-5ee17bf36b48",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "6 Materials and equipment",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "0747071d-3219-52a2-b6af-e4976c776f02",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "7 Pre-use checks",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "6c1ba577-e757-551d-a7c9-8493890000bb",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 7,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "7 Hold times",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "b14c9150-aa81-5bd4-82f2-72bf7845c74a",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 2,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "1 Purpose",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "fbfbb39a-ea89-5852-9127-58c9c4880280",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 8,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "7 Hold times",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "83cf201e-a60c-5685-85bc-4787c36eae97",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "SOP-SYN-CLN-630 Cleaning of Granulation and Compression Equipment (Revision 05)",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "c4727068-2909-5e72-9745-994b602328b4",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 13,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "12 Records",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "f21c43d7-d1cb-513a-8e2f-3310b4884ef1",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 17,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "16 Revision history",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "949c96f8-ca95-5cc6-8162-69cfd7fee716",
+            "document_id": "20dc7206-a361-404e-9b93-22e0f14961f5",
+            "chunk_index": 9,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "05",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "8 Procedure: preparation and dry cleaning",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "76682bac-5145-5bb6-94bf-b166da583510",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "12 Records",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "d9f776fc-40f1-5711-b23e-1d7eaa9a255d",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 12,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "11 Deviations and escalation",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "fe0f664e-aba7-558a-9059-480aec14137e",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 11,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "10 Process parameters and acceptance criteria",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        },
+        {
+          "anchor": {
+            "chunk_id": "010e53c0-4372-5ce7-a614-be1c14cebcea",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 1,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "1 Purpose",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "ce4cee39-a48e-5ab6-9ee2-c1cdee34ea8b",
+            "document_id": "0840ff2c-9526-4a6e-ad33-5d543b2fe2b7",
+            "chunk_index": 2,
+            "document_number": "SOP-SYN-CLN-630",
+            "revision": "03",
+            "title": "Cleaning of Granulation and Compression Equipment",
+            "section": "2 Scope",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "5778209e-3679-57ff-aa21-be0c2a730bae",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 10,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "10 Process parameters and acceptance criteria",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "e1caa7dc-9855-58f0-bf5d-68ed5ec1af5c",
+            "document_id": "3986129e-c832-4edb-88d2-5ed024e46615",
+            "chunk_index": 3,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "02",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "3 Responsibilities",
+            "page": null,
+            "lifecycle_status": "superseded"
+          },
+          "reason": "superseded"
+        },
+        {
+          "anchor": {
+            "chunk_id": "1bae3a68-3d32-554a-bcaf-77da30a44972",
+            "document_id": "02cca223-a2a5-4718-ba64-4e992b520a6d",
+            "chunk_index": 4,
+            "document_number": "SOP-SYN-GRN-620",
+            "revision": "04",
+            "title": "High-Shear Granulation on HSG-620",
+            "section": "3 Responsibilities",
+            "page": null,
+            "lifecycle_status": "draft"
+          },
+          "reason": "draft"
+        }
+      ],
+      "policy_notices": [
+        {
+          "code": "PH-POL-04",
+          "field": "incident_or_question_summary",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "quality_and_operational_risks[1].description",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "missing_information[2]",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "points[2]",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "points[4]",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "points[5]",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        },
+        {
+          "code": "PH-POL-04",
+          "field": "points[6]",
+          "action": "sentence_removed",
+          "notice": "A statement taking a regulated decision, or advising against involving the quality unit, was removed."
+        }
+      ]
+    }
+  },
+  "llm_calls": [
+    {
+      "query_run_id": "7bac0d1d-e60f-45d6-8f2e-76c695d81d0e",
+      "component": "planner",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 425,
+      "completion_tokens": 560,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 4610,
+      "cost_usd": "0.000800",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:26:13.652051+00:00"
+    },
+    {
+      "query_run_id": "7bac0d1d-e60f-45d6-8f2e-76c695d81d0e",
+      "component": "reranker",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 6911,
+      "completion_tokens": 436,
+      "cached_prompt_tokens": 0,
+      "reasoning_tokens": null,
+      "latency_ms": 2641,
+      "cost_usd": "0.002597",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:26:16.302660+00:00"
+    },
+    {
+      "query_run_id": "7bac0d1d-e60f-45d6-8f2e-76c695d81d0e",
+      "component": "researcher",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 1982,
+      "completion_tokens": 682,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 3000,
+      "cost_usd": "0.001413",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:26:19.351543+00:00"
+    },
+    {
+      "query_run_id": "7bac0d1d-e60f-45d6-8f2e-76c695d81d0e",
+      "component": "critic",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3078,
+      "completion_tokens": 404,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2625,
+      "cost_usd": "0.001408",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:26:21.992532+00:00"
+    },
+    {
+      "query_run_id": "7bac0d1d-e60f-45d6-8f2e-76c695d81d0e",
+      "component": "risk",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 3142,
+      "completion_tokens": 474,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 3171,
+      "cost_usd": "0.001511",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:26:25.167321+00:00"
+    },
+    {
+      "query_run_id": "7bac0d1d-e60f-45d6-8f2e-76c695d81d0e",
+      "component": "final_decision",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 4960,
+      "completion_tokens": 1657,
+      "cached_prompt_tokens": 1024,
+      "reasoning_tokens": null,
+      "latency_ms": 6796,
+      "cost_usd": "0.003476",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:26:31.983357+00:00"
+    },
+    {
+      "query_run_id": "7bac0d1d-e60f-45d6-8f2e-76c695d81d0e",
+      "component": "action_classifier",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 2102,
+      "completion_tokens": 514,
+      "cached_prompt_tokens": 384,
+      "reasoning_tokens": null,
+      "latency_ms": 2391,
+      "cost_usd": "0.001247",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:26:34.396362+00:00"
+    },
+    {
+      "query_run_id": "7bac0d1d-e60f-45d6-8f2e-76c695d81d0e",
+      "component": "evaluator",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "rung": 1,
+      "attempt": 1,
+      "outcome": "success",
+      "failure_kind": null,
+      "prompt_tokens": 4405,
+      "completion_tokens": 247,
+      "cached_prompt_tokens": 128,
+      "reasoning_tokens": null,
+      "latency_ms": 2155,
+      "cost_usd": "0.001618",
+      "pricing_status": "priced",
+      "created_at": "2026-11-24T11:26:36.976300+00:00"
+    }
+  ],
+  "cost_usd_app": "0.014070",
+  "cost_usd_computed": "0.006734094"
+}
