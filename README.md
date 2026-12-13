@@ -483,7 +483,7 @@ the default unless you pass the value as a build argument (`args:` under `fronte
 ## Author
 
 **Mohammad Ra'uf Naser Al Batayneh** ([@M7MDRAUF](https://github.com/M7MDRAUF))<br/>
-M.S. in Computer Science candidate, City University of Seattle
+M.S. in Computer Science, City University of Seattle (2026)
 
 I designed and built CognifyAI as my capstone project for the M.S. in Computer Science (course CS 687): the agent
 pipeline, the hybrid retrieval, the pharmaceutical controlled-document workflow, the web interface and the evaluation.
